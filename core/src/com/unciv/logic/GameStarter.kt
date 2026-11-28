@@ -375,6 +375,14 @@ class GameStarter private constructor(
                 continue
             gameInfo.civilizations.add(civ)
         }
+        if (newGameParameters.allowDuplicateCivs) {
+            val civsByName = gameInfo.civilizations.groupBy { it.civName }
+            for ((_, civList) in civsByName) {
+                if (civList.size > 1) for ((i, civ) in civList.withIndex()) {
+                    civ.civID += i
+                }
+            }
+        }
     }
 
     private fun addCivStartingUnits() {
@@ -397,14 +405,14 @@ class GameStarter private constructor(
 
         // First we get start locations for the major civs, on the second pass the city states (without predetermined starts) can squeeze in wherever
         val civNamesWithStartingLocations = tileMap.startingLocationsByNation.keys
-        val bestCivs = allCivs.filter { (!it.isCityState || it.civID in civNamesWithStartingLocations)
+        val bestCivs = allCivs.filter { (!it.isCityState || it in civNamesWithStartingLocations)
             && !it.isSpectator}
         val bestLocations = getStartingLocations(bestCivs, landTilesInBigEnoughGroup, startScores)
         for ((civ, tile) in bestLocations) {
             // A nation can have multiple marked starting locations, of which the first pass may have chosen one
-            tileMap.removeStartingLocations(civ.civID)
+            tileMap.removeStartingLocations(civ)
             // Mark the best start locations so we remember them for the second pass
-            tileMap.addStartingLocation(civ.civID, tile)
+            tileMap.addStartingLocation(civ, tile)
         }
 
         val startingLocations = getStartingLocations(allCivs, landTilesInBigEnoughGroup, startScores)
@@ -568,7 +576,7 @@ class GameStarter private constructor(
             .sortedBy { civ ->
                 val startBias = civ.nation.getStartBias(ruleset, civ.getGameContextForStartBias())
                 when {
-                    civ.civID in tileMap.startingLocationsByNation -> 1 // harshest requirements
+                    civ in tileMap.startingLocationsByNation -> 1 // harshest requirements
                     startBias.any { it in tileMap.naturalWonders } && !gameSetupInfo.gameParameters.noStartBias -> 2
                     startBias.contains(Constants.tundra) && !gameSetupInfo.gameParameters.noStartBias -> 3    // Tundra starts are hard to find, so let's do them first
                     startBias.isNotEmpty() && !gameSetupInfo.gameParameters.noStartBias -> 4 // less harsh
@@ -617,11 +625,12 @@ class GameStarter private constructor(
         freeTiles: MutableList<Tile>,
         startScores: HashMap<Tile, Float>,
     ): Tile? {
-        var startingLocation = tileMap.startingLocationsByNation[civ.civID]?.randomOrNull(rng)
+        var startingLocation = tileMap.startingLocationsByNation[civ]?.randomOrNull(rng)
+        val spectatorLactions = tileMap.startingLocationsByNation.entries.firstOrNull { it.key.civName == Constants.spectator }
         if (startingLocation == null) {
-            startingLocation = tileMap.startingLocationsByNation[Constants.spectator]?.randomOrNull(rng)
+            startingLocation = spectatorLactions?.value?.randomOrNull(rng)
             if (startingLocation != null) {
-                tileMap.startingLocationsByNation[Constants.spectator]?.remove(startingLocation)
+                spectatorLactions?.value?.remove(startingLocation)
             }
         }
         if (startingLocation == null && freeTiles.isNotEmpty())

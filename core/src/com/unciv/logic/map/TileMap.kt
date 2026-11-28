@@ -116,7 +116,7 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
         get() = tileList
 
     @Transient
-    val startingLocationsByNation = HashMap<String, HashSet<Tile>>()
+    val startingLocationsByNation = HashMap<Civilization, HashSet<Tile>>()
 
     @Transient
     /** Continent ID to Continent size */
@@ -774,7 +774,7 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
             for (unit in it.getUnits()) if (unit.owner == player.chosenCiv) unit.removeFromTile()
         }
         startingLocations.removeAll { it.nation == player.chosenCiv }
-        startingLocationsByNation.remove(player.chosenCiv)
+        startingLocationsByNation.keys.removeIf { it.civID == player.chosenCiv }
     }
 
     /** Finds all units and starting location of [Player] and changes their [Nation]
@@ -809,7 +809,8 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
     fun setStartingLocationsTransients() {
         startingLocationsByNation.clear()
         for ((position, nationName) in startingLocations) {
-            startingLocationsByNation.addToMapOfSets(nationName, get(position))
+            val civ = gameInfo.getCivilizationOrNull(nationName) ?: continue
+            startingLocationsByNation.addToMapOfSets(civ, get(position))
         }
     }
 
@@ -818,29 +819,29 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
      * Note: Will not replace an existing StartingLocation to update its [usage]
      * @return true if the starting position was not already stored as per [Collection]'s add */
     fun addStartingLocation(
-        nationName: String,
+        civ: Civilization,
         tile: Tile,
         usage: StartingLocation.Usage = StartingLocation.Usage.Player
     ): Boolean {
-        if (startingLocationsByNation.contains(nationName, tile)) return false
-        startingLocations.add(StartingLocation(tile.position, nationName, usage))
-        return startingLocationsByNation.addToMapOfSets(nationName, tile)
+        if (startingLocationsByNation.contains(civ, tile)) return false
+        startingLocations.add(StartingLocation(tile.position, civ.civID, usage))
+        return startingLocationsByNation.addToMapOfSets(civ, tile)
     }
 
     /** Removes a starting position, maintaining the transients
      * @return true if the starting position was removed as per [Collection]'s remove */
-    fun removeStartingLocation(nationName: String, tile: Tile): Boolean {
-        if (!startingLocationsByNation.contains(nationName, tile)) return false
-        startingLocations.removeAll { it.position == tile.position && it.nation == nationName }
-        return startingLocationsByNation[nationName]!!.remove(tile)
+    fun removeStartingLocation(civ: Civilization, tile: Tile): Boolean {
+        if (!startingLocationsByNation.contains(civ, tile)) return false
+        startingLocations.removeAll { it.position == tile.position && it.nation == civ.civID }
+        return startingLocationsByNation[civ]!!.remove(tile)
         // we do not clean up an empty startingLocationsByNation[nationName] set - not worth it
     }
 
-    /** Removes all starting positions for [nationName], maintaining the transients */
-    fun removeStartingLocations(nationName: String) {
-        if (startingLocationsByNation[nationName] == null) return
-        startingLocations.removeAll { it.nation == nationName }
-        startingLocationsByNation[nationName]!!.clear()
+    /** Removes all starting positions for [civ], maintaining the transients */
+    fun removeStartingLocations(civ: Civilization) {
+        if (startingLocationsByNation[civ] == null) return
+        startingLocations.removeAll { it.nation == civ.civID }
+        startingLocationsByNation[civ]!!.clear()
     }
 
     /** Removes all starting positions for [position], rebuilding the transients */

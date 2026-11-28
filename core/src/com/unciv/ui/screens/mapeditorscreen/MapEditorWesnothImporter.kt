@@ -5,6 +5,7 @@ import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.json.json
 import com.unciv.logic.UncivShowableException
+import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.files.FileChooser
 import com.unciv.logic.map.HexMath
 import com.unciv.logic.map.MapShape
@@ -168,7 +169,7 @@ class MapEditorWesnothImporter(private val editorScreen: MapEditorScreen) : Disp
         // ('../scenarios/<mapname>.cfg', WMLpath('scenario/side[i-1]/user_team_name') or team_name,
         // with a Mod defining Elves, Orcs, Dwarves and so on, and decoupling Civilization from Nation that may even work)
         if (start == null) return
-        map.addStartingLocation(Constants.spectator, this)
+        map.addStartingLocation(Civilization(Constants.spectator), this)
     }
 
     /** Get all relevant matches for one layer code from the definition map,

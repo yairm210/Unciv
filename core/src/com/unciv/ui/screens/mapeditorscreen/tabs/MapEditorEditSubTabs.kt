@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.CheckBox
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.Constants
 import com.unciv.UncivGame
+import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.logic.map.tile.Tile
@@ -280,6 +281,7 @@ class MapEditorEditStartsTab(
     private fun String.spectatorToAnyCiv() = if (this == Constants.spectator) "Any Civ" else this
 
     private fun addNations(firstNation: Nation) {
+        val civs = getTemporaryCivs()
         val eraserIcon = "Nation/${firstNation.name}"
         val eraser = FormattedLine("Remove starting locations", icon = eraserIcon, size = 24, iconCrossed = true)
         add(eraser.render(0f).apply { onClick {
@@ -306,8 +308,9 @@ class MapEditorEditStartsTab(
                 editTab.setBrush(it.spectatorToAnyCiv(), icon, BrushHandlerType.Direct, pediaLink) { tile ->
                     // toggle the starting location here, note this allows
                     // both multiple locations per nation and multiple nations per tile
-                    if (!tile.tileMap.addStartingLocation(it, tile, selectedUsage))
-                        tile.tileMap.removeStartingLocation(it, tile)
+                    val civ = civs.first { civ -> civ.civName == it }
+                    if (!tile.tileMap.addStartingLocation(civ, tile, selectedUsage))
+                        tile.tileMap.removeStartingLocation(civ, tile)
                 }
             }
         ).padTop(0f).row()
@@ -315,6 +318,8 @@ class MapEditorEditStartsTab(
 
     private fun allowedNations() = ruleset.nations.values.asSequence()
         .filterNot { it.hasUnique(UniqueType.ExcludedFromMapEditor) }
+    
+    private fun getTemporaryCivs() = allowedNations().map { Civilization(it) }
     private fun getNations() = allowedNations()
         .sortedWith(
             compareBy<Nation> { !it.isSpectator }
@@ -349,9 +354,7 @@ class MapEditorEditRiversTab(
 ): Table(BaseScreen.skin), IMapEditorEditSubTabs, TabbedPager.IPageExtensions {
     private val iconSize = 50f
     private val showOnTerrain = ruleset.terrains.values.asSequence()
-        .filter { it.type.isBaseTerrain && !it.isRough}
-        .sortedByDescending { it.production * 2 + it.food }
-        .firstOrNull()
+        .filter { it.type.isBaseTerrain && !it.isRough }.maxByOrNull { it.production * 2 + it.food }
         ?: ruleset.terrains[Constants.plains]
         ?: ruleset.terrains.values.first()
 

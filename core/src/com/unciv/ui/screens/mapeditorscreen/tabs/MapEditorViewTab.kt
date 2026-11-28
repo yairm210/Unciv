@@ -137,7 +137,7 @@ class MapEditorViewTab(
         // Starting locations not cached like natural wonders - storage is already compact
         if (tileMap.startingLocationsByNation.isNotEmpty()) {
             val lines = tileMap.getStartingLocationSummary()
-                .map { FormattedLine(if (it.second == 1) it.first else "{${it.first}} (${it.second})", it.first, "Nation/${it.first}") }
+                .map { FormattedLine(if (it.second == 1) it.first.civName else "{${it.first.civName}} (${it.second})", it.first.civID, "Nation/${it.first.civName}") }
             add(ExpanderTab(
                 "{Starting locations} (${tileMap.startingLocationsByNation.size})",
                 fontSize = 21,
@@ -251,8 +251,9 @@ class MapEditorViewTab(
     private fun scrollToWonder(name: String) {
         scrollToNextTileOf(editorScreen.tileMap.values.filter { it.naturalWonder == name })
     }
-    private fun scrollToStartOfNation(name: String) {
-        val tiles = editorScreen.tileMap.startingLocationsByNation[name]
+    private fun scrollToStartOfNation(civID: String) {
+        val civ = editorScreen.tileMap.gameInfo.getCivilizationOrNull(civID) ?: return
+        val tiles = editorScreen.tileMap.startingLocationsByNation[civ]
             ?: return
         scrollToNextTileOf(tiles.toList())
     }
@@ -273,7 +274,7 @@ class MapEditorViewTab(
 
     private fun TileMap.getStartingLocationSummary() =
         startingLocationsByNation.asSequence()
-        .mapNotNull { if (it.key in ruleset!!.nations) ruleset!!.nations[it.key]!! to it.value.size else null }
-        .sortedWith(compareBy<Pair<Nation,Int>>{ it.first.isCityState }.thenBy(collator) { it.first.name.tr(hideIcons = true) })
-        .map { it.first.name to it.second }
+        .mapNotNull { if (it.key.civName in ruleset!!.nations) it.key to it.value.size else null }
+        .sortedWith(compareBy<Pair<Civilization,Int>>{ it.first.isCityState }.thenBy(collator) { it.first.civName.tr(hideIcons = true) })
+        .map { it.first to it.second }
 }
