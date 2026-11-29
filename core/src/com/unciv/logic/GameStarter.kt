@@ -375,11 +375,12 @@ class GameStarter private constructor(
                 continue
             gameInfo.civilizations.add(civ)
         }
+        //  For duplicate civs we need to change their civID to not match each other
         if (newGameParameters.allowDuplicateCivs) {
             val civsByName = gameInfo.civilizations.groupBy { it.civName }
             for ((_, civList) in civsByName) {
                 if (civList.size > 1) for ((i, civ) in civList.withIndex()) {
-                    civ.civID += i
+                    civ.civID += i // Concatenates their previous civID (should be the nation name) with their index (e.g. "England0", "England1", etc)
                 }
             }
         }
