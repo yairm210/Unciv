@@ -458,11 +458,19 @@ class UnitMovement(val unit: MapUnit) {
                 .firstOrNull { getPathBetweenTiles(unit.currentTile, it).contains(it) }
         }
 
+        // Water units may enter any city center, but one without adjacent water is a dead end for them
+        fun isCityDisplacementDestination(tile: Tile): Boolean {
+            if (!isDisplacementDestination(tile)) return false
+            if (unit.baseUnit.isWaterUnit && tile.isLand)
+                return tile.neighbors.any { it.isWater }
+            return true
+        }
+
         // No tile within 4 spaces? move him to a city.
         val origin = unit.getTile()
         if (allowedTile == null)
             allowedTile = unit.civ.cities.flatMap { it.getTiles() }
-                .sortedBy { it.aerialDistanceTo(origin) }.firstOrNull { isDisplacementDestination(it) }
+                .sortedBy { it.aerialDistanceTo(origin) }.firstOrNull { isCityDisplacementDestination(it) }
 
         if (allowedTile != null) {
             unit.removeFromTile() // we "teleport" them away
