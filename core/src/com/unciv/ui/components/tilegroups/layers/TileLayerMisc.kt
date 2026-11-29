@@ -369,7 +369,6 @@ class TileLayerMisc(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, si
         // different stacking order of the same nations in the same editing session
         val nations = ownTileView.getTileMap().getStartingLocationNations(ownTileView).asSequence()
             .filter { it.nation in ruleset.nations.values } // Ignore missing nations
-            .map { it }
             .sortedWith(compareBy({ it.isCityState }, { it.civName }))
             .toList()
         if (nations.isEmpty()) return
