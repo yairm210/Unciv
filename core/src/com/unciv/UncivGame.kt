@@ -457,6 +457,13 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         // We stop the *in-game* multiplayer update, so that it doesn't keep working and A. we'll have errors and B. we'll have multiple updaters active
         if (::onlineMultiplayer.isInitialized) onlineMultiplayer.multiplayerGameUpdater.cancel()
 
+        // Desktop has no ANRs, so wait for the in-progress autosave (written to a temp file, then moved over Autosave)
+        //  - otherwise closing the window mid-match leaves only a partial Autosave.tmp
+        if (Gdx.app.type == Application.ApplicationType.Desktop) {
+            val autoSaveJob = files.autosaves.autoSaveJob
+            if (autoSaveJob != null && autoSaveJob.isActive)
+                Concurrency.runBlocking { autoSaveJob.join() }
+        }
         Concurrency.stopThreadPools() // Stops new tasks, not running ones
 
         // On desktop this should only be this one and "DestroyJavaVM" and possibly autosave... that requires more explaination
@@ -499,7 +506,7 @@ private fun logRunningThreads() {
 
     companion object {
         //region AUTOMATICALLY GENERATED VERSION DATA - DO NOT CHANGE THIS REGION, INCLUDING THIS COMMENT
-        val VERSION = Version("5.0.0", 1285)
+        val VERSION = Version("5.0.3", 1288)
         //endregion
 
         /** Global reference to the one Gdx.Game instance created by the platform launchers - do not use without checking [isCurrentInitialized] first. */

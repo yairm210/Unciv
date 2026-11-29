@@ -1,3 +1,56 @@
+## 5.0.3
+
+Unit "heal" actions respect terrain damage as "negative healing" 
+
+Fix potential zip-slip when unzipping folders from mods
+
+"" in translation files is treated as empty string
+
+conquering CS and destroying their civ should move us to -120 influence with them - relevant if someone revives them
+
+Read the first entry of translation files that start with a UTF-8 byte order mark - By SwastikTripathi
+
+Many minor Civ V discrepancies - By Qualia-Li
+
+captureOrconvertToWorker movement bugfix - By O-spin
+
+## 5.0.2
+
+Background work on unit actions :)
+
+Fix crash when two autosaves overlap - By ibrahim-iqbal
+
+Reject online saves whose game speed is missing locally - By mvanhorn
+
+Show damaged city's healthbar when it's out of sight - By Qualia-Li
+
+Wrap map descriptions within the new-game options column - By Qualia-Li
+
+Use religion display name instead of name in notification - By unciv-loof
+
+Refresh owned tile images when the owner's era or style changes - By SwastikTripathi (new contributor!)
+
+## 5.0.1
+
+Avoid ANR when opening empire overview screen from top bar
+
+Add counterintelligence modifier uniques - By SeventhM
+
+Naval AI: path to water attack stations instead of city centers - By DavidZal
+
+By ibrahim-iqbal:
+- Add the battle notification templates where only the city lost HP 
+- Charge "Costs [amount] [stat] per turn" for improvements that are not roads 
+- Fix divide by zero in the trades overview when the viewer is the first civ 
+
+Seed the browser font fixture on the game origin - By YosefLm
+
+By SomeTroglodyte:
+- Language UI shows native names, fix off-by-two in completion percentages
+- Web version: Fix broken quoted parameters in dev console
+- Web version: Suppress double handling of Ctrl-keys by game and browser
+- Prettify web port a bit
+
 ## 5.0.0
 
 Web version of Unciv! - By YosefLm
