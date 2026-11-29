@@ -367,10 +367,10 @@ class TileLayerMisc(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, si
         // Allow display of up to three nations starting locations on the same tile, rest only as count.
         // Sorted so major get precedence and to make the display deterministic, otherwise you could get
         // different stacking order of the same nations in the same editing session
-        val nations = ownTileView.getTileMap().getStartingLocationNationNames(ownTileView).asSequence()
-            .filter { it in ruleset.nations } // Ignore missing nations
-            .map { it to ruleset.nations[it]!! }
-            .sortedWith(compareBy({ it.second.isCityState }, { it.first }))
+        val nations = ownTileView.getTileMap().getStartingLocationNations(ownTileView).asSequence()
+            .filter { it.nation in ruleset.nations.values } // Ignore missing nations
+            .map { it }
+            .sortedWith(compareBy({ it.isCityState }, { it.civName }))
             .toList()
         if (nations.isEmpty()) return
 
@@ -379,7 +379,7 @@ class TileLayerMisc(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, si
         var offsetY = (displayCount - 1) * 2f
         for (nation in nations.take(3).asReversed()) {
             val newNationIcon =
-                    ImageGetter.getNationPortrait(nation.second, 20f)
+                    ImageGetter.getNationPortrait(nation.nation, 20f)
             newNationIcon.run {
                 touchable = Touchable.disabled
                 setSize(20f, 20f)
