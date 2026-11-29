@@ -191,7 +191,10 @@ object DeclareWar {
 
         diplomacyManager.removeModifier(DiplomaticModifiers.YearsOfPeace)
         diplomacyManager.setFlag(DiplomacyFlags.DeclinedPeace, diplomacyManager.civInfo.gameInfo.ruleset.modOptions.constants.minimumWarDuration) // AI won't propose peace for 10 turns
-        diplomacyManager.setFlag(DiplomacyFlags.DeclaredWar, diplomacyManager.civInfo.gameInfo.ruleset.modOptions.constants.minimumWarDuration) // AI won't agree to trade for 10 turns
+        // A city-state joining its ally's war chose nothing, so neither side is held to the minimum war duration.
+        // While the ally still fights, peace with the city-state stays blocked by the ally check.
+        if (warType != WarType.CityStateAllianceWar)
+            diplomacyManager.setFlag(DiplomacyFlags.DeclaredWar, diplomacyManager.civInfo.gameInfo.ruleset.modOptions.constants.minimumWarDuration) // AI won't agree to trade for 10 turns
         diplomacyManager.removeFlag(DiplomacyFlags.BorderConflict)
 
         // War results in removal of embassies for both sides

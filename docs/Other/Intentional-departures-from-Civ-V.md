@@ -28,7 +28,7 @@ The idea is that if you can quickly transport goods with railroads that yields a
 
 In Civ V, peace with a city-state is only blocked while its ally is at war with you (`CvMinorCivAI::IsPeaceBlocked`), so you can declare war, take what you want and make peace on the same turn.
 
-Unciv applies the same minimum war duration as between major civilizations, so a war on a city-state has a cost.
+Unciv applies the same minimum war duration as between major civilizations, so a war on a city-state has a cost. It binds only a war someone declared: when a city-state joins its ally's war, peace with it opens as soon as its ally is no longer at war with you.
 
 ## The treasury can go below zero
 
