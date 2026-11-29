@@ -91,10 +91,10 @@ object CivilianUnitAutomation {
             return
 
         if (unit.maySpreadReligion())
-            return ReligiousUnitAutomation.automateMissionary(unit)
+            return ReligiousUnitAutomation.automateMissionary(unit, dangerousTiles)
 
         if (unit.hasUnique(UniqueType.PreventSpreadingReligion) || unit.hasUnique(UniqueType.CanRemoveHeresy))
-            return ReligiousUnitAutomation.automateInquisitor(unit)
+            return ReligiousUnitAutomation.automateInquisitor(unit, dangerousTiles)
 
         val isLateGame = isLateGame(unit.civ())
         // Great scientist -> Hurry research if late game
