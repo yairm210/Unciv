@@ -1,11 +1,13 @@
 package com.unciv.models.ruleset
 
 import com.badlogic.gdx.files.FileHandle
+import com.unciv.logic.UncivShowableException
 import com.unciv.models.ruleset.validation.RulesetErrorSeverity
 import com.unciv.testing.BaseTestRunner
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -74,12 +76,34 @@ class DuplicateTechnologyTests {
     }
 
     @Test
+    fun rejectedModDoesNotPartiallyModifyDestination() {
+        val originalBuilding = Building().apply { name = "Keep" }
+        val destination = loadTechs(listOf("Existing")).apply {
+            buildings[originalBuilding.name] = originalBuilding
+        }
+        val originalTech = destination.technologies["Existing"]
+        val originalColumn = destination.techColumns.single()
+        val mod = loadTechs(listOf("Duplicate", "Duplicate")).apply {
+            modOptions.buildingsToRemove.add("Keep")
+            buildings["Replacement"] = Building().apply { name = "Replacement" }
+        }
+
+        assertThrows(UncivShowableException::class.java) { destination.add(mod) }
+
+        assertEquals(setOf("Keep"), destination.buildings.keys)
+        assertSame(originalBuilding, destination.buildings["Keep"])
+        assertEquals(setOf("Existing"), destination.technologies.keys)
+        assertSame(originalTech, destination.technologies["Existing"])
+        assertSame(originalColumn, destination.techColumns.single())
+    }
+
+    @Test
     fun extensionCanStillOverrideBaseTechnology() {
         val base = loadTechs(listOf("Existing"))
         val mod = loadTechs(listOf("Existing", "New"))
         val combined = Ruleset().apply { add(base); add(mod) }
         assertEquals(setOf("Existing", "New"), combined.technologies.keys)
-        assertNotNull(combined.technologies["Existing"])
+        assertSame(mod.technologies["Existing"], combined.technologies["Existing"])
         assertEquals(2, combined.techColumns.sumOf { it.techs.size })
     }
 }
