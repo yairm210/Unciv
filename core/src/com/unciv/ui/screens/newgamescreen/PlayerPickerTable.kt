@@ -346,7 +346,6 @@ class PlayerPickerTable(
             .filter { it.isMajorCiv }
             .filterNot { it.hasUnique(UniqueType.WillNotBeChosenForNewGames) }
             .filter { it.name == dontSkipNation || gameParameters.allowDuplicateCivs || gameParameters.players.none { player -> player.chosenCiv == it.name } }
-    }
 
     /**
      * Returns a list of available friends.
