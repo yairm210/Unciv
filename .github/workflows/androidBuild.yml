@@ -10,38 +10,45 @@ on:
     paths:
       - 'build.gradle.kts'
       - 'gradle-wrapper.properties'
+      - 'gradle/libs.versions.toml'
       - 'android/build.gradle.kts'
       - '.github/workflows/androidBuild.yml'
   pull_request_target:
     paths:
       - 'build.gradle.kts'
       - 'gradle-wrapper.properties'
+      - 'gradle/libs.versions.toml'
       - '.github/workflows/androidBuild.yml'
       - 'android/build.gradle.kts'
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: read
+
 jobs:
   android-build:
     name: Build Android debug APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5.1.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v5.7.0
         with:
           distribution: 'temurin'
           java-version: 21
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v4.0.4
         with:
           # The legacy 'tools' package was pulled from Google's SDK repository; only platform-tools is needed here
           packages: 'platform-tools'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v6.4.1
 
       - name: Build Android debug APK
         run: ./gradlew :android:assembleDebug

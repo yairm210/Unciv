@@ -73,12 +73,15 @@ allprojects {
             "io.ktor.http.Url.parameters",
             "io.ktor.http.Parameters.get",
 
+            "java.text.ParsePosition.getIndex",
             "java.util.BitSet.clone",
+            "java.lang.ThreadLocal.get",
 
             "kotlin.collections.orEmpty",
             "kotlin.collections.toTypedArray",
         )
         wellKnownPureClasses = setOf(
+            "java.text.DecimalFormatSymbols"
         )
         wellKnownInternalStateClasses = setOf(
             "com.badlogic.gdx.math.Vector2",

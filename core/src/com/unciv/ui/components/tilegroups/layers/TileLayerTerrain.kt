@@ -1,5 +1,6 @@
 package com.unciv.ui.components.tilegroups.layers
 
+import com.unciv.view.getBaseTerrain
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.unciv.UncivGame
@@ -7,6 +8,7 @@ import com.unciv.view.CivView
 import com.unciv.view.TileView
 import com.unciv.logic.map.NeighborDirection
 import com.unciv.ui.components.tilegroups.TileGroup
+import com.unciv.ui.components.tilegroups.mix
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import yairm210.purity.annotations.Readonly
@@ -16,6 +18,8 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
 
     val tileBaseImages: ArrayList<Image> = ArrayList()
     private var tileImageIdentifiers = listOf<String>()
+    /** Era and style of the owner the current images were picked for, see [TileSetStrings.getOwnedTileImageLocation] */
+    private var tileImageOwnerKey: String? = null
     private var bottomRightRiverImage: Image? = null
     private var bottomRiverImage: Image? = null
     private var bottomLeftRiverImage: Image? = null
@@ -124,7 +128,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
     private val neighborEdgeDataByNeighbor = HashMap<TileView, NeighborEdgeData>()
 
     private fun getEdgeTileLocations(): Sequence<String> =
-        tileGroup.tileView.getVisibleNeighbors().flatMap { neighbor ->
+        tileGroup.neighbors.asSequence().flatMap { neighbor ->
             val neighborEdgeData = neighborEdgeDataByNeighbor.getOrPut(neighbor) {
                 val clockPosition = tileGroup.tileView.getNeighborClockPosition(neighbor)
                 val direction = NeighborDirection.byClockPosition[clockPosition]
@@ -169,12 +173,16 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
 
     private fun updateTileImage(viewingCiv: CivView?) {
         val tileBaseImageLocations = getTileBaseImageLocations(viewingCiv)
+        // Owned tiles can use an era or style specific image, so a new owner can change the images even when the base locations don't
+        val ownerKey = if (tileGroup.tileView.owningCity() == null) null
+            else tileGroup.tileView.getOwner()?.let { "${it.getEra().name}/${it.getStyleOrCivName()}" }
 
-        if (tileBaseImageLocations.size == tileImageIdentifiers.size) {
+        if (ownerKey == tileImageOwnerKey && tileBaseImageLocations.size == tileImageIdentifiers.size) {
             if (tileBaseImageLocations.withIndex().all { (i, imageLocation) -> tileImageIdentifiers[i] == imageLocation })
                 return // All image identifiers are the same as the current ones, no need to change anything
         }
         tileImageIdentifiers = tileBaseImageLocations
+        tileImageOwnerKey = ownerKey
 
         // Record where old terrain images sit in TileMapLayer so new ones can be inserted at
         // the same position, preserving the isometric Z-order established at map construction.
@@ -184,13 +192,14 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
         // In ownedActors, terrain images precede river images; new terrain replaces from index 0.
         val ownedInsertIdx = if (mapInsertIdx >= 0) 0 else -1
 
-        for (image in tileBaseImages) removeOwnedActor(image)
+        for (i in 0 until tileBaseImages.size) removeOwnedActor(tileBaseImages[i])
         tileBaseImages.clear()
 
         var nextMapIdx = mapInsertIdx
         var nextOwnedIdx = ownedInsertIdx
 
-        for (baseLocation in tileBaseImageLocations) {
+        for (locationIndex in 0 until tileBaseImageLocations.size) {
+            val baseLocation = tileBaseImageLocations[locationIndex]
             // Here we check what actual tiles exist, and pick one - not at random, but based on the tile location,
             // so it stays consistent throughout the game
             if (!ImageGetter.imageExists(baseLocation)) continue
@@ -235,7 +244,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
     private fun updateTileColor(viewingCiv: CivView?) {
         val isViewable = isViewable(viewingCiv)
         val tileView = tileGroup.tileView
-        val colorPillagedTile = isViewable && tileView.isPillaged() && !usePillagedImprovementImage(tileView)
+        val colorPillagedTile = isViewable && (tileView.improvementIsPillaged || tileView.roadIsPillaged) && !usePillagedImprovementImage(tileView)
 
         val baseTerrainColor = when {
             colorPillagedTile && strings.tileSetConfig.useColorAsBaseTerrain -> tileView.getBaseTerrain()
@@ -256,8 +265,8 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
             else -> Color.WHITE.cpy()
         }
 
-        for ((index, image) in tileBaseImages.withIndex())
-            image.color = if (index == 0) baseTerrainColor else color
+        for (index in 0 until tileBaseImages.size)
+            tileBaseImages[index].color = if (index == 0) baseTerrainColor else color
     }
 
     private fun updateRivers(displayBottomRight: Boolean, displayBottom: Boolean, displayBottomLeft: Boolean) {
@@ -281,6 +290,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
     }
 
     fun dim(brightness: Float) {
+        invalidate() // we mutate colors in place; the next update() must reset them
         // Dimming with alpha looks weird with overlapping tiles— Can't just set group alpha.
         // Image.draw() doesn't inherit parent colour tints— Can't just set group colour.
         // Covering up with fogImage or adding another tileset image with variable alpha doesn't look good for all terrain shapes— Can't cover up group with image.
@@ -288,9 +298,34 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
         //
         // Reapplying the colour with every update is fine, and doesn't cause the tiles to get darker with every click, because the colours are always reset in either TileGroup.updateTileColor() or the early exit by super.update()/TileGroup.update().
         // Mutating the Color() in-place seems dangerous, but GDX source already mutates even when Kotlin notation suggests it's replacing.
-        for (image in tileBaseImages) {
-            image.color.lerp(BaseScreen.clearColor, 1-brightness)
+        for (i in 0 until tileBaseImages.size) {
+            tileBaseImages[i].color.lerp(BaseScreen.clearColor, 1-brightness)
         }
+    }
+
+    // Everything doUpdate reads: own terrain/improvement/resource/owner/rivers, viewer-dependent visibility,
+    // and the exploration state + terrain of neighbors (edge images)
+    override fun getUpdateKey(viewingCiv: CivView?): Long {
+        val tileView = tileGroup.tileView
+        val settings = UncivGame.Current.settings
+        var key = 1L
+            .mix(viewingCiv?.civName)
+            .mix(tileView.isForceVisible())
+            .mix(isViewable(viewingCiv))
+            .mix(settings.showPixelImprovements)
+            .mix(tileView.baseTerrain)
+            .mix(tileView.naturalWonder)
+            .mix(tileView.terrainFeatures)
+            .mix(tileView.getShownImprovement())
+            .mix(tileView.getViewableResource(if (tileView.isForceVisible()) null else viewingCiv)?.name)
+            .mix(tileView.improvementIsPillaged)
+            .mix(tileView.roadIsPillaged)
+            .mix(tileView.getOwner()?.civName)
+            .mix(tileView.owningCity() != null)
+            .mix(tileView.hasBottomRightRiver).mix(tileView.hasBottomRiver).mix(tileView.hasBottomLeftRiver)
+        val neighbors = tileGroup.neighbors
+        for (i in 0 until neighbors.size) key = key.mix(neighbors[i].getCachedTerrainNameSet().hashCode())
+        return key
     }
 
     override fun doUpdate(viewingCiv: CivView?) {

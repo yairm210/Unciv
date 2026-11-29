@@ -3,6 +3,8 @@ package com.unciv.ui.popups.options
 import com.badlogic.gdx.Application
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.scenes.scene2d.actions.Actions
+import com.badlogic.gdx.scenes.scene2d.actions.RepeatAction
 import com.unciv.GUI
 import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.GameSettings.ScreenSize
@@ -10,6 +12,7 @@ import com.unciv.models.skins.SkinCache
 import com.unciv.models.tilesets.TileSetCache
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.brighten
+import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.WrappableLabel
@@ -87,23 +90,22 @@ internal class DisplayTab(
         continuousRenderingLabel.wrap = true
         add(continuousRenderingLabel).colspan(2).padTop(10f).row()
 
-        addCheckbox("Disable newer rendering", settings::disableNewerRendering)
-
-        val maxTextureUnitsText = 
-            try {
-                val maxTextureUnits = TextureArraySpriteBatch().maxTextureUnits
-                "Max texture units: $maxTextureUnits"
-            } catch (e: Exception) { "Error creating TextureArraySpriteBatch" }
+        addCheckbox("Enable alternative rendering", settings.isAlternativeRenderingEnabled()){
+            settings.alternativeRendering = it
+            reloadWorldAndOptions()
+        }
         
-        val maxTextureUnitsLabel = WrappableLabel(
-            maxTextureUnitsText,
-            optionsPopup.tabs.prefWidth, Color.WHITE, 14
-        )
-        maxTextureUnitsLabel.wrap = true
-        add(maxTextureUnitsLabel).colspan(2).padTop(10f).row()
+        val rendererString = Gdx.graphics.glVersion.rendererString
+        fun fpsText() = "FPS: ${Gdx.graphics.framesPerSecond}\nRenderer: $rendererString"
+        val fpsLabel = fpsText().toLabel()
+        fpsLabel.actions.add(Actions.forever(Actions.run {
+            fpsLabel.setText(fpsText())
+        }))
+        add(fpsLabel).colspan(2).padTop(10f).row()
+        
         
 
-        val disableNewerRenderingDescription = "On some devices the older rendering method is faster"
+        val disableNewerRenderingDescription = "On some devices this rendering method is faster"
         val disableNewerRenderingLabel = WrappableLabel(
             disableNewerRenderingDescription,
             optionsPopup.tabs.prefWidth, Color.ORANGE.brighten(0.7f), 14
@@ -138,7 +140,10 @@ internal class DisplayTab(
         addSlider("Size of Unitset art in Civilopedia", settings::pediaUnitArtSize, 0f, 360f) {
             GUI.setUpdateWorldOnNextRender() // TODO: I doubt that helps, the setting has only influence on CivilopediaScreen
         }.actor.apply {
-            setSnapToValues(threshold = 60f, 0f, 32f, 48f, 64f, 96f, 120f, 180f, 240f, 360f)
+            setSnapToValues(threshold = 60f,
+                0f, 32f, 48f, 64f, 96f, 120f, 180f, 240f, 360f,
+                editLabel = "{Size of Unitset art in Civilopedia}:"
+            )
         }
     }
 
