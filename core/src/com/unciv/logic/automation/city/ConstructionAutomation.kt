@@ -262,7 +262,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     private fun addBuildingChoices() {
         val cityBaseline = computeCityBaseline()
         for (building in buildings.filterBuildable()) {
-            if (building.isWonder && city.isPuppet) continue
+            if ((building.isWonder || building.isInternationalProject) && city.isPuppet) continue
             // We shouldn't try to build wonders in undeveloped cities and empires
             if (building.isWonder && (!cityIsOverAverageProduction || civInfo.cities.sumOf { it.population.population } < 12)) continue
             addChoice(relativeCostEffectiveness, building, getValueOfBuilding(building, cityBaseline))
@@ -277,7 +277,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         value += getOnetimeUniqueBonuses(building)
         return value
     }
-
+    
     @Readonly
     private fun getOnetimeUniqueBonuses(building: Building): Float {
         var value = 0f
@@ -285,20 +285,12 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             // Buildings generally don't have these uniques, and Wonders generally only one of these, so we can save some time by not checking every building for every unique
             if (!building.isNationalWonder) value -= civInfo.gameInfo.getAliveMajorCivs().sortedByDescending { it.getStatForRanking(RankingType.Technologies) }.indexOf(civInfo)
             // Wonders are a one-time occurence: value less if someone is going to build them before us anyways
-            value += when {
-                building.hasUnique(UniqueType.OneTimeFreePolicy) || building.hasUnique(UniqueType.OneTimeAmountFreePolicies) -> civInfo.getPersonality().culture
-                building.hasUnique(UniqueType.OneTimeFreeTech) || building.hasUnique(UniqueType.OneTimeAmountFreeTechs) -> civInfo.getPersonality().science
-                building.hasUnique(UniqueType.OneTimeAmountFreeUnits) || building.hasUnique(UniqueType.OneTimeFreeUnit) -> civInfo.getPersonality().production //Pyramids, Louvre
-                building.hasUnique(UniqueType.OneTimeFreeGreatPerson) -> civInfo.getPersonality().science // Will pick scientist
-                building.hasUnique(UniqueType.OneTimeEnterGoldenAge) || building.hasUnique(UniqueType.GoldenAgeLength) || building.hasUnique(UniqueType.OneTimeEnterGoldenAgeTurns) -> civInfo.getPersonality().expansion // Relatively more important on many cities
-                building.hasUnique(UniqueType.EnemyUnitsSpendExtraMovement) -> civInfo.getPersonality().declareWar
-                building.hasUnique(UniqueType.OneTimeGainPopulation) || building.hasUnique(UniqueType.OneTimeGainPopulationRandomCity) -> civInfo.getPersonality().food
-                building.hasUnique(UniqueType.StatPercentFromTradeRoutes) -> civInfo.getPersonality().gold
-                building.hasUnique(UniqueType.Strength) -> civInfo.getPersonality().military
-                building.hasUnique(UniqueType.StatPercentBonusCities) -> civInfo.getPersonality().culture // Sistine Chapel in base game, but players seem to "expect" culture civs to build more wonders in general
-                else -> 0f
-            }
-        } else value += when {
+            value += getOneTimeUniqueRewardValue(building)
+        } else if (building.isInternationalProject) {
+            // TODO: make the ai behave strategically around international projects, needs to be around this scale
+            value += (getOneTimeUniqueRewardValue(building) + 3f) * civInfo.gameInfo.getAliveMajorCivs().size
+        }
+        else value += when {
             building.hasUnique(UniqueType.CreatesOneImprovement) -> 5f // District-type buildings, should be weighed by the stats (incl. adjacencies) of the improvement
             building.hasUnique(UniqueType.ProvidesResources) -> 3f // Should be weighed by how much we need the resources
             building.hasUnique(UniqueType.StatPercentFromObjectToResource) -> 1.5f // Should be weighed by the amount of active improvementFilter/buildingFilter in the city
@@ -306,6 +298,21 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             else -> 0f
         }
         return value
+    }
+
+    @Readonly
+    private fun getOneTimeUniqueRewardValue(building: Building): Float = when {
+        building.hasUnique(UniqueType.OneTimeFreePolicy) || building.hasUnique(UniqueType.OneTimeAmountFreePolicies) -> civInfo.getPersonality().culture
+        building.hasUnique(UniqueType.OneTimeFreeTech) || building.hasUnique(UniqueType.OneTimeAmountFreeTechs) -> civInfo.getPersonality().science
+        building.hasUnique(UniqueType.OneTimeAmountFreeUnits) || building.hasUnique(UniqueType.OneTimeFreeUnit) -> civInfo.getPersonality().production // Pyramids, Louvre
+        building.hasUnique(UniqueType.OneTimeFreeGreatPerson) -> civInfo.getPersonality().science // Will pick scientist
+        building.hasUnique(UniqueType.OneTimeEnterGoldenAge) || building.hasUnique(UniqueType.GoldenAgeLength) || building.hasUnique(UniqueType.OneTimeEnterGoldenAgeTurns) -> civInfo.getPersonality().expansion
+        building.hasUnique(UniqueType.EnemyUnitsSpendExtraMovement) -> civInfo.getPersonality().declareWar
+        building.hasUnique(UniqueType.OneTimeGainPopulation) || building.hasUnique(UniqueType.OneTimeGainPopulationRandomCity) -> civInfo.getPersonality().food
+        building.hasUnique(UniqueType.StatPercentFromTradeRoutes) -> civInfo.getPersonality().gold
+        building.hasUnique(UniqueType.Strength) -> civInfo.getPersonality().military
+        building.hasUnique(UniqueType.StatPercentBonusCities) -> civInfo.getPersonality().culture
+        else -> 0f
     }
     
     @Readonly
