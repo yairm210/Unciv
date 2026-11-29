@@ -7,6 +7,7 @@ import com.unciv.json.fromJsonFile
 import com.unciv.json.json
 import com.unciv.logic.BackwardCompatibility.updateDeprecations
 import com.unciv.logic.GameInfo
+import com.unciv.logic.UncivShowableException
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.ruleset.nation.CityStateType
@@ -337,7 +338,17 @@ class Ruleset {
         policies.putAll(ruleset.policies)
     }
 
+    /** Inspect columns, since the name-keyed map has already overwritten duplicate definitions. */
+    fun getDuplicateTechnologyNames(): Set<String> = techColumns.asSequence()
+        .flatMap { it.techs.asSequence() }
+        .groupingBy { it.name }.eachCount()
+        .filterValues { it > 1 }.keys
+
     private fun mergeTechnologies(ruleset: Ruleset) {
+        val duplicateNames = ruleset.getDuplicateTechnologyNames()
+        if (duplicateNames.isNotEmpty())
+            throw UncivShowableException("Ruleset ${ruleset.name} defines duplicate technology names in Techs.json: ${duplicateNames.joinToString()}")
+
         // Ensure we're not modifying a base or mod ruleset
         check(folderLocation == null)
         // Ensure existing techColumns are correctly numbered (dense, increasing, 0-based)
