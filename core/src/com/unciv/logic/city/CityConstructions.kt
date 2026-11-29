@@ -364,8 +364,8 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         // Track contributions globally for International Projects
         if (construction is Building && construction.isInternationalProject) {
             val project = city.civ.gameInfo.getOrCreateInternationalProject(constructionName)
-            val civName = city.civ.civName
-            project.contributions[civName] = (project.contributions[civName] ?: 0) + productionToAdd
+            val civID = city.civ.civID
+            project.contributions[civID] = (project.contributions[civID] ?: 0) + productionToAdd
             return
         }
         
