@@ -30,7 +30,8 @@ object ReligionAutomation {
             return
         }
         
-        if (civInfo.religionManager.remainingFoundableReligions() == 0 ) {
+        // All religions founded and we didn't found one - spend faith on great people and buildings instead
+        if (civInfo.religionManager.religion?.isMajorReligion() != true) {
             buyGreatPerson(civInfo)
             tryBuyAnyReligiousBuilding(civInfo)
             return
