@@ -7,7 +7,6 @@ import com.unciv.json.fromJsonFile
 import com.unciv.json.json
 import com.unciv.logic.BackwardCompatibility.updateDeprecations
 import com.unciv.logic.GameInfo
-import com.unciv.logic.UncivShowableException
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.ruleset.nation.CityStateType
@@ -222,11 +221,6 @@ class Ruleset {
     }
 
     fun add(ruleset: Ruleset) {
-        // Reject malformed input before applying any removals or additions to this ruleset.
-        val duplicateNames = ruleset.getDuplicateTechnologyNames()
-        if (duplicateNames.isNotEmpty())
-            throw UncivShowableException("Ruleset ${ruleset.name} defines duplicate technology names in Techs.json: ${duplicateNames.joinToString()}")
-
         beliefs.selectiveRemove(ruleset.modOptions.beliefsToRemove) { matchesFilter(it) }
         beliefs.putAll(ruleset.beliefs)
         buildings.selectiveRemove(ruleset.modOptions.buildingsToRemove) { matchesFilter(it) }
@@ -342,12 +336,6 @@ class Ruleset {
 
         policies.putAll(ruleset.policies)
     }
-
-    /** Inspect columns, since the name-keyed map has already overwritten duplicate definitions. */
-    fun getDuplicateTechnologyNames(): Set<String> = techColumns.asSequence()
-        .flatMap { it.techs.asSequence() }
-        .groupingBy { it.name }.eachCount()
-        .filterValues { it > 1 }.keys
 
     private fun mergeTechnologies(ruleset: Ruleset) {
         // Ensure we're not modifying a base or mod ruleset
