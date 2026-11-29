@@ -60,7 +60,7 @@ class CityStateFunctions(val civInfo: Civilization) {
         }
 
         // Unique unit for militaristic city-states
-        if (uniqueTypes.contains(UniqueType.CityStateMilitaryUnits)) {
+        if (uniqueTypes.contains(UniqueType.CityStateMilitaryUnits) || uniqueTypes.contains(UniqueType.CityStateMilitaryUnitsOld)) {
             val possibleUnits = possibleUnits()
             if (possibleUnits.isNotEmpty())
                 civInfo.cityStateUniqueUnit = possibleUnits.random(rng).name
@@ -143,6 +143,11 @@ class CityStateFunctions(val civInfo: Civilization) {
     fun giveMilitaryUnitToPatron(receivingCiv: Civilization) {
         val city = NextTurnAutomation.getForeignCityNearCapital(civInfo.getCapital(), receivingCiv)?.city ?: return
         val rng = civInfo.getDiplomacyManager(receivingCiv)!!.state.stateBasedRandom("CityStateFunctions.giveGreatPersonToPatron")
+        val relationship = receivingCiv.getDiplomacyManager(civInfo)!!.relationshipIgnoreAfraid()
+        val unitFilters = getMilitaryUnitBonuses(civInfo.cityStateType, relationship)
+            .filter { it.conditionalsApply(receivingCiv.state) }
+            .map { giftedUnitFilter(it) }
+            .toList()
 
         @Readonly
         fun giftableUniqueUnit(): BaseUnit? {
@@ -157,9 +162,8 @@ class CityStateFunctions(val civInfo: Civilization) {
         @Readonly
         fun randomGiftableUnit() =
                 city.cityConstructions.getConstructableUnits()
-                .filter { !it.isCivilian() && it.isLandUnit && it.uniqueTo == null }
-                // Recon units are not gifted, as in Civ V
-                .filter { !it.matchesFilter("Scout") }
+                .filter { it.isLandUnit && it.uniqueTo == null }
+                .filter { unit -> unitFilters.any { unit.matchesFilter(it, receivingCiv.state) } }
                 // Does not make us go over any resource quota
                 .filter { unit -> unit.getResourceRequirementsPerTurn(receivingCiv.state).none {
                     it.value > 0 && receivingCiv.getResourceAmount(it.key) < it.value
@@ -938,5 +942,21 @@ class CityStateFunctions(val civInfo: Civilization) {
             return if (uniqueType == null) cityStateUniqueMap.getAllUniques()
             else cityStateUniqueMap.getUniques(uniqueType)
         }
+
+        /** The unit gifts a city-state of [cityStateType] provides at [relationshipLevel] */
+        @Readonly
+        fun getMilitaryUnitBonuses(cityStateType: CityStateType, relationshipLevel: RelationshipLevel): Sequence<Unique> =
+            getCityStateBonuses(cityStateType, relationshipLevel, UniqueType.CityStateMilitaryUnits) +
+                getCityStateBonuses(cityStateType, relationshipLevel, UniqueType.CityStateMilitaryUnitsOld)
+
+        /** The [baseUnitFilter][com.unciv.models.ruleset.unique.UniqueParameterType.BaseUnitFilter] of a unit gift unique */
+        @Readonly
+        fun giftedUnitFilter(unique: Unique): String =
+            if (unique.type == UniqueType.CityStateMilitaryUnitsOld) "Military"
+            else unique.params[0]
+
+        /** The turns between gifts of a unit gift unique */
+        @Readonly
+        fun giftedUnitTurns(unique: Unique): Int = unique.params.last().toInt()
     }
 }
