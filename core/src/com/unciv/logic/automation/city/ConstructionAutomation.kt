@@ -277,7 +277,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         value += getOnetimeUniqueBonuses(building)
         return value
     }
-    
+
     @Readonly
     private fun getOnetimeUniqueBonuses(building: Building): Float {
         var value = 0f
