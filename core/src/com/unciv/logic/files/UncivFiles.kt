@@ -160,6 +160,20 @@ class UncivFiles(
         return file.delete()
     }
 
+    /**
+     * Only use this with a [FileHandle] obtained by one of the methods of this class!
+     *
+     * @return `true` if successful.
+     * @throws SecurityException when write access was denied
+     */
+    fun renameSave(oldFile: FileHandle, newName: String): Boolean {
+        // TODO Refactor and use FileHandle.renameOrMove in GithubAPI - moving that and gating it for the web build is in an unmerged PR
+        debug("Renaming save %s to %s", oldFile.path(), newName)
+        val newFile = oldFile.sibling(newName)
+        oldFile.moveTo(newFile)
+        return true
+    }
+
     //endregion
 
     //region Saving

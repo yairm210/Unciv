@@ -17,6 +17,8 @@ import com.unciv.ui.components.extensions.toLabel
  * @param defaultText The text that should be in the prompt at the start
  * @param errorText Text that will be shown when an error is detected
  * @param maxLength The maximal amount of characters the user may input
+ * @param isFileName If set, adds "/" and ":" to the forbidden characters suppressed by a TextFieldFilter
+ *        - Backslash, Doublequote, NUL and translation markers are disallowed b default.
  * @param validate Function that should return `true` when a valid input is entered, false otherwise
  * @param actionOnOk Lambda that will be executed after pressing 'OK'.
  * Gets the text the user inputted as a parameter.
@@ -28,11 +30,12 @@ class AskTextPopup(
     defaultText: String = "",
     errorText: String = "Invalid input! Please enter a different string.",
     maxLength: Int = 32,
+    isFileName: Boolean = false,
     validate: (input: String) -> Boolean = { true },
     actionOnOk: (input: String) -> Unit = {},
 ) : Popup(screen) {
 
-    val illegalChars = "[]{}\"\\<>"
+    val illegalChars = "[]{}\"\\<>\u0000" + if (isFileName) "/:" else ""
 
     init {
         val wrapper = Table()

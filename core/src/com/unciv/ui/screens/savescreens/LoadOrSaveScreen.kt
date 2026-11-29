@@ -2,6 +2,7 @@ package com.unciv.ui.screens.savescreens
 
 import com.badlogic.gdx.Application
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.Input
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox
@@ -31,6 +32,7 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onChange
 import com.unciv.ui.components.widgets.UncivTextField
+import com.unciv.ui.popups.AskTextPopup
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.screens.pickerscreens.PickerScreen
 import com.unciv.utils.Concurrency
@@ -59,6 +61,7 @@ abstract class LoadOrSaveScreen(
     private val searchSavesTextField = UncivTextField("Search saves")
     protected val rightSideTable = Table()
     protected val deleteSaveButton = "Delete save".toTextButton(skin.get("negative", TextButton.TextButtonStyle::class.java))
+    protected val renameSaveButton = "Rename save".toTextButton()
     protected val showAutosavesCheckbox = CheckBox("Show autosaves".tr(), skin)
     protected val errorLabel = "".toLabel(Color.RED, alignment = Align.center)
 
@@ -86,6 +89,12 @@ abstract class LoadOrSaveScreen(
         deleteSaveButton.onActivation { onDeleteClicked() }
         deleteSaveButton.keyShortcuts.add(KeyCharAndCode.DEL)
         deleteSaveButton.addTooltip(KeyCharAndCode.DEL)
+
+        renameSaveButton.disable()
+        renameSaveButton.onActivation { onRenameClicked() }
+        val f2 = KeyCharAndCode(Input.Keys.F2) // TODO: Make bindable? 
+        renameSaveButton.keyShortcuts.add(f2)
+        renameSaveButton.addTooltip(f2)
 
         if (fileListHeaderText != null)
             topTable.add(fileListHeaderText.toLabel()).pad(10f).row()
@@ -124,6 +133,7 @@ abstract class LoadOrSaveScreen(
     open fun resetWindowState() {
         updateShownSaves(showAutosavesCheckbox.isChecked)
         deleteSaveButton.disable()
+        renameSaveButton.disable()
         descriptionLabel.setText("")
     }
 
@@ -147,6 +157,27 @@ abstract class LoadOrSaveScreen(
         }.open()
     }
 
+    private fun onRenameClicked() {
+        val oldFile = selectedSave ?: return
+        val name = oldFile.name()
+        fun rename(newName: String) {
+            val result = try {
+                if (game.files.renameSave(oldFile, newName)) {
+                    resetWindowState()
+                    "[$name] renamed to [$newName]."
+                } else {
+                    "Failed to rename [$name]."
+                }
+            } catch (_: SecurityException) {
+                "Insufficient permissions to rename [$name]."
+            } catch (_: Throwable) {
+                "Failed to rename [$name]."
+            }
+            descriptionLabel.setText(result.tr())
+        }
+        AskTextPopup(this, "Enter new name", defaultText = name, maxLength = 200, isFileName = true, actionOnOk = ::rename).open()
+    }
+
     private fun updateShownSaves(showAutosaves: Boolean) {
         savesScrollPane.updateSaveGames(game.files, showAutosaves)
     }
@@ -154,6 +185,7 @@ abstract class LoadOrSaveScreen(
     private fun selectExistingSave(saveGameFile: FileHandle) {
         errorLabel.isVisible = false
         deleteSaveButton.enable()
+        renameSaveButton.enable()
 
         selectedSave = saveGameFile
         showSaveInfo(saveGameFile)

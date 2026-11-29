@@ -79,6 +79,7 @@ class LoadGameScreen : LoadOrSaveScreen(searchable = true) {
         add(getLoadFromClipboardButton()).row()
         addLoadFromCustomLocationButton()
         add(errorLabel).width(stage.width / 2).center().row()
+        add(renameSaveButton).row()
         add(deleteSaveButton).row()
         add(copySavedGameToClipboardButton).row()
         add(showAutosavesCheckbox).row()
