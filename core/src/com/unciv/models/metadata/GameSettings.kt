@@ -81,9 +81,10 @@ class GameSettings {
     /** Size of automatic display of UnitSet art in Civilopedia - 0 to disable */
     var pediaUnitArtSize = 0f
 
-    enum class WidgetPosition {
-        /** Right, above minimap */ Right,
-        /** Bottom, left of minimap */ Bottom
+    enum class WidgetPosition(private val label: String) {
+        /** Right, above minimap */ Right("Right, above minimap"),
+        /** Bottom, left of minimap */ Bottom("Bottom, left of minimap");
+        override fun toString() = label.tr()
     }
     /** Where the Tile info pane sits: [WidgetPosition.Right] or [WidgetPosition.Bottom] */
     // also controlled by dragging the tile info pane
