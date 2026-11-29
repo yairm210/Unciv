@@ -875,7 +875,7 @@ object Battle {
         override fun getAttackingStrength(defender: ICombatant?): Int {
             val state = GameContext(this, defender, this.getTile(), CombatAction.Attack)
             var extraStrength = 0
-            mapUnitCombatant.unit.forEachMatchingUnique(UniqueType.StrengthAmount, state) {
+            mapUnitCombatant.unit.forEachMatchingUnique(UniqueType.StrengthAmount, state, checkCivInfoUniques = true) {
                 extraStrength += it.params[0].toInt()
             }
             return baseRangedStrength + extraStrength // Is always ranged
