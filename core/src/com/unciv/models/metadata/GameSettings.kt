@@ -53,7 +53,7 @@ class GameSettings {
     var notificationScroll: String = NotificationsScroll.UserSetting.default().name
     var showMinimap = true
     var showTutorials = true
-    // There have no UI other than the "Reset tutorials" button:
+    // These have no UI other than the "Reset tutorials" button:
     var tutorialsShown = HashSet<String>()
     var tutorialTasksCompleted = HashSet<String>()
 
@@ -80,6 +80,14 @@ class GameSettings {
     var useCirclesToIndicateMovableTiles = false
     /** Size of automatic display of UnitSet art in Civilopedia - 0 to disable */
     var pediaUnitArtSize = 0f
+
+    enum class WidgetPosition {
+        /** Right, above minimap */ Right,
+        /** Bottom, left of minimap */ Bottom
+    }
+    /** Where the Tile info pane sits: [WidgetPosition.Right] or [WidgetPosition.Bottom] */
+    // also controlled by dragging the tile info pane
+    var tileInfoPosition: WidgetPosition = WidgetPosition.Right
 
     //// Visual Hints
     var showUnitMovements = false
