@@ -368,7 +368,7 @@ class TileLayerMisc(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, si
         // Sorted so major get precedence and to make the display deterministic, otherwise you could get
         // different stacking order of the same nations in the same editing session
         val nations = ownTileView.getTileMap().getStartingLocationNations(ownTileView).asSequence()
-            .filter { it.nation in ruleset.nations.values } // Ignore missing nations
+            .filter { it.getNation() in ruleset.nations.values } // Ignore missing nations
             .sortedWith(compareBy({ it.isCityState }, { it.civName }))
             .toList()
         if (nations.isEmpty()) return
@@ -378,7 +378,7 @@ class TileLayerMisc(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, si
         var offsetY = (displayCount - 1) * 2f
         for (nation in nations.take(3).asReversed()) {
             val newNationIcon =
-                    ImageGetter.getNationPortrait(nation.nation, 20f)
+                    ImageGetter.getNationPortrait(nation.getNation(), 20f)
             newNationIcon.run {
                 touchable = Touchable.disabled
                 setSize(20f, 20f)

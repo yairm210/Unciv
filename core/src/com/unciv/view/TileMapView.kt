@@ -68,9 +68,10 @@ class TileMapView(private val tileMap: TileMap,
     }
 
     /** Names of nations with a starting location on [tile] (map editor only). */
-    @Readonly fun getStartingLocationNations(tile: TileView): List<Civilization> {
+    @Readonly fun getStartingLocationNations(tile: TileView): List<ForeignCivView> {
         val rawTile = tile.unwrap()
-        return tileMap.startingLocationsByNation.filter { rawTile in it.value }.keys.toList()
+        return tileMap.startingLocationsByNation.filter { rawTile in it.value }.keys
+            .map { gameView!!.getForeignCivView(it) }
     }
 
 }
