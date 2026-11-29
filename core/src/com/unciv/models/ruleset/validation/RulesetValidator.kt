@@ -441,7 +441,10 @@ open class RulesetValidator protected constructor(
     }
 
     protected open fun addTechErrors(lines: RulesetErrorList) {
-        for (name in ruleset.getDuplicateTechnologyNames())
+        // The name-keyed map has already overwritten duplicates, so inspect the original columns.
+        val duplicateNames = ruleset.techColumns.flatMap { it.techs }
+            .groupBy { it.name }.filter { it.value.size > 1 }.keys
+        for (name in duplicateNames)
             lines.add("Technology $name is defined more than once in Techs.json", sourceObject = ruleset.technologies[name])
 
         val duplicateColumnNumbers = ruleset.techColumns.groupBy { it.columnNumber }.filter { it.value.size > 1 }.map { it.key }
