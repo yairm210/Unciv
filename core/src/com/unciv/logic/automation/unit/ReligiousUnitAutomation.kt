@@ -102,10 +102,11 @@ object ReligiousUnitAutomation {
             if (cityToConvert == null) 0
             else cityToConvert.getPressureDeficit(civReligion?.name)
 
+        val unitTile = unitView.getTile()
         val citiesToProtect = civ.cities().asSequence()
             .filter { it.getMajorityReligion() == civReligion }
             // We only look at cities that are not currently protected or are protected by us
-            .filter { !it.isProtectedByInquisitor() || unitView.getTile() in it.getCenterTile().getNeighbors() }
+            .filter { !it.isProtectedByInquisitor() || it.getCenterTile().aerialDistanceTo(unitTile) <= 1 }
 
         // cities with most populations will be prioritized by the AI
         val cityToProtect = citiesToProtect.maxByOrNull { it.getPopulationCount() }
@@ -119,7 +120,9 @@ object ReligiousUnitAutomation {
                 cityToConvert
             }
             cityToProtect != null && unitView.hasUnique(UniqueType.PreventSpreadingReligion) -> {
-                if (holyCity != null && !holyCity.isProtectedByInquisitor())
+                // If we are the ones protecting the holy city, stay there instead of leaving it unprotected
+                if (holyCity != null && (!holyCity.isProtectedByInquisitor()
+                        || holyCity.getCenterTile().aerialDistanceTo(unitTile) <= 1))
                     holyCity
                 else cityToProtect
             }
@@ -128,7 +131,6 @@ object ReligiousUnitAutomation {
         }
 
         if (destinationCity == null) return
-        val unitTile = unitView.getTile()
         val destinationTile = destinationCity.getCenterTile().getNeighbors()
                 .filter { unitView.canMoveTo(it) || it == unitTile }
                 .sortedBy { it.aerialDistanceTo(unitTile) }
