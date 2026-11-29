@@ -560,9 +560,18 @@ object UnitAutomation {
     }
 
     private fun tryHeadTowardsOurSiegedCity(unitView: MapUnitView): Boolean {
-        val siegedCities = unitView.civ().cities()
+        val civ = unitView.civ()
+        // A damaged city is only under siege while an enemy military unit we can see is near it -
+        //  a city that is just healing after a war does not need every unit to come to its defense
+        val siegedCities = civ.cities()
                 .asSequence()
                 .filter { it.getHealth() < it.getMaxHealth() }
+                .filter { city ->
+                    city.getCenterTile().getExploredTilesInDistance(2).any { tile ->
+                        val enemyUnit = tile.militaryUnit
+                        enemyUnit != null && civ.isAtWarWith(enemyUnit.civ())
+                    }
+                }
 
         if (siegedCities.any { it.getCenterTile().aerialDistanceTo(unitView.getTile()) <= 2 })
             return false
