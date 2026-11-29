@@ -158,6 +158,8 @@ class CityStateFunctions(val civInfo: Civilization) {
         fun randomGiftableUnit() =
                 city.cityConstructions.getConstructableUnits()
                 .filter { !it.isCivilian() && it.isLandUnit && it.uniqueTo == null }
+                // Recon units are not gifted, as in Civ V
+                .filter { !it.matchesFilter("Scout") }
                 // Does not make us go over any resource quota
                 .filter { unit -> unit.getResourceRequirementsPerTurn(receivingCiv.state).none {
                     it.value > 0 && receivingCiv.getResourceAmount(it.key) < it.value
