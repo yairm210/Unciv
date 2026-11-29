@@ -222,6 +222,11 @@ class Ruleset {
     }
 
     fun add(ruleset: Ruleset) {
+        // Reject malformed input before applying any removals or additions to this ruleset.
+        val duplicateNames = ruleset.getDuplicateTechnologyNames()
+        if (duplicateNames.isNotEmpty())
+            throw UncivShowableException("Ruleset ${ruleset.name} defines duplicate technology names in Techs.json: ${duplicateNames.joinToString()}")
+
         beliefs.selectiveRemove(ruleset.modOptions.beliefsToRemove) { matchesFilter(it) }
         beliefs.putAll(ruleset.beliefs)
         buildings.selectiveRemove(ruleset.modOptions.buildingsToRemove) { matchesFilter(it) }
@@ -345,10 +350,6 @@ class Ruleset {
         .filterValues { it > 1 }.keys
 
     private fun mergeTechnologies(ruleset: Ruleset) {
-        val duplicateNames = ruleset.getDuplicateTechnologyNames()
-        if (duplicateNames.isNotEmpty())
-            throw UncivShowableException("Ruleset ${ruleset.name} defines duplicate technology names in Techs.json: ${duplicateNames.joinToString()}")
-
         // Ensure we're not modifying a base or mod ruleset
         check(folderLocation == null)
         // Ensure existing techColumns are correctly numbered (dense, increasing, 0-based)
