@@ -134,7 +134,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         // International projects have a different cost calculation, see
         // https://civilization.fandom.com/wiki/International_Project_(Civ5)#Strategy
         if (isInternationalProject) {
-            return civInfo.gameInfo.getInternationalProject(name)!!.getCost()
+            return civInfo.gameInfo.getInternationalProject(name)?.getCost() ?: 0
         }
         
         var productionCost = cost.toFloat()
