@@ -68,8 +68,17 @@ class InternationalProject(val name: String = "") : IsPartOfGameInfoSerializatio
         return contribution > threshold
     }
     fun completeConstruction(): Boolean {
-        isClaimed = true
         val building = getBuilding() ?: return false
+        if (!isConstructed() || isClaimed) return false
+
+        isClaimed = true
+
+        for (civ in gameInfo.civilizations) {
+            for (city in civ.cities) {
+                city.cityConstructions.removeAllByName(building.name)
+                city.cityConstructions.validateConstructionQueue()
+            }
+        }
 
         val buildingIcon = "BuildingIcons/${building.name}"
         val pediaAction = CivilopediaAction(building.makeLink())
@@ -83,9 +92,6 @@ class InternationalProject(val name: String = "") : IsPartOfGameInfoSerializatio
                 repeat(unique.getUniqueMultiplier(civ.state)) {
                     UniqueTriggerActivation.triggerUnique(unique, civ, triggerNotificationText = triggerNotificationText)
                 }
-            }
-            for (city in civ.cities) {
-                city.cityConstructions.validateConstructionQueue()
             }
             civ.addNotification(
                 "The International Project [${building.name}] has been completed",
