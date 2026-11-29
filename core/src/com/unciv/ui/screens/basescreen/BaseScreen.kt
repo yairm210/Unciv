@@ -66,7 +66,11 @@ abstract class BaseScreen : Screen {
     private val fpsLabel: Label? = if (this !is GameStartScreen) "".toLabel() else null
     private val fpsLabelContainer: Table? = fpsLabel?.let {
         Table().apply {
-            background = ImageGetter.getWhiteDotDrawable().tint(Color(0f, 0f, 0.4f, 1f))
+            try {
+                background = ImageGetter.getWhiteDotDrawable().tint(Color(0f, 0f, 0.4f, 1f))
+            } catch (_: Exception) {
+                // This can fail if the images aren't available; Happens in CrashScreen
+            }
             pad(4f)
             add(it)
         }
@@ -173,7 +177,7 @@ abstract class BaseScreen : Screen {
             private set
 
         /** Creates a new [batch] according to current settings, replacing the old one.
-         *  The old one is NOT disposed - call [Batch.dispose] on the returned value once no stage uses it anymore.
+         *  The old one is NOT disposed - screens still showing may draw with it until replaced, so disposing risks "No buffer allocated!" crashes.
          *  @return the previous batch, or `null` if there was none */
         fun recreateBatch(): Batch? {
             val old = if (::batch.isInitialized) batch else null
@@ -260,7 +264,7 @@ abstract class BaseScreen : Screen {
      *  - Note: At the time of wrinting, this was the ***only*** CivilopediaScreen constructor call outside itself
      */
     fun openCivilopedia(ruleset: Ruleset, link: String = "") {
-        game.pushScreen{ CivilopediaScreen(ruleset, link = link) }
+        game.pushScreen { CivilopediaScreen(ruleset, link = link) }
     }
 }
 

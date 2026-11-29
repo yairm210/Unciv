@@ -123,7 +123,7 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
 
         onlineMultiplayer = Multiplayer()
 
-        Concurrency.run {
+        if (supportsOnlineMultiplayer) Concurrency.run {
             // Check if the server is available in case the feature set has changed
             try {
                 onlineMultiplayer.multiplayerServer.checkServerStatus()
@@ -197,8 +197,12 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
      *
      * Sets the returned `WorldScreen` as the only active screen.
      * @param autoPlay pass in the old WorldScreen AutoPlay to retain the state throughout turns. Otherwise leave it is the default.
+     * @param skipPlayerReadyScreen don't show the hotseat "Are you ready?" screen, e.g. when the same player continues after a reload
      */
-    suspend fun loadGame(newGameInfo: GameInfo, autoPlay: AutoPlay = AutoPlay(settings.autoPlay), callFromLoadScreen: Boolean = false): WorldScreen = withThreadPoolContext toplevel@{
+    suspend fun loadGame(newGameInfo: GameInfo, autoPlay: AutoPlay = AutoPlay(settings.autoPlay), callFromLoadScreen: Boolean = false, skipPlayerReadyScreen: Boolean = false): WorldScreen = withThreadPoolContext toplevel@{
+        if (newGameInfo.gameParameters.isOnlineMultiplayer && !supportsOnlineMultiplayer)
+            throw UncivShowableException("Online multiplayer is unavailable in this browser preview.")
+
         val prevGameInfo = gameInfo
         gameInfo = newGameInfo
 
@@ -236,7 +240,7 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
 
             val moreThanOnePlayer = newGameInfo.civilizations.count { it.playerType == PlayerType.Human } > 1
             val isSingleplayer = !newGameInfo.gameParameters.isOnlineMultiplayer
-            val screenToShow = if (moreThanOnePlayer && isSingleplayer) {
+            val screenToShow = if (moreThanOnePlayer && isSingleplayer && !skipPlayerReadyScreen) {
                 PlayerReadyScreen(newWorldScreen)
             } else {
                 newWorldScreen
@@ -265,7 +269,7 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         val curGameInfo = gameInfo
         if (curWorldScreen == null || curGameInfo == null) return
 
-        loadGame(curGameInfo)
+        loadGame(curGameInfo, skipPlayerReadyScreen = true)
     }
 
     /**
@@ -453,22 +457,23 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         // We stop the *in-game* multiplayer update, so that it doesn't keep working and A. we'll have errors and B. we'll have multiple updaters active
         if (::onlineMultiplayer.isInitialized) onlineMultiplayer.multiplayerGameUpdater.cancel()
 
-        settings.save()
-
-        val autoSaveJob = files.autosaves.autoSaveJob
-        if (autoSaveJob != null && autoSaveJob.isActive) {
-            // onPause() call always precedes dispose() call so auto save is already in progress
-            // This is the primary cause of ANRs at the moment - 
-            //   we need some way to have the autosave keep working but remove the other threads,
-            // I'm not sure what the right way is, we can either not clear daemon threads
-            // or we can cancel the job if it takes too long...?
-            Concurrency.runBlocking { 
-                autoSaveJob.join()
-            }
+        // Desktop has no ANRs, so wait for the in-progress autosave (written to a temp file, then moved over Autosave)
+        //  - otherwise closing the window mid-match leaves only a partial Autosave.tmp
+        if (Gdx.app.type == Application.ApplicationType.Desktop) {
+            val autoSaveJob = files.autosaves.autoSaveJob
+            if (autoSaveJob != null && autoSaveJob.isActive)
+                Concurrency.runBlocking { autoSaveJob.join() }
         }
-        Concurrency.stopThreadPools()
+        Concurrency.stopThreadPools() // Stops new tasks, not running ones
 
-        // On desktop this should only be this one and "DestroyJavaVM"
+        // On desktop this should only be this one and "DestroyJavaVM" and possibly autosave... that requires more explaination
+
+        // On Android - the source of ANRs - onPause() always precedes dispose(), so an autosave started by onPause() may still be running here.
+        // We don't wait for it: autosave writes to a temp file and only replaces Autosave when complete,
+        //   so the JVM exiting and killing the (daemon) save thread can't corrupt the existing autosave.
+        //.Thus the autosave thread may still be running
+        // The alternative is "wait for autosave to finish" which caused a lot of ANRs, and it's not worth it -
+        //.  ANRs, even on dispose(), are logged in Google Play and cause the game to be less promoted than it could be
         logRunningThreads()
 
         // DO NOT `exitProcess(0)` - bypasses all Gdx and GLFW cleanup
@@ -497,11 +502,11 @@ private fun logRunningThreads() {
         pushScreen(onScreenCreated) { MainMenuScreen() }
     }
 
-    override fun getGcCount(): Int = ManagementFactory.getGarbageCollectorMXBeans().sumOf { it.collectionCount }.toInt()
+    override fun getGcCount(): Int? = ManagementFactory.getGarbageCollectorMXBeans().sumOf { it.collectionCount }.toInt()
 
     companion object {
         //region AUTOMATICALLY GENERATED VERSION DATA - DO NOT CHANGE THIS REGION, INCLUDING THIS COMMENT
-        val VERSION = Version("4.22.14", 1277)
+        val VERSION = Version("5.0.3", 1288)
         //endregion
 
         /** Global reference to the one Gdx.Game instance created by the platform launchers - do not use without checking [isCurrentInitialized] first. */

@@ -1,7 +1,10 @@
 package com.unciv.logic.automation.unit
 
+import com.unciv.logic.automation.civilization.AutomationCache
 import com.unciv.view.TileView
+import com.unciv.view.getUnpillagedRoad
 import com.unciv.view.hasMovement
+import com.unciv.view.shortDisplayName
 import com.unciv.view.ForeignCityView
 import com.unciv.view.CivView
 import com.unciv.view.MapUnitView
@@ -20,6 +23,7 @@ import com.unciv.models.UnitActionType
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.tile.Terrain
 import com.unciv.models.ruleset.tile.TileImprovement
+import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.stats.Stat
@@ -50,7 +54,7 @@ class WorkerAutomation(
 
     val roadToAutomation = RoadToAutomation(civInfo)
     val roadBetweenCitiesAutomation: RoadBetweenCitiesAutomation =
-        RoadBetweenCitiesAutomation(civInfo, cachedForTurn, cloningSource?.roadBetweenCitiesAutomation)
+        RoadBetweenCitiesAutomation(GameView(civInfo.gameInfo, civInfo).civView, cachedForTurn, cloningSource?.roadBetweenCitiesAutomation)
 
     private val ruleSet = civInfo.gameInfo.ruleset
 
@@ -75,22 +79,17 @@ class WorkerAutomation(
     
     @Cache private val workersPerCity = Counter<ForeignCityView>()
 
-    /** Temporary bridge: the [TileView] of a raw [Tile], as seen by [this] unit's civ */
-    @Readonly
-    private fun MapUnitView.viewOf(tile: Tile): TileView = getTile().getTileMap().getTile(tile)
-
     ///////////////////////////////////////// Methods /////////////////////////////////////////
 
 
     /**
      * Automate one Worker - decide what to do and where, move, start or continue work.
      */
-    fun automateWorkerAction(unitView: MapUnitView, dangerousTiles: HashSet<TileView>): Unit = timeThis("automateWorkerAction") {
-        val unit = unitView.getUnit()
-        val currentTile = unit.getTile()
+    fun automateWorkerAction(unitView: MapUnitView, dangerousTiles: HashSet<TileView>, cache: AutomationCache): Unit = timeThis("automateWorkerAction") {
+        val currentTile = unitView.getTile()
         val currentTileIsCreatesOneImprovementMarker = currentTile.isMarkedForCreatesOneImprovement()
         // Must be called before any getPriority checks to guarantee the local road cache is processed
-        val citiesToConnect = roadBetweenCitiesAutomation.getNearbyCitiesToConnect(unit)
+        val citiesToConnect = roadBetweenCitiesAutomation.getNearbyCitiesToConnect(unitView, cache)
         // Shortcut, we are working a suitable tile, and we're better off minimizing worker-turns by finishing everything on this tile
         if (!currentTileIsCreatesOneImprovementMarker
             && currentTile.improvementInProgress != null && !dangerousTiles.contains(unitView.getTile())
@@ -100,7 +99,7 @@ class WorkerAutomation(
         val tileToWork = findTileToWork(unitView, dangerousTiles)
 
         if (tileToWork != currentTile && tileToWork != null) {
-            headTowardsTileToWork(unitView, unitView.viewOf(tileToWork))
+            headTowardsTileToWork(unitView, tileToWork)
             return
         }
 
@@ -110,19 +109,19 @@ class WorkerAutomation(
             return startWorkOnCurrentTile(unitView)
 
         // Support Alpha Frontier-Style Workers that _also_ have the "May create improvements on water resources" unique
-        if (unit.cache.hasUniqueToCreateWaterImprovements && automateWorkBoats(unitView)) return
+        if (unitView.hasUnique(UniqueType.CreateWaterImprovements) && automateWorkBoats(unitView)) return
 
         if (tryHeadTowardsUndevelopedCity(unitView, unitView.getTile())) return
 
         // Nothing to do, try again to connect cities
-        if (roadBetweenCitiesAutomation.tryConnectingCities(unit, citiesToConnect)) return
+        if (roadBetweenCitiesAutomation.tryConnectingCities(unitView, citiesToConnect, cache)) return
 
 
-        debug("WorkerAutomation: %s -> nothing to do", unit.toString())
-        unit.civ.addNotification("${unit.shortDisplayName()} has no work to do.", MapUnitAction(unit), NotificationCategory.Units, unit.name, "OtherIcons/Sleep")
+        debug("WorkerAutomation: %s -> nothing to do", unitView)
+        unitView.tryAddNotification("${unitView.shortDisplayName()} has no work to do.", NotificationCategory.Units, unitView.name, "OtherIcons/Sleep")
 
         // Idle CS units should wander so they don't obstruct players so much
-        if (unit.civ.isCityState)
+        if (unitView.civ().isCityState)
             wander(unitView, stayInTerritory = true, tilesToAvoid = dangerousTiles)
     }
     
@@ -130,8 +129,6 @@ class WorkerAutomation(
         val tile = getTile()
         return tile.owningCity() ?: civ().cities().minBy { tile.aerialDistanceTo(it.getCenterTile()) }
     }
-
-    @Readonly private fun MapUnitView.rawTile(tile: TileView): Tile = getUnit().currentTile.tileMap[tile.position()]
 
     private fun fillWorkersPerCity(unitView: MapUnitView) {
         if (!workersPerCity.isEmpty()) return
@@ -164,8 +161,11 @@ class WorkerAutomation(
                 debug("WorkerAutomation: %s -> head towards undeveloped city %s", unitView, closestUndevelopedCity.name)
                 workersPerCity.add(unitView.closestCity(), -1)
                 workersPerCity.add(closestUndevelopedCity, +1)
+                val previousTile = unitView.getTile()
                 unitView.tryHeadTowards(closestUndevelopedCity.getCenterTile())
-                if (unitView.getTile() != currentTile) unitView.tryDoAction() // since we've moved, maybe we can do something here - automate
+                // re-trigger automation if we've arrived close
+                if (unitView.hasMovement() && unitView.getTile() != previousTile)
+                    unitView.tryDoAction()
                 return true
             }
             return false
@@ -198,7 +198,7 @@ class WorkerAutomation(
         unitView.tryHeadTowards(tileToWork)
         val reachedTile = unitView.getTile()
 
-        if (reachedTile.getVisibleNeighbors().any { it == tileToWork }
+        if (reachedTile.getNeighbors().any { it == tileToWork }
             && unitView.canSwapTo(tileToWork)
             && !unitView.canMoveTo(tileToWork)
         ) {
@@ -232,19 +232,20 @@ class WorkerAutomation(
      * @return Null if no tile to work was found
      */
     @Readonly
-    private fun findTileToWork(unitView: MapUnitView, tilesToAvoid: Set<TileView>): Tile? = timeThis("findTileToWork") {
-        val unit = unitView.getUnit()
-        val currentTile = unit.getTile()
+    private fun findTileToWork(unitView: MapUnitView, tilesToAvoid: Set<TileView>): TileView? = timeThis("findTileToWork") {
+        val currentTile = unitView.getTile()
+        val civ = unitView.civ()
         
-        if (isAutomationWorkableTile(unitView.getTile(), tilesToAvoid, unitView.getTile(), unitView)
-            && getBasePriority(unitView.getTile(), unitView) >= 3
-            && (currentTile.isPillaged() || currentTile.hasFalloutEquivalent() || tileHasWorkToDo(unitView.getTile(), unitView)))
+        if (isAutomationWorkableTile(currentTile, tilesToAvoid, currentTile, unitView)
+            && getBasePriority(currentTile, unitView) >= 3
+            && (currentTile.improvementIsPillaged || currentTile.roadIsPillaged || hasFalloutEquivalent(currentTile) || tileHasWorkToDo(currentTile, unitView)))
             return currentTile
         
-        val workableTilesCenterFirst = currentTile.getTilesInDistance(3)
+        val workableTilesCenterFirst = currentTile.getExploredTilesInDistance(3)
             .filter {
-                (it.getOwner() == null || it.getOwner() == unit.civ || it.getOwner()!!.isCityState)
-                    && isAutomationWorkableTile(unitView.viewOf(it), tilesToAvoid, unitView.getTile(), unitView) 
+                val owner = it.getOwner()
+                (owner == null || owner == civ || owner.isCityState)
+                    && isAutomationWorkableTile(it, tilesToAvoid, currentTile, unitView) 
                     && getTileSelectionPriority(it, unitView) >= 0
             }
 
@@ -255,13 +256,13 @@ class WorkerAutomation(
         // If we can find an eligible best tile in the group lets return that
         // under the assumption that best tile is better than tiles in all lower groups
         for (tilePriorityGroup in workableTilesPrioritized) {
-            var bestTile: Tile? = null
-            for (tileInGroup in tilePriorityGroup.value.sortedBy { unit.getTile().aerialDistanceTo(it) }) {
+            var bestTile: TileView? = null
+            for (tileInGroup in tilePriorityGroup.value.sortedBy { currentTile.aerialDistanceTo(it) }) {
                 // These are the expensive calculations (tileCanBeImproved, canReach), so we only apply these filters after everything else it done.
-                if (!tileHasWorkToDo(unitView.viewOf(tileInGroup), unitView)) continue
-                if (unit.getTile() == tileInGroup) return unit.getTile()
-                if (!unit.movement.canReach(tileInGroup)) continue
-                if (bestTile == null || getFullPriority(unitView.viewOf(tileInGroup), unitView) > getFullPriority(unitView.viewOf(bestTile), unitView)) {
+                if (!tileHasWorkToDo(tileInGroup, unitView)) continue
+                if (currentTile == tileInGroup) return currentTile
+                if (!unitView.canReach(tileInGroup)) continue
+                if (bestTile == null || getFullPriority(tileInGroup, unitView) > getFullPriority(bestTile, unitView)) {
                     bestTile = tileInGroup
                 }
             }
@@ -278,14 +279,13 @@ class WorkerAutomation(
      * Use the road plan priority when ordering tile groups so those strategic tiles get considered.
      */
     @Readonly
-    private fun getTileSelectionPriority(tile: Tile, unitView: MapUnitView): Float {
-        val unit = unitView.getUnit()
-        val basePriority = getBasePriority(unitView.viewOf(tile), unitView)
+    private fun getTileSelectionPriority(tile: TileView, unitView: MapUnitView): Float {
+        val basePriority = getBasePriority(tile, unitView)
         val roadPlan = roadBetweenCitiesAutomation.tilesOfRoadsMap[tile] ?: return basePriority
         val bestRoad = roadBetweenCitiesAutomation.bestRoadAvailable
         val roadImprovement = bestRoad.improvement(ruleSet) ?: return basePriority
 
-        if (tile.getUnpillagedRoad() >= bestRoad || !unit.canBuildImprovement(roadImprovement, tile))
+        if (tile.getUnpillagedRoad() >= bestRoad || !unitView.canBuildImprovement(roadImprovement, tile))
             return basePriority
 
         return maxOf(basePriority, roadPlan.priority)
@@ -307,8 +307,7 @@ class WorkerAutomation(
             return false
         if (tile.owningCity() != null && tile.getOwner() != civ) return false
         if (tile.isCityCenter()) return false
-        // Bridge: tilesOfRoadsMap is still keyed by raw Tile
-        if (unitView.getUnit().currentTile.tileMap[tile.position()] in roadBetweenCitiesAutomation.tilesOfRoadsMap) return true
+        if (tile in roadBetweenCitiesAutomation.tilesOfRoadsMap) return true
         // Don't try to improve tiles we can't benefit from at all
         val cityWorkRange = tile.getRuleset().modOptions.constants.cityWorkRange
         if (tile.getViewableResource(civ) == null && civ.cities().none { it.getCenterTile().aerialDistanceTo(tile) <= cityWorkRange })
@@ -368,16 +367,14 @@ class WorkerAutomation(
             rank.bestImprovement = null
             rank.repairImprovment = false
 
-            // Bridge: chooseImprovement and getImprovementRanking are still raw
-            val rawTile = unitView.rawTile(tile)
-            val bestImprovement = chooseImprovement(unitView, rawTile)
+            val bestImprovement = chooseImprovement(unitView, tile)
             if (bestImprovement != null) {
                 rank.bestImprovement = bestImprovement
                 // Increased priority if the improvement has been worked on longer
                 val timeSpentPriority = if (tile.improvementInProgress == bestImprovement.name)
                     unitView.getTurnsToBuild(bestImprovement) - tile.turnsToImprovement else 0
 
-                rank.improvementPriority = getImprovementRanking(rawTile, unitView, rank.bestImprovement!!) + timeSpentPriority
+                rank.improvementPriority = getImprovementRanking(tile, unitView, rank.bestImprovement!!) + timeSpentPriority
             }
 
             val currentImprovement = tile.improvement?.let { ruleSet.tileImprovements[it] }
@@ -426,56 +423,54 @@ class WorkerAutomation(
      * */
     @Readonly
     private fun chooseImprovement(unitView: MapUnitView, 
-          tile: Tile, 
+          tile: TileView, 
           ignoreImprovements: Sequence<TileImprovement> = NO_IGNORED_IMPROVEMENTS
     ): TileImprovement? = timeThis("chooseImprovement") {
-        val unit = unitView.getUnit()
+        val civ = unitView.civ()
         if (tile.isMarkedForCreatesOneImprovement()) return null
         // You can keep working on half-built improvements, even if they're unique to another civ
         if (tile.improvementInProgress != null) return ruleSet.tileImprovements[tile.improvementInProgress]
 
-        val gameContext = GameContext(civInfo = unit.civ, unit = unit, tile = tile)
-        val currentImprovement = tile.tileImprovement
+        val currentImprovement = tile.improvement?.let { ruleSet.tileImprovements[it] }
         val potentialTileImprovements = ruleSet.tileImprovements.filter {
             !ignoreImprovements.contains(it.value)
-                    && (it.value.uniqueTo == null || unit.civ.matchesFilter(it.value.uniqueTo!!, gameContext))
-                    && unit.canBuildImprovement(it.value, tile)
-                    && tile.improvementFunctions.canBuildImprovement(it.value, gameContext)
+                    && unitView.canBuildImprovement(it.value, tile)
+                    && tile.canBuildImprovement(it.value, unitView)
                 // Properly exclude removing forest and jungle tiles from potentialTileImprovements.
                     && !(UncivGame.Current.settings.stopAutomatedWorkersRemoveVegetation &&
-                        tile.terrainHasUnique(UniqueType.Vegetation) &&
+                        tile.getAllTerrains().any { terrain -> terrain.hasUnique(UniqueType.Vegetation) } &&
                         it.value.name.startsWith(Constants.remove) &&
-                        civInfo.isHuman()) // Make sure to only apply this to player automated workers.
+                        civ.isHuman()) // Make sure to only apply this to player automated workers.
         }
         if (potentialTileImprovements.isEmpty()) return null
 
-        val currentTileStats = tile.stats.getTileStats(tile.getCity(), civInfo)
+        val currentTileStats = tile.getTileStats(civ)
         val allBuildableImprovements = potentialTileImprovements.values.asSequence()
             .map { Pair(it, getImprovementRanking(tile, unitView, it, currentTileStats, ignoreImprovements + potentialTileImprovements.values)) }
         var bestBuildableImprovement = allBuildableImprovements
             .filter { it.second > 0f }
             .maxByOrNull { it.second }?.first
 
-        if (currentImprovement != null && civInfo.isHuman() && !UncivGame.Current.settings.automatedWorkersReplaceImprovements
+        if (currentImprovement != null && civ.isHuman() && !UncivGame.Current.settings.automatedWorkersReplaceImprovements
             && UncivGame.Current.worldScreen?.autoPlay?.isAutoPlayingAndFullAutoPlayAI() == false) {
             // Note that we might still want to build roads or remove fallout, so we can't exit the function immedietly
             bestBuildableImprovement = null
         }
 
-        val lastTerrain = tile.lastTerrain
+        val lastTerrain = tile.getAllTerrains().last()
         
         @Readonly fun isRemovable(terrain: Terrain): Boolean =
             potentialTileImprovements.containsKey(Constants.remove + terrain.name)
 
-        val resource = tile.tileResource
+        val resource = tile.getViewableResource(civ)
         val improvementForResource: TileImprovement? = when {
-            !civInfo.canSeeResource(resource) -> null
+            resource == null -> null
             
             tile.terrainFeatures.isNotEmpty() &&
                 lastTerrain.unbuildable &&
                 isRemovable(lastTerrain) &&
-                !tile.providesResources(civInfo) &&
-                !isResourceImprovementAllowedOnFeature(tile, potentialTileImprovements)
+                !tile.providesResources(civ) &&
+                !isResourceImprovementAllowedOnFeature(tile, resource, potentialTileImprovements)
                     -> potentialTileImprovements[Constants.remove + lastTerrain.name]
             
             else -> resource.getImprovements().asSequence()
@@ -493,22 +488,20 @@ class WorkerAutomation(
                 if (improvementForResource == currentImprovement) null else improvementForResource
             
             // If this is a resource that HAS an improvement that we can see, but this unit can't build it, don't waste your time
-            resource.let {
-                civInfo.canSeeResource(it) &&
-                    it.resourceType != ResourceType.Bonus &&
-                    it.getImprovements().any()
-            } -> return null
+            resource != null &&
+                resource.resourceType != ResourceType.Bonus &&
+                resource.getImprovements().any() -> return null
             
             bestBuildableImprovement == null -> null
 
             tile.improvement != null &&
-                    getImprovementRanking(tile, unitView, tile.tileImprovement!!, null, ignoreImprovements + potentialTileImprovements.values)
+                    getImprovementRanking(tile, unitView, ruleSet.tileImprovements[tile.improvement!!]!!, null, ignoreImprovements + potentialTileImprovements.values)
                     > getImprovementRanking(tile, unitView, bestBuildableImprovement, null, ignoreImprovements + potentialTileImprovements.values)
                 -> null // What we have is better, even if it's pillaged we should repair it
 
             lastTerrain.let {
                 isRemovable(it) &&
-                    (Automation.rankStatsValue(it, GameView(civInfo.gameInfo, civInfo).civView) < 0 || it.hasUnique(UniqueType.NullifyYields))
+                    (Automation.rankStatsValue(it, civ) < 0 || it.hasUnique(UniqueType.NullifyYields))
             } -> potentialTileImprovements[Constants.remove + lastTerrain.name]
 
             else -> bestBuildableImprovement
@@ -516,15 +509,18 @@ class WorkerAutomation(
         return finalImprovement
     }
 
+    /** The ruleset resource on the tile, whether or not the viewer can see it */
+    @Readonly private fun TileView.getRawResource(): TileResource? = resource?.let { getRuleset().tileResources[it] }
+
     @Readonly
     private fun getImprovementRanking(
-        tile: Tile,
+        tile: TileView,
         unitView: MapUnitView,
         improvement: TileImprovement,
         /** Provide for performance */ currentTileStats: Stats? = null,
         ignoreImprovements: Sequence<TileImprovement> = NO_IGNORED_IMPROVEMENTS
     ): Float {
-        val unit = unitView.getUnit()
+        val civ = unitView.civ()
 
         // Add the value of roads if we want to build it here
         if (improvement.isRoad() && roadBetweenCitiesAutomation.bestRoadAvailable.improvement(ruleSet) == improvement
@@ -539,25 +535,26 @@ class WorkerAutomation(
         }
 
         // If this tile is not in our territory or neighboring it, it has no value
-        if (tile.getOwner() != unit.civ &&
+        if (tile.getOwner() != civ &&
             // Check if it is not an unowned neighboring tile that can be in city range
             (!improvement.hasUnique(UniqueType.CanBuildOutsideBorders) ||
-                tile.neighbors.none {
-                    it.getOwner() == unit.civ && it.owningCity != null && 
-                        tile.aerialDistanceTo(it.owningCity!!.getCenterTile()) <= civInfo.modConstants.cityWorkRange
+                tile.getNeighbors().none {
+                    val owningCity = it.owningCity()
+                    it.getOwner() == civ && owningCity != null &&
+                        tile.aerialDistanceTo(owningCity.getCenterTile()) <= tile.getRuleset().modOptions.constants.cityWorkRange
                 })
         )
             return 0f
         
 
-        @LocalState val stats = tile.stats.getStatDiffForImprovement(improvement, civInfo, tile.getCity(), currentTileStats)
+        @LocalState val stats = tile.getStatDiffForAlternative(setImprovement = improvement, currentTileStats = currentTileStats)
 
         improvement.forEachMatchingUnique(UniqueType.ImprovementStatsForAdjacencies, GameContext.EmptyState) { unique ->
             if (unique.params[1] == improvement.name) //for Moai-like improvements, add the yields of future self-adjacencies
-                stats.add(unique.stats * tile.neighbors.count { (it.tileImprovement != improvement && it.improvementFunctions.canBuildImprovement(improvement, gameContext = civInfo.state)) })
+                stats.add(unique.stats * tile.getNeighbors().count { (it.improvement != improvement.name && it.canBuildImprovement(improvement)) })
         }
 
-        var isResourceImprovedByNewImprovement = tile.tileResource.let { civInfo.canSeeResource(it) && it.isImprovedBy(improvement.name) }
+        var isResourceImprovedByNewImprovement = tile.getViewableResource(civ)?.isImprovedBy(improvement.name) == true
 
         if (improvement.name.startsWith(Constants.remove)) {
             // We need to look beyond what we are doing right now and at the final improvement that will be on this tile
@@ -566,19 +563,14 @@ class WorkerAutomation(
             val removalImprovement = if (removalObject == tile.improvement) removalObject else null
 
             if (removedFeature != null || removalImprovement != null) {
-                @LocalState val newTile = tile.clone(addUnits = false)
-                newTile.setTerrainTransients()
-                if (removedFeature != null)
-                    newTile.removeTerrainFeature(removedFeature)
-                if (removalImprovement != null)
-                    newTile.removeImprovement()
+                val newTile = tile.withRemovals(removedFeature, removalImprovement != null)
                 val wantedFinalImprovement = chooseImprovement(unitView, newTile, ignoreImprovements = ignoreImprovements)
                 if (wantedFinalImprovement != null){
-                    val statDiff = newTile.stats.getStatDiffForImprovement(wantedFinalImprovement, civInfo, newTile.getCity())
+                    val statDiff = newTile.getStatDiffForAlternative(setImprovement = wantedFinalImprovement)
                     stats.add(statDiff)
                     // Take into account that the resource might be improved by the *final* improvement
-                    isResourceImprovedByNewImprovement = newTile.tileResource?.isImprovedBy(wantedFinalImprovement.name) == true
-                    if (tile.terrainFeatures.isNotEmpty() && tile.lastTerrain.hasUnique(UniqueType.ProductionBonusWhenRemoved))
+                    isResourceImprovedByNewImprovement = newTile.getRawResource()?.isImprovedBy(wantedFinalImprovement.name) == true
+                    if (tile.terrainFeatures.isNotEmpty() && tile.getAllTerrains().last().hasUnique(UniqueType.ProductionBonusWhenRemoved))
                         stats.add(Stat.Production, 0.5f) //We're gaining tempo by chopping the forest, adding an imaginary yield per turn is a way to correct for this
                 }
 
@@ -586,13 +578,13 @@ class WorkerAutomation(
         }
 
         // If the tile is a neighboring tile it has a lower value
-        if (tile.getOwner() != unit.civ)
+        if (tile.getOwner() != civ)
             stats.div(3f)
 
-        var value = Automation.rankStatsValue(stats, GameView(unit.civ.gameInfo, unit.civ).civView)
+        var value = Automation.rankStatsValue(stats, civ)
         // Calculate the bonus from gaining the resources, this isn't included in the stats above
-        val resource = tile.tileResource
-        val currentImprovement = tile.tileImprovement
+        val resource = tile.getRawResource()
+        val currentImprovement = tile.improvement?.let { ruleSet.tileImprovements[it] }
         if (resource != null) {
             // A better resource ranking system might be required, we don't want the improvement
             // ranking for resources to be too high
@@ -608,10 +600,10 @@ class WorkerAutomation(
             } else {
                 // For bonus resources, we want to build just enough resource-specific improvements
                 // to unlock stone works and stables, otherwise farms are better
-                if (currentImprovement != null && tile.tileResource!!.isImprovedBy(currentImprovement)) {
+                if (currentImprovement != null && resource.isImprovedBy(currentImprovement)) {
                     value -= 0.3f // enough to offset the 0.2f food vs production value difference
                 }
-                if (isResourceImprovedByNewImprovement && tile.getTilesInDistance(4).none { it.tileImprovement == improvement }) {
+                if (isResourceImprovedByNewImprovement && tile.getExploredTilesInDistance(4).none { it.improvement == improvement.name }) {
                     value += 0.3f
                 }
             }
@@ -626,13 +618,12 @@ class WorkerAutomation(
 
     @Readonly
     private fun getImprovementRanking(
-        tile: Tile,
+        tile: TileView,
         unitView: MapUnitView,
         improvementName: String,
         
         /** Provide for performance */ currentTileStats: Stats? = null
     ): Float = timeThis("getImprovementRanking") {
-        val unit = unitView.getUnit()
         val improvement = ruleSet.tileImprovements[improvementName]!!
         return getImprovementRanking(tile, unitView, improvement, currentTileStats)
     }
@@ -644,19 +635,16 @@ class WorkerAutomation(
      */
     @Readonly
     private fun isResourceImprovementAllowedOnFeature(
-        tile: Tile,
+        tile: TileView,
+        resource: TileResource,
         potentialTileImprovements: Map<String, TileImprovement>
     ): Boolean {
-        return tile.tileResource!!.getImprovements().any { resourceImprovementName ->
+        return resource.getImprovements().any { resourceImprovementName ->
             if (resourceImprovementName !in potentialTileImprovements) return@any false
             val resourceImprovement = potentialTileImprovements[resourceImprovementName]!!
-            tile.terrainFeatureObjects.any { resourceImprovement.isAllowedOnFeature(it) }
+            tile.terrainFeatures.mapNotNull { tile.getRuleset().terrains[it] }.any { resourceImprovement.isAllowedOnFeature(it) }
         }
     }
-
-    /** Fallout or an equivalent terrain feature - same check as [Tile.hasFalloutEquivalent] */
-    @Readonly fun hasFalloutEquivalent(tile: TileView): Boolean =
-        tile.terrainFeatures.any { tile.getRuleset().terrains[it]!!.hasUnique(UniqueType.NullifyYields) }
 
     @Readonly fun isImprovementProbablyAFort(improvement: TileImprovement): Boolean = improvement.hasUnique(UniqueType.DefensiveBonus)
 
@@ -690,27 +678,16 @@ class WorkerAutomation(
         val NO_IGNORED_IMPROVEMENTS: Sequence<TileImprovement> = sequenceOf()
         
         // Static methods so they can be reused in ConstructionAutomation
-        /** Checks whether [tile] is water and has a resource [civInfo] can improve
+        /** Fallout or an equivalent terrain feature - same check as [Tile.hasFalloutEquivalent] */
+        @Readonly fun hasFalloutEquivalent(tile: TileView): Boolean =
+            tile.terrainFeatures.any { tile.getRuleset().terrains[it]!!.hasUnique(UniqueType.NullifyYields) }
+
+        /** Checks whether [tile] is water and has a resource [civ] can improve
          *
          *  Does check whether a matching improvement can currently be built (e.g. Oil before Refrigeration).
          *  Can return `true` if there is an improvement that does not match the resource (for future modding abilities).
          *  Does not check tile ownership - caller [automateWorkBoats] already did, other callers need to ensure this explicitly.
          */
-        @Readonly
-        fun hasWorkableSeaResource(tile: Tile, civInfo: Civilization): Boolean {
-            val resource = tile.tileResource
-            return when {
-                !tile.isWater -> false
-                !civInfo.canSeeResource(resource) -> false
-                tile.improvement != null && resource.isImprovedBy(tile.improvement!!) -> false
-                else -> resource.getImprovements().any {
-                    val improvement = civInfo.gameInfo.ruleset.tileImprovements[it]!!
-                    tile.improvementFunctions.canBuildImprovement(improvement, civInfo.state)
-                }
-            }
-        }
-
-        /** View version of [hasWorkableSeaResource] for automation use */
         @Readonly
         fun hasWorkableSeaResource(tile: TileView, civ: CivView): Boolean {
             val resource = tile.getViewableResource(civ)
@@ -723,21 +700,14 @@ class WorkerAutomation(
             }
         }
 
-        /** View version of [isNotBonusResourceOrWorkable] for automation use.
-         *  @throws NullPointerException on tiles without a resource */
-        @Readonly
-        fun isNotBonusResourceOrWorkable(tile: TileView, civ: CivView): Boolean =
-            tile.getViewableResource(civ)!!.resourceType != ResourceType.Bonus
-                || civ.cities().any { it.isInRange(tile) }
-
-        /** Test whether improving the resource on [tile] benefits [civInfo] (yields or strategic or luxury)
+        /** Test whether improving the resource on [tile] benefits [civ] (yields or strategic or luxury)
          *
          *  Only tests resource type and city range, not any improvement requirements.
          *  @throws NullPointerException on tiles without a resource
          */
         @Readonly
-        fun isNotBonusResourceOrWorkable(tile: Tile, civInfo: Civilization): Boolean =
-            tile.tileResource!!.resourceType != ResourceType.Bonus // Improve Oil even if no City reaps the yields
-                || civInfo.cities.any { it.tilesInRange.contains(tile) } // Improve Fish only if any of our Cities reaps the yields
+        fun isNotBonusResourceOrWorkable(tile: TileView, civ: CivView): Boolean =
+            tile.getViewableResource(civ)!!.resourceType != ResourceType.Bonus
+                || civ.cities().any { it.isInRange(tile) }
     }
 }

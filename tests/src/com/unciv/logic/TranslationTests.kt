@@ -2,7 +2,7 @@
 package com.unciv.logic
 
 import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.scenes.scene2d.ui.Label
+import com.badlogic.gdx.files.FileHandle
 import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.models.UnitActionType
@@ -21,6 +21,8 @@ import com.unciv.models.translations.MAX_CONDITIONAL_NESTING
 import com.unciv.models.translations.TranslationCache
 import com.unciv.models.translations.TranslationEntry
 import com.unciv.models.translations.TranslationFileReader
+import com.unciv.models.translations.TranslationFileReader.isCommentLine
+import com.unciv.models.translations.TranslationFileReader.keyValueSeparator
 import com.unciv.models.translations.TranslationFileWriter
 import com.unciv.models.translations.Translations
 import com.unciv.models.translations.Translations.Companion.conditionalOrderingKey
@@ -41,9 +43,10 @@ import com.unciv.testing.runTestParcours
 import com.unciv.ui.components.fonts.DiacriticSupport
 import com.unciv.ui.components.fonts.FontRulesetIcons
 import com.unciv.ui.components.input.KeyboardBinding
-import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.utils.Log
+import java.io.BufferedReader
+import java.io.StringReader
 import java.io.Writer
 import java.security.MessageDigest
 import org.junit.Assert
@@ -110,6 +113,25 @@ class TranslationTests {
         )
     }
 
+    @Test
+    fun translationFileReaderClosesOnceWithOrWithoutBom() {
+        for (bom in listOf("", "\uFEFF")) {
+            var closeCalls = 0
+            val content = bom + "First = uno\n# comment\nCafé = 東京\n"
+            val file = object : FileHandle("memory") {
+                override fun reader(bufferSize: Int, charset: String) = object : BufferedReader(StringReader(content), bufferSize) {
+                    override fun close() {
+                        closeCalls++
+                        super.close()
+                    }
+                }
+            }
+            val result = TranslationFileReader.read(file)
+            Assert.assertEquals(linkedMapOf("First" to "uno", "Café" to "東京", UniqueType.Comment.text to "[comment]"), result)
+            Assert.assertEquals("reader close count for BOM='$bom'", 1, closeCalls)
+        }
+    }
+
 
     @Test
     fun allUnitActionsHaveTemplate() {
@@ -117,8 +139,8 @@ class TranslationTests {
         fun String.getInnerTemplate() = getPartsInsideCurlies().firstOrNull() ?: this
 
         val allKeys = TranslationFileReader.readTemplates { lines ->
-            lines.filterNot { it.isEmpty() || it.startsWith('#') || !it.endsWith(" = ") }
-                .map { it.removeSuffix(" = ").getTemplateKey() }
+            lines.filterNot { it.isCommentLine() }
+                .map { it.removeSuffix(keyValueSeparator).getTemplateKey() }
                 .toMutableSet()
         } ?: return
 
@@ -230,7 +252,7 @@ class TranslationTests {
         var failures = 0
         TranslationFileReader.readTemplates { templateLines ->
             for ((index, template) in templateLines.withIndex()) {
-                if (template.isEmpty() || template.startsWith('#')) continue
+                if (template.isCommentLine()) continue
                 val key = template.getPlaceholderText()
                 if (key in keyToEntryMap) {
                     failures++
@@ -250,7 +272,7 @@ class TranslationTests {
         var noTwoPlaceholdersAreTheSame = true
         TranslationFileReader.readTemplates { templateLines ->
             for (template in templateLines) {
-                if (template.isEmpty() || template.startsWith('#')) continue
+                if (template.isCommentLine()) continue
                 val placeholders = template.getPlaceholderParameters()
 
                 for (placeholder in placeholders)
@@ -292,14 +314,14 @@ class TranslationTests {
         var failed = false
         TranslationFileReader.readTemplates { templateLines ->
             for (line in templateLines) {
-                if (line.isEmpty() || line.startsWith('#')) continue
-                if (line.endsWith(" =")) {
+                if (line.isCommentLine()) continue
+                if (line.endsWith(keyValueSeparator.trimEnd())) {
                     println("$line ends without a space at the end")
                     failed = true
-                } else if (!line.contains(" = ")) {
+                } else if (!line.contains(keyValueSeparator)) {
                     println("$line is missing the equals sign")
                     failed = true
-                } else if (!line.endsWith(" = ")) {
+                } else if (!line.endsWith(keyValueSeparator)) {
                     println("$line has extra characters after the equals sign and space")
                     failed = true
                 }
@@ -339,9 +361,11 @@ class TranslationTests {
 
         var allTranslationsCheckedOut = true
         for ((language, translation) in translationEntry) {
-            if (!translation.startsWith("\"")
+            // An empty translation is valid: a literal "" in the file means intentionally empty (no word boundary)
+            val isEmpty = translation.isEmpty()
+            if (!isEmpty && (!translation.startsWith("\"")
                 || !translation.endsWith("\"")
-                || translation.count { it == '\"' } != 2
+                || translation.count { it == '\"' } != 2)
             ) {
                 allTranslationsCheckedOut = false
                 println("Translation of the word boundary in $language was incorrectly formatted")
@@ -408,6 +432,23 @@ class TranslationTests {
             IllegalArgumentException::class.java,
             { "Gain [a] and [b] or [c]?".fillPlaceholders("x", "y") }
         )
+    }
+
+    /** #15955: the Natural Wonder bonus notification must have a matching template, or it is never translated */
+    @Test
+    fun naturalWonderBonusNotificationHasATemplate() {
+        setupUncivGame()
+        val stats = Stats(gold = 100f).toStringForNotifications()
+        val notification = "We have received [$stats] for discovering [El Dorado]"
+        val templateKeys = mutableSetOf<String>()
+        TranslationFileReader.readTemplates { templateLines ->
+            for (template in templateLines) {
+                if (template.isCommentLine()) continue
+                templateKeys.add(template.substringBefore(keyValueSeparator).getPlaceholderText())
+            }
+        }
+        Assert.assertTrue("No template matches \"$notification\"", notification.getPlaceholderText() in templateKeys)
+        Assert.assertTrue("The stats placeholder should hold untranslated stats", Stats.isStats(stats))
     }
 
     @Test

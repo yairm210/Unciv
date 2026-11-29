@@ -57,6 +57,13 @@ class GameSettings {
     var tutorialsShown = HashSet<String>()
     var tutorialTasksCompleted = HashSet<String>()
 
+    enum class AutomaticPromotions(private val label: String) {
+        ForAllUnits("For all units"),
+        ForAutomatedUnits("For automated units"),
+        Off("Off");
+        override fun toString() = label.tr()
+    }
+
     enum class LongPressIndicatorSetting {
         Default, Off, On, Debug; // Debug only offered on Debug page of Options
         /** Android defaults to off - Desktop defaults to on.
@@ -85,7 +92,8 @@ class GameSettings {
 
     //// Performance
     var continuousRendering = false
-    var alternativeRendering = false
+    /** User override for using a plain SpriteBatch; null = automatic, see [isAlternativeRenderingEnabled] */
+    var alternativeRendering: Boolean? = null
 
     //// Experimental
     var unitMovementButtonAnimation = false
@@ -116,7 +124,9 @@ class GameSettings {
     var stopAutomatedWorkersRemoveVegetation = false
     var automatedUnitsMoveOnTurnStart = false
     var automatedUnitsCanUpgrade = false
+    /** Superseded by [automaticPromotions], retained for migration purposes */
     var automatedUnitsChoosePromotions = false
+    var automaticPromotions = AutomaticPromotions.Off
     var citiesAutoBombardAtEndOfTurn = false
     var autoAssignSpecialistsInNewCities = true
 
@@ -214,6 +224,12 @@ class GameSettings {
     }
 
     //region <Methods>
+
+    /** Resolves [alternativeRendering]: an explicit user choice wins, otherwise auto-detect.
+     *  See https://github.com/carlislefox/libgdx-texture-array-batch/issues/1 -
+     *  TL;DR the Mali-G68 GPU gives horrendous results with TextureArrayBatch, all other GPUs should default to false. */
+    fun isAlternativeRenderingEnabled() =
+        alternativeRendering ?: (Gdx.graphics?.glVersion?.rendererString == "Mali-G68")
 
     fun save() {
         if (Gdx.app == null) return // Simulation mode from ConsoleLauncher

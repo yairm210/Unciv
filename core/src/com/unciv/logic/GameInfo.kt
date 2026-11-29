@@ -46,6 +46,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -121,7 +122,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
     /** Maps a civ to the civ they voted for - `null` on the value side means they abstained */
     var diplomaticVictoryVotesCast = HashMap<String, String?>()
-    // Set to false whenever the results still need te be processed
+    /** `true` once the results of the current vote have been processed by [processDiplomaticVictory].
+     *  Reset together with [diplomaticVictoryVotesCast] when the votes are cleared for the next round
+     *  (see `TurnManager.handleDiplomaticVictoryFlags`). Must be carried over by [clone]. */
     var diplomaticVictoryVotesProcessed = false
 
     /** The turn the replay history started recording.
@@ -209,6 +212,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.gameParameters = gameParameters
         toReturn.gameId = gameId
         toReturn.diplomaticVictoryVotesCast.putAll(diplomaticVictoryVotesCast)
+        toReturn.diplomaticVictoryVotesProcessed = diplomaticVictoryVotesProcessed
         toReturn.oneMoreTurnMode = oneMoreTurnMode
         toReturn.customSaveLocation = customSaveLocation
         toReturn.victoryData = victoryData?.copy()
@@ -815,8 +819,20 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
             ?: ruleset.difficulties.values.maxByOrNull { it.estimateDifficulty() }
             ?: throw UncivShowableException("Invalid game: Specifies a ruleset with no entries for [Difficulty]")
         speed = ruleset.speeds[gameParameters.speed]
-            ?: ruleset.speeds.values.maxByOrNull { it.modifier }
-            ?: throw UncivShowableException("Invalid game: Specifies a ruleset with no entries for [Speed]")
+            ?: when {
+                ruleset.speeds.isEmpty() ->
+                    throw UncivShowableException("Invalid game: Specifies a ruleset with no entries for [Speed]")
+                gameParameters.isOnlineMultiplayer -> {
+                    // Save-file speed is untrusted; keep the shown name bounded.
+                    val reportedSpeed = gameParameters.speed.take(64)
+                    throw UncivShowableException(
+                        "Game speed [$reportedSpeed] is missing from your local ruleset. Please check your ruleset or mod version before retrying."
+                    )
+                }
+                // Single-player: fall back to the middle-of-the-pack speed, the one whose general modifier is closest to 1
+                else ->
+                    ruleset.speeds.values.minBy { abs(it.modifier - 1f) }
+            }
 
         combinedGlobalUniques = GlobalUniques.combine(ruleset.globalUniques, speed, difficultyObject)
     }
