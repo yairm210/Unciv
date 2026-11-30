@@ -347,6 +347,22 @@ class CountableTests {
     }
 
     @Test
+    fun testFilteredCitiesByCivsFollowingOurReligionCountable() {
+        setupModdedGame(withCiv = false)
+        val foundingCiv = game.addCiv()
+        val otherCiv = game.addCiv()
+        val religion = game.addReligion(foundingCiv)
+
+        val foundingCivCity = game.addCity(foundingCiv, game.tileMap[2,0])
+        val otherCivCity = game.addCity(otherCiv, game.tileMap[-2,0])
+        foundingCivCity.religion.addPressure(religion.name, 1000)
+        otherCivCity.religion.addPressure(religion.name, 1000)
+
+        val countable = "[[in cities following our religion] Cities of [All] Civilizations]"
+        assertEquals(2, Countables.getCountableAmount(countable, GameContext(foundingCiv)))
+    }
+
+    @Test
     fun testFilteredBuildingsCountable () {
         setupModdedGame(withCiv = false)
         val building = game.createBuilding("Ancestor Tree") // That's a filtering Unique, not the building name 
