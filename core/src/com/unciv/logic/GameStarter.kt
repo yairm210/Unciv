@@ -627,11 +627,11 @@ class GameStarter private constructor(
         startScores: HashMap<Tile, Float>,
     ): Tile? {
         var startingLocation = tileMap.startingLocationsByNation[civ]?.randomOrNull(rng)
-        val spectatorLactions = tileMap.startingLocationsByNation.entries.firstOrNull { it.key.civName == Constants.spectator }
+        val spectatorLocations = tileMap.startingLocationsByNation.entries.firstOrNull { it.key.civName == Constants.spectator }
         if (startingLocation == null) {
-            startingLocation = spectatorLactions?.value?.randomOrNull(rng)
+            startingLocation = spectatorLocations?.value?.randomOrNull(rng)
             if (startingLocation != null) {
-                spectatorLactions?.value?.remove(startingLocation)
+                spectatorLocations?.value?.remove(startingLocation)
             }
         }
         if (startingLocation == null && freeTiles.isNotEmpty())
