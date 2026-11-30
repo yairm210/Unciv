@@ -373,7 +373,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         baselineCity.setTransients(city.civ) // Will break the owned tiles. Needs to be reverted before leaving this function
         //todo: breaks city connection; trade route gold is currently not considered for markets etc.
         baselineCity.cityStats.update(updateCivStats = false, calculateGrowthModifiers = false) // Don't consider growth penalties for food values (we can work more mines/specialists instead of farms)
-        val baseline = baselineCity.cityStats.currentCityStats.clone()
+        val baseline = baselineCity.cityStats.currentCityStats
         baseline.happiness = getCityHappiness(baselineCity)
         city.expansion.setTransients() // Revert owned tiles to original city
         return baseline
@@ -387,7 +387,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         newCity.cityConstructions.setTransients()
         newCity.cityStats.update(updateCivStats = false, calculateGrowthModifiers = false)
         city.expansion.setTransients() // Revert owned tiles to original city
-        val newStats = newCity.cityStats.currentCityStats.clone()
+        val newStats = newCity.cityStats.currentCityStats
         newStats.happiness = getCityHappiness(newCity)
         return newStats - cityBaseline
     }
