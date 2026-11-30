@@ -171,12 +171,42 @@ class TranslationTests {
                 stringsSize > 0)
     }
 
-    /** For every translatable string find its placeholders and check if all translations have them */
+    /** If a translation has exactly one placeholder missing and exactly one unknown, with equal placeholder counts,
+     *  the translator misnamed one: returns the translation with the unknown placeholder renamed, else null. */
+    private fun getRenamedPlaceholderFix(placeholders: List<String>, output: String): String? {
+        val translated = output.getPlaceholderParameters()
+        if (translated.size != placeholders.size) return null
+        val missing = placeholders - translated.toSet()
+        val extra = translated - placeholders.toSet()
+        if (missing.size != 1 || extra.size != 1) return null
+        val oldText = "[${extra[0]}]"
+        if (output.split(oldText).size != 2) return null // must occur exactly once
+        return output.replace(oldText, "[${missing[0]}]")
+    }
+
+    /** Rewrite `key = oldValue` lines in the `language`.properties file, in place */
+    private fun applyPlaceholderFixes(language: String, fixes: Map<String, Pair<String, String>>) {
+        val file = Gdx.files.local("jsons/translations/$language.properties").file()
+        fun String.escaped() = replace("\n", "\\n")
+        val lines = file.readText(Charsets.UTF_8).split("\n").map { line ->
+            val key = fixes.keys.firstOrNull { line.startsWith(it.escaped() + keyValueSeparator) }
+                ?: return@map line
+            val (old, new) = fixes[key]!!
+            val prefix = key.escaped() + keyValueSeparator
+            if (line.substring(prefix.length).trimEnd('\r') != old.escaped()) return@map line
+            prefix + new.escaped() + if (line.endsWith("\r")) "\r" else ""
+        }
+        file.writeText(lines.joinToString("\n"), Charsets.UTF_8)
+    }
+
+    /** For every translatable string find its placeholders and check if all translations have them.
+     *  Where a single placeholder is misnamed, the translation file is fixed in place (the test still fails). */
     @Test
     fun allTranslationsHaveCorrectPlaceholders() {
         loadTranslations()
         var allTranslationsHaveCorrectPlaceholders = true
         val languages = translations.getLanguages()
+        val fixesByLanguage = HashMap<String, MutableMap<String, Pair<String, String>>>()
 
         for ((key, translation) in translations) {
             val translationEntry = translation.entry
@@ -188,10 +218,18 @@ class TranslationTests {
                     if (!output.contains(placeholder)) {
                         allTranslationsHaveCorrectPlaceholders = false
                         println("Placeholder `$placeholder` not found in `$language` for entry `$translationEntry`")
+                        val fixed = getRenamedPlaceholderFix(placeholders, output)
+                        if (fixed != null) {
+                            fixesByLanguage.getOrPut(language) { mutableMapOf() }[translationEntry] = output to fixed
+                            println("\tFixing in place: `$output` -> `$fixed`")
+                        }
+                        break
                     }
                 }
             }
         }
+        for ((language, fixes) in fixesByLanguage)
+            applyPlaceholderFixes(language, fixes)
         Assert.assertTrue(
                 "This test will only pass when all translations' placeholders match those of the key",
                 allTranslationsHaveCorrectPlaceholders

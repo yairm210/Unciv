@@ -59,7 +59,7 @@ class RenderEvent(
                 add(event.renderCivilopediaText(labelWidth, ::openCivilopedia)).row()
             }
 
-            for (choice in choices!!) addChoice(choice)
+            for (choice in choices) addChoice(choice)
         }
     }
 
