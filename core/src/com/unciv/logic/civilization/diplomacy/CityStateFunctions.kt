@@ -162,7 +162,7 @@ class CityStateFunctions(val civInfo: Civilization) {
         @Readonly
         fun randomGiftableUnit() =
                 city.cityConstructions.getConstructableUnits()
-                .filter { it.isLandUnit && it.uniqueTo == null }
+                .filter { it.uniqueTo == null }
                 .filter { unit -> unitFilters.any { unit.matchesFilter(it, receivingCiv.state) } }
                 // Does not make us go over any resource quota
                 .filter { unit -> unit.getResourceRequirementsPerTurn(receivingCiv.state).none {
@@ -952,7 +952,7 @@ class CityStateFunctions(val civInfo: Civilization) {
         /** The [baseUnitFilter][com.unciv.models.ruleset.unique.UniqueParameterType.BaseUnitFilter] of a unit gift unique */
         @Readonly
         fun giftedUnitFilter(unique: Unique): String =
-            if (unique.type == UniqueType.CityStateMilitaryUnitsOld) "Military"
+            if (unique.type == UniqueType.CityStateMilitaryUnitsOld) "{Military} {Land}"
             else unique.params[0]
 
         /** The turns between gifts of a unit gift unique */

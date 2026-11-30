@@ -1145,7 +1145,7 @@ enum class UniqueType(
     ///////////////////////////////////////////// region 99 DEPRECATED /////////////////////////////////////////////
     
     // Deprecated uniques should be moved as-is to the DeprecatedUniques.kt file
-    @Deprecated("As of 5.0.3", ReplaceWith("Provides [Military] units every ≈[positiveAmount] turns"), DeprecationLevel.WARNING)
+    @Deprecated("As of 5.0.3", ReplaceWith("Provides [{Military} {Land}] units every ≈[positiveAmount] turns"), DeprecationLevel.WARNING)
     CityStateMilitaryUnitsOld("Provides military units every ≈[positiveAmount] turns", UniqueTarget.CityState),
 
     // Keep the endregion after the semicolon or it won't work
