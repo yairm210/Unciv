@@ -143,7 +143,7 @@ object NextTurnAutomation {
             if (demandingCiv.isDefeated()) return
             val diploManager = civInfo.getDiplomacyManager(demandingCiv)!!
             if (Automation.threatAssessment(civView, GameView(civInfo.gameInfo, civInfo).getForeignCivView(demandingCiv)) >= ThreatLevel.High
-                || diploManager.isRelationshipLevelGT(RelationshipLevel.Ally))
+                || diploManager.isRelationshipLevelGE(RelationshipLevel.Ally))
                 diploManager.agreeToDemand(demand)
             else diploManager.refuseDemand(demand)
             return
