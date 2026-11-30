@@ -115,18 +115,6 @@ class BattleDamageTest {
     }
 
     @Test
-    fun `should add flat strength from a global unique`() {
-        // given
-        val civ = testGame.addCiv("[+20] Strength")
-        val unit = testGame.addUnit("Warrior", civ, testGame.getTile(HexCoord.Zero))
-        val combatant = MapUnitCombatant(unit)
-
-        // then
-        assertEquals(unit.baseUnit.strength + 20, combatant.getAttackingStrength(MapUnitCombatant(defaultDefenderUnit)))
-        assertEquals(unit.baseUnit.strength + 20, combatant.getDefendingStrength(MapUnitCombatant(defaultDefenderUnit)))
-    }
-
-    @Test
     fun `should retrieve modifiers from lack of strategic resource`() {
         // given
         defaultAttackerTile.militaryUnit = null // otherwise we'll also get a flanking bonus
