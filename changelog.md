@@ -1,3 +1,46 @@
+## 5.0.4
+
+perf(allocation): Remove iterator allocations from tilelayerterrain where possible
+
+Avoid ANRs when resizing minimap (exit event before rebuilding minimap)
+
+Avoid ANRs on crash screen when json-ifying the saved game
+
+Solve "keypress" ANRs on Android by deferring the handling of the keypress to the next frame with postrunnable
+
+Perhaps solve  - A single unparseable map shouldn't stop us from processing further maps
+
+Resolved  - Only re-trigger worker automation when heading towards city, if we've arrived close
+
+By Qualia-Li:
+- AI agrees to an ally's demands, such as not settling near them or not spreading religion 
+- perf: AI attack-path checks stop searching beyond the 16-tile limit they accept 
+- perf: City-state relationship comparisons skip the tribute check when Afraid and Neutral compare alike 
+- Recapturing a city you founded: no annex popup or warmonger penalties, as in Civ V 
+- Great Prophets can be earned without a pantheon, as in Civ V 
+- AI inquisitor guarding its holy city stays there instead of leaving every other turn 
+- Shared-enemy influence no longer stacks a city-state past Friend 
+- AI units head only for cities under siege, not for every damaged city 
+
+By SomeTroglodyte:
+- UI: Allow dragging TileInfo to the bottom 
+- chore: Formatted line list builder 3 
+- Fix TileBuyMenu to fulfill original intent by using a floodfill approach 
+
+By ibrahim-iqbal:
+- Save the window size when the game closes 
+- Pass the civ to the tile filter in "Reveal up to [] [tileFilter]" 
+- Don't take units a carrier can't carry along when it moves 
+- Let barbarian nukes pick a target 
+
+Avoid city states gifting great units that are sometimes prophets - By SeventhM
+
+Cap the City-State alliance theft opinion penalty - By mvanhorn
+
+chore: Take the write token away from the Play, itch.io and AUR deploy jobs and add actions.lock - By Totara-thib (new contributor!)
+
+Close translation readers once and update TeaVM - By YosefLm
+
 ## 5.0.3
 
 Unit "heal" actions respect terrain damage as "negative healing" 
