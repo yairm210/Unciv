@@ -375,6 +375,14 @@ class GameStarter private constructor(
                 continue
             gameInfo.civilizations.add(civ)
         }
+        if (newGameParameters.allowDuplicateCivs) {
+            val civsByName = gameInfo.civilizations.groupBy { it.civName }
+            for ((_, civList) in civsByName) {
+                if (civList.size > 1) for ((i, civ) in civList.withIndex()) {
+                    civ.civID += i
+                }
+            }
+        }
     }
 
     private fun addCivStartingUnits() {
