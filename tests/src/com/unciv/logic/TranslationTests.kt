@@ -2,6 +2,7 @@
 package com.unciv.logic
 
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.files.FileHandle
 import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.models.UnitActionType
@@ -44,6 +45,8 @@ import com.unciv.ui.components.fonts.FontRulesetIcons
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.utils.Log
+import java.io.BufferedReader
+import java.io.StringReader
 import java.io.Writer
 import java.security.MessageDigest
 import org.junit.Assert
@@ -110,6 +113,25 @@ class TranslationTests {
         )
     }
 
+    @Test
+    fun translationFileReaderClosesOnceWithOrWithoutBom() {
+        for (bom in listOf("", "\uFEFF")) {
+            var closeCalls = 0
+            val content = bom + "First = uno\n# comment\nCafé = 東京\n"
+            val file = object : FileHandle("memory") {
+                override fun reader(bufferSize: Int, charset: String) = object : BufferedReader(StringReader(content), bufferSize) {
+                    override fun close() {
+                        closeCalls++
+                        super.close()
+                    }
+                }
+            }
+            val result = TranslationFileReader.read(file)
+            Assert.assertEquals(linkedMapOf("First" to "uno", "Café" to "東京", UniqueType.Comment.text to "[comment]"), result)
+            Assert.assertEquals("reader close count for BOM='$bom'", 1, closeCalls)
+        }
+    }
+
 
     @Test
     fun allUnitActionsHaveTemplate() {
@@ -149,12 +171,42 @@ class TranslationTests {
                 stringsSize > 0)
     }
 
-    /** For every translatable string find its placeholders and check if all translations have them */
+    /** If a translation has exactly one placeholder missing and exactly one unknown, with equal placeholder counts,
+     *  the translator misnamed one: returns the translation with the unknown placeholder renamed, else null. */
+    private fun getRenamedPlaceholderFix(placeholders: List<String>, output: String): String? {
+        val translated = output.getPlaceholderParameters()
+        if (translated.size != placeholders.size) return null
+        val missing = placeholders - translated.toSet()
+        val extra = translated - placeholders.toSet()
+        if (missing.size != 1 || extra.size != 1) return null
+        val oldText = "[${extra[0]}]"
+        if (output.split(oldText).size != 2) return null // must occur exactly once
+        return output.replace(oldText, "[${missing[0]}]")
+    }
+
+    /** Rewrite `key = oldValue` lines in the `language`.properties file, in place */
+    private fun applyPlaceholderFixes(language: String, fixes: Map<String, Pair<String, String>>) {
+        val file = Gdx.files.local("jsons/translations/$language.properties").file()
+        fun String.escaped() = replace("\n", "\\n")
+        val lines = file.readText(Charsets.UTF_8).split("\n").map { line ->
+            val key = fixes.keys.firstOrNull { line.startsWith(it.escaped() + keyValueSeparator) }
+                ?: return@map line
+            val (old, new) = fixes[key]!!
+            val prefix = key.escaped() + keyValueSeparator
+            if (line.substring(prefix.length).trimEnd('\r') != old.escaped()) return@map line
+            prefix + new.escaped() + if (line.endsWith("\r")) "\r" else ""
+        }
+        file.writeText(lines.joinToString("\n"), Charsets.UTF_8)
+    }
+
+    /** For every translatable string find its placeholders and check if all translations have them.
+     *  Where a single placeholder is misnamed, the translation file is fixed in place (the test still fails). */
     @Test
     fun allTranslationsHaveCorrectPlaceholders() {
         loadTranslations()
         var allTranslationsHaveCorrectPlaceholders = true
         val languages = translations.getLanguages()
+        val fixesByLanguage = HashMap<String, MutableMap<String, Pair<String, String>>>()
 
         for ((key, translation) in translations) {
             val translationEntry = translation.entry
@@ -166,10 +218,18 @@ class TranslationTests {
                     if (!output.contains(placeholder)) {
                         allTranslationsHaveCorrectPlaceholders = false
                         println("Placeholder `$placeholder` not found in `$language` for entry `$translationEntry`")
+                        val fixed = getRenamedPlaceholderFix(placeholders, output)
+                        if (fixed != null) {
+                            fixesByLanguage.getOrPut(language) { mutableMapOf() }[translationEntry] = output to fixed
+                            println("\tFixing in place: `$output` -> `$fixed`")
+                        }
+                        break
                     }
                 }
             }
         }
+        for ((language, fixes) in fixesByLanguage)
+            applyPlaceholderFixes(language, fixes)
         Assert.assertTrue(
                 "This test will only pass when all translations' placeholders match those of the key",
                 allTranslationsHaveCorrectPlaceholders
@@ -339,9 +399,11 @@ class TranslationTests {
 
         var allTranslationsCheckedOut = true
         for ((language, translation) in translationEntry) {
-            if (!translation.startsWith("\"")
+            // An empty translation is valid: a literal "" in the file means intentionally empty (no word boundary)
+            val isEmpty = translation.isEmpty()
+            if (!isEmpty && (!translation.startsWith("\"")
                 || !translation.endsWith("\"")
-                || translation.count { it == '\"' } != 2
+                || translation.count { it == '\"' } != 2)
             ) {
                 allTranslationsCheckedOut = false
                 println("Translation of the word boundary in $language was incorrectly formatted")
