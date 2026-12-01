@@ -35,8 +35,8 @@
     },
     {
         "name": "Militaristic",
-        "friendBonusUniques": ["Provides [{Military} {Land} {non-[Scout]}] units every ≈[20] turns"],
-        "allyBonusUniques": ["Provides [{Military} {Land} {non-[Scout]}] units every ≈[17] turns"],
+        "friendBonusUniques": ["Provides [{non-[Scout]} {Military} {Land}] units every ≈[20] turns"],
+        "allyBonusUniques": ["Provides [{non-[Scout]} {Military} {Land}] units every ≈[17] turns"],
         "color": [255, 0, 0]
     },
     {
