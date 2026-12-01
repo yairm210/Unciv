@@ -344,11 +344,15 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
                 comparesAs > 0 -> getInfluence() >= 30
                 else -> getInfluence().let { it >= 0 && it < 30 } && relationshipLevel() == level
             }
+            RelationshipLevel.Competitor ->
+                // Competitor lies between Afraid and Neutral, so this one needs the distinction
+                relationshipLevel().compareTo(level).sign == comparesAs
             else ->
-                // Outside the potentially expensive questions, do it the easy way
+                // Outside the potentially expensive questions, do it the easy way:
+                // Afraid and Neutral compare alike against every other level, so the tribute check is not needed.
                 // Except - Enum.compareTo does not behave quite like other compareTo's
                 // or like kotlinlang.org says, thus the `sign`
-                relationshipLevel().compareTo(level).sign == comparesAs
+                relationshipIgnoreAfraid().compareTo(level).sign == comparesAs
         }
     }
     /** @see compareRelationshipLevel */
