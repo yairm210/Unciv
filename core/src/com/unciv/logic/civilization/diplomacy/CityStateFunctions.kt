@@ -143,7 +143,7 @@ class CityStateFunctions(val civInfo: Civilization) {
     fun giveMilitaryUnitToPatron(receivingCiv: Civilization) {
         val city = NextTurnAutomation.getForeignCityNearCapital(civInfo.getCapital(), receivingCiv)?.city ?: return
         val rng = civInfo.getDiplomacyManager(receivingCiv)!!.state.stateBasedRandom("CityStateFunctions.giveGreatPersonToPatron")
-        val relationship = receivingCiv.getDiplomacyManager(civInfo)!!.relationshipIgnoreAfraid()
+        val relationship = civInfo.getDiplomacyManager(receivingCiv)!!.relationshipIgnoreAfraid()
         val unitFilters = getMilitaryUnitBonuses(civInfo.cityStateType, relationship)
             .filter { it.conditionalsApply(receivingCiv.state) }
             .map { giftedUnitFilter(it) }
