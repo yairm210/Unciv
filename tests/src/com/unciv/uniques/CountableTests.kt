@@ -360,6 +360,10 @@ class CountableTests {
 
         val countable = "[[in cities following our religion] Cities of [All] Civilizations]"
         assertEquals(2, Countables.getCountableAmount(countable, GameContext(foundingCiv)))
+
+        val gameInfoOnlyContext = GameContext(gameInfo = game.gameInfo)
+        assertEquals(1, Countables.getCountableAmount(countable, gameInfoOnlyContext))
+        assertEquals(2, Countables.getCountableAmount("[[Your] Cities of [All] Civilizations]", gameInfoOnlyContext))
     }
 
     @Test
