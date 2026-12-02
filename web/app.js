@@ -26196,6 +26196,47 @@ kc_CollectionsKt__CollectionsKt_getLastIndex = $$this$lastIndex => {
     }}
     $rt_nativeThread().push($$this$lastIndex, var$2, var$3, $ptr);
 },
+kc_CollectionsKt__CollectionsKt_shuffled = ($$this$shuffled, $random) => {
+    let var$3, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();var$3 = $thread.pop();$random = $thread.pop();$$this$shuffled = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        var$3 = $rt_s(178);
+        $ptr = 1;
+    case 1:
+        kji_Intrinsics_checkNotNullParameter($$this$shuffled, var$3);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$3 = $rt_s(230);
+        $ptr = 2;
+    case 2:
+        kji_Intrinsics_checkNotNullParameter($random, var$3);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $ptr = 3;
+    case 3:
+        $tmp = kc_CollectionsKt___CollectionsKt_toMutableList0($$this$shuffled);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$shuffled = $tmp;
+        $ptr = 4;
+    case 4:
+        kc_CollectionsKt___CollectionsKt_shuffle($$this$shuffled, $random);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return $$this$shuffled;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($$this$shuffled, $random, var$3, $ptr);
+},
 kc_CollectionsKt__CollectionsKt_optimizeReadOnlyList = $$this$optimizeReadOnlyList => {
     let var$2, var$3, $ptr, $tmp;
     $ptr = 0;
@@ -26265,7 +26306,7 @@ kc_CollectionsKt__CollectionsKt_throwIndexOverflow = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new jl_ArithmeticException;
-        var$2 = $rt_s(230);
+        var$2 = $rt_s(231);
         $ptr = 1;
     case 1:
         jl_Throwable__init_(var$1, var$2);
@@ -26287,7 +26328,7 @@ kc_CollectionsKt__CollectionsKt_throwCountOverflow = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new jl_ArithmeticException;
-        var$2 = $rt_s(231);
+        var$2 = $rt_s(232);
         $ptr = 1;
     case 1:
         jl_Throwable__init_(var$1, var$2);
@@ -26411,7 +26452,7 @@ kc_CollectionsKt__MutableCollectionsJVMKt_sortWith = ($$this$sortWith, $comparat
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(232);
+        var$3 = $rt_s(233);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($comparator, var$3);
@@ -26440,9 +26481,9 @@ kc_CollectionsKt__MutableCollectionsJVMKt_sortWith = ($$this$sortWith, $comparat
     default: $rt_invalidPointer();
     }}
     $rt_nativeThread().push($$this$sortWith, $comparator, var$3, var$4, $ptr);
-},
-kc_CollectionsKt__MutableCollectionsKt = $rt_classWithoutFields(kc_CollectionsKt__MutableCollectionsJVMKt);
-let kc_CollectionsKt__MutableCollectionsKt_addAll = ($$this$addAll, $elements) => {
+};
+let kc_CollectionsKt__MutableCollectionsKt = $rt_classWithoutFields(kc_CollectionsKt__MutableCollectionsJVMKt),
+kc_CollectionsKt__MutableCollectionsKt_addAll = ($$this$addAll, $elements) => {
     let $item, $result, var$5, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
@@ -26696,7 +26737,7 @@ kc_CollectionsKt__MutableCollectionsKt_removeAll1 = ($$this$removeAll, $predicat
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(233);
+        var$3 = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, var$3);
@@ -26806,7 +26847,7 @@ kc_CollectionsKt__MutableCollectionsKt_removeLast = $$this$removeLast => {
         var$3 = $tmp;
         if (var$3) {
             var$2 = new ju_NoSuchElementException;
-            $$this$removeLast = $rt_s(234);
+            $$this$removeLast = $rt_s(235);
             $ptr = 5;
             continue main;
         }
@@ -26852,7 +26893,7 @@ kc_CollectionsKt__MutableCollectionsKt_removeAll = ($$this$removeAll, $predicate
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(233);
+        var$3 = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, var$3);
@@ -26866,7 +26907,7 @@ kc_CollectionsKt__MutableCollectionsKt_removeAll = ($$this$removeAll, $predicate
             $ptr = 3;
             continue main;
         }
-        var$3 = $rt_s(235);
+        var$3 = $rt_s(236);
         $ptr = 4;
         continue main;
     case 3:
@@ -26889,7 +26930,7 @@ kc_CollectionsKt__MutableCollectionsKt_removeAll = ($$this$removeAll, $predicate
             break main;
         }
         if ($rt_isInstance($$this$removeAll, kjim_KMappedMarker) && !$rt_isInstance($$this$removeAll, kjim_KMutableIterable)) {
-            var$3 = $rt_s(236);
+            var$3 = $rt_s(237);
             $ptr = 8;
             continue main;
         }
@@ -27039,7 +27080,7 @@ kc_CollectionsKt__ReversedViewsKt_asReversed = $$this$asReversed => {
             break main;
         }
         var$2 = new kc_ReversedListReadOnly;
-        var$3 = $rt_s(237);
+        var$3 = $rt_s(238);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($$this$asReversed, var$3);
@@ -27069,7 +27110,7 @@ kc_CollectionsKt__ReversedViewsKt_asReversedMutable = $$this$asReversed => {
             break main;
         }
         var$2 = new kc_ReversedList;
-        var$3 = $rt_s(237);
+        var$3 = $rt_s(238);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($$this$asReversed, var$3);
@@ -27096,9 +27137,9 @@ kc_CollectionsKt__ReversedViewsKt_access$reverseElementIndex = ($$receiver, $ind
                 var$3 = new jl_IndexOutOfBoundsException;
                 var$4 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_(var$4);
-                jl_AbstractStringBuilder_append(var$4, $rt_s(238));
-                jl_AbstractStringBuilder_append1(var$4, $index);
                 jl_AbstractStringBuilder_append(var$4, $rt_s(239));
+                jl_AbstractStringBuilder_append1(var$4, $index);
+                jl_AbstractStringBuilder_append(var$4, $rt_s(240));
                 var$5 = new kr_IntRange;
                 $index = 0;
                 $ptr = 2;
@@ -27118,9 +27159,9 @@ kc_CollectionsKt__ReversedViewsKt_access$reverseElementIndex = ($$receiver, $ind
             var$3 = new jl_IndexOutOfBoundsException;
             var$4 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$4);
-            jl_AbstractStringBuilder_append(var$4, $rt_s(238));
-            jl_AbstractStringBuilder_append1(var$4, $index);
             jl_AbstractStringBuilder_append(var$4, $rt_s(239));
+            jl_AbstractStringBuilder_append1(var$4, $index);
+            jl_AbstractStringBuilder_append(var$4, $rt_s(240));
             var$5 = new kr_IntRange;
             $index = 0;
             $ptr = 2;
@@ -27148,7 +27189,7 @@ kc_CollectionsKt__ReversedViewsKt_access$reverseElementIndex = ($$receiver, $ind
         }
         $$receiver = $tmp;
         $$receiver = $rt_nullCheck($$receiver);
-        jl_AbstractStringBuilder_append($$receiver, $rt_s(240));
+        jl_AbstractStringBuilder_append($$receiver, $rt_s(241));
         $ptr = 5;
     case 5:
         $tmp = jl_AbstractStringBuilder_toString($$receiver);
@@ -27188,9 +27229,9 @@ kc_CollectionsKt__ReversedViewsKt_access$reversePositionIndex = ($$receiver, $in
                 var$3 = new jl_IndexOutOfBoundsException;
                 var$4 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_(var$4);
-                jl_AbstractStringBuilder_append(var$4, $rt_s(241));
+                jl_AbstractStringBuilder_append(var$4, $rt_s(242));
                 jl_AbstractStringBuilder_append1(var$4, $index);
-                jl_AbstractStringBuilder_append(var$4, $rt_s(239));
+                jl_AbstractStringBuilder_append(var$4, $rt_s(240));
                 var$5 = new kr_IntRange;
                 $index = 0;
                 $$receiver = $rt_nullCheck($$receiver);
@@ -27213,9 +27254,9 @@ kc_CollectionsKt__ReversedViewsKt_access$reversePositionIndex = ($$receiver, $in
             var$3 = new jl_IndexOutOfBoundsException;
             var$4 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$4);
-            jl_AbstractStringBuilder_append(var$4, $rt_s(241));
+            jl_AbstractStringBuilder_append(var$4, $rt_s(242));
             jl_AbstractStringBuilder_append1(var$4, $index);
-            jl_AbstractStringBuilder_append(var$4, $rt_s(239));
+            jl_AbstractStringBuilder_append(var$4, $rt_s(240));
             var$5 = new kr_IntRange;
             $index = 0;
             $$receiver = $rt_nullCheck($$receiver);
@@ -27245,7 +27286,7 @@ kc_CollectionsKt__ReversedViewsKt_access$reversePositionIndex = ($$receiver, $in
         }
         $$receiver = $tmp;
         $$receiver = $rt_nullCheck($$receiver);
-        jl_AbstractStringBuilder_append($$receiver, $rt_s(240));
+        jl_AbstractStringBuilder_append($$receiver, $rt_s(241));
         $ptr = 5;
     case 5:
         $tmp = jl_AbstractStringBuilder_toString($$receiver);
@@ -27402,7 +27443,7 @@ kc_CollectionsKt___CollectionsKt_elementAt = ($$this$elementAt, $index) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(242);
+        var$5 = $rt_s(243);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$3, var$5);
@@ -27566,7 +27607,7 @@ kc_CollectionsKt___CollectionsKt_first0 = $$this$first => {
         var$3 = $tmp;
         if (!var$3) {
             $iterator = new ju_NoSuchElementException;
-            $$this$first = $rt_s(243);
+            $$this$first = $rt_s(244);
             $ptr = 6;
             continue main;
         }
@@ -27622,7 +27663,7 @@ kc_CollectionsKt___CollectionsKt_first = $$this$first => {
         var$3 = $tmp;
         if (var$3) {
             var$2 = new ju_NoSuchElementException;
-            $$this$first = $rt_s(234);
+            $$this$first = $rt_s(235);
             $ptr = 4;
             continue main;
         }
@@ -27933,7 +27974,7 @@ kc_CollectionsKt___CollectionsKt_last0 = $$this$last => {
         var$3 = $tmp;
         if (!var$3) {
             $iterator = new ju_NoSuchElementException;
-            $$this$last = $rt_s(243);
+            $$this$last = $rt_s(244);
             $ptr = 6;
             continue main;
         }
@@ -28009,7 +28050,7 @@ kc_CollectionsKt___CollectionsKt_last = $$this$last => {
         var$3 = $tmp;
         if (var$3) {
             var$2 = new ju_NoSuchElementException;
-            $$this$last = $rt_s(234);
+            $$this$last = $rt_s(235);
             $ptr = 5;
             continue main;
         }
@@ -28102,7 +28143,7 @@ kc_CollectionsKt___CollectionsKt_random = ($$this$random, $random) => {
         if ($rt_suspending()) {
             break main;
         }
-        $$this$random_0 = $rt_s(244);
+        $$this$random_0 = $rt_s(230);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($random, $$this$random_0);
@@ -28119,7 +28160,7 @@ kc_CollectionsKt___CollectionsKt_random = ($$this$random, $random) => {
         var$4 = $tmp;
         if (var$4) {
             $$this$random = new ju_NoSuchElementException;
-            $random = $rt_s(243);
+            $random = $rt_s(244);
             $ptr = 7;
             continue main;
         }
@@ -28173,7 +28214,7 @@ kc_CollectionsKt___CollectionsKt_randomOrNull = ($$this$randomOrNull, $random) =
         if ($rt_suspending()) {
             break main;
         }
-        $$this$randomOrNull_0 = $rt_s(244);
+        $$this$randomOrNull_0 = $rt_s(230);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($random, $$this$randomOrNull_0);
@@ -28260,7 +28301,7 @@ kc_CollectionsKt___CollectionsKt_single = $$this$single => {
         var$3 = $tmp;
         if (!var$3) {
             $$this$single = new ju_NoSuchElementException;
-            $iterator = $rt_s(243);
+            $iterator = $rt_s(244);
             $ptr = 8;
             continue main;
         }
@@ -28282,7 +28323,7 @@ kc_CollectionsKt___CollectionsKt_single = $$this$single => {
         switch (var$3) {
             case 0:
                 $iterator = new ju_NoSuchElementException;
-                $$this$single = $rt_s(234);
+                $$this$single = $rt_s(235);
                 $ptr = 9;
                 continue main;
             case 1:
@@ -28982,7 +29023,7 @@ kc_CollectionsKt___CollectionsKt_shuffle = ($$this$shuffle, $random) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(244);
+        var$3 = $rt_s(230);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($random, var$3);
@@ -29173,7 +29214,7 @@ kc_CollectionsKt___CollectionsKt_sortedWith = ($$this$sortedWith, $comparator) =
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(232);
+        var$3 = $rt_s(233);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($comparator, var$3);
@@ -29910,8 +29951,8 @@ kc_CollectionsKt___CollectionsKt_subtract = ($$this$subtract, $other) => {
     default: $rt_invalidPointer();
     }}
     $rt_nativeThread().push($$this$subtract, $other, $otherCollection, $result, var$5, $e, $ptr);
-},
-kc_CollectionsKt___CollectionsKt_toMutableSet = $$this$toMutableSet => {
+};
+let kc_CollectionsKt___CollectionsKt_toMutableSet = $$this$toMutableSet => {
     let var$2, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
@@ -29952,8 +29993,8 @@ kc_CollectionsKt___CollectionsKt_toMutableSet = $$this$toMutableSet => {
     default: $rt_invalidPointer();
     }}
     $rt_nativeThread().push($$this$toMutableSet, var$2, $ptr);
-};
-let kc_CollectionsKt___CollectionsKt_union = ($$this$union, $other) => {
+},
+kc_CollectionsKt___CollectionsKt_union = ($$this$union, $other) => {
     let $set, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
@@ -30296,7 +30337,7 @@ kc_CollectionsKt___CollectionsKt_maxWithOrNull = ($$this$maxWithOrNull, $compara
         if ($rt_suspending()) {
             break main;
         }
-        $iterator = $rt_s(232);
+        $iterator = $rt_s(233);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($comparator, $iterator);
@@ -46826,7 +46867,7 @@ ks_SequencesKt__SequencesKt_shuffled0 = ($$this$shuffled, $random) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(244);
+        var$3 = $rt_s(230);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($random, var$3);
@@ -47179,7 +47220,7 @@ ks_SequencesKt___SequencesKt_filter = ($$this$filter, $predicate) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(233);
+        var$3 = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, var$3);
@@ -47215,7 +47256,7 @@ ks_SequencesKt___SequencesKt_filterNot = ($$this$filterNot, $predicate) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(233);
+        var$3 = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, var$3);
@@ -47375,7 +47416,7 @@ ks_SequencesKt___SequencesKt_sortedWith = ($$this$sortedWith, $comparator) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(232);
+        var$3 = $rt_s(233);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($comparator, var$3);
@@ -52936,7 +52977,7 @@ kr_RangesKt___RangesKt_random = ($$this$random, $random) => {
         if ($rt_suspending()) {
             break main;
         }
-        $e = $rt_s(244);
+        $e = $rt_s(230);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($random, $e);
@@ -110518,7 +110559,7 @@ kc_ArraysKt___ArraysJvmKt_sortWith = ($$this$sortWith, $comparator) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(232);
+        var$3 = $rt_s(233);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($comparator, var$3);
@@ -110775,7 +110816,7 @@ kc_ArraysKt___ArraysKt_shuffle = ($$this$shuffle, $random) => {
         if ($rt_suspending()) {
             break main;
         }
-        $copy = $rt_s(244);
+        $copy = $rt_s(230);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($random, $copy);
@@ -110836,7 +110877,7 @@ kc_ArraysKt___ArraysKt_sortedWith = ($$this$sortedWith, $comparator) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(232);
+        var$3 = $rt_s(233);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($comparator, var$3);
@@ -110850,7 +110891,7 @@ kc_ArraysKt___ArraysKt_sortedWith = ($$this$sortedWith, $comparator) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(232);
+        var$3 = $rt_s(233);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($comparator, var$3);
@@ -150604,7 +150645,7 @@ cuuce_Scene2dExtensionsKt_getAscendant = ($$this$getAscendant, $predicate) => {
         if ($rt_suspending()) {
             break main;
         }
-        $curParent = $rt_s(233);
+        $curParent = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, $curParent);
@@ -365799,7 +365840,7 @@ let ks_FilteringSequence__init_ = ($this, $sequence, $sendWhen, $predicate) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(233);
+        var$4 = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, var$4);
@@ -526909,7 +526950,7 @@ cumru_UniqueParameterType_getInvariantSeverityUnless = ($this, $$this$getInvaria
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(233);
+        var$3 = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, var$3);
@@ -633397,7 +633438,7 @@ culcd_DiplomacyManager_becomeWary = $this => {
         }
         var$6 = $tmp;
         jl_AbstractStringBuilder_append(var$3, ($rt_nullCheck(var$6)).$civName);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(241));
         $ptr = 6;
     case 6:
         $tmp = jl_AbstractStringBuilder_toString(var$3);
@@ -655719,7 +655760,7 @@ culcd_CityStateFunctions_updateAllyCivForCityState = $this => {
         if (!var$6) {
             culc_Civilization_setAllyCiv($rt_nullCheck($this.$civInfo), $rt_castToClass($newAlly.$element0, culc_Civilization));
             if ($newAlly.$element0 !== null) {
-                $maxInfluence = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(5826))), culc_Civilization_getCivName($rt_nullCheck($this.$civInfo)))), $rt_s(240)));
+                $maxInfluence = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(5826))), culc_Civilization_getCivName($rt_nullCheck($this.$civInfo)))), $rt_s(241)));
                 $ptr = 27;
                 continue main;
             }
@@ -655889,11 +655930,11 @@ culcd_CityStateFunctions_updateAllyCivForCityState = $this => {
         var$6 = $tmp;
         if (var$6) {
             if ($newAlly.$element0 !== null) {
-                $maxInfluence = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(5827))), culc_Civilization_getCivName($rt_nullCheck($this.$civInfo)))), $rt_s(5533))), culc_Civilization_getCivName($rt_nullCheck($rt_castToClass($newAlly.$element0, culc_Civilization))))), $rt_s(240)));
+                $maxInfluence = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(5827))), culc_Civilization_getCivName($rt_nullCheck($this.$civInfo)))), $rt_s(5533))), culc_Civilization_getCivName($rt_nullCheck($rt_castToClass($newAlly.$element0, culc_Civilization))))), $rt_s(241)));
                 $ptr = 43;
                 continue main;
             }
-            $maxInfluence = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(5827))), culc_Civilization_getCivName($rt_nullCheck($this.$civInfo)))), $rt_s(240)));
+            $maxInfluence = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(5827))), culc_Civilization_getCivName($rt_nullCheck($this.$civInfo)))), $rt_s(241)));
             $ptr = 42;
             continue main;
         }
@@ -673146,7 +673187,7 @@ cuuce_FormattingExtensionsKt_toParts = $$this$toParts => {
         if ($rt_suspending()) {
             break main;
         }
-        var$8 = $rt_s(232);
+        var$8 = $rt_s(233);
         $ptr = 8;
     case 8:
         kji_Intrinsics_checkNotNullParameter(var$2, var$8);
@@ -706968,7 +707009,7 @@ culcmq_QuestManager_assignNewQuest = ($this, $quest, $assignees) => {
                 jl_AbstractStringBuilder_append($assignee, ($rt_nullCheck(var$7)).$civName);
                 jl_AbstractStringBuilder_append($assignee, $rt_s(6097));
                 jl_AbstractStringBuilder_append($assignee, $quest.$name23);
-                jl_AbstractStringBuilder_append($assignee, $rt_s(240));
+                jl_AbstractStringBuilder_append($assignee, $rt_s(241));
                 $ptr = 28;
                 continue main;
             }
@@ -706994,7 +707035,7 @@ culcmq_QuestManager_assignNewQuest = ($this, $quest, $assignees) => {
             jl_AbstractStringBuilder_append($assignee, ($rt_nullCheck(var$7)).$civName);
             jl_AbstractStringBuilder_append($assignee, $rt_s(6097));
             jl_AbstractStringBuilder_append($assignee, $quest.$name23);
-            jl_AbstractStringBuilder_append($assignee, $rt_s(240));
+            jl_AbstractStringBuilder_append($assignee, $rt_s(241));
             $ptr = 28;
             continue main;
         }
@@ -707008,7 +707049,7 @@ culcmq_QuestManager_assignNewQuest = ($this, $quest, $assignees) => {
         jl_AbstractStringBuilder_append($assignee, ($rt_nullCheck(null)).$civName);
         jl_AbstractStringBuilder_append($assignee, $rt_s(6097));
         jl_AbstractStringBuilder_append($assignee, $quest.$name23);
-        jl_AbstractStringBuilder_append($assignee, $rt_s(240));
+        jl_AbstractStringBuilder_append($assignee, $rt_s(241));
         $ptr = 28;
     case 28:
         $tmp = jl_AbstractStringBuilder_toString($assignee);
@@ -707612,7 +707653,7 @@ culcmq_QuestManager_notifyExpired = ($this, $assignedQuest, $winners) => {
         }
         $winners = $tmp;
         jl_AbstractStringBuilder_append($assignedQuest, $winners);
-        jl_AbstractStringBuilder_append($assignedQuest, $rt_s(240));
+        jl_AbstractStringBuilder_append($assignedQuest, $rt_s(241));
         $ptr = 6;
     case 6:
         $tmp = jl_AbstractStringBuilder_toString($assignedQuest);
@@ -762517,7 +762558,7 @@ cuu_CollectionExtensionsKt_randomWeighted0 = ($$this$randomWeighted, $weights, $
         if ($rt_suspending()) {
             break main;
         }
-        $$this$randomWeighted_0 = $rt_s(244);
+        $$this$randomWeighted_0 = $rt_s(230);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($random, $$this$randomWeighted_0);
@@ -762640,7 +762681,7 @@ cuu_CollectionExtensionsKt_randomWeighted = ($$this$randomWeighted, $random, $ge
         if ($rt_suspending()) {
             break main;
         }
-        $destination$iv$iv = $rt_s(244);
+        $destination$iv$iv = $rt_s(230);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($random, $destination$iv$iv);
@@ -849874,7 +849915,7 @@ let culm_BFS__init_ = ($this, $startingPoint, $predicate) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(233);
+        var$3 = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, var$3);
@@ -851177,18 +851218,18 @@ cumru_UniqueTriggerActivation_triggerUnique$default = (var$1, var$2, var$3, var$
     $rt_nativeThread().push(var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, $ptr);
 },
 cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $city, $unit, $tile, $notification, $triggerNotificationText) => {
-    let $timingConditional, $relevantCity$delegate, $unique_0, $gameContext, $rng, $chosenCity, $limit, $$this$count$iv, $element$iv, $count$iv, $count$iv_0, $it, $$this$firstOrNull$iv, $tileBasedRandom, $civInfo_0, $ruleset, var$24, $unitName, $civUnit, $name, $policy, $belief, $policyFilter, $policiesToRemove, $applicableCities, $$this$filter$iv, $destination$iv$iv, $techName, $resourceName, $filter, $promotionName, $tech, $amount, $freeBuilding, $soundName, $sound, $prefix, $newFreePolicies, $refundPercentage,
-    $policiesToRemoveMap, $researchableTechsFromThatEra, $unitsToPromote, $gainedFaith, $chance, $beliefType, $religionManager, $radius, $isAll, $positions, $explorableTiles, $distance, $$this$none$iv, $unitNameGroup, $element$iv$iv, $resourceFilter, $improvementFilter, $tileFilter, $actualAmount, $$this$map$iv, $placementCity, $countableResult, $scienceGain, $tilesToTakeOver, $suffixes, $firstValue, $secondValue, $finalStatAmount, $citiesWithAdjacentTiles, $$this$minByOrNull$iv, $iterator$iv, $minElem$iv, $cityToAddTo,
+    let $timingConditional, $relevantCity$delegate, $unique_0, $gameContext, $rng, $it, $element$iv$iv, $name, $$this$none$iv, $count$iv, $countableResult, $element$iv, $chosenCity, $$this$firstOrNull$iv, $tileBasedRandom, $civInfo_0, $ruleset, var$25, $unitName, $civUnit, $policy, $belief, $policyFilter, $policiesToRemove, $applicableCities, $$this$filter$iv, $destination$iv$iv, $techName, $resourceName, $filter, $promotionName, $tech, $amount, $freeBuilding, $soundName, $sound, $prefix, $newFreePolicies, $refundPercentage,
+    $policiesToRemoveMap, $researchableTechsFromThatEra, $unitsToPromote, $gainedFaith, $chance, $beliefType, $religionManager, $radius, $isAll, $positions, $explorableTiles, $distance, $unitNameGroup, $limit, $$this$count$iv, $resourceFilter, $improvementFilter, $tileFilter, $firstValue, $$this$map$iv, $count$iv_0, $placementCity, $scienceGain, $tilesToTakeOver, $suffixes, $actualAmount, $secondValue, $finalStatAmount, $citiesWithAdjacentTiles, $$this$minByOrNull$iv, $iterator$iv, $minElem$iv, $cityToAddTo,
     $$this$minBy$iv, $$this$flatMap$iv, $$this$mapNotNull$iv, $item$iv$iv, $$this$any$iv, $minValue$iv, $element$iv$iv$iv, $param, $element$iv_0, $e$iv, $minValue$iv_0, $pair, $group, $destination$iv$iv_0, $it$iv$iv, $list$iv$iv, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
         $ptr = $thread.pop();$list$iv$iv = $thread.pop();$it$iv$iv = $thread.pop();$destination$iv$iv_0 = $thread.pop();$group = $thread.pop();$pair = $thread.pop();$minValue$iv_0 = $thread.pop();$e$iv = $thread.pop();$element$iv_0 = $thread.pop();$param = $thread.pop();$element$iv$iv$iv = $thread.pop();$minValue$iv = $thread.pop();$$this$any$iv = $thread.pop();$item$iv$iv = $thread.pop();$$this$mapNotNull$iv = $thread.pop();$$this$flatMap$iv = $thread.pop();$$this$minBy$iv = $thread.pop();$cityToAddTo = $thread.pop();$minElem$iv
-        = $thread.pop();$iterator$iv = $thread.pop();$$this$minByOrNull$iv = $thread.pop();$citiesWithAdjacentTiles = $thread.pop();$finalStatAmount = $thread.pop();$secondValue = $thread.pop();$firstValue = $thread.pop();$suffixes = $thread.pop();$tilesToTakeOver = $thread.pop();$scienceGain = $thread.pop();$countableResult = $thread.pop();$placementCity = $thread.pop();$$this$map$iv = $thread.pop();$actualAmount = $thread.pop();$tileFilter = $thread.pop();$improvementFilter = $thread.pop();$resourceFilter
-        = $thread.pop();$element$iv$iv = $thread.pop();$unitNameGroup = $thread.pop();$$this$none$iv = $thread.pop();$distance = $thread.pop();$explorableTiles = $thread.pop();$positions = $thread.pop();$isAll = $thread.pop();$radius = $thread.pop();$religionManager = $thread.pop();$beliefType = $thread.pop();$chance = $thread.pop();$gainedFaith = $thread.pop();$unitsToPromote = $thread.pop();$researchableTechsFromThatEra = $thread.pop();$policiesToRemoveMap = $thread.pop();$refundPercentage = $thread.pop();$newFreePolicies
-        = $thread.pop();$prefix = $thread.pop();$sound = $thread.pop();$soundName = $thread.pop();$freeBuilding = $thread.pop();$amount = $thread.pop();$tech = $thread.pop();$promotionName = $thread.pop();$filter = $thread.pop();$resourceName = $thread.pop();$techName = $thread.pop();$destination$iv$iv = $thread.pop();$$this$filter$iv = $thread.pop();$applicableCities = $thread.pop();$policiesToRemove = $thread.pop();$policyFilter = $thread.pop();$belief = $thread.pop();$policy = $thread.pop();$name = $thread.pop();$civUnit
-        = $thread.pop();$unitName = $thread.pop();var$24 = $thread.pop();$ruleset = $thread.pop();$civInfo_0 = $thread.pop();$tileBasedRandom = $thread.pop();$$this$firstOrNull$iv = $thread.pop();$it = $thread.pop();$count$iv_0 = $thread.pop();$count$iv = $thread.pop();$element$iv = $thread.pop();$$this$count$iv = $thread.pop();$limit = $thread.pop();$chosenCity = $thread.pop();$rng = $thread.pop();$gameContext = $thread.pop();$unique_0 = $thread.pop();$relevantCity$delegate = $thread.pop();$timingConditional
-        = $thread.pop();$triggerNotificationText = $thread.pop();$notification = $thread.pop();$tile = $thread.pop();$unit = $thread.pop();$city = $thread.pop();$civInfo = $thread.pop();$unique = $thread.pop();$this = $thread.pop();
+        = $thread.pop();$iterator$iv = $thread.pop();$$this$minByOrNull$iv = $thread.pop();$citiesWithAdjacentTiles = $thread.pop();$finalStatAmount = $thread.pop();$secondValue = $thread.pop();$actualAmount = $thread.pop();$suffixes = $thread.pop();$tilesToTakeOver = $thread.pop();$scienceGain = $thread.pop();$placementCity = $thread.pop();$count$iv_0 = $thread.pop();$$this$map$iv = $thread.pop();$firstValue = $thread.pop();$tileFilter = $thread.pop();$improvementFilter = $thread.pop();$resourceFilter = $thread.pop();$$this$count$iv
+        = $thread.pop();$limit = $thread.pop();$unitNameGroup = $thread.pop();$distance = $thread.pop();$explorableTiles = $thread.pop();$positions = $thread.pop();$isAll = $thread.pop();$radius = $thread.pop();$religionManager = $thread.pop();$beliefType = $thread.pop();$chance = $thread.pop();$gainedFaith = $thread.pop();$unitsToPromote = $thread.pop();$researchableTechsFromThatEra = $thread.pop();$policiesToRemoveMap = $thread.pop();$refundPercentage = $thread.pop();$newFreePolicies = $thread.pop();$prefix
+        = $thread.pop();$sound = $thread.pop();$soundName = $thread.pop();$freeBuilding = $thread.pop();$amount = $thread.pop();$tech = $thread.pop();$promotionName = $thread.pop();$filter = $thread.pop();$resourceName = $thread.pop();$techName = $thread.pop();$destination$iv$iv = $thread.pop();$$this$filter$iv = $thread.pop();$applicableCities = $thread.pop();$policiesToRemove = $thread.pop();$policyFilter = $thread.pop();$belief = $thread.pop();$policy = $thread.pop();$civUnit = $thread.pop();$unitName = $thread.pop();var$25
+        = $thread.pop();$ruleset = $thread.pop();$civInfo_0 = $thread.pop();$tileBasedRandom = $thread.pop();$$this$firstOrNull$iv = $thread.pop();$chosenCity = $thread.pop();$element$iv = $thread.pop();$countableResult = $thread.pop();$count$iv = $thread.pop();$$this$none$iv = $thread.pop();$name = $thread.pop();$element$iv$iv = $thread.pop();$it = $thread.pop();$rng = $thread.pop();$gameContext = $thread.pop();$unique_0 = $thread.pop();$relevantCity$delegate = $thread.pop();$timingConditional = $thread.pop();$triggerNotificationText
+        = $thread.pop();$notification = $thread.pop();$tile = $thread.pop();$unit = $thread.pop();$city = $thread.pop();$civInfo = $thread.pop();$unique = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
@@ -851242,19 +851283,19 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             $unique = null;
             $timingConditional = null;
             $rng = null;
-            $chosenCity = null;
-            $limit = null;
-            $$this$count$iv = null;
-            $element$iv = null;
-            $count$iv = 0;
-            $count$iv_0 = 4080;
             $it = null;
+            $element$iv$iv = null;
+            $name = null;
+            $$this$none$iv = null;
+            $count$iv = 0;
+            $countableResult = 4080;
+            $element$iv = null;
             $ptr = 7;
             continue main;
         }
         return cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_1__init_($civInfo, $unique_0, $timingConditional);
     case 7:
-        cumru_GameContext__init_($gameContext, $civInfo, $city, $unit, $tile, $unique, $timingConditional, $rng, $chosenCity, $limit, $$this$count$iv, $element$iv, $count$iv, $count$iv_0, $it);
+        cumru_GameContext__init_($gameContext, $civInfo, $city, $unit, $tile, $unique, $timingConditional, $rng, $it, $element$iv$iv, $name, $$this$none$iv, $count$iv, $countableResult, $element$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -851393,10 +851434,10 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($unique === null) {
             switch ((-1)) {
                 case 1:
-                    $unique = cumr_Ruleset_getEvents($rt_nullCheck($ruleset));
-                    $civInfo = cumru_Unique_getParams($unique_0);
+                    $civInfo = cumr_Ruleset_getEvents($rt_nullCheck($ruleset));
+                    $unique = cumru_Unique_getParams($unique_0);
                     $count$iv = 0;
-                    $civInfo = $rt_nullCheck($civInfo);
+                    $unique = $rt_nullCheck($unique);
                     $ptr = 21;
                     continue main;
                 case 2:
@@ -851773,15 +851814,15 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        var$24 = cumru_UniqueTriggerActivation$WhenMappings_$EnumSwitchMapping$1;
+        var$25 = cumru_UniqueTriggerActivation$WhenMappings_$EnumSwitchMapping$1;
         $count$iv = jl_Enum_ordinal($unique);
-        var$24 = ($rt_nullCheck(var$24)).data;
-        switch (var$24[$rt_checkBounds($count$iv, var$24)]) {
+        var$25 = ($rt_nullCheck(var$25)).data;
+        switch (var$25[$rt_checkBounds($count$iv, var$25)]) {
             case 1:
-                $unique = cumr_Ruleset_getEvents($rt_nullCheck($ruleset));
-                $civInfo = cumru_Unique_getParams($unique_0);
+                $civInfo = cumr_Ruleset_getEvents($rt_nullCheck($ruleset));
+                $unique = cumru_Unique_getParams($unique_0);
                 $count$iv = 0;
-                $civInfo = $rt_nullCheck($civInfo);
+                $unique = $rt_nullCheck($unique);
                 $ptr = 21;
                 continue main;
             case 2:
@@ -852152,15 +852193,15 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         }
         return null;
     case 21:
-        $tmp = $civInfo.$get3($count$iv);
+        $tmp = $unique.$get3($count$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
-        $unique = $rt_nullCheck($unique);
+        $city = $tmp;
+        $unique = $rt_nullCheck($civInfo);
         $ptr = 22;
     case 22:
-        $tmp = $unique.$get1($civInfo);
+        $tmp = $unique.$get1($city);
         if ($rt_suspending()) {
             break main;
         }
@@ -852605,13 +852646,13 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
                 $tile = null;
                 $timingConditional = null;
                 $rng = null;
-                $chosenCity = null;
-                $limit = null;
-                $$this$count$iv = null;
-                $element$iv = null;
-                $count$iv = 0;
-                $count$iv_0 = 4092;
                 $it = null;
+                $element$iv$iv = null;
+                $name = null;
+                $$this$none$iv = null;
+                $count$iv = 0;
+                $countableResult = 4092;
+                $element$iv = null;
                 $ptr = 210;
                 continue main;
             }
@@ -853843,8 +853884,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $unique = $tmp;
-        $unique = $rt_nullCheck($unique);
+        $city = $tmp;
+        $city = $rt_nullCheck($city);
         $ptr = 231;
         continue main;
     case 189:
@@ -853870,11 +853911,11 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
-        $unique = cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_73__init_0();
+        $unique = $tmp;
+        $civInfo = cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_73__init_0();
         $ptr = 192;
     case 192:
-        $tmp = ks_SequencesKt___SequencesKt_map($civInfo, $unique);
+        $tmp = ks_SequencesKt___SequencesKt_map($unique, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
@@ -854077,7 +854118,7 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             return cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_51__init_($unique_0, $unique, $civInfo_0, $city, $notification, $triggerNotificationText, $resourceName);
         return null;
     case 210:
-        cumru_GameContext__init_($gameContext, $civInfo_0, $city, $civInfo, $unit, $tile, $timingConditional, $rng, $chosenCity, $limit, $$this$count$iv, $element$iv, $count$iv, $count$iv_0, $it);
+        cumru_GameContext__init_($gameContext, $civInfo_0, $city, $civInfo, $unit, $tile, $timingConditional, $rng, $it, $element$iv$iv, $name, $$this$none$iv, $count$iv, $countableResult, $element$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -854125,13 +854166,13 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             $tile = null;
             $timingConditional = null;
             $rng = null;
-            $chosenCity = null;
-            $limit = null;
-            $$this$count$iv = null;
-            $element$iv = null;
-            $count$iv = 0;
-            $count$iv_0 = 4092;
             $it = null;
+            $element$iv$iv = null;
+            $name = null;
+            $$this$none$iv = null;
+            $count$iv = 0;
+            $countableResult = 4092;
+            $element$iv = null;
             $ptr = 210;
             continue main;
         }
@@ -854227,13 +854268,13 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         }
         $civInfo = $tmp;
         $improvementFilter = $rt_castToClass($civInfo, jl_String);
-        $civInfo = null;
-        $count$iv = 0;
-        $count$iv_0 = 6;
         $city = null;
+        $count$iv = 0;
+        $countableResult = 6;
+        $civInfo = null;
         $ptr = 224;
     case 224:
-        $tmp = cumrt_TileImprovement_matchesFilter$default($unique, $improvementFilter, $civInfo, $count$iv, $count$iv_0, $city);
+        $tmp = cumrt_TileImprovement_matchesFilter$default($unique, $improvementFilter, $city, $count$iv, $countableResult, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
@@ -854305,7 +854346,7 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             return cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_9__init_($unit);
         return null;
     case 231:
-        $tmp = $unique.$hasNext();
+        $tmp = $city.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
@@ -854338,15 +854379,15 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         }
         $unique = $tmp;
         $unique = $rt_castToInterface($unique, jl_CharSequence);
-        var$24 = $rt_createCharArray(1);
-        var$24.data[0] = 44;
+        var$25 = $rt_createCharArray(1);
+        var$25.data[0] = 44;
         $count$iv = 0;
-        $count$iv_0 = 0;
-        $actualAmount = 6;
+        $countableResult = 0;
+        $firstValue = 6;
         $civInfo = null;
         $ptr = 234;
     case 234:
-        $tmp = kt_StringsKt__StringsKt_split$default($unique, var$24, $count$iv, $count$iv_0, $actualAmount, $civInfo);
+        $tmp = kt_StringsKt__StringsKt_split$default($unique, var$25, $count$iv, $countableResult, $firstValue, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
@@ -854405,10 +854446,10 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $count$iv_0 = $tmp;
-        if (!$count$iv_0) {
+        $countableResult = $tmp;
+        if (!$countableResult) {
             $unique = cumru_Unique_getParams($unique_0);
-            $count$iv_0 = 0;
+            $countableResult = 0;
             $unique = $rt_nullCheck($unique);
             $ptr = 294;
             continue main;
@@ -854537,11 +854578,11 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         $city = $tmp;
         $city = $rt_castToClass($city, jl_String);
         $count$iv = 0;
-        $count$iv_0 = 4;
+        $countableResult = 4;
         $unit = null;
         $ptr = 254;
     case 254:
-        $tmp = cumrt_Era_matchesFilter$default($civInfo, $city, $gameContext, $count$iv, $count$iv_0, $unit);
+        $tmp = cumrt_Era_matchesFilter$default($civInfo, $city, $gameContext, $count$iv, $countableResult, $unit);
         if ($rt_suspending()) {
             break main;
         }
@@ -854868,38 +854909,38 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         $ptr = 324;
         continue main;
     case 286:
-        $tmp = $unique.$next();
+        $tmp = $city.$next();
         if ($rt_suspending()) {
             break main;
         }
         $element$iv$iv = $tmp;
-        $city = $rt_nullCheck($rt_castToClass($element$iv$iv, cumru_UnitNameGroup));
+        $civInfo = $rt_nullCheck($rt_castToClass($element$iv$iv, cumru_UnitNameGroup));
         $ptr = 287;
     case 287:
-        $tmp = cumr_RulesetObject_getName($city);
+        $tmp = cumr_RulesetObject_getName($civInfo);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
+        $unique = $tmp;
         $ptr = 288;
     case 288:
-        $tmp = kji_Intrinsics_areEqual($civInfo, $unitNameGroup);
+        $tmp = kji_Intrinsics_areEqual($unique, $unitNameGroup);
         if ($rt_suspending()) {
             break main;
         }
         $count$iv = $tmp;
         if ($count$iv) {
             if (!1) {
-                $unique = $rt_nullCheck($unique);
+                $city = $rt_nullCheck($city);
                 $ptr = 231;
                 continue main;
             }
-            $civInfo = $rt_nullCheck($destination$iv$iv);
+            $unique = $rt_nullCheck($destination$iv$iv);
             $ptr = 423;
             continue main;
         }
         $unit = $rt_nullCheck($unit);
-        $civInfo = $rt_nullCheck(culmm_MapUnit_getCache($unit));
+        $unique = $rt_nullCheck(culmm_MapUnit_getCache($unit));
         $ptr = 325;
         continue main;
     case 289:
@@ -854956,8 +854997,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $actualAmount = $tmp;
-        if ($actualAmount) {
+        $countableResult = $tmp;
+        if ($countableResult) {
             $ptr = 334;
             continue main;
         }
@@ -854965,7 +855006,7 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             return cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_74__init_($tile, $civInfo_0, $civUnit, $chosenCity, $notification, $triggerNotificationText, $relevantCity$delegate);
         return null;
     case 294:
-        $tmp = $unique.$get3($count$iv_0);
+        $tmp = $unique.$get3($countableResult);
         if ($rt_suspending()) {
             break main;
         }
@@ -854979,7 +855020,7 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         }
         $actualAmount = $tmp;
         if ($limit !== null) {
-            $count$iv_0 = $actualAmount + $count$iv | 0;
+            $countableResult = $actualAmount + $count$iv | 0;
             $ptr = 338;
             continue main;
         }
@@ -855014,8 +855055,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $count$iv_0 = $tmp;
-        if ($count$iv_0) {
+        $countableResult = $tmp;
+        if ($countableResult) {
             $count$iv = $count$iv + 1 | 0;
             if ($count$iv < 0) {
                 $ptr = 381;
@@ -855040,10 +855081,10 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $count$iv_0 = $tmp;
-        if (!$count$iv_0) {
+        $countableResult = $tmp;
+        if (!$countableResult) {
             $city = cumru_Unique_getParams($unique_0);
-            $count$iv_0 = 0;
+            $countableResult = 0;
             $city = $rt_nullCheck($city);
             $ptr = 339;
             continue main;
@@ -855102,10 +855143,10 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         $secondValue = $tmp;
         $civInfo = new kr_IntRange;
         $count$iv = jl_Math_min($firstValue, $secondValue);
-        $count$iv_0 = jl_Math_max0($firstValue, $secondValue);
+        $countableResult = jl_Math_max0($firstValue, $secondValue);
         $ptr = 307;
     case 307:
-        kr_IntRange__init_($civInfo, $count$iv, $count$iv_0);
+        kr_IntRange__init_($civInfo, $count$iv, $countableResult);
         if ($rt_suspending()) {
             break main;
         }
@@ -855287,24 +855328,24 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         $ptr = 371;
         continue main;
     case 325:
-        $tmp = culmm_MapUnitCache_getState($civInfo);
+        $tmp = culmm_MapUnitCache_getState($unique);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
+        $unique = $tmp;
         $ptr = 326;
     case 326:
-        $tmp = cumr_RulesetObject_hasTagUnique($city, $unitNameGroup, $civInfo);
+        $tmp = cumr_RulesetObject_hasTagUnique($civInfo, $unitNameGroup, $unique);
         if ($rt_suspending()) {
             break main;
         }
         $count$iv = $tmp;
         if (!(!$count$iv ? 0 : 1)) {
-            $unique = $rt_nullCheck($unique);
+            $city = $rt_nullCheck($city);
             $ptr = 231;
             continue main;
         }
-        $civInfo = $rt_nullCheck($destination$iv$iv);
+        $unique = $rt_nullCheck($destination$iv$iv);
         $ptr = 423;
         continue main;
     case 327:
@@ -855314,15 +855355,15 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         }
         $unique = $tmp;
         $unique = $rt_castToInterface($unique, jl_CharSequence);
-        var$24 = $rt_createCharArray(1);
-        var$24.data[0] = 44;
+        var$25 = $rt_createCharArray(1);
+        var$25.data[0] = 44;
         $count$iv = 0;
-        $count$iv_0 = 0;
-        $actualAmount = 6;
+        $countableResult = 0;
+        $firstValue = 6;
         $civInfo = null;
         $ptr = 328;
     case 328:
-        $tmp = kt_StringsKt__StringsKt_split$default($unique, var$24, $count$iv, $count$iv_0, $actualAmount, $civInfo);
+        $tmp = kt_StringsKt__StringsKt_split$default($unique, var$25, $count$iv, $countableResult, $firstValue, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
@@ -855399,8 +855440,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $actualAmount = $tmp;
-        if ($actualAmount) {
+        $countableResult = $tmp;
+        if ($countableResult) {
             $count$iv_0 = $count$iv_0 + 1 | 0;
             if ($count$iv_0 < 0) {
                 $ptr = 399;
@@ -855415,8 +855456,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $countableResult = $tmp;
-        if ($count$iv_0 > $countableResult) {
+        $firstValue = $tmp;
+        if ($countableResult > $firstValue) {
             $ptr = 380;
             continue main;
         }
@@ -855424,7 +855465,7 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             return cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_72__init_($actualAmount, $notification, $triggerNotificationText, $civUnit, $civInfo_0, $tile, $chosenCity, $relevantCity$delegate);
         return null;
     case 339:
-        $tmp = $city.$get3($count$iv_0);
+        $tmp = $city.$get3($countableResult);
         if ($rt_suspending()) {
             break main;
         }
@@ -855444,7 +855485,7 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             }
             return null;
         }
-        $count$iv_0 = $actualAmount + $count$iv | 0;
+        $countableResult = $actualAmount + $count$iv | 0;
         $ptr = 382;
         continue main;
     case 341:
@@ -855475,8 +855516,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $count$iv_0 = $tmp;
-        if ($count$iv_0) {
+        $countableResult = $tmp;
+        if ($countableResult) {
             $count$iv = $count$iv + 1 | 0;
             if ($count$iv < 0) {
                 $ptr = 401;
@@ -855829,8 +855870,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $count$iv_0 = $tmp;
-        $actualAmount = $count$iv_0 - $count$iv | 0;
+        $countableResult = $tmp;
+        $actualAmount = $countableResult - $count$iv | 0;
         if ($actualAmount > 0)
             return cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_72__init_($actualAmount, $notification, $triggerNotificationText, $civUnit, $civInfo_0, $tile, $chosenCity, $relevantCity$delegate);
         return null;
@@ -855847,8 +855888,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $countableResult = $tmp;
-        if ($count$iv_0 <= $countableResult) {
+        $firstValue = $tmp;
+        if ($countableResult <= $firstValue) {
             if ($actualAmount > 0) {
                 $ptr = 425;
                 continue main;
@@ -856051,8 +856092,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         if ($rt_suspending()) {
             break main;
         }
-        $count$iv_0 = $tmp;
-        $actualAmount = $count$iv_0 - $count$iv | 0;
+        $countableResult = $tmp;
+        $actualAmount = $countableResult - $count$iv | 0;
         if ($actualAmount > 0) {
             $ptr = 425;
             continue main;
@@ -856208,7 +856249,7 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
             return cumru_UniqueTriggerActivation$getTriggerFunction$lambda$_7_9__init_($unit);
         return null;
     case 416:
-        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($unique);
+        $tmp = kc_CollectionsKt__CollectionsKt_shuffled($unique, $rng);
         if ($rt_suspending()) {
             break main;
         }
@@ -856286,11 +856327,11 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         $ptr = 393;
         continue main;
     case 423:
-        ju_ArrayList_add($civInfo, $element$iv$iv);
+        ju_ArrayList_add($unique, $element$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $unique = $rt_nullCheck($unique);
+        $city = $rt_nullCheck($city);
         $ptr = 231;
         continue main;
     case 424:
@@ -856707,8 +856748,8 @@ cumru_UniqueTriggerActivation_getTriggerFunction = ($this, $unique, $civInfo, $c
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $unique, $civInfo, $city, $unit, $tile, $notification, $triggerNotificationText, $timingConditional, $relevantCity$delegate, $unique_0, $gameContext, $rng, $chosenCity, $limit, $$this$count$iv, $element$iv, $count$iv, $count$iv_0, $it, $$this$firstOrNull$iv, $tileBasedRandom, $civInfo_0, $ruleset, var$24, $unitName, $civUnit, $name, $policy, $belief, $policyFilter, $policiesToRemove, $applicableCities, $$this$filter$iv, $destination$iv$iv, $techName, $resourceName, $filter,
-    $promotionName, $tech, $amount, $freeBuilding, $soundName, $sound, $prefix, $newFreePolicies, $refundPercentage, $policiesToRemoveMap, $researchableTechsFromThatEra, $unitsToPromote, $gainedFaith, $chance, $beliefType, $religionManager, $radius, $isAll, $positions, $explorableTiles, $distance, $$this$none$iv, $unitNameGroup, $element$iv$iv, $resourceFilter, $improvementFilter, $tileFilter, $actualAmount, $$this$map$iv, $placementCity, $countableResult, $scienceGain, $tilesToTakeOver, $suffixes, $firstValue,
+    $rt_nativeThread().push($this, $unique, $civInfo, $city, $unit, $tile, $notification, $triggerNotificationText, $timingConditional, $relevantCity$delegate, $unique_0, $gameContext, $rng, $it, $element$iv$iv, $name, $$this$none$iv, $count$iv, $countableResult, $element$iv, $chosenCity, $$this$firstOrNull$iv, $tileBasedRandom, $civInfo_0, $ruleset, var$25, $unitName, $civUnit, $policy, $belief, $policyFilter, $policiesToRemove, $applicableCities, $$this$filter$iv, $destination$iv$iv, $techName, $resourceName,
+    $filter, $promotionName, $tech, $amount, $freeBuilding, $soundName, $sound, $prefix, $newFreePolicies, $refundPercentage, $policiesToRemoveMap, $researchableTechsFromThatEra, $unitsToPromote, $gainedFaith, $chance, $beliefType, $religionManager, $radius, $isAll, $positions, $explorableTiles, $distance, $unitNameGroup, $limit, $$this$count$iv, $resourceFilter, $improvementFilter, $tileFilter, $firstValue, $$this$map$iv, $count$iv_0, $placementCity, $scienceGain, $tilesToTakeOver, $suffixes, $actualAmount,
     $secondValue, $finalStatAmount, $citiesWithAdjacentTiles, $$this$minByOrNull$iv, $iterator$iv, $minElem$iv, $cityToAddTo, $$this$minBy$iv, $$this$flatMap$iv, $$this$mapNotNull$iv, $item$iv$iv, $$this$any$iv, $minValue$iv, $element$iv$iv$iv, $param, $element$iv_0, $e$iv, $minValue$iv_0, $pair, $group, $destination$iv$iv_0, $it$iv$iv, $list$iv$iv, $ptr);
 },
 cumru_UniqueTriggerActivation_getTriggerFunction$default = (var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10) => {
@@ -857538,102 +857579,82 @@ cumru_UniqueTriggerActivation_getTriggerFunction$lambda$36 = ($$policiesToRemove
     $rt_nativeThread().push($$policiesToRemoveMap, $$civInfo, $$notification, $$triggerNotificationText, var$5, $policy, var$7, var$8, $notificationText, var$10, var$11, $effectNotificationText, var$13, $ptr);
 },
 cumru_UniqueTriggerActivation_getTriggerFunction$lambda$44 = ($$researchableTechsFromThatEra, $$tileBasedRandom, $$unique, $$civInfo, $notificationText, $$tile) => {
-    let $destination$iv$iv, var$8, $techsToResearch, $tech, var$11, var$12, $$this$map$iv, $$this$toTypedArray$iv, var$15, $item$iv$iv, $notificationActions, $ptr, $tmp;
+    let var$7, $techsToResearch, $tech, var$10, var$11, $$this$map$iv, $destination$iv$iv, $$this$toTypedArray$iv, var$15, $item$iv$iv, $notificationActions, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();$notificationActions = $thread.pop();$item$iv$iv = $thread.pop();var$15 = $thread.pop();$$this$toTypedArray$iv = $thread.pop();$$this$map$iv = $thread.pop();var$12 = $thread.pop();var$11 = $thread.pop();$tech = $thread.pop();$techsToResearch = $thread.pop();var$8 = $thread.pop();$destination$iv$iv = $thread.pop();$$tile = $thread.pop();$notificationText = $thread.pop();$$civInfo = $thread.pop();$$unique = $thread.pop();$$tileBasedRandom = $thread.pop();$$researchableTechsFromThatEra
+        $ptr = $thread.pop();$notificationActions = $thread.pop();$item$iv$iv = $thread.pop();var$15 = $thread.pop();$$this$toTypedArray$iv = $thread.pop();$destination$iv$iv = $thread.pop();$$this$map$iv = $thread.pop();var$11 = $thread.pop();var$10 = $thread.pop();$tech = $thread.pop();$techsToResearch = $thread.pop();var$7 = $thread.pop();$$tile = $thread.pop();$notificationText = $thread.pop();$$civInfo = $thread.pop();$$unique = $thread.pop();$$tileBasedRandom = $thread.pop();$$researchableTechsFromThatEra
         = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $destination$iv$iv = $$researchableTechsFromThatEra;
-        $$researchableTechsFromThatEra = $rt_s(178);
+        $$researchableTechsFromThatEra = $$researchableTechsFromThatEra;
         $ptr = 1;
     case 1:
-        kji_Intrinsics_checkNotNullParameter($destination$iv$iv, $$researchableTechsFromThatEra);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $$researchableTechsFromThatEra = $rt_s(244);
-        $ptr = 2;
-    case 2:
-        kji_Intrinsics_checkNotNullParameter($$tileBasedRandom, $$researchableTechsFromThatEra);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $ptr = 3;
-    case 3:
-        $tmp = kc_CollectionsKt___CollectionsKt_toMutableList0($destination$iv$iv);
+        $tmp = kc_CollectionsKt__CollectionsKt_shuffled($$researchableTechsFromThatEra, $$tileBasedRandom);
         if ($rt_suspending()) {
             break main;
         }
         $$researchableTechsFromThatEra = $tmp;
-        $ptr = 4;
-    case 4:
-        kc_CollectionsKt___CollectionsKt_shuffle($$researchableTechsFromThatEra, $$tileBasedRandom);
-        if ($rt_suspending()) {
-            break main;
-        }
         $$tileBasedRandom = $$researchableTechsFromThatEra;
         $$researchableTechsFromThatEra = ($rt_nullCheck($$unique)).$params;
-        var$8 = 0;
+        var$7 = 0;
         $$researchableTechsFromThatEra = $rt_nullCheck($$researchableTechsFromThatEra);
-        $ptr = 5;
-    case 5:
-        $tmp = $$researchableTechsFromThatEra.$get3(var$8);
+        $ptr = 2;
+    case 2:
+        $tmp = $$researchableTechsFromThatEra.$get3(var$7);
         if ($rt_suspending()) {
             break main;
         }
         $$researchableTechsFromThatEra = $tmp;
         $$researchableTechsFromThatEra = $rt_castToClass($$researchableTechsFromThatEra, jl_String);
-        $ptr = 6;
-    case 6:
+        $ptr = 3;
+    case 3:
         $tmp = jl_Integer_parseInt($$researchableTechsFromThatEra);
         if ($rt_suspending()) {
             break main;
         }
-        var$8 = $tmp;
-        $ptr = 7;
-    case 7:
-        $tmp = kc_CollectionsKt___CollectionsKt_take($$tileBasedRandom, var$8);
+        var$7 = $tmp;
+        $ptr = 4;
+    case 4:
+        $tmp = kc_CollectionsKt___CollectionsKt_take($$tileBasedRandom, var$7);
         if ($rt_suspending()) {
             break main;
         }
         $techsToResearch = $tmp;
         $techsToResearch = $rt_nullCheck($techsToResearch);
-        $ptr = 8;
-    case 8:
+        $ptr = 5;
+    case 5:
         $tmp = $techsToResearch.$iterator();
         if ($rt_suspending()) {
             break main;
         }
         $$unique = $tmp;
         $$unique = $rt_nullCheck($$unique);
-        $ptr = 9;
-    case 9:
+        $ptr = 6;
+    case 6:
         $tmp = $$unique.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
-        var$8 = $tmp;
-        if (!var$8) {
+        var$7 = $tmp;
+        if (!var$7) {
             if ($notificationText !== null) {
-                $ptr = 13;
+                $ptr = 10;
                 continue main;
             }
             return 1;
         }
-        $ptr = 10;
-    case 10:
+        $ptr = 7;
+    case 7:
         $tmp = $$unique.$next();
         if ($rt_suspending()) {
             break main;
         }
         $$researchableTechsFromThatEra = $tmp;
         $$tileBasedRandom = $rt_s(294);
-        $ptr = 11;
-    case 11:
+        $ptr = 8;
+    case 8:
         kji_Intrinsics_checkNotNullExpressionValue($$researchableTechsFromThatEra, $$tileBasedRandom);
         if ($rt_suspending()) {
             break main;
@@ -857642,156 +857663,156 @@ cumru_UniqueTriggerActivation_getTriggerFunction$lambda$44 = ($$researchableTech
         $$civInfo = $rt_nullCheck($$civInfo);
         $$tileBasedRandom = $$civInfo.$tech;
         $$researchableTechsFromThatEra = ($rt_nullCheck($tech)).$name1;
-        var$8 = 0;
-        var$11 = 2;
-        $destination$iv$iv = null;
-        $ptr = 12;
-    case 12:
-        culcm_TechManager_addTechnology$default($$tileBasedRandom, $$researchableTechsFromThatEra, var$8, var$11, $destination$iv$iv);
+        var$7 = 0;
+        var$10 = 2;
+        $tech = null;
+        $ptr = 9;
+    case 9:
+        culcm_TechManager_addTechnology$default($$tileBasedRandom, $$researchableTechsFromThatEra, var$7, var$10, $tech);
         if ($rt_suspending()) {
             break main;
         }
         $$unique = $rt_nullCheck($$unique);
-        $ptr = 9;
+        $ptr = 6;
         continue main;
-    case 13:
+    case 10:
         $tmp = cumt_TranslationExtensionsKt_hasPlaceholderParameters($notificationText);
         if ($rt_suspending()) {
             break main;
         }
-        var$8 = $tmp;
-        if (!var$8) {
+        var$7 = $tmp;
+        if (!var$7) {
             $$researchableTechsFromThatEra = culc_LocationAction_Companion;
-            var$12 = $rt_createArray(culm_HexCoord, 1);
-            var$12.data[0] = $$tile === null ? null : $$tile.$position2;
+            var$11 = $rt_createArray(culm_HexCoord, 1);
+            var$11.data[0] = $$tile === null ? null : $$tile.$position2;
             $$researchableTechsFromThatEra = $rt_nullCheck($$researchableTechsFromThatEra);
-            $ptr = 21;
+            $ptr = 18;
             continue main;
         }
         $$this$map$iv = $techsToResearch;
         $$researchableTechsFromThatEra = new ju_ArrayList;
-        var$8 = 10;
-        $ptr = 14;
-    case 14:
-        $tmp = kc_CollectionsKt__IterablesKt_collectionSizeOrDefault($$this$map$iv, var$8);
+        var$7 = 10;
+        $ptr = 11;
+    case 11:
+        $tmp = kc_CollectionsKt__IterablesKt_collectionSizeOrDefault($$this$map$iv, var$7);
         if ($rt_suspending()) {
             break main;
         }
-        var$8 = $tmp;
-        ju_ArrayList__init_0($$researchableTechsFromThatEra, var$8);
+        var$7 = $tmp;
+        ju_ArrayList__init_0($$researchableTechsFromThatEra, var$7);
         $destination$iv$iv = $$researchableTechsFromThatEra;
         $$this$map$iv = $rt_nullCheck($$this$map$iv);
-        $ptr = 15;
-    case 15:
+        $ptr = 12;
+    case 12:
         $tmp = $$this$map$iv.$iterator();
         if ($rt_suspending()) {
             break main;
         }
-        $$tileBasedRandom = $tmp;
-        $$tileBasedRandom = $rt_nullCheck($$tileBasedRandom);
-        $ptr = 16;
-    case 16:
-        $tmp = $$tileBasedRandom.$hasNext();
+        $$researchableTechsFromThatEra = $tmp;
+        $$researchableTechsFromThatEra = $rt_nullCheck($$researchableTechsFromThatEra);
+        $ptr = 13;
+    case 13:
+        $tmp = $$researchableTechsFromThatEra.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
-        var$8 = $tmp;
-        if (!var$8) {
+        var$7 = $tmp;
+        if (!var$7) {
             $$this$toTypedArray$iv = $destination$iv$iv;
-            var$12 = $rt_createArray(jl_String, 0);
+            var$11 = $rt_createArray(jl_String, 0);
             $$researchableTechsFromThatEra = $rt_nullCheck($$this$toTypedArray$iv);
-            $ptr = 17;
+            $ptr = 14;
             continue main;
         }
-        $ptr = 19;
+        $ptr = 16;
         continue main;
-    case 17:
-        $tmp = ju_AbstractCollection_toArray($$researchableTechsFromThatEra, var$12);
+    case 14:
+        $tmp = ju_AbstractCollection_toArray($$researchableTechsFromThatEra, var$11);
         if ($rt_suspending()) {
             break main;
         }
-        var$12 = $tmp;
-        var$15 = $rt_nullCheck($rt_castToInterface(var$12, $rt_arraycls(jl_String)));
-        var$12 = $rt_castToInterface(ju_Arrays_copyOf(var$15, var$15.data.length), $rt_arraycls(jl_String));
-        $ptr = 18;
-    case 18:
-        $tmp = cumt_TranslationExtensionsKt_fillPlaceholders($notificationText, var$12);
+        var$11 = $tmp;
+        var$15 = $rt_nullCheck($rt_castToInterface(var$11, $rt_arraycls(jl_String)));
+        var$11 = $rt_castToInterface(ju_Arrays_copyOf(var$15, var$15.data.length), $rt_arraycls(jl_String));
+        $ptr = 15;
+    case 15:
+        $tmp = cumt_TranslationExtensionsKt_fillPlaceholders($notificationText, var$11);
         if ($rt_suspending()) {
             break main;
         }
         $notificationText = $tmp;
         $$researchableTechsFromThatEra = culc_LocationAction_Companion;
-        var$12 = $rt_createArray(culm_HexCoord, 1);
+        var$11 = $rt_createArray(culm_HexCoord, 1);
         $$tileBasedRandom = $$tile === null ? null : $$tile.$position2;
-        var$12.data[0] = $$tileBasedRandom;
+        var$11.data[0] = $$tileBasedRandom;
         $$researchableTechsFromThatEra = $rt_nullCheck($$researchableTechsFromThatEra);
-        $ptr = 21;
+        $ptr = 18;
         continue main;
-    case 19:
-        $tmp = $$tileBasedRandom.$next();
+    case 16:
+        $tmp = $$researchableTechsFromThatEra.$next();
         if ($rt_suspending()) {
             break main;
         }
         $item$iv$iv = $tmp;
-        $$researchableTechsFromThatEra = ($rt_nullCheck($rt_castToClass($item$iv$iv, cumrt_Technology))).$name1;
-        $$unique = $rt_nullCheck($destination$iv$iv);
-        $ptr = 20;
-    case 20:
-        ju_ArrayList_add($$unique, $$researchableTechsFromThatEra);
+        $$unique = ($rt_nullCheck($rt_castToClass($item$iv$iv, cumrt_Technology))).$name1;
+        $$tileBasedRandom = $rt_nullCheck($destination$iv$iv);
+        $ptr = 17;
+    case 17:
+        ju_ArrayList_add($$tileBasedRandom, $$unique);
         if ($rt_suspending()) {
             break main;
         }
-        $$tileBasedRandom = $rt_nullCheck($$tileBasedRandom);
-        $ptr = 16;
+        $$researchableTechsFromThatEra = $rt_nullCheck($$researchableTechsFromThatEra);
+        $ptr = 13;
         continue main;
-    case 21:
-        $tmp = culc_LocationAction$Companion_invoke($$researchableTechsFromThatEra, var$12);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $$tileBasedRandom = $tmp;
-        $$unique = new culc_TechAction;
-        $ptr = 22;
-    case 22:
-        $tmp = kc_CollectionsKt___CollectionsKt_first($techsToResearch);
+    case 18:
+        $tmp = culc_LocationAction$Companion_invoke($$researchableTechsFromThatEra, var$11);
         if ($rt_suspending()) {
             break main;
         }
         $$researchableTechsFromThatEra = $tmp;
-        $$researchableTechsFromThatEra = ($rt_nullCheck($rt_castToClass($$researchableTechsFromThatEra, cumrt_Technology))).$name1;
-        $ptr = 23;
-    case 23:
-        culc_TechAction__init_($$unique, $$researchableTechsFromThatEra);
+        $$tileBasedRandom = new culc_TechAction;
+        $ptr = 19;
+    case 19:
+        $tmp = kc_CollectionsKt___CollectionsKt_first($techsToResearch);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 24;
-    case 24:
-        $tmp = ks_SequencesKt___SequencesKt_plus1($$tileBasedRandom, $$unique);
+        $$unique = $tmp;
+        $$unique = ($rt_nullCheck($rt_castToClass($$unique, cumrt_Technology))).$name1;
+        $ptr = 20;
+    case 20:
+        culc_TechAction__init_($$tileBasedRandom, $$unique);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $ptr = 21;
+    case 21:
+        $tmp = ks_SequencesKt___SequencesKt_plus1($$researchableTechsFromThatEra, $$tileBasedRandom);
         if ($rt_suspending()) {
             break main;
         }
         $notificationActions = $tmp;
-        $ptr = 25;
-    case 25:
+        $ptr = 22;
+    case 22:
         culc_Notification$NotificationCategory_$callClinit();
         if ($rt_suspending()) {
             break main;
         }
         $$tileBasedRandom = culc_Notification$NotificationCategory_General;
-        var$12 = $rt_createArray(jl_String, 1);
-        var$12.data[0] = $rt_s(2180);
+        var$11 = $rt_createArray(jl_String, 1);
+        var$11.data[0] = $rt_s(2180);
         $$civInfo = $rt_nullCheck($$civInfo);
-        $ptr = 26;
-    case 26:
-        culc_Civilization_addNotification0($$civInfo, $notificationText, $notificationActions, $$tileBasedRandom, var$12);
+        $ptr = 23;
+    case 23:
+        culc_Civilization_addNotification0($$civInfo, $notificationText, $notificationActions, $$tileBasedRandom, var$11);
         if ($rt_suspending()) {
             break main;
         }
         return 1;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($$researchableTechsFromThatEra, $$tileBasedRandom, $$unique, $$civInfo, $notificationText, $$tile, $destination$iv$iv, var$8, $techsToResearch, $tech, var$11, var$12, $$this$map$iv, $$this$toTypedArray$iv, var$15, $item$iv$iv, $notificationActions, $ptr);
+    $rt_nativeThread().push($$researchableTechsFromThatEra, $$tileBasedRandom, $$unique, $$civInfo, $notificationText, $$tile, var$7, $techsToResearch, $tech, var$10, var$11, $$this$map$iv, $destination$iv$iv, $$this$toTypedArray$iv, var$15, $item$iv$iv, $notificationActions, $ptr);
 },
 cumru_UniqueTriggerActivation_getTriggerFunction$lambda$53 = ($$unique, $$civInfo, $$stat, $filledNotification, $$triggerNotificationText, $$tile) => {
     let $stats, var$8, $statAmount, var$10, var$11, var$12, var$13, var$14, var$15, var$16, $notificationText, var$18, var$19, $ptr, $tmp;
@@ -1035200,7 +1035221,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                 jl_AbstractStringBuilder__init_(var$1);
                 jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                 jl_AbstractStringBuilder_append(var$1, var$2);
-                jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                 $ptr = 6;
                 continue main;
             } else {
@@ -1035211,7 +1035232,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
         continue main;
     case 1:
@@ -1035242,7 +1035263,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                 jl_AbstractStringBuilder__init_(var$1);
                 jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                 jl_AbstractStringBuilder_append(var$1, var$2);
-                jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                 $ptr = 6;
                 continue main;
             } else {
@@ -1035253,7 +1035274,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
         continue main;
     case 2:
@@ -1035284,7 +1035305,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                 jl_AbstractStringBuilder__init_(var$1);
                 jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                 jl_AbstractStringBuilder_append(var$1, var$2);
-                jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                 $ptr = 6;
                 continue main;
             } else {
@@ -1035295,7 +1035316,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
         continue main;
     case 3:
@@ -1035325,7 +1035346,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                 jl_AbstractStringBuilder__init_(var$1);
                 jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                 jl_AbstractStringBuilder_append(var$1, var$2);
-                jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                 $ptr = 6;
                 continue main;
             } else {
@@ -1035336,7 +1035357,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
         continue main;
     case 4:
@@ -1035351,7 +1035372,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                     if (!var$7) {
                         var$3 = var$5;
                         var$4 = var$5;
-                        var$1 = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(8534))), var$2)), $rt_s(240)));
+                        var$1 = $rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(8534))), var$2)), $rt_s(241)));
                         $ptr = 7;
                         continue main;
                     }
@@ -1035375,7 +1035396,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                 jl_AbstractStringBuilder__init_(var$1);
                 jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                 jl_AbstractStringBuilder_append(var$1, var$2);
-                jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                 $ptr = 6;
                 continue main;
             } else {
@@ -1035386,7 +1035407,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
     case 5:
         $tmp = jl_AbstractStringBuilder_toString(var$1);
@@ -1035435,7 +1035456,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                     jl_AbstractStringBuilder__init_(var$1);
                     jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                     jl_AbstractStringBuilder_append(var$1, var$2);
-                    jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                    jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                     $ptr = 6;
                     continue main;
                 } else {
@@ -1035454,7 +1035475,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
         continue main;
     case 8:
@@ -1035484,7 +1035505,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                 jl_AbstractStringBuilder__init_(var$1);
                 jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                 jl_AbstractStringBuilder_append(var$1, var$2);
-                jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                 $ptr = 6;
                 continue main;
             } else {
@@ -1035495,7 +1035516,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
         continue main;
     case 9:
@@ -1035517,7 +1035538,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
                     jl_AbstractStringBuilder__init_(var$1);
                     jl_AbstractStringBuilder_append(var$1, $rt_s(8534));
                     jl_AbstractStringBuilder_append(var$1, var$2);
-                    jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                    jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                     $ptr = 6;
                     continue main;
                 } else {
@@ -1035536,7 +1035557,7 @@ let cuuss_LoadOrSaveScreen$onDeleteClicked$lambda$_10_0_invoke = var$0 => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, $rt_s(8535));
         jl_AbstractStringBuilder_append(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 5;
         continue main;
     case 10:
@@ -1067440,7 +1067461,7 @@ ikcpw_WebSockets$Plugin$install$2_invokeSuspend = ($this, $$result) => {
         if ($rt_suspending()) {
             break main;
         }
-        $$result = $rt_s(237);
+        $$result = $rt_s(238);
         $ptr = 41;
     case 41:
         kji_Intrinsics_checkNotNullParameter($defaultSession, $$result);
@@ -1092138,7 +1092159,7 @@ let culmm_MapGenerator$_init_$lambda$_0_1_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$1 = $rt_s(242);
+        var$1 = $rt_s(243);
         $ptr = 6;
     case 6:
         kji_Intrinsics_checkNotNullParameter(var$3, var$1);
@@ -1169597,7 +1169618,7 @@ let ksji_DescriptorSchemaCache_getOrPut = ($this, $descriptor, $key, $defaultVal
         if ($rt_suspending()) {
             break main;
         }
-        $value = $rt_s(242);
+        $value = $rt_s(243);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($defaultValue, $value);
@@ -1188983,7 +1189004,7 @@ culmp_AStarPathfinder__init_ = ($this, $debugId, $debugMapType, $destination, $p
         $debugId = new cuu_LongPriorityQueue;
         $timeLimitTurns = $this.$initialBufferSize;
         $debugMapType = cuu_LongPriorityQueue$Companion$DefaultComparator_INSTANCE;
-        $destination = $rt_s(232);
+        $destination = $rt_s(233);
         $ptr = 16;
     case 16:
         kji_Intrinsics_checkNotNullParameter($debugMapType, $destination);
@@ -1225137,7 +1225158,7 @@ culm_MapPathing_getConnection = ($this, $civ, $startTile, $endTile, $predicate, 
         if ($rt_suspending()) {
             break main;
         }
-        $astar = $rt_s(233);
+        $astar = $rt_s(234);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($predicate, $astar);
@@ -1225175,7 +1225196,7 @@ culm_MapPathing_getConnection = ($this, $civ, $startTile, $endTile, $predicate, 
         if ($rt_suspending()) {
             break main;
         }
-        $civ = $rt_s(233);
+        $civ = $rt_s(234);
         $ptr = 8;
     case 8:
         kji_Intrinsics_checkNotNullParameter(var$8, $civ);
@@ -1244578,7 +1244599,7 @@ ikui_CountedByteReadChannelKt_counted = $$this$counted => {
             break main;
         }
         var$2 = new ikui_CountedByteReadChannel;
-        var$3 = $rt_s(237);
+        var$3 = $rt_s(238);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($$this$counted, var$3);
@@ -1248430,7 +1248451,7 @@ ikcp_BodyProgressKt$BodyProgress$1$1_invoke = ($this, $p1, $p2, $p3) => {
         if ($p3 !== null) {
             $p1 = new ikcc_ObservableContent;
             var$4 = var$4.$executionContext;
-            var$5 = $rt_s(237);
+            var$5 = $rt_s(238);
             $ptr = 6;
             continue main;
         }
@@ -1366473,7 +1366494,7 @@ ikw_WebSocketChannelsConfigKt_from = ($$this$from, $config) => {
         }
         var$3 = $tmp;
         $config.$element0 = var$3;
-        $config = $rt_s(237);
+        $config = $rt_s(238);
         $ptr = 10;
     case 10:
         kji_Intrinsics_checkNotNullParameter(var$3, $config);
@@ -1440360,7 +1440381,7 @@ let culcmq_QuestManager$endWarWithMajorQuest$lambda$_48_0_invoke = (var$0, var$1
                 jl_AbstractStringBuilder_append(var$1, ($rt_nullCheck(var$3)).$civName);
                 jl_AbstractStringBuilder_append(var$1, $rt_s(11056));
                 jl_AbstractStringBuilder_append(var$1, ($rt_nullCheck(var$2)).$civName);
-                jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+                jl_AbstractStringBuilder_append(var$1, $rt_s(241));
                 $ptr = 9;
                 continue main;
             }
@@ -1440377,7 +1440398,7 @@ let culcmq_QuestManager$endWarWithMajorQuest$lambda$_48_0_invoke = (var$0, var$1
         jl_AbstractStringBuilder_append(var$1, ($rt_nullCheck(null)).$civName);
         jl_AbstractStringBuilder_append(var$1, $rt_s(11056));
         jl_AbstractStringBuilder_append(var$1, ($rt_nullCheck(var$2)).$civName);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(241));
         $ptr = 9;
     case 9:
         $tmp = jl_AbstractStringBuilder_toString(var$1);
@@ -1647892,7 +1647913,7 @@ cuuc_ParticleEffectAnimation_removeEmitters = ($this, $$this$removeEmitters, $pr
         if ($rt_suspending()) {
             break main;
         }
-        $matches = $rt_s(233);
+        $matches = $rt_s(234);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($predicate, $matches);
@@ -1732815,7 +1732836,7 @@ culau_RoadBetweenCitiesAutomation_getRoadToConnectCityToCapital = ($this, $cityV
         $cache = new cuv_TileView$getRoadPathToAny$lambda$_32_0;
         $cache.$_0308 = $toConnectTile;
         $cityView = $rt_nullCheck($cityView);
-        $toConnectTile = $rt_s(233);
+        $toConnectTile = $rt_s(234);
         $ptr = 50;
     case 50:
         kji_Intrinsics_checkNotNullParameter($cache, $toConnectTile);
@@ -1800868,7 +1800889,7 @@ cbggg_ParticleEmitter$SpriteMode__clinit_ = () => {
     jl_Enum__init_(var$1, $rt_s(12883), 0);
     cbggg_ParticleEmitter$SpriteMode_single = var$1;
     var$1 = new cbggg_ParticleEmitter$SpriteMode;
-    jl_Enum__init_(var$1, $rt_s(244), 1);
+    jl_Enum__init_(var$1, $rt_s(230), 1);
     cbggg_ParticleEmitter$SpriteMode_random = var$1;
     var$1 = new cbggg_ParticleEmitter$SpriteMode;
     jl_Enum__init_(var$1, $rt_s(12884), 2);
@@ -1840120,7 +1840141,7 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
             jl_AbstractStringBuilder_append($cityView, $rt_s(100));
             $stat_0 = $rt_nullCheck($stat);
             jl_AbstractStringBuilder_append($cityView, $stat_0.$name2);
-            jl_AbstractStringBuilder_append($cityView, $rt_s(240));
+            jl_AbstractStringBuilder_append($cityView, $rt_s(241));
             $ptr = 10;
             continue main;
         }
@@ -1840145,7 +1840166,7 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
             jl_AbstractStringBuilder_append($cityView, $rt_s(100));
             $stat_0 = $rt_nullCheck($stat);
             jl_AbstractStringBuilder_append($cityView, $stat_0.$name2);
-            jl_AbstractStringBuilder_append($cityView, $rt_s(240));
+            jl_AbstractStringBuilder_append($cityView, $rt_s(241));
             $ptr = 10;
             continue main;
         }
@@ -1840204,7 +1840225,7 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
         jl_AbstractStringBuilder_append($cityView, $rt_s(100));
         $stat_0 = $rt_nullCheck($stat);
         jl_AbstractStringBuilder_append($cityView, $stat_0.$name2);
-        jl_AbstractStringBuilder_append($cityView, $rt_s(240));
+        jl_AbstractStringBuilder_append($cityView, $rt_s(241));
         $ptr = 10;
         continue main;
     case 14:
@@ -1920584,7 +1920605,7 @@ let cumt_TranslationFileWriter$ParsedLine__init_ = ($this, $raw, $isTranslatable
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(242);
+        var$6 = $rt_s(243);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($defaultValue, var$6);
@@ -1942722,7 +1942743,7 @@ cbgu_Array, "Array", 19, jl_Object, [jl_Iterable], 1, [0,0,0], 0, ["$_init_0", $
 "$insert8", $rt_wrapFunction2(cbgu_Array_insert), "$insertRange", $rt_wrapFunction2(cbgu_Array_insertRange), "$swap", $rt_wrapFunction2(cbgu_Array_swap), "$replaceFirst", $rt_wrapFunction3(cbgu_Array_replaceFirst), "$replaceAll0", $rt_wrapFunction3(cbgu_Array_replaceAll), "$contains3", $rt_wrapFunction2(cbgu_Array_contains), "$containsAll0", $rt_wrapFunction2(cbgu_Array_containsAll), "$containsAny", $rt_wrapFunction2(cbgu_Array_containsAny), "$indexOf8", $rt_wrapFunction2(cbgu_Array_indexOf), "$lastIndexOf4",
 $rt_wrapFunction2(cbgu_Array_lastIndexOf), "$removeValue", $rt_wrapFunction2(cbgu_Array_removeValue), "$removeIndex", $rt_wrapFunction1(cbgu_Array_removeIndex), "$removeRange", $rt_wrapFunction2(cbgu_Array_removeRange), "$removeAll1", $rt_wrapFunction2(cbgu_Array_removeAll), "$pop0", $rt_wrapFunction0(cbgu_Array_pop), "$peek0", $rt_wrapFunction0(cbgu_Array_peek), "$first5", $rt_wrapFunction0(cbgu_Array_first), "$notEmpty", $rt_wrapFunction0(cbgu_Array_notEmpty), "$isEmpty", $rt_wrapFunction0(cbgu_Array_isEmpty),
 "$clear", $rt_wrapFunction0(cbgu_Array_clear), "$shrink", $rt_wrapFunction0(cbgu_Array_shrink), "$ensureCapacity0", $rt_wrapFunction1(cbgu_Array_ensureCapacity), "$setSize1", $rt_wrapFunction1(cbgu_Array_setSize), "$resize1", $rt_wrapFunction1(cbgu_Array_resize), "$sort1", $rt_wrapFunction0(cbgu_Array_sort0), "$sort2", $rt_wrapFunction1(cbgu_Array_sort), "$selectRanked", $rt_wrapFunction2(cbgu_Array_selectRanked), "$selectRankedIndex", $rt_wrapFunction2(cbgu_Array_selectRankedIndex), "$reverse1", $rt_wrapFunction0(cbgu_Array_reverse),
-"$shuffle0", $rt_wrapFunction0(cbgu_Array_shuffle), "$iterator0", $rt_wrapFunction0(cbgu_Array_iterator), "$select3", $rt_wrapFunction1(cbgu_Array_select), "$truncate", $rt_wrapFunction1(cbgu_Array_truncate), "$random3", $rt_wrapFunction0(cbgu_Array_random), "$toArray4", $rt_wrapFunction0(cbgu_Array_toArray0), "$toArray2", $rt_wrapFunction1(cbgu_Array_toArray), "$toArray5", $rt_wrapFunction1(cbgu_Array_toArray1), "$hashCode", $rt_wrapFunction0(cbgu_Array_hashCode), "$equals", $rt_wrapFunction1(cbgu_Array_equals),
+"$shuffle1", $rt_wrapFunction0(cbgu_Array_shuffle), "$iterator0", $rt_wrapFunction0(cbgu_Array_iterator), "$select3", $rt_wrapFunction1(cbgu_Array_select), "$truncate", $rt_wrapFunction1(cbgu_Array_truncate), "$random3", $rt_wrapFunction0(cbgu_Array_random), "$toArray4", $rt_wrapFunction0(cbgu_Array_toArray0), "$toArray2", $rt_wrapFunction1(cbgu_Array_toArray), "$toArray5", $rt_wrapFunction1(cbgu_Array_toArray1), "$hashCode", $rt_wrapFunction0(cbgu_Array_hashCode), "$equals", $rt_wrapFunction1(cbgu_Array_equals),
 "$equalsIdentity", $rt_wrapFunction1(cbgu_Array_equalsIdentity), "$toString", $rt_wrapFunction0(cbgu_Array_toString0), "$toString5", $rt_wrapFunction1(cbgu_Array_toString), "$iterator", $rt_wrapFunction0(cbgu_Array_iterator0)],
 jl_Enum, "Enum", 150, jl_Object, [jl_Comparable, ji_Serializable], 1025, [0,0,0], 0, ["$toString", $rt_wrapFunction0(jl_Enum_toString), "$equals", $rt_wrapFunction1(jl_Enum_equals), "$hashCode", $rt_wrapFunction0(jl_Enum_hashCode), "$compareTo0", $rt_wrapFunction1(jl_Enum_compareTo0)],
 cgxgtbw_WebApplication$AppState, "WebApplication$AppState", 7, jl_Enum, [], 65553, [cgxgtbw_WebApplication,cgxgtbw_WebApplication,"AppState"], 0, 0,
@@ -1943663,7 +1943684,7 @@ cbgmc_Ray, 0, jl_Object, [ji_Serializable], 1, 0, () => cbgmc_Ray_$callClinit(),
 cbgu_PoolManager, "PoolManager", 19, jl_Object, [], 1, [0,0,0], 0, 0,
 cbgm_Vector2, "Vector2", 28, jl_Object, [ji_Serializable, cbgm_Vector], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cbgm_Vector2__init_1), "$toString", $rt_wrapFunction0(cbgm_Vector2_toString), "$hashCode", $rt_wrapFunction0(cbgm_Vector2_hashCode), "$equals", $rt_wrapFunction1(cbgm_Vector2_equals)],
 cbgu_SnapshotArray, "SnapshotArray", 19, cbgu_Array, [], 1, [0,0,0], 0, ["$set13", $rt_wrapFunction2(cbgu_SnapshotArray_set), "$insert8", $rt_wrapFunction2(cbgu_SnapshotArray_insert), "$insertRange", $rt_wrapFunction2(cbgu_SnapshotArray_insertRange), "$swap", $rt_wrapFunction2(cbgu_SnapshotArray_swap), "$replaceFirst", $rt_wrapFunction3(cbgu_SnapshotArray_replaceFirst), "$replaceAll0", $rt_wrapFunction3(cbgu_SnapshotArray_replaceAll), "$removeValue", $rt_wrapFunction2(cbgu_SnapshotArray_removeValue), "$removeIndex",
-$rt_wrapFunction1(cbgu_SnapshotArray_removeIndex), "$removeRange", $rt_wrapFunction2(cbgu_SnapshotArray_removeRange), "$removeAll1", $rt_wrapFunction2(cbgu_SnapshotArray_removeAll), "$pop0", $rt_wrapFunction0(cbgu_SnapshotArray_pop), "$clear", $rt_wrapFunction0(cbgu_SnapshotArray_clear), "$sort1", $rt_wrapFunction0(cbgu_SnapshotArray_sort), "$sort2", $rt_wrapFunction1(cbgu_SnapshotArray_sort0), "$reverse1", $rt_wrapFunction0(cbgu_SnapshotArray_reverse), "$shuffle0", $rt_wrapFunction0(cbgu_SnapshotArray_shuffle),
+$rt_wrapFunction1(cbgu_SnapshotArray_removeIndex), "$removeRange", $rt_wrapFunction2(cbgu_SnapshotArray_removeRange), "$removeAll1", $rt_wrapFunction2(cbgu_SnapshotArray_removeAll), "$pop0", $rt_wrapFunction0(cbgu_SnapshotArray_pop), "$clear", $rt_wrapFunction0(cbgu_SnapshotArray_clear), "$sort1", $rt_wrapFunction0(cbgu_SnapshotArray_sort), "$sort2", $rt_wrapFunction1(cbgu_SnapshotArray_sort0), "$reverse1", $rt_wrapFunction0(cbgu_SnapshotArray_reverse), "$shuffle1", $rt_wrapFunction0(cbgu_SnapshotArray_shuffle),
 "$truncate", $rt_wrapFunction1(cbgu_SnapshotArray_truncate), "$setSize1", $rt_wrapFunction1(cbgu_SnapshotArray_setSize)],
 cbgss_Stage$_init_$lambda$_2_0, "Stage$<init>$lambda$_2_0", 23, jl_Object, [cbgu_ArraySupplier], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cbgss_Stage$_init_$lambda$_2_0__init_), "$get3", $rt_wrapFunction1(cbgss_Stage$_init_$lambda$_2_0_get0), "$get94", $rt_wrapFunction1(cbgss_Stage$_init_$lambda$_2_0_get)],
 cbgss_Event, "Event", 23, jl_Object, [cbgu_Pool$Poolable], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cbgss_Event__init_), "$handle0", $rt_wrapFunction0(cbgss_Event_handle), "$cancel", $rt_wrapFunction0(cbgss_Event_cancel), "$stop", $rt_wrapFunction0(cbgss_Event_stop), "$reset", $rt_wrapFunction0(cbgss_Event_reset), "$getTarget1", $rt_wrapFunction0(cbgss_Event_getTarget), "$setTarget", $rt_wrapFunction1(cbgss_Event_setTarget), "$getListenerActor", $rt_wrapFunction0(cbgss_Event_getListenerActor), "$setListenerActor",
@@ -1943826,7 +1943847,7 @@ cbgssu_Touchpad$TouchpadStyle, "Touchpad$TouchpadStyle", 24, jl_Object, [], 1, [
 cbgssu_Tree$TreeStyle, "Tree$TreeStyle", 24, jl_Object, [], 1, [cbgssu_Tree,cbgssu_Tree,"TreeStyle"], 0, ["$_init_0", $rt_wrapFunction0(cbgssu_Tree$TreeStyle__init_1), "$_init_285", $rt_wrapFunction3(cbgssu_Tree$TreeStyle__init_0), "$_init_554", $rt_wrapFunction1(cbgssu_Tree$TreeStyle__init_)],
 cbgssu_Window$WindowStyle, "Window$WindowStyle", 24, jl_Object, [], 1, [cbgssu_Window,cbgssu_Window,"WindowStyle"], 0, ["$_init_0", $rt_wrapFunction0(cbgssu_Window$WindowStyle__init_), "$_init_1422", $rt_wrapFunction3(cbgssu_Window$WindowStyle__init_0), "$_init_1423", $rt_wrapFunction1(cbgssu_Window$WindowStyle__init_1)],
 cbgu_DelayedRemovalArray, "DelayedRemovalArray", 19, cbgu_Array, [], 1, [0,0,0], 0, ["$removeValue", $rt_wrapFunction2(cbgu_DelayedRemovalArray_removeValue), "$removeIndex", $rt_wrapFunction1(cbgu_DelayedRemovalArray_removeIndex), "$removeRange", $rt_wrapFunction2(cbgu_DelayedRemovalArray_removeRange), "$clear", $rt_wrapFunction0(cbgu_DelayedRemovalArray_clear), "$set13", $rt_wrapFunction2(cbgu_DelayedRemovalArray_set), "$insert8", $rt_wrapFunction2(cbgu_DelayedRemovalArray_insert), "$insertRange", $rt_wrapFunction2(cbgu_DelayedRemovalArray_insertRange),
-"$swap", $rt_wrapFunction2(cbgu_DelayedRemovalArray_swap), "$replaceFirst", $rt_wrapFunction3(cbgu_DelayedRemovalArray_replaceFirst), "$replaceAll0", $rt_wrapFunction3(cbgu_DelayedRemovalArray_replaceAll), "$pop0", $rt_wrapFunction0(cbgu_DelayedRemovalArray_pop), "$sort1", $rt_wrapFunction0(cbgu_DelayedRemovalArray_sort0), "$sort2", $rt_wrapFunction1(cbgu_DelayedRemovalArray_sort), "$reverse1", $rt_wrapFunction0(cbgu_DelayedRemovalArray_reverse), "$shuffle0", $rt_wrapFunction0(cbgu_DelayedRemovalArray_shuffle),
+"$swap", $rt_wrapFunction2(cbgu_DelayedRemovalArray_swap), "$replaceFirst", $rt_wrapFunction3(cbgu_DelayedRemovalArray_replaceFirst), "$replaceAll0", $rt_wrapFunction3(cbgu_DelayedRemovalArray_replaceAll), "$pop0", $rt_wrapFunction0(cbgu_DelayedRemovalArray_pop), "$sort1", $rt_wrapFunction0(cbgu_DelayedRemovalArray_sort0), "$sort2", $rt_wrapFunction1(cbgu_DelayedRemovalArray_sort), "$reverse1", $rt_wrapFunction0(cbgu_DelayedRemovalArray_reverse), "$shuffle1", $rt_wrapFunction0(cbgu_DelayedRemovalArray_shuffle),
 "$truncate", $rt_wrapFunction1(cbgu_DelayedRemovalArray_truncate), "$setSize1", $rt_wrapFunction1(cbgu_DelayedRemovalArray_setSize)],
 cbgu_DefaultPool, "DefaultPool", 19, cbgu_Pool, [], 1, [0,0,0], 0, ["$newObject", $rt_wrapFunction0(cbgu_DefaultPool_newObject)],
 cbggg_GlyphLayout$_clinit_$lambda$_20_0, 0, jl_Object, [cbgu_DefaultPool$PoolSupplier], 1, 0, 0, ["$get22", $rt_wrapFunction0(cbggg_GlyphLayout$_clinit_$lambda$_20_0_get)],
@@ -1944616,7 +1944637,7 @@ cbgu_ArrayMap, "ArrayMap", 19, jl_Object, [jl_Iterable], 1, [0,0,0], 0, ["$_init
 "$put9", $rt_wrapFunction2(cbgu_ArrayMap_put), "$put28", $rt_wrapFunction3(cbgu_ArrayMap_put0), "$putMissing", $rt_wrapFunction2(cbgu_ArrayMap_putMissing), "$putAll8", $rt_wrapFunction1(cbgu_ArrayMap_putAll0), "$putAll2", $rt_wrapFunction3(cbgu_ArrayMap_putAll), "$get1", $rt_wrapFunction1(cbgu_ArrayMap_get0), "$get4", $rt_wrapFunction2(cbgu_ArrayMap_get), "$getKey4", $rt_wrapFunction2(cbgu_ArrayMap_getKey), "$getKeyAt", $rt_wrapFunction1(cbgu_ArrayMap_getKeyAt), "$getValueAt", $rt_wrapFunction1(cbgu_ArrayMap_getValueAt),
 "$firstKey", $rt_wrapFunction0(cbgu_ArrayMap_firstKey), "$firstValue", $rt_wrapFunction0(cbgu_ArrayMap_firstValue), "$setKey", $rt_wrapFunction2(cbgu_ArrayMap_setKey), "$setValue5", $rt_wrapFunction2(cbgu_ArrayMap_setValue), "$insert13", $rt_wrapFunction3(cbgu_ArrayMap_insert), "$containsKey", $rt_wrapFunction1(cbgu_ArrayMap_containsKey), "$containsValue0", $rt_wrapFunction2(cbgu_ArrayMap_containsValue), "$indexOfKey", $rt_wrapFunction1(cbgu_ArrayMap_indexOfKey), "$indexOfValue", $rt_wrapFunction2(cbgu_ArrayMap_indexOfValue),
 "$removeKey", $rt_wrapFunction1(cbgu_ArrayMap_removeKey), "$removeValue", $rt_wrapFunction2(cbgu_ArrayMap_removeValue), "$removeIndex0", $rt_wrapFunction1(cbgu_ArrayMap_removeIndex), "$notEmpty", $rt_wrapFunction0(cbgu_ArrayMap_notEmpty), "$isEmpty", $rt_wrapFunction0(cbgu_ArrayMap_isEmpty), "$peekKey", $rt_wrapFunction0(cbgu_ArrayMap_peekKey), "$peekValue", $rt_wrapFunction0(cbgu_ArrayMap_peekValue), "$clear0", $rt_wrapFunction1(cbgu_ArrayMap_clear0), "$clear", $rt_wrapFunction0(cbgu_ArrayMap_clear), "$shrink1",
-$rt_wrapFunction0(cbgu_ArrayMap_shrink), "$ensureCapacity", $rt_wrapFunction1(cbgu_ArrayMap_ensureCapacity), "$resize2", $rt_wrapFunction1(cbgu_ArrayMap_resize), "$reverse1", $rt_wrapFunction0(cbgu_ArrayMap_reverse), "$shuffle0", $rt_wrapFunction0(cbgu_ArrayMap_shuffle), "$truncate", $rt_wrapFunction1(cbgu_ArrayMap_truncate), "$hashCode", $rt_wrapFunction0(cbgu_ArrayMap_hashCode), "$equals", $rt_wrapFunction1(cbgu_ArrayMap_equals), "$equalsIdentity", $rt_wrapFunction1(cbgu_ArrayMap_equalsIdentity), "$toString",
+$rt_wrapFunction0(cbgu_ArrayMap_shrink), "$ensureCapacity", $rt_wrapFunction1(cbgu_ArrayMap_ensureCapacity), "$resize2", $rt_wrapFunction1(cbgu_ArrayMap_resize), "$reverse1", $rt_wrapFunction0(cbgu_ArrayMap_reverse), "$shuffle1", $rt_wrapFunction0(cbgu_ArrayMap_shuffle), "$truncate", $rt_wrapFunction1(cbgu_ArrayMap_truncate), "$hashCode", $rt_wrapFunction0(cbgu_ArrayMap_hashCode), "$equals", $rt_wrapFunction1(cbgu_ArrayMap_equals), "$equalsIdentity", $rt_wrapFunction1(cbgu_ArrayMap_equalsIdentity), "$toString",
 $rt_wrapFunction0(cbgu_ArrayMap_toString), "$iterator", $rt_wrapFunction0(cbgu_ArrayMap_iterator), "$entries4", $rt_wrapFunction0(cbgu_ArrayMap_entries), "$values34", $rt_wrapFunction0(cbgu_ArrayMap_values), "$keys5", $rt_wrapFunction0(cbgu_ArrayMap_keys)],
 jl_ClassValue$Item, 0, jl_Object, [], 0, 0, 0, 0,
 cgxgtbwa_AssetType, "AssetType", 8, jl_Enum, [], 65553, [0,0,0], 0, 0,
@@ -1952934,7 +1952955,7 @@ $rt_reflection([
             ["selectRanked", 1, jl_Object, [ju_Comparator, $rt_intcls], o => o.$selectRanked],
             ["selectRankedIndex", 1, $rt_intcls, [ju_Comparator, $rt_intcls], o => o.$selectRankedIndex],
             ["reverse", 1, $rt_voidcls, 0, o => o.$reverse1],
-            ["shuffle", 1, $rt_voidcls, 0, o => o.$shuffle0],
+            ["shuffle", 1, $rt_voidcls, 0, o => o.$shuffle1],
             ["iterator", 1, cbgu_Array$ArrayIterator, 0, o => o.$iterator0],
             ["select", 1, jl_Iterable, [cbgu_Predicate], o => o.$select3],
             ["truncate", 1, $rt_voidcls, [$rt_intcls], o => o.$truncate],
@@ -1959288,7 +1959309,7 @@ $rt_reflection([
             ["ensureCapacity", 1, $rt_voidcls, [$rt_intcls], o => o.$ensureCapacity],
             ["resize", 4, $rt_voidcls, [$rt_intcls], o => o.$resize2],
             ["reverse", 1, $rt_voidcls, 0, o => o.$reverse1],
-            ["shuffle", 1, $rt_voidcls, 0, o => o.$shuffle0],
+            ["shuffle", 1, $rt_voidcls, 0, o => o.$shuffle1],
             ["truncate", 1, $rt_voidcls, [$rt_intcls], o => o.$truncate],
             ["hashCode", 1, $rt_intcls, 0, o => o.$hashCode],
             ["equals", 1, $rt_booleancls, [jl_Object], o => o.$equals],
@@ -1981385,8 +1981406,8 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 "Super calls with default arguments not supported in this target, function: popScreen", "Do you want to exit the game?", "Exit", "null cannot be cast to non-null type com.unciv.ui.screens.worldscreen.WorldScreen", "clazz", "LoadDeepLinkedGame", "DestroyJavaVM", "Thread %s still running in UncivGame.dispose().", "5.0.5", "object", "function", "string", "number", "undefined", "symbol", "bigint", "boolean", "Don\'t know how to spread ", "civInfo", "{A new b\'ak\'tun has just begun!}\n{A Great Person joins you!}",
 "MayaCalendar/Maya", "previousScreen", "MayaCalendar", "The Mayan Long Count", "DARK_GRAY", "Your scientists and theologians have devised a systematic approach to measuring long time spans - the Long Count. During the festivities whenever the current b\'ak\'tun ends, a Great Person will join you.", "AD", "BC", "While the rest of the world calls the current year [", "], in the Maya Calendar that is:", "] b\'ak\'tun, [", "] k\'atun, [", "] tun", ", ", "pair", "singletonMap(...)", "builder", "<this>", "null cannot be cast to non-null type kotlin.collections.Map<K of kotlin.collections.MapsKt__MapsKt.emptyMap, V of kotlin.collections.MapsKt__MapsKt.emptyMap>",
 "pairs", "Key ", " is missing in the map.", "with(...)", "destination", "Either src or dest is null", "java.version", "21", "TeaVM", "file.separator", "path.separator", ":", "line.separator", "\n", "java.io.tmpdir", "/tmp", "java.vm.version", "user.home", "|", "marginPrefix", "newIndent", "marginPrefix must be non-blank string.", "null cannot be cast to non-null type java.lang.String", "substring(...)", "indent", "input", "Invalid number format: \'", "replace(...)", "oldValue", "newValue", "replacement", "End index (",
-") is less than start index (", ").", "append(...)", "prefix", "suffix", "other", "Count \'n\' must be non-negative, but was ", "chars", "range", "missingDelimiterValue", "delimiter", "Limit must be non-negative, but was ", "delimiters", "(this Collection)", "singletonList(...)", "array", "values", "elements", "Index overflow has happened.", "Count overflow has happened.", "comparator", "predicate", "List is empty.", "null cannot be cast to non-null type kotlin.collections.MutableIterable<T of kotlin.collections.CollectionsKt__MutableCollectionsKt.filterInPlace>",
-"kotlin.collections.MutableIterable", "delegate", "Element index ", " must be in range [", "].", "Position index ", "defaultValue", "Collection is empty.", "random", "List has more than one element.", "Collection has more than one element.", "Requested element count ", " is less than zero.", "buffer", "separator", "postfix", "truncated", "...", " [", "start + count must be <= size: ", " + ", " <= ", "index can\'t be >= size: ", " >= ", "index can\'t be > size: ", " > ", "second can\'t be >= size: ", "first can\'t be >= size: ",
+") is less than start index (", ").", "append(...)", "prefix", "suffix", "other", "Count \'n\' must be non-negative, but was ", "chars", "range", "missingDelimiterValue", "delimiter", "Limit must be non-negative, but was ", "delimiters", "(this Collection)", "singletonList(...)", "array", "values", "elements", "random", "Index overflow has happened.", "Count overflow has happened.", "comparator", "predicate", "List is empty.", "null cannot be cast to non-null type kotlin.collections.MutableIterable<T of kotlin.collections.CollectionsKt__MutableCollectionsKt.filterInPlace>",
+"kotlin.collections.MutableIterable", "delegate", "Element index ", " must be in range [", "].", "Position index ", "defaultValue", "Collection is empty.", "List has more than one element.", "Collection has more than one element.", "Requested element count ", " is less than zero.", "buffer", "separator", "postfix", "truncated", "...", " [", "start + count must be <= size: ", " + ", " <= ", "index can\'t be >= size: ", " >= ", "index can\'t be > size: ", " > ", "second can\'t be >= size: ", "first can\'t be >= size: ",
 "start can\'t be > end: ", "end can\'t be >= size: ", "Array is empty.", "additionalCapacity must be >= 0: ", "fromIndex(", ") > toIndex(", ")", "nth_lowest must be greater than 0, 1 = first, 2 = second...", "newSize must be >= 0: ", "Can\'t compare ", " to ", "Class does not represent enum", "Enum ", " does not have the ", " constant", "INIT", "APP_LOOP", "loadFactor must be > 0 and < 1: ", "key cannot be null.", "maximumCapacity must be >= 0: ", "(this)", "{}", "main", "Unknown Source", "(this Map)", "singleton(...)",
 "English", "text", "language", "iterator(...)", "next(...)", "default", "jsons/translations/", ".properties", "internal(...)", "Exception reading translations for ", "<get-values>(...)", "Loading translation file for %s - %sms", "languageTranslations", "translations", "^\"?(.*?)\"?(?:\\s*#.*)?$", "diacritics_support", "unicode_block_start_character", "unicode_block_end_character", "left_joining_diacritics", "right_joining_diacritics", "left_and_right_joiners", "entry", "Loading translation files - %sms", "Illegal Capacity: ",
 "Deque is too big.", "ArrayDeque is empty.", "reference", "null cannot be cast to non-null type kotlin.Array<T of kotlin.collections.ArraysKt__ArraysJVMKt.arrayOfNulls>", "fromIndex: ", " > toIndex: ", ", toIndex: ", ", size: ", "Current", "fallbackStr", "Unciv/", "-GNU-Terry-Pratchett", "ex", "Uncaught throwable", "Failed to write exception to lasterror.txt", "lasterror.txt", "] (Build [", "])", "Version(text=", ", number=", "[", "]", "label", "continuation", "getModule", "java.lang.Module", "getDescriptor",
@@ -1982058,31 +1982079,31 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 ", fileLocation=", ", centerTile=", ", attackCity=", "«RED»{Invalid link!}«»", "newModUIData", "Could not download [", "replaceableUniques", "rulesetForValidation", "ModError: %s - %s", "Replace \"%s\" with \"%s\"", "Uniques updated!", "Maybe you put too many players into too small a map?", "Could not upload game!", "kotlinx.serialization.json.JsonLiteral", "\n                The name of serial descriptor should uniquely identify associated serializer.\n                For serial name ", " there already exists ",
 ".\n                Please refer to SerialDescriptor documentation for additional information.\n            ", "selectedFriend", "Nothing found!", "#f53", "Length out of bounds: ", "Offset out of bounds: ", "Pushback buffer full", "Could not export map", "handle", "DisposeHandlersOnCancel[", "Error displaying map \"", "Error loading map!", "{This map has errors:}\n\n", "\n\n{The incompatible elements have been removed.}", "Error loading map \"", "{Error loading map!}", "\n{", "jsonsFolder", "fileFilter", "Translation writer took %sms for %s",
 "filePath", "resultStrings", "getFields(...)", "# This is an empty line  ", "aiFreeTechs", "aiFreeUnits", "attackSound", "cannotBeBuiltWith", "cultureBuildings", "excludedDifficulties", "improvingTech", "obsoleteTech", "occursOn", "promotions", "providesFreeBuilding", "replaces", "requiredBuilding", "requiredBuildingInAllCities", "requiredNearbyImprovedResources", "requiredResource", "requiredTech", "requires", "revealedBy", "startBias", "techRequired", "terrainsCanBeBuiltOn", "terrainsCanBeFoundOn", "turnsInto",
-"uniqueTo", "upgradesTo", "RuinReward.uniques", "TerrainType.name", "CityStateType.friendBonusUniques", "CityStateType.allyBonusUniques", "Era.citySound", "keyShortcut", "BeliefType", "Promotion.name", "milestones", "FormattedLine.text", "/search/topics", "order", "asc", "unciv-mod repositories:>1", "translationKey", "hashMapKey", "ParsedLine(raw=", ", isTranslatable=", ", translationKey=", ", hashMapKey=", ", defaultValue=", "UnitNameGroups", "getType(...)", "getSuperclass(...)", "i:b:/jsons/ModCategories.json:1067:1",
-"i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22291:1", "i:b:/jsons/Civ V - Gods & Kings/GlobalUniques.json:2547:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1",
-"i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40149:1", "i:b:/jsons/Civ V - Gods & Kings/TileResources.json:21862:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10643:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1",
-"i:b:/jsons/Civ V - Gods & Kings/Policies.json:24544:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/Units.json:49220:1", "i:b:/jsons/Civ V - Gods & Kings/Events.json:8067:1", "i:b:/jsons/Civ V - Vanilla/Nations.json:73053:1", "i:b:/jsons/Civ V - Vanilla/Quests.json:6026:1", "i:b:/jsons/Civ V - Vanilla/Speeds.json:4121:1",
-"i:b:/jsons/Civ V - Vanilla/CityStateTypes.json:2147:1", "i:b:/jsons/Civ V - Vanilla/UnitPromotions.json:17798:1", "i:b:/jsons/Civ V - Vanilla/GlobalUniques.json:2482:1", "i:b:/jsons/Civ V - Vanilla/Techs.json:20474:1", "i:b:/jsons/Civ V - Vanilla/Buildings.json:31136:1", "i:b:/jsons/Civ V - Vanilla/TileResources.json:18616:1", "i:b:/jsons/Civ V - Vanilla/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Vanilla/ModOptions.json:67:1", "i:b:/jsons/Civ V - Vanilla/Terrains.json:21484:1", "i:b:/jsons/Civ V - Vanilla/Ruins.json:2667:1",
-"i:b:/jsons/Civ V - Vanilla/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Vanilla/Policies.json:22205:1", "i:b:/jsons/Civ V - Vanilla/Eras.json:8678:1", "i:b:/jsons/Civ V - Vanilla/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Vanilla/Specialists.json:444:1", "i:b:/jsons/Civ V - Vanilla/TileImprovements.json:10903:1", "i:b:/jsons/Civ V - Vanilla/Units.json:38551:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/WesnothImportMappings.json:3309:1",
-"i:b:/jsons/translations/Maltese.properties:535796:1", "i:b:/jsons/translations/template.properties:67799:1", "i:b:/jsons/translations/Greek.properties:417424:1", "i:b:/jsons/translations/Bosnian.properties:408393:1", "i:b:/jsons/translations/Catalan.properties:544075:1", "i:b:/jsons/translations/Lithuanian.properties:455484:1", "i:b:/jsons/translations/English.properties:406298:1", "i:b:/jsons/translations/Belarusian.properties:427450:1", "i:b:/jsons/translations/Portuguese.properties:531413:1", "i:b:/jsons/translations/Thai.properties:426835:1",
-"i:b:/jsons/translations/Italian.properties:545169:1", "i:b:/jsons/translations/Vietnamese.properties:616174:1", "i:b:/jsons/translations/Afrikaans.properties:408816:1", "i:b:/jsons/translations/Galician.properties:531301:1", "i:b:/jsons/translations/Turkish.properties:536329:1", "i:b:/jsons/translations/Croatian.properties:519252:1", "i:b:/jsons/translations/Russian.properties:711705:1", "i:b:/jsons/translations/Malay.properties:405385:1", "i:b:/jsons/translations/Hindi.properties:427200:1", "i:b:/jsons/translations/Zulu.properties:409331:1",
-"i:b:/jsons/translations/Hungarian.properties:563306:1", "i:b:/jsons/translations/Romanian.properties:443558:1", "i:b:/jsons/translations/German.properties:556491:1", "i:b:/jsons/translations/Indonesian.properties:540558:1", "i:b:/jsons/translations/Bulgarian.properties:476114:1", "i:b:/jsons/translations/Japanese.properties:537497:1", "i:b:/jsons/translations/Dutch.properties:532082:1", "i:b:/jsons/translations/French.properties:557576:1", "i:b:/jsons/translations/Filipino.properties:468188:1", "i:b:/jsons/translations/completionPercentages.properties:828:1",
-"i:b:/jsons/translations/Norwegian.properties:416127:1", "i:b:/jsons/translations/Bangla.properties:457615:1", "i:b:/jsons/translations/Korean.properties:550180:1", "i:b:/jsons/translations/Toki_Pona.properties:473444:1", "i:b:/jsons/translations/Czech.properties:457680:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:412622:1", "i:b:/jsons/translations/Simplified_Chinese.properties:507140:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:411127:1", "i:b:/jsons/translations/Croatian instructions.md:16366:1",
-"i:b:/jsons/translations/Ukrainian.properties:688415:1", "i:b:/jsons/translations/Swedish.properties:523269:1", "i:b:/jsons/translations/Rusyn.properties:451581:1", "i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/Traditional_Chinese.properties:504330:1", "i:b:/jsons/translations/Spanish.properties:539221:1", "i:b:/jsons/translations/Esperanto.properties:517772:1", "i:b:/jsons/translations/Latin.properties:461944:1", "i:b:/jsons/translations/Polish.properties:537071:1", "i:b:/jsons/translations/Navajo.properties:408081:1",
-"i:b:/jsons/translations/Finnish.properties:411919:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:540180:1", "i:b:/jsons/Tutorials.json:67128:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/NationIcons.atlas:5769:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/ReligionIcons.atlas:2255:1", "i:b:/Flags.atlas:5544:1", "i:b:/Tilesets.atlas:134113:1", "i:b:/Skin.json:11757:1", "i:b:/AbsoluteUnits.atlas:62730:1", "i:b:/ExcludedModAuthors.txt:16:1", "i:b:/EasterEggs.atlas:5996:1", "i:b:/Skin.png:5795:1",
-"i:b:/UnitActionIcons.atlas:3617:1", "i:b:/PolicyIcons.atlas:6929:1", "i:b:/Tilesets.png:976061:1", "i:b:/Skin.atlas:1753:1", "i:b:/NationIcons.png:205494:1", "i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1",
-"i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1", "i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1",
-"i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/AbsoluteUnits.png:480453:1", "i:b:/Atlases.json:132:1", "i:b:/ConstructionIcons.png:933335:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/Tech.png:210775:1", "i:b:/UnitPromotionIcons.atlas:6074:1", "i:b:/Flags.png:314468:1", "i:b:/effects/fireworks.p:31708:1", "i:b:/sounds/bombing.mp3:18312:1", "i:b:/sounds/click.mp3:2763:1", "i:b:/sounds/cityIndustrial.ogg:162433:1", "i:b:/sounds/cannon.mp3:14736:1",
-"i:b:/sounds/WLTK.ogg:34496:1", "i:b:/sounds/cityMedieval.ogg:176251:1", "i:b:/sounds/crossbow.mp3:16754:1", "i:b:/sounds/policy.mp3:9720:1", "i:b:/sounds/torpedo.mp3:15792:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/cityModern.ogg:159677:1", "i:b:/sounds/throw.mp3:3912:1", "i:b:/sounds/gdrAttack.mp3:18834:1", "i:b:/sounds/slider.mp3:2996:1", "i:b:/sounds/upgrade.mp3:8621:1", "i:b:/sounds/shipguns.mp3:20688:1", "i:b:/sounds/setup.mp3:5328:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/metalhit.mp3:6586:1",
-"i:b:/sounds/cityClassical.ogg:103654:1", "i:b:/sounds/notification1.mp3:8949:1", "i:b:/sounds/machinegun.mp3:7680:1", "i:b:/sounds/chimes.mp3:29520:1", "i:b:/sounds/artillery.mp3:15600:1", "i:b:/sounds/nuke.mp3:84234:1", "i:b:/sounds/coin.mp3:15792:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/tankshot.mp3:13752:1", "i:b:/sounds/elephant.mp3:6048:1", "i:b:/sounds/swap.mp3:3816:1", "i:b:/sounds/wagon.mp3:30093:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/jetgun.mp3:19464:1", "i:b:/sounds/fortify.mp3:22536:1",
-"i:b:/sounds/choir.mp3:27288:1", "i:b:/sounds/shipCannonVolley.mp3:103704:1", "i:b:/sounds/cityInformation.ogg:138114:1", "i:b:/sounds/notification2.mp3:6504:1", "i:b:/sounds/construction.mp3:7083:1", "i:b:/sounds/arrow.mp3:8976:1", "i:b:/sounds/paper.mp3:5499:1", "i:b:/sounds/bombard.mp3:36447:1", "i:b:/sounds/nuke_long.mp3:308769:1", "i:b:/sounds/cityAncient.ogg:169030:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/missile.mp3:26946:1", "i:b:/sounds/cityAtomic.ogg:146521:1",
-"i:b:/sounds/shot.mp3:3600:1", "i:b:/sounds/cavalry.mp3:13824:1", "i:b:/sounds/fire.mp3:149277:1", "i:b:/ReligionIcons.png:59511:1", "i:b:/Icons.png:611377:1", "i:b:/EasterEggs.png:175142:1", "i:b:/Tech.atlas:9607:1", "i:b:/Icons.atlas:27878:1", "c:b:/com/badlogic/gdx/utils/lsans-15.fnt:17711:1", "c:b:/com/badlogic/gdx/utils/lsans-15.png:10270:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.fragment.glsl:820:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.vertex.glsl:2886:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.fragment.glsl:5874:1",
-"c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.vertex.glsl:9096:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.fragment.glsl:869:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.vertex.glsl:2931:1", "Error from UncivServer during authentication: %s", "Error from UncivServer during password set: %s", "filterOtherBuilding", "getBuildingCivilopediaTextLines$lambda$0$filterOtherBuilding(Lcom/unciv/models/ruleset/Building;Lcom/unciv/models/ruleset/Building;)Z", "Downloading", "Finishing", "initialName",
-"initialID", "Please input a name for your friend!", "Paste player ID from clipboard", "Please input a player ID for your friend!", "Friend name", "Player ID", "Player ID is incorrect", "friendName", "Friend name is already in your friends list!", "Player ID is already in your friends list!", "You have to write a name for your friend!", "You have to write an ID for your friend!", "You cannot add your own player ID in your friend list!", "Player name already used!", "Player ID already used!", "provinces.png",
-"That is not an Open Doctrines map - it has no provinces.png", "provinces.json", "That map\'s provinces.png is empty", "is_sea", "a TileMap with no tiles", "That map\'s declared size [", "] does not match its [", "] tiles - [", "] were found on the grid", "That map is all water - there is nothing to export", "{\"name\":", ",\"description\":\"Exported from Unciv\",\"author\":\"Unciv\",\"map_date\":\"January 2000 AD\",\"license\":\"\",\"has_scripts\":false}", "land_sea.png", "countries.json", "metadata.json",
-"#%02X%02X%02X", "Map exported as [", "Could not save map!", "Could not load the missing mods!", "Downloaded ", "Downloading unupdated mods - ", "Updating mods: ", "Downloading unupdated mods - 0/", "ring buffer filled size: ", " cannot be larger than the buffer size: ", "ring buffer filled size should not be negative but it is ", "n shouldn\'t be negative but it is ", "n shouldn\'t be greater than the buffer size: n = ", ", size = ", "iRulesetObject", "$this$getOrNull", "raw.githubusercontent.com", "Are you sure you want to delete this friend?",
-"modsDir", "scopeMap", "{Downloading...} ", "Finishing...", "Request timeout: ", "\":{\"id\":", ",\"color\":\"#%06X\",\"country_id\":", "\"iso_a3\":\"", "\",\"name\":\"Province ", "\",\"terrain\":\"", ",\"color\":\"", "\",\"iso_a3\":\"", "\",\"name\":\"Continent ", "\",\"treasury\":100.0}", "Size mismatch", "Crc mismatch", "Name too long: ", "Entry already exists: ", "No active entry", "Retrieving groups by name is not supported on this platform.", "matchResult", "No group ", "ocean", "CoastalSea", "coastal_sea",
-"lakes", "InlandSea", "inland_sea", "mountain", "Hills", "hills", "desert", "plains", "forest", "jungle", "Swamp", "swamp", "Marsh", "tundra", "Frozen", "frozen", "indices", "The backing map has been modified after this entry was obtained.", "Missing mods are downloaded successfully.", "Error writing PNG: ", "NOERROR", "NAME", "ID", "NONAME", "NOID", "YOURSELF", "ALREADYINLIST", "ttf", "otf", "extension(...)", "/fonts/", "null cannot be cast to non-null type kotlin.Function3<kotlinx.coroutines.flow.FlowCollector<kotlin.Any?>, kotlin.Any?, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>",
+"uniqueTo", "upgradesTo", "RuinReward.uniques", "TerrainType.name", "CityStateType.friendBonusUniques", "CityStateType.allyBonusUniques", "Era.citySound", "keyShortcut", "BeliefType", "Promotion.name", "milestones", "FormattedLine.text", "/search/topics", "order", "asc", "unciv-mod repositories:>1", "translationKey", "hashMapKey", "ParsedLine(raw=", ", isTranslatable=", ", translationKey=", ", hashMapKey=", ", defaultValue=", "UnitNameGroups", "getType(...)", "getSuperclass(...)", "i:b:/NationIcons.png:205494:1",
+"i:b:/UnitPromotionIcons.atlas:6074:1", "i:b:/effects/fireworks.p:31708:1", "i:b:/Icons.atlas:27878:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/Atlases.json:132:1", "i:b:/Flags.png:314468:1", "i:b:/EasterEggs.png:175142:1", "i:b:/Tilesets.atlas:134113:1", "i:b:/ExcludedModAuthors.txt:16:1", "i:b:/sounds/bombard.mp3:36447:1", "i:b:/sounds/cityModern.ogg:159677:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/upgrade.mp3:8621:1", "i:b:/sounds/missile.mp3:26946:1", "i:b:/sounds/policy.mp3:9720:1", "i:b:/sounds/tankshot.mp3:13752:1",
+"i:b:/sounds/construction.mp3:7083:1", "i:b:/sounds/nuke.mp3:84234:1", "i:b:/sounds/crossbow.mp3:16754:1", "i:b:/sounds/artillery.mp3:15600:1", "i:b:/sounds/notification2.mp3:6504:1", "i:b:/sounds/setup.mp3:5328:1", "i:b:/sounds/bombing.mp3:18312:1", "i:b:/sounds/cityAtomic.ogg:146521:1", "i:b:/sounds/swap.mp3:3816:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/metalhit.mp3:6586:1", "i:b:/sounds/click.mp3:2763:1", "i:b:/sounds/wagon.mp3:30093:1", "i:b:/sounds/fire.mp3:149277:1", "i:b:/sounds/cavalry.mp3:13824:1",
+"i:b:/sounds/elephant.mp3:6048:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/fortify.mp3:22536:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/cityIndustrial.ogg:162433:1", "i:b:/sounds/notification1.mp3:8949:1", "i:b:/sounds/torpedo.mp3:15792:1", "i:b:/sounds/cannon.mp3:14736:1", "i:b:/sounds/nuke_long.mp3:308769:1", "i:b:/sounds/paper.mp3:5499:1", "i:b:/sounds/shipguns.mp3:20688:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/choir.mp3:27288:1", "i:b:/sounds/throw.mp3:3912:1", "i:b:/sounds/chimes.mp3:29520:1",
+"i:b:/sounds/slider.mp3:2996:1", "i:b:/sounds/WLTK.ogg:34496:1", "i:b:/sounds/cityClassical.ogg:103654:1", "i:b:/sounds/shot.mp3:3600:1", "i:b:/sounds/cityAncient.ogg:169030:1", "i:b:/sounds/gdrAttack.mp3:18834:1", "i:b:/sounds/shipCannonVolley.mp3:103704:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/arrow.mp3:8976:1", "i:b:/sounds/coin.mp3:15792:1", "i:b:/sounds/machinegun.mp3:7680:1", "i:b:/sounds/jetgun.mp3:19464:1", "i:b:/sounds/cityMedieval.ogg:176251:1", "i:b:/sounds/cityInformation.ogg:138114:1",
+"i:b:/Icons.png:611377:1", "i:b:/NationIcons.atlas:5769:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1",
+"i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1",
+"i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/Skin.json:11757:1", "i:b:/PolicyIcons.atlas:6929:1", "i:b:/Skin.png:5795:1", "i:b:/Tech.png:210775:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/UnitActionIcons.atlas:3617:1", "i:b:/Skin.atlas:1753:1", "i:b:/Flags.atlas:5544:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/AbsoluteUnits.png:480453:1", "i:b:/jsons/ModCategories.json:1067:1", "i:b:/jsons/translations/Croatian.properties:519227:1", "i:b:/jsons/translations/Portuguese.properties:531383:1",
+"i:b:/jsons/translations/Thai.properties:426843:1", "i:b:/jsons/translations/Malay.properties:405393:1", "i:b:/jsons/translations/Russian.properties:711658:1", "i:b:/jsons/translations/Czech.properties:457649:1", "i:b:/jsons/translations/Spanish.properties:539189:1", "i:b:/jsons/translations/Greek.properties:417432:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:411135:1", "i:b:/jsons/translations/Galician.properties:531271:1", "i:b:/jsons/translations/Vietnamese.properties:616140:1", "i:b:/jsons/translations/Catalan.properties:544038:1",
+"i:b:/jsons/translations/Persian_(Pinglish-UN).properties:412630:1", "i:b:/jsons/translations/Dutch.properties:532057:1", "i:b:/jsons/translations/Latin.properties:461916:1", "i:b:/jsons/translations/Romanian.properties:443566:1", "i:b:/jsons/translations/Polish.properties:537046:1", "i:b:/jsons/translations/Bulgarian.properties:476122:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:540156:1", "i:b:/jsons/translations/French.properties:557282:1", "i:b:/jsons/translations/Korean.properties:550162:1",
+"i:b:/jsons/translations/Esperanto.properties:517739:1", "i:b:/jsons/translations/Lithuanian.properties:455468:1", "i:b:/jsons/translations/Norwegian.properties:416135:1", "i:b:/jsons/translations/Bosnian.properties:408401:1", "i:b:/jsons/translations/Swedish.properties:523235:1", "i:b:/jsons/translations/Indonesian.properties:540271:1", "i:b:/jsons/translations/Japanese.properties:537466:1", "i:b:/jsons/translations/Hungarian.properties:563263:1", "i:b:/jsons/translations/template.properties:67799:1", "i:b:/jsons/translations/Croatian instructions.md:16366:1",
+"i:b:/jsons/translations/English.properties:406306:1", "i:b:/jsons/translations/Toki_Pona.properties:473422:1", "i:b:/jsons/translations/Ukrainian.properties:688346:1", "i:b:/jsons/translations/Zulu.properties:409339:1", "i:b:/jsons/translations/Turkish.properties:536309:1", "i:b:/jsons/translations/Afrikaans.properties:408824:1", "i:b:/jsons/translations/Simplified_Chinese.properties:507115:1", "i:b:/jsons/translations/Belarusian.properties:427458:1", "i:b:/jsons/translations/German.properties:556461:1", "i:b:/jsons/translations/Filipino.properties:468156:1",
+"i:b:/jsons/translations/Navajo.properties:408089:1", "i:b:/jsons/translations/Italian.properties:545151:1", "i:b:/jsons/translations/Finnish.properties:411927:1", "i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/Traditional_Chinese.properties:504305:1", "i:b:/jsons/translations/Rusyn.properties:451520:1", "i:b:/jsons/translations/Hindi.properties:427208:1", "i:b:/jsons/translations/Bangla.properties:457623:1", "i:b:/jsons/translations/Maltese.properties:535779:1", "i:b:/jsons/translations/completionPercentages.properties:828:1",
+"i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Civ V - Gods & Kings/Units.json:49220:1", "i:b:/jsons/Civ V - Gods & Kings/Policies.json:24544:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/GlobalUniques.json:2547:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1", "i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40149:1", "i:b:/jsons/Civ V - Gods & Kings/Events.json:8067:1",
+"i:b:/jsons/Civ V - Gods & Kings/TileResources.json:21862:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22291:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1",
+"i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10643:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/Civ V - Vanilla/Ruins.json:2667:1",
+"i:b:/jsons/Civ V - Vanilla/Units.json:38551:1", "i:b:/jsons/Civ V - Vanilla/Policies.json:22205:1", "i:b:/jsons/Civ V - Vanilla/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Vanilla/ModOptions.json:67:1", "i:b:/jsons/Civ V - Vanilla/GlobalUniques.json:2482:1", "i:b:/jsons/Civ V - Vanilla/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Vanilla/Techs.json:20474:1", "i:b:/jsons/Civ V - Vanilla/Buildings.json:31136:1", "i:b:/jsons/Civ V - Vanilla/TileResources.json:18616:1", "i:b:/jsons/Civ V - Vanilla/Specialists.json:444:1",
+"i:b:/jsons/Civ V - Vanilla/CityStateTypes.json:2147:1", "i:b:/jsons/Civ V - Vanilla/Eras.json:8678:1", "i:b:/jsons/Civ V - Vanilla/UnitPromotions.json:17798:1", "i:b:/jsons/Civ V - Vanilla/TileImprovements.json:10903:1", "i:b:/jsons/Civ V - Vanilla/Quests.json:6026:1", "i:b:/jsons/Civ V - Vanilla/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Vanilla/Nations.json:73053:1", "i:b:/jsons/Civ V - Vanilla/Speeds.json:4121:1", "i:b:/jsons/Civ V - Vanilla/Terrains.json:21484:1", "i:b:/jsons/Tutorials.json:67128:1",
+"i:b:/jsons/WesnothImportMappings.json:3309:1", "i:b:/EasterEggs.atlas:5996:1", "i:b:/Tech.atlas:9607:1", "i:b:/ConstructionIcons.png:933335:1", "i:b:/Tilesets.png:976061:1", "i:b:/ReligionIcons.atlas:2255:1", "i:b:/ReligionIcons.png:59511:1", "i:b:/AbsoluteUnits.atlas:62730:1", "c:b:/com/badlogic/gdx/utils/lsans-15.fnt:17711:1", "c:b:/com/badlogic/gdx/utils/lsans-15.png:10270:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.fragment.glsl:820:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.vertex.glsl:2886:1",
+"c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.fragment.glsl:5874:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.vertex.glsl:9096:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.fragment.glsl:869:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.vertex.glsl:2931:1", "Error from UncivServer during authentication: %s", "Error from UncivServer during password set: %s", "filterOtherBuilding", "getBuildingCivilopediaTextLines$lambda$0$filterOtherBuilding(Lcom/unciv/models/ruleset/Building;Lcom/unciv/models/ruleset/Building;)Z",
+"Downloading", "Finishing", "initialName", "initialID", "Please input a name for your friend!", "Paste player ID from clipboard", "Please input a player ID for your friend!", "Friend name", "Player ID", "Player ID is incorrect", "friendName", "Friend name is already in your friends list!", "Player ID is already in your friends list!", "You have to write a name for your friend!", "You have to write an ID for your friend!", "You cannot add your own player ID in your friend list!", "Player name already used!",
+"Player ID already used!", "provinces.png", "That is not an Open Doctrines map - it has no provinces.png", "provinces.json", "That map\'s provinces.png is empty", "is_sea", "a TileMap with no tiles", "That map\'s declared size [", "] does not match its [", "] tiles - [", "] were found on the grid", "That map is all water - there is nothing to export", "{\"name\":", ",\"description\":\"Exported from Unciv\",\"author\":\"Unciv\",\"map_date\":\"January 2000 AD\",\"license\":\"\",\"has_scripts\":false}", "land_sea.png",
+"countries.json", "metadata.json", "#%02X%02X%02X", "Map exported as [", "Could not save map!", "Could not load the missing mods!", "Downloaded ", "Downloading unupdated mods - ", "Updating mods: ", "Downloading unupdated mods - 0/", "ring buffer filled size: ", " cannot be larger than the buffer size: ", "ring buffer filled size should not be negative but it is ", "n shouldn\'t be negative but it is ", "n shouldn\'t be greater than the buffer size: n = ", ", size = ", "iRulesetObject", "$this$getOrNull", "raw.githubusercontent.com",
+"Are you sure you want to delete this friend?", "modsDir", "scopeMap", "{Downloading...} ", "Finishing...", "Request timeout: ", "\":{\"id\":", ",\"color\":\"#%06X\",\"country_id\":", "\"iso_a3\":\"", "\",\"name\":\"Province ", "\",\"terrain\":\"", ",\"color\":\"", "\",\"iso_a3\":\"", "\",\"name\":\"Continent ", "\",\"treasury\":100.0}", "Size mismatch", "Crc mismatch", "Name too long: ", "Entry already exists: ", "No active entry", "Retrieving groups by name is not supported on this platform.", "matchResult",
+"No group ", "ocean", "CoastalSea", "coastal_sea", "lakes", "InlandSea", "inland_sea", "mountain", "Hills", "hills", "desert", "plains", "forest", "jungle", "Swamp", "swamp", "Marsh", "tundra", "Frozen", "frozen", "indices", "The backing map has been modified after this entry was obtained.", "Missing mods are downloaded successfully.", "Error writing PNG: ", "NOERROR", "NAME", "ID", "NONAME", "NOID", "YOURSELF", "ALREADYINLIST", "ttf", "otf", "extension(...)", "/fonts/", "null cannot be cast to non-null type kotlin.Function3<kotlinx.coroutines.flow.FlowCollector<kotlin.Any?>, kotlin.Any?, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>",
 "emit", "emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;", "null cannot be cast to non-null type kotlinx.coroutines.Job", "Flow invariant is violated:\n\t\tEmission from another coroutine is detected.\n\t\tChild of ", ", expected child of ", ".\n\t\tFlowCollector is not thread-safe and concurrent emissions are prohibited.\n\t\tTo mitigate this restriction please use \'channelFlow\' builder instead of \'flow\'"]);
 cbgssu_Skin$1_parentFieldName = $rt_s(1189);
 jl_String.prototype.toString = function() {
