@@ -340,4 +340,55 @@ class TargetHelperTest {
         // then
         assertTrue(attackableEnemies.isEmpty())
     }
+
+    @Test
+    fun `should get attackable tile in own territory when can only attack your tiles`() {
+        // given
+        val attackFromTile = testGame.getTile(HexCoord.Zero)
+        val attackedTile = testGame.getTile(1,0)
+        testGame.addCity(attackerCiv, attackFromTile)
+        val attackerUnit = testGame.addDefaultMeleeUnitWithUniques(attackerCiv, attackFromTile, "Can only attack [your] tiles")
+        testGame.addUnit("Warrior", defenderCiv, attackedTile)
+
+        // when
+        val attackableEnemies = TargetHelper.getAttackableEnemies(attackerUnit, attackerUnit.movement.getDistanceToTiles())
+
+        // then
+        assertEquals(1, attackableEnemies.size)
+        assertEquals(attackFromTile, attackableEnemies[0].tileToAttackFrom)
+        assertEquals(attackedTile, attackableEnemies[0].tileToAttack)
+    }
+
+    @Test
+    fun `should get attackable tile in own territory when can only attack friendly tiles`() {
+        // given
+        val attackFromTile = testGame.getTile(HexCoord.Zero)
+        val attackedTile = testGame.getTile(1,0)
+        testGame.addCity(attackerCiv, attackFromTile)
+        val attackerUnit = testGame.addDefaultMeleeUnitWithUniques(attackerCiv, attackFromTile, "Can only attack [Friendly] tiles")
+        testGame.addUnit("Warrior", defenderCiv, attackedTile)
+
+        // when
+        val attackableEnemies = TargetHelper.getAttackableEnemies(attackerUnit, attackerUnit.movement.getDistanceToTiles())
+
+        // then
+        assertEquals(1, attackableEnemies.size)
+        assertEquals(attackFromTile, attackableEnemies[0].tileToAttackFrom)
+        assertEquals(attackedTile, attackableEnemies[0].tileToAttack)
+    }
+
+    @Test
+    fun `should get no attackable tiles in enemy territory when can only attack your tiles`() {
+        // given
+        val attackedTile = testGame.getTile(1,0)
+        testGame.addCity(defenderCiv, testGame.getTile(2,0))
+        val attackerUnit = testGame.addDefaultMeleeUnitWithUniques(attackerCiv, testGame.getTile(HexCoord.Zero), "Can only attack [your] tiles")
+        testGame.addUnit("Warrior", defenderCiv, attackedTile)
+
+        // when
+        val attackableEnemies = TargetHelper.getAttackableEnemies(attackerUnit, attackerUnit.movement.getDistanceToTiles())
+
+        // then
+        assertTrue(attackableEnemies.isEmpty())
+    }
 }
