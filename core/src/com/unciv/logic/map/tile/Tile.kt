@@ -640,6 +640,8 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
     @Readonly fun forEachTileInDistanceRange(range: IntRange, filter: (Tile)->Boolean, op: (Tile)->Unit) = tileMap.forEachTileInDistanceRange(position, range, filter, op)
     @Readonly fun forEachTileAtDistance(distance: Int, op: (Tile)->Unit) = tileMap.forEachTileAtDistance(position, distance, op)
     @Readonly fun forEachTileAtDistance(distance: Int, filter: (Tile)->Boolean, op: (Tile)->Unit) = tileMap.forEachTileAtDistance(position, distance, filter, op)
+    @Readonly fun anyTileInDistance(distance: Int, predicate: (Tile) -> Boolean): Boolean = tileMap.anyTileInDistance(position, distance, predicate)
+    @Readonly fun anyTileAtDistance(distance: Int, predicate: (Tile) -> Boolean): Boolean = tileMap.anyTileAtDistance(position, distance, predicate)
 
     @Readonly
     fun getDefensiveBonus(includeImprovementBonus: Boolean = true, unit: MapUnit? = null): Float {
@@ -688,10 +690,12 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
         val modConstants = tileMap.gameInfo.ruleset.modOptions.constants
         return when {
             isWater || isImpassible() -> false
-            getTilesInDistance(modConstants.minimalCityDistanceOnDifferentContinents)
-                .any { it.isCityCenter() && it.getContinent() != getContinent() } -> false
-            getTilesInDistance(modConstants.minimalCityDistance)
-                .any { it.isCityCenter() && it.getContinent() == getContinent() } -> false
+            anyTileInDistance(modConstants.minimalCityDistanceOnDifferentContinents) {
+                it.isCityCenter() && it.getContinent() != getContinent()
+            } -> false
+            anyTileInDistance(modConstants.minimalCityDistance) {
+                it.isCityCenter() && it.getContinent() == getContinent()
+            } -> false
             // cannot settle in someone else's territory
             owningCity != null && owningCity!!.civ != civ -> false
             else -> true

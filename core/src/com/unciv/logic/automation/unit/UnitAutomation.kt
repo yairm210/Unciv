@@ -155,7 +155,7 @@ object UnitAutomation {
                 && unitView.getDamageFromTerrain(tile) <= 0    // Don't take unnecessary damage
                 // Some tile in range is unexplored. Since we can't know what tiles exist that we don't know about, this is a guess.
                 //   On map edges this will be wrong... Units may "hug edges". In practice this is not a big deal. 
-                && tile.getExploredTilesInDistance(unitVisibilityRange).count() < tilesInHexRadius(unitVisibilityRange)
+                && tile.countExploredTilesInDistance(unitVisibilityRange) < tilesInHexRadius(unitVisibilityRange)
                 && ThreatManager.getDistanceToClosestEnemyUnit(civ, cache, tile, 3) > 3 // don't walk in range of enemy units
                 && unitView.canMoveTo(tile) // expensive, evaluate last
                 && unitView.canReach(tile) // expensive, evaluate last
