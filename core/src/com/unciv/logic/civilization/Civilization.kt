@@ -613,8 +613,34 @@ class Civilization : IsPartOfGameInfoSerialization {
     @Readonly fun hasResource(resource: TileResource): Boolean = getResourceAmount(resource) > 0
 
     @Readonly
-    fun hasUnique(uniqueType: UniqueType, gameContext: GameContext = state) =
-        getMatchingUniques(uniqueType, gameContext).any()
+    fun hasUnique(uniqueType: UniqueType, gameContext: GameContext = state): Boolean {
+        if (nation.uniqueMap.hasMatchingMultipliedUnique(uniqueType, gameContext)) return true
+        if (policies.policyUniques.hasMatchingMultipliedUnique(uniqueType, gameContext)) return true
+        if (tech.techUniques.hasMatchingMultipliedUnique(uniqueType, gameContext)) return true
+        if (getEra().uniqueMap.hasMatchingMultipliedUnique(uniqueType, gameContext)) return true
+        if (civResourcesUniqueMap.hasMatchingMultipliedUnique(uniqueType, gameContext)) return true
+        if (gameInfo.getGlobalUniques().uniqueMap.hasMatchingMultipliedUnique(uniqueType, gameContext)) return true
+        for (i in 0..<temporaryUniques.size) {
+            val unique = temporaryUniques[i].uniqueObject
+            if (unique.type == uniqueType
+                && unique.conditionalsApply(gameContext)
+                && unique.getUniqueMultiplier(gameContext) > 0
+            ) return true
+        }
+        if (religionManager.religion?.founderBeliefUniqueMap?.hasMatchingMultipliedUnique(uniqueType, gameContext) == true) {
+            return true
+        }
+        if (!isCityState) {
+            for (uniqueMap in cache.cityStateBonusUniqueMaps) {
+                if (uniqueMap.hasMatchingMultipliedUnique(uniqueType, gameContext)) return true
+            }
+        }
+        for (i in 0..<cities.size) {
+            if (cities[i].cityConstructions.builtBuildingUniqueMap.hasMatchingMultipliedUnique(
+                    uniqueType, gameContext, City.nonLocalUniqueFilter)) return true
+        }
+        return false
+    }
 
     // Does not return local uniques, only global ones.
     @Readonly
