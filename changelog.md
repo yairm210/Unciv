@@ -1,3 +1,24 @@
+## 5.0.5
+
+Fix global city filters using the counting civilization - By sanketpatel32 (new contributor!)
+
+By Qualia-Li:
+- perf: AI Great General skips enemy-city path searches when it has one unit or none to follow 
+- perf: Naval AI skips targets that cannot have a closer attack station than the best found 
+- Count only beliefs passing OnlyAvailable and Unavailable conditionals in numberOfBeliefsAvailable 
+- Swap CityConstructions.builtBuildingUniqueMap atomically on rebuild 
+- City-states no longer gift recon units, as in Civ V 
+
+Apply global "[relativeAmount] Strength" uniques to units - By ibrahim-iqbal
+
+Show civilization name above unit/city in battle preview - By DavidZal
+
+Allow mapgenerator to track duplicate civs correctly - By SeventhM
+
+Check "Can only attack [tileFilter] tiles" against the attacker's civ - By og-orca (new contributor!)
+
+Fix itch.io badge link in README - By touhidurrr
+
 ## 5.0.4
 
 Avoid ANRs
