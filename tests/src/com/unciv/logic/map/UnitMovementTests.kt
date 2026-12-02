@@ -412,15 +412,17 @@ class UnitMovementTests(private val pathfindingAlgorithm: PathfindingAlgorithm) 
     }
 
     @Test
-    fun `own city fallback skips an enemy civilian`() {
+    fun `displacement across closed borders into own city skips an enemy civilian`() {
         testGame.makeHexagonalMap(7)
         val ourCity = testGame.addCity(civInfo, testGame.getTile(0, 0))
         val origin = testGame.getTile(6, 6)
-        // Nothing within 4 tiles is enterable, so placement has to use our city.
-        origin.forEachTileInDistance(4) { nearTile ->
-            if (nearTile == origin) return@forEachTileInDistance
-            nearTile.baseTerrain = Constants.mountain
-            nearTile.setTransients()
+        val otherCiv = testGame.addCiv()
+        val otherCity = testGame.addCity(otherCiv, testGame.getTile(4, 4))
+        // Every tile outside our city belongs to otherCiv (closed borders), so placement has to
+        // cross foreign territory to reach our city.
+        for (mapTile in testGame.tileMap.values) {
+            if (mapTile.getOwner() != null || mapTile == origin) continue
+            otherCity.expansion.takeOwnership(mapTile)
         }
 
         val enemy = testGame.addCiv()
@@ -432,8 +434,7 @@ class UnitMovementTests(private val pathfindingAlgorithm: PathfindingAlgorithm) 
         assertSame(closestCityTile, enemyCivilian.currentTile)
 
         val unit = testGame.addUnit("Warrior", civInfo, origin)
-        val otherCiv = testGame.addCiv()
-        testGame.addCity(otherCiv, origin)
+        otherCity.expansion.takeOwnership(origin)
 
         assertSame(enemy, enemyCivilian.civ)
         assertSame(closestCityTile, enemyCivilian.currentTile)
