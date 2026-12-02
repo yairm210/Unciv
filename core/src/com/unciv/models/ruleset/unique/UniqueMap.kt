@@ -134,6 +134,26 @@ open class UniqueMap() {
         return uniques.any { !it.isTimedTriggerable && it.conditionalsApply(state) }
     }
 
+    /** Non-allocating check equivalent to `getMatchingUniques(uniqueType, state).filter(filter).any()`,
+     *  including the unique multiplier > 0 requirement. */
+    @Readonly
+    fun hasMatchingMultipliedUnique(
+        uniqueType: UniqueType,
+        state: GameContext = GameContext.EmptyState,
+        filter: (Unique) -> Boolean = NO_UNIQUE_FILTER
+    ): Boolean {
+        val uniques = typedUniqueMap[uniqueType] ?: return false
+        for (i in 0..<uniques.size) {
+            val unique = uniques[i]
+            if (!unique.isTimedTriggerable
+                && filter(unique)
+                && unique.conditionalsApply(state)
+                && unique.getUniqueMultiplier(state) > 0
+            ) return true
+        }
+        return false
+    }
+
     @Readonly
     fun hasMatchingTagUnique(uniqueTag: String, state: GameContext = GameContext.EmptyState): Boolean {
         val tagUniques = tagUniqueMap[uniqueTag] ?: return false
