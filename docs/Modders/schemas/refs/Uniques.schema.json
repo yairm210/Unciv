@@ -40,7 +40,7 @@
       "[relativeAmount]% Production towards any buildings that already exist in the Capital",
       "[relativeAmount]% Yield from pillaging tiles",
       "[relativeAmount]% Health from pillaging tiles",
-      "Provides military units every ≈[positiveAmount] turns",
+      "Provides [baseUnitFilter] units every ≈[positiveAmount] turns",
       "Provides a unique luxury",
       "Military Units gifted from City-States start with [positiveAmount] XP",
       "Militaristic City-States grant units [positiveAmount] times as fast when you are at war with a common nation",
