@@ -224,14 +224,22 @@ object DeclareWar {
         for (thirdCiv in diplomacyManager.getCommonKnownCivs()) {
             if ((thirdCiv.isAtWarWith(otherCiv) || thirdCiv == declareWarReason.allyCiv) && !thirdCiv.isAtWarWith(civInfo)) {
                 // Improve our relations
-                if (thirdCiv.isCityState) thirdCiv.getDiplomacyManager(civInfo)!!.addInfluence(10f)
+                if (thirdCiv.isCityState) addSharedEnemyInfluence(thirdCiv.getDiplomacyManager(civInfo)!!)
                 else thirdCiv.getDiplomacyManager(civInfo)!!.addModifier(DiplomaticModifiers.SharedEnemy, 5f * civInfo.getPersonality().modifierFocus(PersonalityValue.Loyal, .3f))
             } else if (thirdCiv.isAtWarWith(civInfo)) {
                 // Improve their relations
-                if (thirdCiv.isCityState) thirdCiv.getDiplomacyManager(otherCiv)!!.addInfluence(10f)
+                if (thirdCiv.isCityState) addSharedEnemyInfluence(thirdCiv.getDiplomacyManager(otherCiv)!!)
                 else thirdCiv.getDiplomacyManager(otherCiv)!!.addModifier(DiplomaticModifiers.SharedEnemy, 5f * civInfo.getPersonality().modifierFocus(PersonalityValue.Loyal, .3f))
             }
         }
+    }
+
+    /** A city-state gains 10 influence per declaration against its enemy, but only up to Friend (30),
+     *  so a chain of declarations in one turn cannot stack it into an alliance */
+    private fun addSharedEnemyInfluence(cityStateDiplomacy: DiplomacyManager) {
+        val roomBelowFriend = 30f - cityStateDiplomacy.influence
+        if (roomBelowFriend <= 0f) return
+        cityStateDiplomacy.addInfluence(minOf(10f, roomBelowFriend))
     }
 
     private fun breakTreaties(diplomacyManager: DiplomacyManager) {

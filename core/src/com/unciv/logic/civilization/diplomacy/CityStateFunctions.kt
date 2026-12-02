@@ -127,7 +127,7 @@ class CityStateFunctions(val civInfo: Civilization) {
 
         // Great Prophets can't be gotten from CS
         val giftableUnits = civInfo.gameInfo.ruleset.units.values.filter { it.isGreatPerson
-                && !it.hasUnique(UniqueType.MayFoundReligion) }
+                && !it.hasUnique(UniqueType.MayFoundReligion, GameContext.IgnoreConditionals) }
         if (giftableUnits.isEmpty()) // For badly defined mods that don't have great people but do have the policy that makes city states grant them
             return
         val rng = civInfo.getDiplomacyManager(receivingCiv)!!.state.stateBasedRandom("CityStateFunctions.giveGreatPersonToPatron")
@@ -332,7 +332,8 @@ class CityStateFunctions(val civInfo: Civilization) {
             )
             if (newAlly != null && oldAlly.knows(newAlly)){
                 val diplomacyManager = oldAlly.getDiplomacyManager(newAlly)!!
-                diplomacyManager.addModifier(DiplomaticModifiers.StoleOurAlly, -10f)
+                // Match the -100f floor used by other city-state grievance modifiers
+                diplomacyManager.addModifier(DiplomaticModifiers.StoleOurAlly, -10f, limit = -100f)
             }
             oldAlly.cache.updateViewableTiles()
             oldAlly.cache.updateCivResources()
