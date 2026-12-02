@@ -15959,7 +15959,7 @@ cu_UncivGame__clinit_ = () => {
         cu_UncivGame_Companion = new cu_UncivGame$Companion;
         var$1 = new cul_Version;
         var$2 = $rt_s(149);
-        var$3 = 1289;
+        var$3 = 1290;
         $ptr = 1;
     case 1:
         cul_Version__init_(var$1, var$2, var$3);
@@ -1278737,26 +1278737,26 @@ culmmr_LuxuryResourcePlacementLogic_addRegionalLuxuries = ($this, $tileData, $re
     $rt_nativeThread().push($this, $tileData, $regions, $tileMap, $ruleset, $rng, $tileData_0, $region, $resource, $candidates, $it, var$11, $$this$sortedBy$iv, $$this$map$iv, $destination$iv$iv, $sortedCandidates, $tileMap_0, $item$iv$iv, $idealCivsForMapSize, $regionTargetNumber, $civCount, var$21, var$22, var$23, var$24, $ptr);
 },
 culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($this, $tileMap, $ruleset, $regions, $randomLuxuries, $cityStateLuxuries, $tileData) => {
-    let $item$iv$iv, $entry$iv, $it, $globalLuxuries, $candidateLuxuries, $luxury, $startLocation, $region, $rng, $tilesToCheck, $element$iv, $tileMap_0, $$this$filterKeys$iv, var$20, var$21, $result$iv, $$this$map$iv, $destination$iv$iv, var$25, var$26, var$27, var$28, var$29, $ptr, $tmp;
+    let $it, $startLocation, $region, $civ, $rng, $result$iv, $$this$map$iv, $destination$iv$iv, $$this$firstOrNull$iv, $element$iv, $tilesToCheck, $tileMap_0, $$this$filterKeys$iv, var$20, var$21, $it_0, $globalLuxuries, $candidateLuxuries, $luxury, var$26, var$27, var$28, var$29, var$30, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$29 = $thread.pop();var$28 = $thread.pop();var$27 = $thread.pop();var$26 = $thread.pop();var$25 = $thread.pop();$destination$iv$iv = $thread.pop();$$this$map$iv = $thread.pop();$result$iv = $thread.pop();var$21 = $thread.pop();var$20 = $thread.pop();$$this$filterKeys$iv = $thread.pop();$tileMap_0 = $thread.pop();$element$iv = $thread.pop();$tilesToCheck = $thread.pop();$rng = $thread.pop();$region = $thread.pop();$startLocation = $thread.pop();$luxury = $thread.pop();$candidateLuxuries
-        = $thread.pop();$globalLuxuries = $thread.pop();$it = $thread.pop();$entry$iv = $thread.pop();$item$iv$iv = $thread.pop();$tileData = $thread.pop();$cityStateLuxuries = $thread.pop();$randomLuxuries = $thread.pop();$regions = $thread.pop();$ruleset = $thread.pop();$tileMap = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$30 = $thread.pop();var$29 = $thread.pop();var$28 = $thread.pop();var$27 = $thread.pop();var$26 = $thread.pop();$luxury = $thread.pop();$candidateLuxuries = $thread.pop();$globalLuxuries = $thread.pop();$it_0 = $thread.pop();var$21 = $thread.pop();var$20 = $thread.pop();$$this$filterKeys$iv = $thread.pop();$tileMap_0 = $thread.pop();$tilesToCheck = $thread.pop();$element$iv = $thread.pop();$$this$firstOrNull$iv = $thread.pop();$destination$iv$iv = $thread.pop();$$this$map$iv =
+        $thread.pop();$result$iv = $thread.pop();$rng = $thread.pop();$civ = $thread.pop();$region = $thread.pop();$startLocation = $thread.pop();$it = $thread.pop();$tileData = $thread.pop();$cityStateLuxuries = $thread.pop();$randomLuxuries = $thread.pop();$regions = $thread.pop();$ruleset = $thread.pop();$tileMap = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $item$iv$iv = new cumru_GameContext;
-        $entry$iv = null;
-        $it = null;
-        $globalLuxuries = null;
-        $candidateLuxuries = null;
-        $luxury = null;
+        $it = new cumru_GameContext;
         $startLocation = null;
         $region = null;
+        $civ = null;
         $rng = null;
-        $tilesToCheck = null;
+        $result$iv = null;
+        $$this$map$iv = null;
+        $destination$iv$iv = null;
+        $$this$firstOrNull$iv = null;
         $element$iv = null;
+        $tilesToCheck = null;
         $tileMap_0 = $rt_nullCheck($tileMap);
         $ptr = 1;
     case 1:
@@ -1278770,17 +1278770,17 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
         $tileMap = null;
         $ptr = 2;
     case 2:
-        cumru_GameContext__init_($item$iv$iv, $entry$iv, $it, $globalLuxuries, $candidateLuxuries, $luxury, $startLocation, $region, $rng, $tilesToCheck, $element$iv, $$this$filterKeys$iv, var$20, var$21, $tileMap);
+        cumru_GameContext__init_($it, $startLocation, $region, $civ, $rng, $result$iv, $$this$map$iv, $destination$iv$iv, $$this$firstOrNull$iv, $element$iv, $tilesToCheck, $$this$filterKeys$iv, var$20, var$21, $tileMap);
         if ($rt_suspending()) {
             break main;
         }
         $tileMap = $rt_s(9968);
         var$20 = 0;
         var$21 = 2;
-        $entry$iv = null;
+        $$this$filterKeys$iv = null;
         $ptr = 3;
     case 3:
-        $tmp = cumru_GameContext_stateBasedRandom$default($item$iv$iv, $tileMap, var$20, var$21, $entry$iv);
+        $tmp = cumru_GameContext_stateBasedRandom$default($it, $tileMap, var$20, var$21, $$this$filterKeys$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1278802,16 +1278802,16 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
         if ($rt_suspending()) {
             break main;
         }
-        $candidateLuxuries = $tmp;
-        $globalLuxuries = $rt_nullCheck($candidateLuxuries);
-        if (!ju_HashMap$AbstractMapIterator_hasNext($globalLuxuries)) {
+        $region = $tmp;
+        $it = $rt_nullCheck($region);
+        if (!ju_HashMap$AbstractMapIterator_hasNext($it)) {
             $$this$map$iv = $result$iv;
             $destination$iv$iv = ju_ArrayList__init_1(($rt_nullCheck($$this$map$iv)).$elementCount);
             $tileMap = $rt_nullCheck($$this$map$iv);
             $ptr = 6;
             continue main;
         }
-        $tileMap = $rt_nullCheck($candidateLuxuries);
+        $tileMap = $rt_nullCheck($region);
         $ptr = 8;
         continue main;
     case 6:
@@ -1278827,14 +1278827,14 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
         if ($rt_suspending()) {
             break main;
         }
-        $it = $tmp;
-        $entry$iv = $rt_nullCheck($it);
-        if (!ju_LinkedHashMapIterator_hasNext($entry$iv)) {
+        $tileMap_0 = $tmp;
+        $tileMap = $rt_nullCheck($tileMap_0);
+        if (!ju_LinkedHashMapIterator_hasNext($tileMap)) {
             $tileMap = $rt_nullCheck($destination$iv$iv);
             $ptr = 12;
             continue main;
         }
-        $tileMap = $rt_nullCheck($it);
+        $$this$filterKeys$iv = $rt_nullCheck($tileMap_0);
         $ptr = 13;
         continue main;
     case 8:
@@ -1278843,8 +1278843,8 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
             break main;
         }
         $tileMap = $tmp;
-        $entry$iv = $rt_nullCheck($tileMap);
-        $it = $rt_castToClass($entry$iv.$key0, jl_String);
+        $startLocation = $rt_nullCheck($tileMap);
+        $it_0 = $rt_castToClass($startLocation.$key0, jl_String);
         $ptr = 9;
     case 9:
         $tmp = culm_TileMap_getGameInfo($tileMap_0);
@@ -1278852,43 +1278852,29 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
             break main;
         }
         $tileMap = $tmp;
-        $tileMap = $rt_nullCheck($tileMap);
+        $tileMap = $rt_nullCheck(($rt_nullCheck($tileMap)).$civilizations);
         $ptr = 10;
     case 10:
-        $tmp = cul_GameInfo_getCivilization($tileMap, $it);
+        $tmp = ju_AbstractList_iterator($tileMap);
         if ($rt_suspending()) {
             break main;
         }
         $tileMap = $tmp;
-        if (!($rt_nullCheck($tileMap)).$isCityState1) {
-            if (!ju_HashMap$AbstractMapIterator_hasNext($globalLuxuries)) {
-                $$this$map$iv = $result$iv;
-                $destination$iv$iv = ju_ArrayList__init_1(($rt_nullCheck($$this$map$iv)).$elementCount);
-                $tileMap = $rt_nullCheck($$this$map$iv);
-                $ptr = 6;
-                continue main;
-            }
-            $tileMap = $rt_nullCheck($candidateLuxuries);
-            $ptr = 8;
-            continue main;
-        }
-        $item$iv$iv = $entry$iv.$key0;
-        $tileMap = $entry$iv.$value4;
+        $$this$filterKeys$iv = $rt_nullCheck($tileMap);
         $ptr = 11;
     case 11:
-        ju_LinkedHashMap_put($result$iv, $item$iv$iv, $tileMap);
+        $tmp = ju_AbstractList$1_hasNext($$this$filterKeys$iv);
         if ($rt_suspending()) {
             break main;
         }
-        if (!ju_HashMap$AbstractMapIterator_hasNext($globalLuxuries)) {
-            $$this$map$iv = $result$iv;
-            $destination$iv$iv = ju_ArrayList__init_1(($rt_nullCheck($$this$map$iv)).$elementCount);
-            $tileMap = $rt_nullCheck($$this$map$iv);
-            $ptr = 6;
+        var$20 = $tmp;
+        if (!var$20) {
+            $tileMap = new ju_NoSuchElementException;
+            $ruleset = $rt_s(2342);
+            $ptr = 16;
             continue main;
         }
-        $tileMap = $rt_nullCheck($candidateLuxuries);
-        $ptr = 8;
+        $ptr = 17;
         continue main;
     case 12:
         $tmp = ju_AbstractList_iterator($tileMap);
@@ -1278896,69 +1278882,126 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
             break main;
         }
         $tileMap = $tmp;
-        $item$iv$iv = $rt_nullCheck($tileMap);
-        $ptr = 16;
+        $$this$filterKeys$iv = $rt_nullCheck($tileMap);
+        $ptr = 19;
         continue main;
     case 13:
-        $tmp = ju_LinkedHashMapIterator$EntryIterator_next($tileMap);
+        $tmp = ju_LinkedHashMapIterator$EntryIterator_next($$this$filterKeys$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $tileMap = $tmp;
-        $tileMap = $rt_castToInterface(($rt_nullCheck($tileMap)).$value4, jl_Iterable);
+        $$this$filterKeys$iv = $tmp;
+        $$this$filterKeys$iv = $rt_castToInterface(($rt_nullCheck($$this$filterKeys$iv)).$value4, jl_Iterable);
         $ptr = 14;
     case 14:
-        $tmp = kc_CollectionsKt___CollectionsKt_first0($tileMap);
+        $tmp = kc_CollectionsKt___CollectionsKt_first0($$this$filterKeys$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $tileMap = $tmp;
-        $tileMap = $rt_castToClass($tileMap, culmt_Tile);
-        $item$iv$iv = $rt_nullCheck($destination$iv$iv);
+        $$this$filterKeys$iv = $tmp;
+        $it = $rt_castToClass($$this$filterKeys$iv, culmt_Tile);
+        $$this$filterKeys$iv = $rt_nullCheck($destination$iv$iv);
         $ptr = 15;
     case 15:
-        ju_ArrayList_add($item$iv$iv, $tileMap);
+        ju_ArrayList_add($$this$filterKeys$iv, $it);
         if ($rt_suspending()) {
             break main;
         }
-        if (!ju_LinkedHashMapIterator_hasNext($entry$iv)) {
+        if (!ju_LinkedHashMapIterator_hasNext($tileMap)) {
             $tileMap = $rt_nullCheck($destination$iv$iv);
             $ptr = 12;
             continue main;
         }
-        $tileMap = $rt_nullCheck($it);
+        $$this$filterKeys$iv = $rt_nullCheck($tileMap_0);
         $ptr = 13;
         continue main;
     case 16:
-        $tmp = ju_AbstractList$1_hasNext($item$iv$iv);
+        jl_Throwable__init_($tileMap, $ruleset);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $rt_throw($tileMap);
+    case 17:
+        $tmp = ju_AbstractList$1_next($$this$filterKeys$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $element$iv = $tmp;
+        $civ = $rt_nullCheck($rt_castToClass($element$iv, culc_Civilization));
+        $tileMap = $civ.$civID;
+        $ptr = 18;
+    case 18:
+        $tmp = kji_Intrinsics_areEqual($tileMap, $it_0);
         if ($rt_suspending()) {
             break main;
         }
         var$20 = $tmp;
         if (var$20) {
-            $ptr = 17;
+            if (!$civ.$isCityState1) {
+                if (!ju_HashMap$AbstractMapIterator_hasNext($it)) {
+                    $$this$map$iv = $result$iv;
+                    $destination$iv$iv = ju_ArrayList__init_1(($rt_nullCheck($$this$map$iv)).$elementCount);
+                    $tileMap = $rt_nullCheck($$this$map$iv);
+                    $ptr = 6;
+                    continue main;
+                }
+                $tileMap = $rt_nullCheck($region);
+                $ptr = 8;
+                continue main;
+            }
+            $$this$filterKeys$iv = $startLocation.$key0;
+            $tileMap = $startLocation.$value4;
+            $ptr = 22;
+            continue main;
+        }
+        $ptr = 11;
+        continue main;
+    case 19:
+        $tmp = ju_AbstractList$1_hasNext($$this$filterKeys$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$20 = $tmp;
+        if (var$20) {
+            $ptr = 20;
             continue main;
         }
         return;
-    case 17:
-        $tmp = ju_AbstractList$1_next($item$iv$iv);
+    case 20:
+        $tmp = ju_AbstractList$1_next($$this$filterKeys$iv);
         if ($rt_suspending()) {
             break main;
         }
         $tileMap = $tmp;
         $startLocation = $rt_castToClass($tileMap, culmt_Tile);
         $tileMap = $rt_nullCheck($regions);
-        $ptr = 18;
-    case 18:
+        $ptr = 21;
+    case 21:
         $tmp = ju_AbstractList_iterator($tileMap);
         if ($rt_suspending()) {
             break main;
         }
         $tileMap = $tmp;
-        $entry$iv = $rt_nullCheck($tileMap);
-        $ptr = 19;
-    case 19:
-        $tmp = ju_AbstractList$1_hasNext($entry$iv);
+        $tileMap = $rt_nullCheck($tileMap);
+        $ptr = 23;
+        continue main;
+    case 22:
+        ju_LinkedHashMap_put($result$iv, $$this$filterKeys$iv, $tileMap);
+        if ($rt_suspending()) {
+            break main;
+        }
+        if (!ju_HashMap$AbstractMapIterator_hasNext($it)) {
+            $$this$map$iv = $result$iv;
+            $destination$iv$iv = ju_ArrayList__init_1(($rt_nullCheck($$this$map$iv)).$elementCount);
+            $tileMap = $rt_nullCheck($$this$map$iv);
+            $ptr = 6;
+            continue main;
+        }
+        $tileMap = $rt_nullCheck($region);
+        $ptr = 8;
+        continue main;
+    case 23:
+        $tmp = ju_AbstractList$1_hasNext($tileMap);
         if ($rt_suspending()) {
             break main;
         }
@@ -1278969,20 +1279012,20 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
             $tileMap = new kr_IntRange;
             var$20 = 1;
             var$21 = 2;
-            $ptr = 22;
+            $ptr = 26;
             continue main;
         }
-        $ptr = 20;
-    case 20:
-        $tmp = ju_AbstractList$1_next($entry$iv);
+        $ptr = 24;
+    case 24:
+        $tmp = ju_AbstractList$1_next($tileMap);
         if ($rt_suspending()) {
             break main;
         }
         $element$iv = $tmp;
-        $tileMap = $rt_nullCheck(($rt_nullCheck($rt_castToClass($element$iv, culmmm_Region))).$tiles);
-        $ptr = 21;
-    case 21:
-        $tmp = ju_HashSet_contains($tileMap, $startLocation);
+        $tileMap_0 = $rt_nullCheck(($rt_nullCheck($rt_castToClass($element$iv, culmmm_Region))).$tiles);
+        $ptr = 25;
+    case 25:
+        $tmp = ju_HashSet_contains($tileMap_0, $startLocation);
         if ($rt_suspending()) {
             break main;
         }
@@ -1278992,19 +1279035,19 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
             $tileMap = new kr_IntRange;
             var$20 = 1;
             var$21 = 2;
-            $ptr = 22;
+            $ptr = 26;
             continue main;
         }
-        $ptr = 19;
+        $ptr = 23;
         continue main;
-    case 22:
+    case 26:
         kr_IntRange__init_($tileMap, var$20, var$21);
         if ($rt_suspending()) {
             break main;
         }
         $startLocation = $rt_nullCheck($startLocation);
-        $ptr = 23;
-    case 23:
+        $ptr = 27;
+    case 27:
         $tmp = culmt_Tile_getTilesInDistanceRange($startLocation, $tileMap);
         if ($rt_suspending()) {
             break main;
@@ -1279014,30 +1279057,30 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
             $globalLuxuries = $randomLuxuries;
             var$20 = 100;
             $rng = $rt_nullCheck($rng);
-            $ptr = 26;
+            $ptr = 30;
             continue main;
         }
-        $entry$iv = $randomLuxuries;
+        $tileMap_0 = $randomLuxuries;
         $tileMap = ($rt_nullCheck($region)).$luxury;
-        $ptr = 24;
-    case 24:
+        $ptr = 28;
+    case 28:
         $tmp = kc_CollectionsKt__CollectionsJVMKt_listOf($tileMap);
         if ($rt_suspending()) {
             break main;
         }
         $tileMap = $tmp;
         $tileMap = $tileMap;
-        $ptr = 25;
-    case 25:
-        $tmp = kc_CollectionsKt___CollectionsKt_plus($entry$iv, $tileMap);
+        $ptr = 29;
+    case 29:
+        $tmp = kc_CollectionsKt___CollectionsKt_plus($tileMap_0, $tileMap);
         if ($rt_suspending()) {
             break main;
         }
         $globalLuxuries = $tmp;
         var$20 = 100;
         $rng = $rt_nullCheck($rng);
-        $ptr = 26;
-    case 26:
+        $ptr = 30;
+    case 30:
         $tmp = kr_Random_nextInt($rng, var$20);
         if ($rt_suspending()) {
             break main;
@@ -1279045,129 +1279088,129 @@ culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMinorCivStartLocations = ($th
         var$20 = $tmp;
         if (var$20 >= 25) {
             $tileMap = $cityStateLuxuries;
-            $ptr = 30;
+            $ptr = 34;
             continue main;
         }
         $tileMap = $globalLuxuries;
-        $ptr = 27;
-    case 27:
-        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($tileMap);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $tileMap = $tmp;
-        $tileMap = $tileMap;
-        $entry$iv = $cityStateLuxuries;
-        $ptr = 28;
-    case 28:
-        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($entry$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $entry$iv = $tmp;
-        $entry$iv = $entry$iv;
-        $ptr = 29;
-    case 29:
-        $tmp = kc_CollectionsKt___CollectionsKt_plus($tileMap, $entry$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $candidateLuxuries = $tmp;
-        $tileMap = $rt_nullCheck($candidateLuxuries);
-        $ptr = 33;
-        continue main;
-    case 30:
-        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($tileMap);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $tileMap = $tmp;
-        $tileMap = $tileMap;
-        $entry$iv = $globalLuxuries;
         $ptr = 31;
     case 31:
-        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($entry$iv);
+        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($tileMap);
         if ($rt_suspending()) {
             break main;
         }
-        $entry$iv = $tmp;
-        $entry$iv = $entry$iv;
+        $tileMap = $tmp;
+        $tileMap = $tileMap;
+        $tileMap_0 = $cityStateLuxuries;
         $ptr = 32;
     case 32:
-        $tmp = kc_CollectionsKt___CollectionsKt_plus($tileMap, $entry$iv);
+        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($tileMap_0);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $tileMap_0 = $tmp;
+        $tileMap_0 = $tileMap_0;
+        $ptr = 33;
+    case 33:
+        $tmp = kc_CollectionsKt___CollectionsKt_plus($tileMap, $tileMap_0);
         if ($rt_suspending()) {
             break main;
         }
         $candidateLuxuries = $tmp;
         $tileMap = $rt_nullCheck($candidateLuxuries);
-        $ptr = 33;
-    case 33:
+        $ptr = 37;
+        continue main;
+    case 34:
+        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($tileMap);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $tileMap = $tmp;
+        $tileMap = $tileMap;
+        $tileMap_0 = $globalLuxuries;
+        $ptr = 35;
+    case 35:
+        $tmp = kc_CollectionsKt__CollectionsJVMKt_shuffled($tileMap_0);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $tileMap_0 = $tmp;
+        $tileMap_0 = $tileMap_0;
+        $ptr = 36;
+    case 36:
+        $tmp = kc_CollectionsKt___CollectionsKt_plus($tileMap, $tileMap_0);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $candidateLuxuries = $tmp;
+        $tileMap = $rt_nullCheck($candidateLuxuries);
+        $ptr = 37;
+    case 37:
         $tmp = ju_AbstractList_iterator($tileMap);
         if ($rt_suspending()) {
             break main;
         }
         $tileMap = $tmp;
-        $tileMap_0 = $rt_nullCheck($tileMap);
-        $ptr = 34;
-    case 34:
-        $tmp = ju_AbstractList$1_hasNext($tileMap_0);
+        $tileMap = $rt_nullCheck($tileMap);
+        $ptr = 38;
+    case 38:
+        $tmp = ju_AbstractList$1_hasNext($tileMap);
         if ($rt_suspending()) {
             break main;
         }
         var$20 = $tmp;
         if (!var$20) {
-            $ptr = 16;
+            $ptr = 19;
             continue main;
         }
-        $ptr = 35;
-    case 35:
-        $tmp = ju_AbstractList$1_next($tileMap_0);
+        $ptr = 39;
+    case 39:
+        $tmp = ju_AbstractList$1_next($tileMap);
         if ($rt_suspending()) {
             break main;
         }
-        $tileMap = $tmp;
-        $luxury = $rt_castToClass($tileMap, jl_String);
-        $entry$iv = culmmr_MapRegionResources_INSTANCE;
+        $tileMap_0 = $tmp;
+        $luxury = $rt_castToClass($tileMap_0, jl_String);
+        $it = culmmr_MapRegionResources_INSTANCE;
         $ruleset = $rt_nullCheck($ruleset);
-        $tileMap = $rt_nullCheck($ruleset.$tileResources);
-        $ptr = 36;
-    case 36:
-        $tmp = $tileMap.$get1($luxury);
+        $tileMap_0 = $rt_nullCheck($ruleset.$tileResources);
+        $ptr = 40;
+    case 40:
+        $tmp = $tileMap_0.$get1($luxury);
         if ($rt_suspending()) {
             break main;
         }
-        $tileMap = $tmp;
-        $ptr = 37;
-    case 37:
-        kji_Intrinsics_checkNotNull($tileMap);
+        $tileMap_0 = $tmp;
+        $ptr = 41;
+    case 41:
+        kji_Intrinsics_checkNotNull($tileMap_0);
         if ($rt_suspending()) {
             break main;
         }
-        $it = $rt_castToClass($tileMap, cumrt_TileResource);
-        var$25 = 1;
+        $tileMap_0 = $rt_castToClass($tileMap_0, cumrt_TileResource);
+        var$20 = 1;
         var$26 = 0.0;
-        var$20 = 0;
         var$21 = 0;
         var$27 = 0;
         var$28 = 0;
-        var$29 = 496;
-        $tileMap = null;
-        $ptr = 38;
-    case 38:
-        $tmp = culmmr_MapRegionResources_tryAddingResourceToTiles$default($entry$iv, $tileData, $it, var$25, $tilesToCheck, var$26, var$20, var$21, var$27, var$28, var$29, $tileMap);
+        var$29 = 0;
+        var$30 = 496;
+        $startLocation = null;
+        $ptr = 42;
+    case 42:
+        $tmp = culmmr_MapRegionResources_tryAddingResourceToTiles$default($it, $tileData, $tileMap_0, var$20, $tilesToCheck, var$26, var$21, var$27, var$28, var$29, var$30, $startLocation);
         if ($rt_suspending()) {
             break main;
         }
         var$20 = $tmp;
         if (var$20 <= 0) {
-            $ptr = 34;
+            $ptr = 38;
             continue main;
         }
-        $ptr = 16;
+        $ptr = 19;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $tileMap, $ruleset, $regions, $randomLuxuries, $cityStateLuxuries, $tileData, $item$iv$iv, $entry$iv, $it, $globalLuxuries, $candidateLuxuries, $luxury, $startLocation, $region, $rng, $tilesToCheck, $element$iv, $tileMap_0, $$this$filterKeys$iv, var$20, var$21, $result$iv, $$this$map$iv, $destination$iv$iv, var$25, var$26, var$27, var$28, var$29, $ptr);
+    $rt_nativeThread().push($this, $tileMap, $ruleset, $regions, $randomLuxuries, $cityStateLuxuries, $tileData, $it, $startLocation, $region, $civ, $rng, $result$iv, $$this$map$iv, $destination$iv$iv, $$this$firstOrNull$iv, $element$iv, $tilesToCheck, $tileMap_0, $$this$filterKeys$iv, var$20, var$21, $it_0, $globalLuxuries, $candidateLuxuries, $luxury, var$26, var$27, var$28, var$29, var$30, $ptr);
 },
 culmmr_LuxuryResourcePlacementLogic_placeLuxuriesAtMajorCivStartLocations = ($this, $regions, $tileMap, $ruleset, $tileData, $randomLuxuries) => {
     let $region, $targetLuxuries, $it, var$9, var$10, $it_0, $averageFertilityDensity, $region_0, $luxuryToPlace, var$15, $$this$sortedBy$iv, $firstPass, var$18, var$19, var$20, $secondPass, $luxury, $ptr, $tmp;
@@ -1283928,26 +1283971,26 @@ culmmr_StrategicBonusResourcePlacementLogic_placeMinorDepositsOnLand = ($this, $
     $rt_nativeThread().push($this, $bonusMultiplier, $landList, $tileData, $strategicResources, $fallbackStrategic, $totalPlaced, var$7, $weightings, $resourceToPlace, $item$iv$iv, $it, $uniques, $rng, $conditionalTerrain, $$this$map$iv, $destination$iv$iv, $tile, $frequency, $unique, var$20, var$21, $minorDepositsToAdd, $minorDepositsAdded, $tile_0, $ptr);
 },
 culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicResourcesOnCityStates = ($this, $ruleset, $strategicResources, $tileMap, $totalPlaced, $tileData) => {
-    let $it, $ruleset_0, $$this$filter$iv, $rng, $destination$iv$iv, $element$iv$iv, $modernOptions, $$this$filterKeys$iv, $result$iv, $$this$map$iv, $cityStateLocation, $item$iv$iv, var$18, var$19, $resourceToPlace, var$21, var$22, var$23, var$24, var$25, var$26, $ptr, $tmp;
+    let $it, $ruleset_0, $$this$map$iv, $cityStateLocation, $resourceToPlace, $rng, $modernOptions, $$this$filter$iv, $destination$iv$iv, $$this$filterKeys$iv, $result$iv, $entry$iv, var$18, var$19, $item$iv$iv, var$21, $element$iv$iv, $it_0, $element$iv, $civ, var$26, var$27, var$28, var$29, var$30, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$26 = $thread.pop();var$25 = $thread.pop();var$24 = $thread.pop();var$23 = $thread.pop();var$22 = $thread.pop();var$21 = $thread.pop();$resourceToPlace = $thread.pop();var$19 = $thread.pop();var$18 = $thread.pop();$item$iv$iv = $thread.pop();$cityStateLocation = $thread.pop();$$this$map$iv = $thread.pop();$result$iv = $thread.pop();$$this$filterKeys$iv = $thread.pop();$modernOptions = $thread.pop();$element$iv$iv = $thread.pop();$destination$iv$iv = $thread.pop();$rng = $thread.pop();$$this$filter$iv
-        = $thread.pop();$ruleset_0 = $thread.pop();$it = $thread.pop();$tileData = $thread.pop();$totalPlaced = $thread.pop();$tileMap = $thread.pop();$strategicResources = $thread.pop();$ruleset = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$30 = $thread.pop();var$29 = $thread.pop();var$28 = $thread.pop();var$27 = $thread.pop();var$26 = $thread.pop();$civ = $thread.pop();$element$iv = $thread.pop();$it_0 = $thread.pop();$element$iv$iv = $thread.pop();var$21 = $thread.pop();$item$iv$iv = $thread.pop();var$19 = $thread.pop();var$18 = $thread.pop();$entry$iv = $thread.pop();$result$iv = $thread.pop();$$this$filterKeys$iv = $thread.pop();$destination$iv$iv = $thread.pop();$$this$filter$iv = $thread.pop();$modernOptions
+        = $thread.pop();$rng = $thread.pop();$resourceToPlace = $thread.pop();$cityStateLocation = $thread.pop();$$this$map$iv = $thread.pop();$ruleset_0 = $thread.pop();$it = $thread.pop();$tileData = $thread.pop();$totalPlaced = $thread.pop();$tileMap = $thread.pop();$strategicResources = $thread.pop();$ruleset = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
         $it = new cumru_GameContext;
         $ruleset_0 = null;
-        $$this$filter$iv = null;
-        $rng = null;
-        $destination$iv$iv = null;
-        $element$iv$iv = null;
-        $modernOptions = null;
-        $$this$filterKeys$iv = null;
-        $result$iv = null;
         $$this$map$iv = null;
         $cityStateLocation = null;
+        $resourceToPlace = null;
+        $rng = null;
+        $modernOptions = null;
+        $$this$filter$iv = null;
+        $destination$iv$iv = null;
+        $$this$filterKeys$iv = null;
+        $result$iv = null;
         $tileMap = $rt_nullCheck($tileMap);
         $ptr = 1;
     case 1:
@@ -1283955,23 +1283998,23 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         if ($rt_suspending()) {
             break main;
         }
-        $item$iv$iv = $tmp;
+        $entry$iv = $tmp;
         var$18 = 0;
         var$19 = 3071;
-        $resourceToPlace = null;
+        $item$iv$iv = null;
         $ptr = 2;
     case 2:
-        cumru_GameContext__init_($it, $ruleset_0, $$this$filter$iv, $rng, $destination$iv$iv, $element$iv$iv, $modernOptions, $$this$filterKeys$iv, $result$iv, $$this$map$iv, $cityStateLocation, $item$iv$iv, var$18, var$19, $resourceToPlace);
+        cumru_GameContext__init_($it, $ruleset_0, $$this$map$iv, $cityStateLocation, $resourceToPlace, $rng, $modernOptions, $$this$filter$iv, $destination$iv$iv, $$this$filterKeys$iv, $result$iv, $entry$iv, var$18, var$19, $item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         $ruleset_0 = $rt_s(9974);
         var$18 = 0;
         var$19 = 2;
-        $$this$filter$iv = null;
+        $$this$map$iv = null;
         $ptr = 3;
     case 3:
-        $tmp = cumru_GameContext_stateBasedRandom$default($it, $ruleset_0, var$18, var$19, $$this$filter$iv);
+        $tmp = cumru_GameContext_stateBasedRandom$default($it, $ruleset_0, var$18, var$19, $$this$map$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1284000,10 +1284043,10 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
             break main;
         }
         $ruleset = $tmp;
-        $$this$filter$iv = $rt_nullCheck($ruleset);
+        $$this$map$iv = $rt_nullCheck($ruleset);
         $ptr = 7;
     case 7:
-        $tmp = $$this$filter$iv.$hasNext();
+        $tmp = $$this$map$iv.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
@@ -1284016,15 +1284059,15 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         jl_Throwable__init_0($ruleset);
         $rt_throw($ruleset);
     case 8:
-        $tmp = $$this$filter$iv.$next();
+        $tmp = $$this$map$iv.$next();
         if ($rt_suspending()) {
             break main;
         }
         $ruleset = $tmp;
-        var$21 = ($rt_nullCheck($rt_castToClass($ruleset, cumrt_Era))).$eraNumber;
+        var$19 = ($rt_nullCheck($rt_castToClass($ruleset, cumrt_Era))).$eraNumber;
         $ptr = 9;
     case 9:
-        $tmp = $$this$filter$iv.$hasNext();
+        $tmp = $$this$map$iv.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
@@ -1284048,14 +1284091,14 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         $ptr = 12;
         continue main;
     case 11:
-        $tmp = $$this$filter$iv.$next();
+        $tmp = $$this$map$iv.$next();
         if ($rt_suspending()) {
             break main;
         }
         $ruleset = $tmp;
-        var$19 = ($rt_nullCheck($rt_castToClass($ruleset, cumrt_Era))).$eraNumber;
-        if (var$21 < var$19)
-            var$21 = var$19;
+        var$21 = ($rt_nullCheck($rt_castToClass($ruleset, cumrt_Era))).$eraNumber;
+        if (var$19 < var$21)
+            var$19 = var$21;
         $ptr = 9;
         continue main;
     case 12:
@@ -1284092,8 +1284135,8 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
             break main;
         }
         $element$iv$iv = $tmp;
-        $$this$filter$iv = ($rt_nullCheck($rt_castToClass($element$iv$iv, cumrt_TileResource))).$revealedBy;
-        if ($$this$filter$iv !== null) {
+        $$this$map$iv = ($rt_nullCheck($rt_castToClass($element$iv$iv, cumrt_TileResource))).$revealedBy;
+        if ($$this$map$iv !== null) {
             $it = $ruleset_0.$eras;
             $ruleset = $rt_nullCheck($ruleset_0.$technologies);
             $ptr = 17;
@@ -1284119,20 +1284162,20 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         if ($rt_suspending()) {
             break main;
         }
-        $strategicResources = $tmp;
-        $ruleset_0 = $rt_nullCheck($strategicResources);
-        if (!ju_HashMap$AbstractMapIterator_hasNext($ruleset_0)) {
+        $it = $tmp;
+        $strategicResources = $rt_nullCheck($it);
+        if (!ju_HashMap$AbstractMapIterator_hasNext($strategicResources)) {
             $$this$map$iv = ju_LinkedHashMap_sequencedValues($rt_nullCheck($result$iv));
             $ruleset = new ju_ArrayList;
             var$18 = 10;
             $ptr = 22;
             continue main;
         }
-        $ruleset = $rt_nullCheck($strategicResources);
+        $ruleset = $rt_nullCheck($it);
         $ptr = 24;
         continue main;
     case 17:
-        $tmp = $ruleset.$get1($$this$filter$iv);
+        $tmp = $ruleset.$get1($$this$map$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1284165,7 +1284208,7 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         if ($rt_suspending()) {
             break main;
         }
-        if (($rt_nullCheck($rt_castToClass($ruleset, cumrt_Era))).$eraNumber < (var$21 / 2 | 0) ? 0 : 1) {
+        if (($rt_nullCheck($rt_castToClass($ruleset, cumrt_Era))).$eraNumber < (var$19 / 2 | 0) ? 0 : 1) {
             $ruleset = $rt_nullCheck($destination$iv$iv);
             $ptr = 27;
             continue main;
@@ -1284197,8 +1284240,8 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
             break main;
         }
         $ruleset = $tmp;
-        $$this$filter$iv = $rt_nullCheck($ruleset);
-        $it = $rt_castToClass($$this$filter$iv.$key0, jl_String);
+        $ruleset_0 = $rt_nullCheck($ruleset);
+        $it_0 = $rt_castToClass($ruleset_0.$key0, jl_String);
         $ptr = 25;
     case 25:
         $tmp = culm_TileMap_getGameInfo($tileMap);
@@ -1284206,28 +1284249,15 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
             break main;
         }
         $ruleset = $tmp;
-        $ruleset = $rt_nullCheck($ruleset);
+        $ruleset = $rt_nullCheck(($rt_nullCheck($ruleset)).$civilizations);
         $ptr = 26;
     case 26:
-        $tmp = cul_GameInfo_getCivilization($ruleset, $it);
+        $tmp = ju_AbstractList_iterator($ruleset);
         if ($rt_suspending()) {
             break main;
         }
         $ruleset = $tmp;
-        if (!($rt_nullCheck($ruleset)).$isCityState1) {
-            if (!ju_HashMap$AbstractMapIterator_hasNext($ruleset_0)) {
-                $$this$map$iv = ju_LinkedHashMap_sequencedValues($rt_nullCheck($result$iv));
-                $ruleset = new ju_ArrayList;
-                var$18 = 10;
-                $ptr = 22;
-                continue main;
-            }
-            $ruleset = $rt_nullCheck($strategicResources);
-            $ptr = 24;
-            continue main;
-        }
-        $it = $$this$filter$iv.$key0;
-        $ruleset = $$this$filter$iv.$value4;
+        $ruleset = $rt_nullCheck($ruleset);
         $ptr = 29;
         continue main;
     case 27:
@@ -1284251,19 +1284281,18 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         $ptr = 31;
         continue main;
     case 29:
-        ju_LinkedHashMap_put($result$iv, $it, $ruleset);
+        $tmp = ju_AbstractList$1_hasNext($ruleset);
         if ($rt_suspending()) {
             break main;
         }
-        if (!ju_HashMap$AbstractMapIterator_hasNext($ruleset_0)) {
-            $$this$map$iv = ju_LinkedHashMap_sequencedValues($rt_nullCheck($result$iv));
-            $ruleset = new ju_ArrayList;
-            var$18 = 10;
-            $ptr = 22;
+        var$18 = $tmp;
+        if (!var$18) {
+            $ruleset = new ju_NoSuchElementException;
+            $strategicResources = $rt_s(2342);
+            $ptr = 34;
             continue main;
         }
-        $ruleset = $rt_nullCheck($strategicResources);
-        $ptr = 24;
+        $ptr = 35;
         continue main;
     case 30:
         $tmp = ju_AbstractList_iterator($ruleset);
@@ -1284271,8 +1284300,8 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
             break main;
         }
         $ruleset = $tmp;
-        $ruleset_0 = $rt_nullCheck($ruleset);
-        $ptr = 34;
+        $strategicResources = $rt_nullCheck($ruleset);
+        $ptr = 37;
         continue main;
     case 31:
         $tmp = $strategicResources.$next();
@@ -1284300,26 +1284329,67 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         $ptr = 28;
         continue main;
     case 34:
-        $tmp = ju_AbstractList$1_hasNext($ruleset_0);
+        jl_Throwable__init_($ruleset, $strategicResources);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $rt_throw($ruleset);
+    case 35:
+        $tmp = ju_AbstractList$1_next($ruleset);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $element$iv = $tmp;
+        $civ = $rt_nullCheck($rt_castToClass($element$iv, culc_Civilization));
+        $$this$map$iv = $civ.$civID;
+        $ptr = 36;
+    case 36:
+        $tmp = kji_Intrinsics_areEqual($$this$map$iv, $it_0);
         if ($rt_suspending()) {
             break main;
         }
         var$18 = $tmp;
         if (var$18) {
-            $ptr = 35;
+            if (!$civ.$isCityState1) {
+                if (!ju_HashMap$AbstractMapIterator_hasNext($strategicResources)) {
+                    $$this$map$iv = ju_LinkedHashMap_sequencedValues($rt_nullCheck($result$iv));
+                    $ruleset = new ju_ArrayList;
+                    var$18 = 10;
+                    $ptr = 22;
+                    continue main;
+                }
+                $ruleset = $rt_nullCheck($it);
+                $ptr = 24;
+                continue main;
+            }
+            $$this$map$iv = $ruleset_0.$key0;
+            $ruleset = $ruleset_0.$value4;
+            $ptr = 47;
+            continue main;
+        }
+        $ptr = 29;
+        continue main;
+    case 37:
+        $tmp = ju_AbstractList$1_hasNext($strategicResources);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$18 = $tmp;
+        if (var$18) {
+            $ptr = 38;
             continue main;
         }
         return;
-    case 35:
-        $tmp = ju_AbstractList$1_next($ruleset_0);
+    case 38:
+        $tmp = ju_AbstractList$1_next($strategicResources);
         if ($rt_suspending()) {
             break main;
         }
         $ruleset = $tmp;
         $cityStateLocation = $rt_castToClass($ruleset, culmt_Tile);
         $ruleset = $modernOptions;
-        $ptr = 36;
-    case 36:
+        $ptr = 39;
+    case 39:
         $tmp = kc_CollectionsKt___CollectionsKt_random($ruleset, $rng);
         if ($rt_suspending()) {
             break main;
@@ -1284328,73 +1284398,88 @@ culmmr_StrategicBonusResourcePlacementLogic_placeSmallDepositsOfModernStrategicR
         $resourceToPlace = $rt_castToClass($ruleset, cumrt_TileResource);
         $ruleset = $totalPlaced;
         $totalPlaced = $rt_nullCheck($totalPlaced);
-        $ptr = 37;
-    case 37:
+        $ptr = 40;
+    case 40:
         $tmp = ju_HashMap_get($totalPlaced, $resourceToPlace);
         if ($rt_suspending()) {
             break main;
         }
-        $strategicResources = $tmp;
-        $ptr = 38;
-    case 38:
-        kji_Intrinsics_checkNotNull($strategicResources);
+        $tileMap = $tmp;
+        $ptr = 41;
+    case 41:
+        kji_Intrinsics_checkNotNull($tileMap);
         if ($rt_suspending()) {
             break main;
         }
-        $strategicResources = $rt_nullCheck($rt_castToClass($strategicResources, jl_Number));
-        $ptr = 39;
-    case 39:
-        $tmp = $strategicResources.$intValue();
+        $tileMap = $rt_nullCheck($rt_castToClass($tileMap, jl_Number));
+        $ptr = 42;
+    case 42:
+        $tmp = $tileMap.$intValue();
         if ($rt_suspending()) {
             break main;
         }
         var$18 = $tmp;
-        $strategicResources = culmmr_MapRegionResources_INSTANCE;
+        $tileMap = culmmr_MapRegionResources_INSTANCE;
         var$19 = 1;
-        $tileMap = new kr_IntRange;
+        $it = new kr_IntRange;
         var$21 = 1;
-        var$22 = 3;
-        $ptr = 40;
-    case 40:
-        kr_IntRange__init_($tileMap, var$21, var$22);
+        var$26 = 3;
+        $ptr = 43;
+    case 43:
+        kr_IntRange__init_($it, var$21, var$26);
         if ($rt_suspending()) {
             break main;
         }
         $cityStateLocation = $rt_nullCheck($cityStateLocation);
-        $ptr = 41;
-    case 41:
-        $tmp = culmt_Tile_getTilesInDistanceRange($cityStateLocation, $tileMap);
+        $ptr = 44;
+    case 44:
+        $tmp = culmt_Tile_getTilesInDistanceRange($cityStateLocation, $it);
         if ($rt_suspending()) {
             break main;
         }
-        $tileMap = $tmp;
-        var$23 = 0.0;
+        $it = $tmp;
+        var$27 = 0.0;
         var$21 = 0;
-        var$24 = 0;
-        var$22 = 0;
-        var$25 = 0;
-        var$26 = 496;
-        $it = null;
-        $ptr = 42;
-    case 42:
-        $tmp = culmmr_MapRegionResources_tryAddingResourceToTiles$default($strategicResources, $tileData, $resourceToPlace, var$19, $tileMap, var$23, var$21, var$24, var$22, var$25, var$26, $it);
+        var$26 = 0;
+        var$28 = 0;
+        var$29 = 0;
+        var$30 = 496;
+        $ruleset_0 = null;
+        $ptr = 45;
+    case 45:
+        $tmp = culmmr_MapRegionResources_tryAddingResourceToTiles$default($tileMap, $tileData, $resourceToPlace, var$19, $it, var$27, var$21, var$26, var$28, var$29, var$30, $ruleset_0);
         if ($rt_suspending()) {
             break main;
         }
         var$19 = $tmp;
-        $strategicResources = jl_Integer_valueOf(var$18 + var$19 | 0);
+        $tileMap = jl_Integer_valueOf(var$18 + var$19 | 0);
         $ruleset = $rt_nullCheck($ruleset);
-        $ptr = 43;
-    case 43:
-        ju_HashMap_putImpl($ruleset, $resourceToPlace, $strategicResources);
+        $ptr = 46;
+    case 46:
+        ju_HashMap_putImpl($ruleset, $resourceToPlace, $tileMap);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 34;
+        $ptr = 37;
+        continue main;
+    case 47:
+        ju_LinkedHashMap_put($result$iv, $$this$map$iv, $ruleset);
+        if ($rt_suspending()) {
+            break main;
+        }
+        if (!ju_HashMap$AbstractMapIterator_hasNext($strategicResources)) {
+            $$this$map$iv = ju_LinkedHashMap_sequencedValues($rt_nullCheck($result$iv));
+            $ruleset = new ju_ArrayList;
+            var$18 = 10;
+            $ptr = 22;
+            continue main;
+        }
+        $ruleset = $rt_nullCheck($it);
+        $ptr = 24;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $ruleset, $strategicResources, $tileMap, $totalPlaced, $tileData, $it, $ruleset_0, $$this$filter$iv, $rng, $destination$iv$iv, $element$iv$iv, $modernOptions, $$this$filterKeys$iv, $result$iv, $$this$map$iv, $cityStateLocation, $item$iv$iv, var$18, var$19, $resourceToPlace, var$21, var$22, var$23, var$24, var$25, var$26, $ptr);
+    $rt_nativeThread().push($this, $ruleset, $strategicResources, $tileMap, $totalPlaced, $tileData, $it, $ruleset_0, $$this$map$iv, $cityStateLocation, $resourceToPlace, $rng, $modernOptions, $$this$filter$iv, $destination$iv$iv, $$this$filterKeys$iv, $result$iv, $entry$iv, var$18, var$19, $item$iv$iv, var$21, $element$iv$iv, $it_0, $element$iv, $civ, var$26, var$27, var$28, var$29, var$30, $ptr);
 },
 culmmr_StrategicBonusResourcePlacementLogic_placeMajorDepositsOnLand = ($this, $ruleset, $ruleLists, $totalPlaced, $tileData, $fallbackStrategic) => {
     let $ruleset_0, $$this$filter$iv, $destination$iv$iv, var$9, $element$iv$iv, $it, $terrain, $terrainRule, $$this$filterKeys$iv, $result$iv, $list, var$17, $ptr, $tmp;
@@ -1981297,7 +1981382,7 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 "Failed to load mod font ", "; using the browser sans font", " values; expected 4", "toString(...)", "Canvas font metrics were invalid: ", "symbolString", "Canvas glyph rasterizer returned ", "Canvas glyph rasterizer returned invalid dimensions ", "Canvas glyph rasterizer returned no dimensions for \'", "metrics", " for \'", " values for ", " glyph \'", "tag", "msg", "params", "debug", "debug(Lcom/unciv/utils/Tag;Ljava/lang/String;Ljava/lang/String;)V", "throwable", "error", "error(Lcom/unciv/utils/Tag;Ljava/lang/String;Ljava/lang/String;)V",
 "noLog", "Battle,Music,Sounds,Translations,WorkerAutomation,assignRegions,RoadBetweenCitiesAutomation,StageMouseOverDebug,DiplomacyAutomation", "onlyLog", "curThreadName", "] [", "] ", "] [ERROR] ", "\nNote: browser privacy settings may alter or hide some of these values.", "java.runtime.name", "userAgent", "os.name", "Linux", "no OS", "OS X", "Windows", "showLogs=", ".html", "baseUrl=", "index.html", "index-wasm.html", "index-debug.html", ", maxMultiDownloadCount=", "pagehide", "resize", "%cFatal Error: ",
 "%cException ", "gdx.wasm.js", "howler.js", "WEB_SCRIPT_PATH", "WEB_ASSET_PATH", "musicController", "onlineMultiplayer", "files", "banner.png", "/music/thatched-villagers.mp3", "/", "synchronizedMap(...)", "music/Thatched Villagers - Ambient.mp3", "Super calls with default arguments not supported in this target, function: loadGame", "autoPlaySettings", "call to \'resume\' before \'invoke\' with coroutine", "Setting new screen: %s, screenStack: %s", "onScreenCreated", "getScreen", "Super calls with default arguments not supported in this target, function: pushScreen",
-"Super calls with default arguments not supported in this target, function: popScreen", "Do you want to exit the game?", "Exit", "null cannot be cast to non-null type com.unciv.ui.screens.worldscreen.WorldScreen", "clazz", "LoadDeepLinkedGame", "DestroyJavaVM", "Thread %s still running in UncivGame.dispose().", "5.0.4", "object", "function", "string", "number", "undefined", "symbol", "bigint", "boolean", "Don\'t know how to spread ", "civInfo", "{A new b\'ak\'tun has just begun!}\n{A Great Person joins you!}",
+"Super calls with default arguments not supported in this target, function: popScreen", "Do you want to exit the game?", "Exit", "null cannot be cast to non-null type com.unciv.ui.screens.worldscreen.WorldScreen", "clazz", "LoadDeepLinkedGame", "DestroyJavaVM", "Thread %s still running in UncivGame.dispose().", "5.0.5", "object", "function", "string", "number", "undefined", "symbol", "bigint", "boolean", "Don\'t know how to spread ", "civInfo", "{A new b\'ak\'tun has just begun!}\n{A Great Person joins you!}",
 "MayaCalendar/Maya", "previousScreen", "MayaCalendar", "The Mayan Long Count", "DARK_GRAY", "Your scientists and theologians have devised a systematic approach to measuring long time spans - the Long Count. During the festivities whenever the current b\'ak\'tun ends, a Great Person will join you.", "AD", "BC", "While the rest of the world calls the current year [", "], in the Maya Calendar that is:", "] b\'ak\'tun, [", "] k\'atun, [", "] tun", ", ", "pair", "singletonMap(...)", "builder", "<this>", "null cannot be cast to non-null type kotlin.collections.Map<K of kotlin.collections.MapsKt__MapsKt.emptyMap, V of kotlin.collections.MapsKt__MapsKt.emptyMap>",
 "pairs", "Key ", " is missing in the map.", "with(...)", "destination", "Either src or dest is null", "java.version", "21", "TeaVM", "file.separator", "path.separator", ":", "line.separator", "\n", "java.io.tmpdir", "/tmp", "java.vm.version", "user.home", "|", "marginPrefix", "newIndent", "marginPrefix must be non-blank string.", "null cannot be cast to non-null type java.lang.String", "substring(...)", "indent", "input", "Invalid number format: \'", "replace(...)", "oldValue", "newValue", "replacement", "End index (",
 ") is less than start index (", ").", "append(...)", "prefix", "suffix", "other", "Count \'n\' must be non-negative, but was ", "chars", "range", "missingDelimiterValue", "delimiter", "Limit must be non-negative, but was ", "delimiters", "(this Collection)", "singletonList(...)", "array", "values", "elements", "Index overflow has happened.", "Count overflow has happened.", "comparator", "predicate", "List is empty.", "null cannot be cast to non-null type kotlin.collections.MutableIterable<T of kotlin.collections.CollectionsKt__MutableCollectionsKt.filterInPlace>",
@@ -1981973,31 +1982058,31 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 ", fileLocation=", ", centerTile=", ", attackCity=", "«RED»{Invalid link!}«»", "newModUIData", "Could not download [", "replaceableUniques", "rulesetForValidation", "ModError: %s - %s", "Replace \"%s\" with \"%s\"", "Uniques updated!", "Maybe you put too many players into too small a map?", "Could not upload game!", "kotlinx.serialization.json.JsonLiteral", "\n                The name of serial descriptor should uniquely identify associated serializer.\n                For serial name ", " there already exists ",
 ".\n                Please refer to SerialDescriptor documentation for additional information.\n            ", "selectedFriend", "Nothing found!", "#f53", "Length out of bounds: ", "Offset out of bounds: ", "Pushback buffer full", "Could not export map", "handle", "DisposeHandlersOnCancel[", "Error displaying map \"", "Error loading map!", "{This map has errors:}\n\n", "\n\n{The incompatible elements have been removed.}", "Error loading map \"", "{Error loading map!}", "\n{", "jsonsFolder", "fileFilter", "Translation writer took %sms for %s",
 "filePath", "resultStrings", "getFields(...)", "# This is an empty line  ", "aiFreeTechs", "aiFreeUnits", "attackSound", "cannotBeBuiltWith", "cultureBuildings", "excludedDifficulties", "improvingTech", "obsoleteTech", "occursOn", "promotions", "providesFreeBuilding", "replaces", "requiredBuilding", "requiredBuildingInAllCities", "requiredNearbyImprovedResources", "requiredResource", "requiredTech", "requires", "revealedBy", "startBias", "techRequired", "terrainsCanBeBuiltOn", "terrainsCanBeFoundOn", "turnsInto",
-"uniqueTo", "upgradesTo", "RuinReward.uniques", "TerrainType.name", "CityStateType.friendBonusUniques", "CityStateType.allyBonusUniques", "Era.citySound", "keyShortcut", "BeliefType", "Promotion.name", "milestones", "FormattedLine.text", "/search/topics", "order", "asc", "unciv-mod repositories:>1", "translationKey", "hashMapKey", "ParsedLine(raw=", ", isTranslatable=", ", translationKey=", ", hashMapKey=", ", defaultValue=", "UnitNameGroups", "getType(...)", "getSuperclass(...)", "i:b:/UnitPromotionIcons.atlas:6074:1",
-"i:b:/Skin.png:5795:1", "i:b:/NationIcons.atlas:5769:1", "i:b:/Atlases.json:132:1", "i:b:/Flags.atlas:5544:1", "i:b:/EasterEggs.png:175142:1", "i:b:/UnitActionIcons.atlas:3617:1", "i:b:/PolicyIcons.atlas:6929:1", "i:b:/Tilesets.atlas:134113:1", "i:b:/Tech.atlas:9607:1", "i:b:/jsons/WesnothImportMappings.json:3309:1", "i:b:/jsons/Civ V - Vanilla/Units.json:38551:1", "i:b:/jsons/Civ V - Vanilla/GlobalUniques.json:2482:1", "i:b:/jsons/Civ V - Vanilla/TileResources.json:18616:1", "i:b:/jsons/Civ V - Vanilla/ModOptions.json:67:1",
-"i:b:/jsons/Civ V - Vanilla/Terrains.json:21484:1", "i:b:/jsons/Civ V - Vanilla/Speeds.json:4121:1", "i:b:/jsons/Civ V - Vanilla/Buildings.json:31136:1", "i:b:/jsons/Civ V - Vanilla/Quests.json:6026:1", "i:b:/jsons/Civ V - Vanilla/UnitPromotions.json:17798:1", "i:b:/jsons/Civ V - Vanilla/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Vanilla/Nations.json:73053:1", "i:b:/jsons/Civ V - Vanilla/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Vanilla/TileImprovements.json:10903:1", "i:b:/jsons/Civ V - Vanilla/Specialists.json:444:1",
-"i:b:/jsons/Civ V - Vanilla/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Vanilla/Techs.json:20474:1", "i:b:/jsons/Civ V - Vanilla/Eras.json:8678:1", "i:b:/jsons/Civ V - Vanilla/CityStateTypes.json:2147:1", "i:b:/jsons/Civ V - Vanilla/Policies.json:22205:1", "i:b:/jsons/Civ V - Vanilla/Ruins.json:2667:1", "i:b:/jsons/Civ V - Gods & Kings/Events.json:8067:1", "i:b:/jsons/Civ V - Gods & Kings/Units.json:49220:1", "i:b:/jsons/Civ V - Gods & Kings/GlobalUniques.json:2547:1", "i:b:/jsons/Civ V - Gods & Kings/TileResources.json:21862:1",
-"i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40149:1", "i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10643:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22291:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1",
-"i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1",
-"i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/Policies.json:24544:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Tutorials.json:67128:1", "i:b:/jsons/ModCategories.json:1067:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/translations/template.properties:67799:1", "i:b:/jsons/translations/Traditional_Chinese.properties:504330:1", "i:b:/jsons/translations/Czech.properties:457680:1",
-"i:b:/jsons/translations/Croatian instructions.md:16366:1", "i:b:/jsons/translations/Ukrainian.properties:688415:1", "i:b:/jsons/translations/Esperanto.properties:517772:1", "i:b:/jsons/translations/Swedish.properties:523269:1", "i:b:/jsons/translations/Korean.properties:550180:1", "i:b:/jsons/translations/Navajo.properties:408081:1", "i:b:/jsons/translations/Latin.properties:461944:1", "i:b:/jsons/translations/Turkish.properties:536329:1", "i:b:/jsons/translations/Bulgarian.properties:476114:1", "i:b:/jsons/translations/Greek.properties:417424:1",
-"i:b:/jsons/translations/Japanese.properties:537497:1", "i:b:/jsons/translations/Belarusian.properties:427450:1", "i:b:/jsons/translations/Italian.properties:545103:1", "i:b:/jsons/translations/completionPercentages.properties:828:1", "i:b:/jsons/translations/Romanian.properties:443558:1", "i:b:/jsons/translations/Croatian.properties:519252:1", "i:b:/jsons/translations/Thai.properties:426835:1", "i:b:/jsons/translations/Toki_Pona.properties:473444:1", "i:b:/jsons/translations/Russian.properties:711705:1", "i:b:/jsons/translations/Indonesian.properties:540417:1",
-"i:b:/jsons/translations/Catalan.properties:544075:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:412622:1", "i:b:/jsons/translations/Zulu.properties:409331:1", "i:b:/jsons/translations/Spanish.properties:539221:1", "i:b:/jsons/translations/Bosnian.properties:408393:1", "i:b:/jsons/translations/Rusyn.properties:451581:1", "i:b:/jsons/translations/Hungarian.properties:563304:1", "i:b:/jsons/translations/Malay.properties:405385:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:540180:1",
-"i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/English.properties:406298:1", "i:b:/jsons/translations/Galician.properties:531301:1", "i:b:/jsons/translations/Bangla.properties:457615:1", "i:b:/jsons/translations/Maltese.properties:535796:1", "i:b:/jsons/translations/Portuguese.properties:531413:1", "i:b:/jsons/translations/French.properties:557377:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:411127:1", "i:b:/jsons/translations/Vietnamese.properties:616174:1",
-"i:b:/jsons/translations/Dutch.properties:532082:1", "i:b:/jsons/translations/Simplified_Chinese.properties:507149:1", "i:b:/jsons/translations/Finnish.properties:411919:1", "i:b:/jsons/translations/Lithuanian.properties:455484:1", "i:b:/jsons/translations/Norwegian.properties:416127:1", "i:b:/jsons/translations/Afrikaans.properties:408816:1", "i:b:/jsons/translations/Hindi.properties:427200:1", "i:b:/jsons/translations/Polish.properties:537071:1", "i:b:/jsons/translations/Filipino.properties:468188:1", "i:b:/jsons/translations/German.properties:556491:1",
-"i:b:/ReligionIcons.png:59511:1", "i:b:/Flags.png:314468:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/AbsoluteUnits.atlas:62730:1", "i:b:/Tilesets.png:976061:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1", "i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1",
-"i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1",
-"i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1", "i:b:/Skin.atlas:1753:1", "i:b:/Skin.json:11757:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/chimes.mp3:29520:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/torpedo.mp3:15792:1",
-"i:b:/sounds/shipguns.mp3:20688:1", "i:b:/sounds/arrow.mp3:8976:1", "i:b:/sounds/cannon.mp3:14736:1", "i:b:/sounds/paper.mp3:5499:1", "i:b:/sounds/choir.mp3:27288:1", "i:b:/sounds/missile.mp3:26946:1", "i:b:/sounds/slider.mp3:2996:1", "i:b:/sounds/metalhit.mp3:6586:1", "i:b:/sounds/policy.mp3:9720:1", "i:b:/sounds/shipCannonVolley.mp3:103704:1", "i:b:/sounds/elephant.mp3:6048:1", "i:b:/sounds/bombard.mp3:36447:1", "i:b:/sounds/notification1.mp3:8949:1", "i:b:/sounds/tankshot.mp3:13752:1", "i:b:/sounds/cavalry.mp3:13824:1",
-"i:b:/sounds/throw.mp3:3912:1", "i:b:/sounds/machinegun.mp3:7680:1", "i:b:/sounds/setup.mp3:5328:1", "i:b:/sounds/crossbow.mp3:16754:1", "i:b:/sounds/cityModern.ogg:159677:1", "i:b:/sounds/notification2.mp3:6504:1", "i:b:/sounds/coin.mp3:15792:1", "i:b:/sounds/nuke.mp3:84234:1", "i:b:/sounds/WLTK.ogg:34496:1", "i:b:/sounds/cityInformation.ogg:138114:1", "i:b:/sounds/cityAncient.ogg:169030:1", "i:b:/sounds/fire.mp3:149277:1", "i:b:/sounds/construction.mp3:7083:1", "i:b:/sounds/wagon.mp3:30093:1", "i:b:/sounds/cityClassical.ogg:103654:1",
-"i:b:/sounds/artillery.mp3:15600:1", "i:b:/sounds/cityIndustrial.ogg:162433:1", "i:b:/sounds/upgrade.mp3:8621:1", "i:b:/sounds/nuke_long.mp3:308769:1", "i:b:/sounds/cityAtomic.ogg:146521:1", "i:b:/sounds/fortify.mp3:22536:1", "i:b:/sounds/cityMedieval.ogg:176251:1", "i:b:/sounds/shot.mp3:3600:1", "i:b:/sounds/click.mp3:2763:1", "i:b:/sounds/swap.mp3:3816:1", "i:b:/sounds/gdrAttack.mp3:18834:1", "i:b:/sounds/jetgun.mp3:19464:1", "i:b:/sounds/bombing.mp3:18312:1", "i:b:/ConstructionIcons.png:933335:1", "i:b:/Icons.png:611377:1",
-"i:b:/EasterEggs.atlas:5996:1", "i:b:/Icons.atlas:27878:1", "i:b:/ReligionIcons.atlas:2255:1", "i:b:/AbsoluteUnits.png:480453:1", "i:b:/ExcludedModAuthors.txt:16:1", "i:b:/effects/fireworks.p:31708:1", "i:b:/Tech.png:210775:1", "i:b:/NationIcons.png:205494:1", "c:b:/com/badlogic/gdx/utils/lsans-15.fnt:17711:1", "c:b:/com/badlogic/gdx/utils/lsans-15.png:10270:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.fragment.glsl:820:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.vertex.glsl:2886:1",
-"c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.fragment.glsl:5874:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.vertex.glsl:9096:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.fragment.glsl:869:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.vertex.glsl:2931:1", "Error from UncivServer during authentication: %s", "Error from UncivServer during password set: %s", "filterOtherBuilding", "getBuildingCivilopediaTextLines$lambda$0$filterOtherBuilding(Lcom/unciv/models/ruleset/Building;Lcom/unciv/models/ruleset/Building;)Z",
-"Downloading", "Finishing", "initialName", "initialID", "Please input a name for your friend!", "Paste player ID from clipboard", "Please input a player ID for your friend!", "Friend name", "Player ID", "Player ID is incorrect", "friendName", "Friend name is already in your friends list!", "Player ID is already in your friends list!", "You have to write a name for your friend!", "You have to write an ID for your friend!", "You cannot add your own player ID in your friend list!", "Player name already used!",
-"Player ID already used!", "provinces.png", "That is not an Open Doctrines map - it has no provinces.png", "provinces.json", "That map\'s provinces.png is empty", "is_sea", "a TileMap with no tiles", "That map\'s declared size [", "] does not match its [", "] tiles - [", "] were found on the grid", "That map is all water - there is nothing to export", "{\"name\":", ",\"description\":\"Exported from Unciv\",\"author\":\"Unciv\",\"map_date\":\"January 2000 AD\",\"license\":\"\",\"has_scripts\":false}", "land_sea.png",
-"countries.json", "metadata.json", "#%02X%02X%02X", "Map exported as [", "Could not save map!", "Could not load the missing mods!", "Downloaded ", "Downloading unupdated mods - ", "Updating mods: ", "Downloading unupdated mods - 0/", "ring buffer filled size: ", " cannot be larger than the buffer size: ", "ring buffer filled size should not be negative but it is ", "n shouldn\'t be negative but it is ", "n shouldn\'t be greater than the buffer size: n = ", ", size = ", "iRulesetObject", "$this$getOrNull", "raw.githubusercontent.com",
-"Are you sure you want to delete this friend?", "modsDir", "scopeMap", "{Downloading...} ", "Finishing...", "Request timeout: ", "\":{\"id\":", ",\"color\":\"#%06X\",\"country_id\":", "\"iso_a3\":\"", "\",\"name\":\"Province ", "\",\"terrain\":\"", ",\"color\":\"", "\",\"iso_a3\":\"", "\",\"name\":\"Continent ", "\",\"treasury\":100.0}", "Size mismatch", "Crc mismatch", "Name too long: ", "Entry already exists: ", "No active entry", "Retrieving groups by name is not supported on this platform.", "matchResult",
-"No group ", "ocean", "CoastalSea", "coastal_sea", "lakes", "InlandSea", "inland_sea", "mountain", "Hills", "hills", "desert", "plains", "forest", "jungle", "Swamp", "swamp", "Marsh", "tundra", "Frozen", "frozen", "indices", "The backing map has been modified after this entry was obtained.", "Missing mods are downloaded successfully.", "Error writing PNG: ", "NOERROR", "NAME", "ID", "NONAME", "NOID", "YOURSELF", "ALREADYINLIST", "ttf", "otf", "extension(...)", "/fonts/", "null cannot be cast to non-null type kotlin.Function3<kotlinx.coroutines.flow.FlowCollector<kotlin.Any?>, kotlin.Any?, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>",
+"uniqueTo", "upgradesTo", "RuinReward.uniques", "TerrainType.name", "CityStateType.friendBonusUniques", "CityStateType.allyBonusUniques", "Era.citySound", "keyShortcut", "BeliefType", "Promotion.name", "milestones", "FormattedLine.text", "/search/topics", "order", "asc", "unciv-mod repositories:>1", "translationKey", "hashMapKey", "ParsedLine(raw=", ", isTranslatable=", ", translationKey=", ", hashMapKey=", ", defaultValue=", "UnitNameGroups", "getType(...)", "getSuperclass(...)", "i:b:/jsons/ModCategories.json:1067:1",
+"i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22291:1", "i:b:/jsons/Civ V - Gods & Kings/GlobalUniques.json:2547:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1",
+"i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40149:1", "i:b:/jsons/Civ V - Gods & Kings/TileResources.json:21862:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10643:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1",
+"i:b:/jsons/Civ V - Gods & Kings/Policies.json:24544:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/Units.json:49220:1", "i:b:/jsons/Civ V - Gods & Kings/Events.json:8067:1", "i:b:/jsons/Civ V - Vanilla/Nations.json:73053:1", "i:b:/jsons/Civ V - Vanilla/Quests.json:6026:1", "i:b:/jsons/Civ V - Vanilla/Speeds.json:4121:1",
+"i:b:/jsons/Civ V - Vanilla/CityStateTypes.json:2147:1", "i:b:/jsons/Civ V - Vanilla/UnitPromotions.json:17798:1", "i:b:/jsons/Civ V - Vanilla/GlobalUniques.json:2482:1", "i:b:/jsons/Civ V - Vanilla/Techs.json:20474:1", "i:b:/jsons/Civ V - Vanilla/Buildings.json:31136:1", "i:b:/jsons/Civ V - Vanilla/TileResources.json:18616:1", "i:b:/jsons/Civ V - Vanilla/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Vanilla/ModOptions.json:67:1", "i:b:/jsons/Civ V - Vanilla/Terrains.json:21484:1", "i:b:/jsons/Civ V - Vanilla/Ruins.json:2667:1",
+"i:b:/jsons/Civ V - Vanilla/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Vanilla/Policies.json:22205:1", "i:b:/jsons/Civ V - Vanilla/Eras.json:8678:1", "i:b:/jsons/Civ V - Vanilla/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Vanilla/Specialists.json:444:1", "i:b:/jsons/Civ V - Vanilla/TileImprovements.json:10903:1", "i:b:/jsons/Civ V - Vanilla/Units.json:38551:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/WesnothImportMappings.json:3309:1",
+"i:b:/jsons/translations/Maltese.properties:535796:1", "i:b:/jsons/translations/template.properties:67799:1", "i:b:/jsons/translations/Greek.properties:417424:1", "i:b:/jsons/translations/Bosnian.properties:408393:1", "i:b:/jsons/translations/Catalan.properties:544075:1", "i:b:/jsons/translations/Lithuanian.properties:455484:1", "i:b:/jsons/translations/English.properties:406298:1", "i:b:/jsons/translations/Belarusian.properties:427450:1", "i:b:/jsons/translations/Portuguese.properties:531413:1", "i:b:/jsons/translations/Thai.properties:426835:1",
+"i:b:/jsons/translations/Italian.properties:545169:1", "i:b:/jsons/translations/Vietnamese.properties:616174:1", "i:b:/jsons/translations/Afrikaans.properties:408816:1", "i:b:/jsons/translations/Galician.properties:531301:1", "i:b:/jsons/translations/Turkish.properties:536329:1", "i:b:/jsons/translations/Croatian.properties:519252:1", "i:b:/jsons/translations/Russian.properties:711705:1", "i:b:/jsons/translations/Malay.properties:405385:1", "i:b:/jsons/translations/Hindi.properties:427200:1", "i:b:/jsons/translations/Zulu.properties:409331:1",
+"i:b:/jsons/translations/Hungarian.properties:563306:1", "i:b:/jsons/translations/Romanian.properties:443558:1", "i:b:/jsons/translations/German.properties:556491:1", "i:b:/jsons/translations/Indonesian.properties:540558:1", "i:b:/jsons/translations/Bulgarian.properties:476114:1", "i:b:/jsons/translations/Japanese.properties:537497:1", "i:b:/jsons/translations/Dutch.properties:532082:1", "i:b:/jsons/translations/French.properties:557576:1", "i:b:/jsons/translations/Filipino.properties:468188:1", "i:b:/jsons/translations/completionPercentages.properties:828:1",
+"i:b:/jsons/translations/Norwegian.properties:416127:1", "i:b:/jsons/translations/Bangla.properties:457615:1", "i:b:/jsons/translations/Korean.properties:550180:1", "i:b:/jsons/translations/Toki_Pona.properties:473444:1", "i:b:/jsons/translations/Czech.properties:457680:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:412622:1", "i:b:/jsons/translations/Simplified_Chinese.properties:507140:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:411127:1", "i:b:/jsons/translations/Croatian instructions.md:16366:1",
+"i:b:/jsons/translations/Ukrainian.properties:688415:1", "i:b:/jsons/translations/Swedish.properties:523269:1", "i:b:/jsons/translations/Rusyn.properties:451581:1", "i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/Traditional_Chinese.properties:504330:1", "i:b:/jsons/translations/Spanish.properties:539221:1", "i:b:/jsons/translations/Esperanto.properties:517772:1", "i:b:/jsons/translations/Latin.properties:461944:1", "i:b:/jsons/translations/Polish.properties:537071:1", "i:b:/jsons/translations/Navajo.properties:408081:1",
+"i:b:/jsons/translations/Finnish.properties:411919:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:540180:1", "i:b:/jsons/Tutorials.json:67128:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/NationIcons.atlas:5769:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/ReligionIcons.atlas:2255:1", "i:b:/Flags.atlas:5544:1", "i:b:/Tilesets.atlas:134113:1", "i:b:/Skin.json:11757:1", "i:b:/AbsoluteUnits.atlas:62730:1", "i:b:/ExcludedModAuthors.txt:16:1", "i:b:/EasterEggs.atlas:5996:1", "i:b:/Skin.png:5795:1",
+"i:b:/UnitActionIcons.atlas:3617:1", "i:b:/PolicyIcons.atlas:6929:1", "i:b:/Tilesets.png:976061:1", "i:b:/Skin.atlas:1753:1", "i:b:/NationIcons.png:205494:1", "i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1",
+"i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1", "i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1",
+"i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/AbsoluteUnits.png:480453:1", "i:b:/Atlases.json:132:1", "i:b:/ConstructionIcons.png:933335:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/Tech.png:210775:1", "i:b:/UnitPromotionIcons.atlas:6074:1", "i:b:/Flags.png:314468:1", "i:b:/effects/fireworks.p:31708:1", "i:b:/sounds/bombing.mp3:18312:1", "i:b:/sounds/click.mp3:2763:1", "i:b:/sounds/cityIndustrial.ogg:162433:1", "i:b:/sounds/cannon.mp3:14736:1",
+"i:b:/sounds/WLTK.ogg:34496:1", "i:b:/sounds/cityMedieval.ogg:176251:1", "i:b:/sounds/crossbow.mp3:16754:1", "i:b:/sounds/policy.mp3:9720:1", "i:b:/sounds/torpedo.mp3:15792:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/cityModern.ogg:159677:1", "i:b:/sounds/throw.mp3:3912:1", "i:b:/sounds/gdrAttack.mp3:18834:1", "i:b:/sounds/slider.mp3:2996:1", "i:b:/sounds/upgrade.mp3:8621:1", "i:b:/sounds/shipguns.mp3:20688:1", "i:b:/sounds/setup.mp3:5328:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/metalhit.mp3:6586:1",
+"i:b:/sounds/cityClassical.ogg:103654:1", "i:b:/sounds/notification1.mp3:8949:1", "i:b:/sounds/machinegun.mp3:7680:1", "i:b:/sounds/chimes.mp3:29520:1", "i:b:/sounds/artillery.mp3:15600:1", "i:b:/sounds/nuke.mp3:84234:1", "i:b:/sounds/coin.mp3:15792:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/tankshot.mp3:13752:1", "i:b:/sounds/elephant.mp3:6048:1", "i:b:/sounds/swap.mp3:3816:1", "i:b:/sounds/wagon.mp3:30093:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/jetgun.mp3:19464:1", "i:b:/sounds/fortify.mp3:22536:1",
+"i:b:/sounds/choir.mp3:27288:1", "i:b:/sounds/shipCannonVolley.mp3:103704:1", "i:b:/sounds/cityInformation.ogg:138114:1", "i:b:/sounds/notification2.mp3:6504:1", "i:b:/sounds/construction.mp3:7083:1", "i:b:/sounds/arrow.mp3:8976:1", "i:b:/sounds/paper.mp3:5499:1", "i:b:/sounds/bombard.mp3:36447:1", "i:b:/sounds/nuke_long.mp3:308769:1", "i:b:/sounds/cityAncient.ogg:169030:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/missile.mp3:26946:1", "i:b:/sounds/cityAtomic.ogg:146521:1",
+"i:b:/sounds/shot.mp3:3600:1", "i:b:/sounds/cavalry.mp3:13824:1", "i:b:/sounds/fire.mp3:149277:1", "i:b:/ReligionIcons.png:59511:1", "i:b:/Icons.png:611377:1", "i:b:/EasterEggs.png:175142:1", "i:b:/Tech.atlas:9607:1", "i:b:/Icons.atlas:27878:1", "c:b:/com/badlogic/gdx/utils/lsans-15.fnt:17711:1", "c:b:/com/badlogic/gdx/utils/lsans-15.png:10270:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.fragment.glsl:820:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.vertex.glsl:2886:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.fragment.glsl:5874:1",
+"c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.vertex.glsl:9096:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.fragment.glsl:869:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.vertex.glsl:2931:1", "Error from UncivServer during authentication: %s", "Error from UncivServer during password set: %s", "filterOtherBuilding", "getBuildingCivilopediaTextLines$lambda$0$filterOtherBuilding(Lcom/unciv/models/ruleset/Building;Lcom/unciv/models/ruleset/Building;)Z", "Downloading", "Finishing", "initialName",
+"initialID", "Please input a name for your friend!", "Paste player ID from clipboard", "Please input a player ID for your friend!", "Friend name", "Player ID", "Player ID is incorrect", "friendName", "Friend name is already in your friends list!", "Player ID is already in your friends list!", "You have to write a name for your friend!", "You have to write an ID for your friend!", "You cannot add your own player ID in your friend list!", "Player name already used!", "Player ID already used!", "provinces.png",
+"That is not an Open Doctrines map - it has no provinces.png", "provinces.json", "That map\'s provinces.png is empty", "is_sea", "a TileMap with no tiles", "That map\'s declared size [", "] does not match its [", "] tiles - [", "] were found on the grid", "That map is all water - there is nothing to export", "{\"name\":", ",\"description\":\"Exported from Unciv\",\"author\":\"Unciv\",\"map_date\":\"January 2000 AD\",\"license\":\"\",\"has_scripts\":false}", "land_sea.png", "countries.json", "metadata.json",
+"#%02X%02X%02X", "Map exported as [", "Could not save map!", "Could not load the missing mods!", "Downloaded ", "Downloading unupdated mods - ", "Updating mods: ", "Downloading unupdated mods - 0/", "ring buffer filled size: ", " cannot be larger than the buffer size: ", "ring buffer filled size should not be negative but it is ", "n shouldn\'t be negative but it is ", "n shouldn\'t be greater than the buffer size: n = ", ", size = ", "iRulesetObject", "$this$getOrNull", "raw.githubusercontent.com", "Are you sure you want to delete this friend?",
+"modsDir", "scopeMap", "{Downloading...} ", "Finishing...", "Request timeout: ", "\":{\"id\":", ",\"color\":\"#%06X\",\"country_id\":", "\"iso_a3\":\"", "\",\"name\":\"Province ", "\",\"terrain\":\"", ",\"color\":\"", "\",\"iso_a3\":\"", "\",\"name\":\"Continent ", "\",\"treasury\":100.0}", "Size mismatch", "Crc mismatch", "Name too long: ", "Entry already exists: ", "No active entry", "Retrieving groups by name is not supported on this platform.", "matchResult", "No group ", "ocean", "CoastalSea", "coastal_sea",
+"lakes", "InlandSea", "inland_sea", "mountain", "Hills", "hills", "desert", "plains", "forest", "jungle", "Swamp", "swamp", "Marsh", "tundra", "Frozen", "frozen", "indices", "The backing map has been modified after this entry was obtained.", "Missing mods are downloaded successfully.", "Error writing PNG: ", "NOERROR", "NAME", "ID", "NONAME", "NOID", "YOURSELF", "ALREADYINLIST", "ttf", "otf", "extension(...)", "/fonts/", "null cannot be cast to non-null type kotlin.Function3<kotlinx.coroutines.flow.FlowCollector<kotlin.Any?>, kotlin.Any?, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>",
 "emit", "emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;", "null cannot be cast to non-null type kotlinx.coroutines.Job", "Flow invariant is violated:\n\t\tEmission from another coroutine is detected.\n\t\tChild of ", ", expected child of ", ".\n\t\tFlowCollector is not thread-safe and concurrent emissions are prohibited.\n\t\tTo mitigate this restriction please use \'channelFlow\' builder instead of \'flow\'"]);
 cbgssu_Skin$1_parentFieldName = $rt_s(1189);
 jl_String.prototype.toString = function() {
