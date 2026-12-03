@@ -67,8 +67,9 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     @Transient @Cache
     private val containedBuildingFiltersCache = HashMap<String, Boolean>()
 
-    @Transient
-    val builtBuildingUniqueMap = UniqueMap()
+    @Transient @Volatile
+    var builtBuildingUniqueMap = UniqueMap()
+        private set
 
     @Readonly fun currentConstructionName(): String {
         val queue = constructionQueue // Single read, the field may be swapped by another thread
@@ -741,11 +742,11 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     }
 
     private fun updateUniques(onLoadGame: Boolean = false) {
-        builtBuildingUniqueMap.clear()
-        containedBuildingFiltersCache.clear()
-
+        val uniqueMap = UniqueMap()
         for (building in getBuiltBuildings())
-            builtBuildingUniqueMap.addUniques(building.uniqueObjects)
+            uniqueMap.addUniques(building.uniqueObjects)
+        builtBuildingUniqueMap = uniqueMap
+        containedBuildingFiltersCache.clear()
         if (!onLoadGame) {
             city.civ.cache.updateCitiesConnectedToCapital(false) // could be a connecting building, like a harbor
             city.cityStats.update()
