@@ -12,6 +12,7 @@ import com.unciv.models.Counter
 import com.unciv.models.Religion
 import com.unciv.models.ruleset.Belief
 import com.unciv.models.ruleset.BeliefType
+import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
@@ -283,10 +284,13 @@ class ReligionManager : IsPartOfGameInfoSerialization {
     @Readonly
     fun numberOfBeliefsAvailable(type: BeliefType): Int {
         val gameInfo = civInfo.gameInfo
-        val numberOfBeliefs = if (type == BeliefType.Any) gameInfo.ruleset.beliefs.values.count()
-        else gameInfo.ruleset.beliefs.values.count { it.type == type }
-        return numberOfBeliefs - gameInfo.religions.flatMap { it.value.getBeliefs(type) }.distinct().count()
-        // We need to do the distinct above, as pantheons and religions founded out of those pantheons might share beliefs
+        return gameInfo.ruleset.beliefs.values.count { belief ->
+            (type == BeliefType.Any || belief.type == type)
+                && getReligionWithBelief(belief) == null
+                && belief.getMatchingUniques(UniqueType.OnlyAvailable, GameContext.IgnoreConditionals)
+                    .all { it.conditionalsApply(civInfo.state) }
+                && belief.getMatchingUniques(UniqueType.Unavailable, civInfo.state).none()
+        }
     }
 
     @Readonly
