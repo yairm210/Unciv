@@ -78,41 +78,35 @@ class CityStateFunctions(val civInfo: Civilization) {
         val spies = capital.espionage.getAllStationedSpies().filter { it.action == SpyAction.RiggingElections }
         if (spies.isEmpty()) return
 
-        fun getVotesFromSpy(spy: Spy?): Float {
-            if (spy == null) return 20f
-            var votes = (civInfo.getDiplomacyManagerOrMeet(spy.civInfo).influence / 2)
+        fun getVotesFromSpy(spy: Spy): Float {
+            var votes = civInfo.getDiplomacyManagerOrMeet(spy.civInfo).influence / 2
             votes += (spy.getSkillModifierPercent() * spy.getEfficiencyModifier()).toFloat() // ranges from 30 to 90
-            return votes
+            return votes.coerceAtLeast(1f)
         }
 
-        val parties: MutableList<Spy?> = spies.toMutableList()
-        parties.add(null) // Null spy is a neuteral party in the election
+        // Civ V (CvMinorCivAI::DoElection): one of the rigging spies always wins (no neutral party)
         val randomSeed = capital.location.x * capital.location.y + 123f * civInfo.gameInfo.turns
-        val winner: Civilization? = parties.randomWeighted(Random(randomSeed.toInt()))  { getVotesFromSpy(it) }?.civInfo
-
-        // There may be no winner, in that case all spies will lose 5 influence
-        if (winner == null) {
-            // No spy won the election, the civs that tried to rig the election loose influence
-            for (spy in spies) {
-                civInfo.getDiplomacyManager(spy.civInfo)!!.addInfluence(-5f)
-                spy.civInfo.addNotification("Your spy lost the election in [$capital]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-            }
-            return
-        }
-
+        val winner: Civilization = spies.randomWeighted(Random(randomSeed.toInt())) { getVotesFromSpy(it) }.civInfo
         val allyCiv = civInfo.allyCiv
 
-        // Winning civ gets influence and all others loose influence
+        // Winning civ gains 20 influence; other known major civs lose up to 5 influence, floored at 0
         for (civ in civInfo.getKnownCivs().toList()) {
-            val influence = if (civ == winner) 20f else -5f
-            civInfo.getDiplomacyManager(civ)!!.addInfluence(influence)
-            if (civ == winner)  {
+            if (!civ.isMajorCiv) continue
+            val diplomacy = civInfo.getDiplomacyManager(civ)!!
+            if (civ == winner) {
+                diplomacy.addInfluence(20f)
                 civ.addNotification("Your spy successfully rigged the election in [${civInfo.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-            } else if (spies.any { it.civInfo == civ}) {
-                civ.addNotification("Your spy lost the election in [${civInfo.civName}] to [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-            } else if (civ == allyCiv) {
-                // If the previous ally has no spy in the city then we should notify them
-                allyCiv.addNotification("The election in [${civInfo.civName}] was rigged by [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
+            } else {
+                val currentInfluence = diplomacy.getInfluence()
+                if (currentInfluence > 0f) {
+                    diplomacy.addInfluence(-minOf(5f, currentInfluence))
+                }
+                if (spies.any { it.civInfo == civ }) {
+                    civ.addNotification("Your spy lost the election in [${civInfo.civName}] to [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
+                } else if (civ == allyCiv) {
+                    // If the previous ally has no spy in the city then we should notify them
+                    allyCiv.addNotification("The election in [${civInfo.civName}] was rigged by [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
+                }
             }
         }
 
