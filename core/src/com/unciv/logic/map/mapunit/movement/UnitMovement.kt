@@ -411,11 +411,24 @@ class UnitMovement(val unit: MapUnit) {
         if (!canMoveTo(reachableTile, allowSwap = true)) return false
         if (!otherUnit.movement.canMoveTo(ourPosition, allowSwap = true)) return false
 
+        // Reject swaps whose path relies on unexplored tiles (guessed passability/cost)
+        // or a stale cached path whose intermediate tiles are no longer passable.
+        if (!unit.isPreparingParadrop() && !hasValidExploredPathTo(reachableTile)) return false
+        if (!otherUnit.isPreparingParadrop() && !otherUnit.movement.hasValidExploredPathTo(ourPosition)) return false
+
         if (escortedUnit == null) return true // All clear!
 
         // Check whether the escorted unit can move OR swap too
         if (escortedUnit.movement.canMoveTo(reachableTile, allowSwap = false, includeOtherEscortUnit = false)) return true
         return escortedUnit.movement.canUnitSwapToReachableTile(reachableTile, false)
+    }
+
+    @Readonly
+    private fun hasValidExploredPathTo(destination: Tile): Boolean {
+        val distanceToTiles = getDistanceToTiles()
+        if (!distanceToTiles.containsKey(destination)) return false
+        return distanceToTiles.getPathToTile(destination)
+            .all { it.isExplored(unit.civ) && canPassThrough(it) }
     }
 
     /**
@@ -669,11 +682,9 @@ class UnitMovement(val unit: MapUnit) {
         // Step 2: Perform the movement
         unit.movement.moveToTile(destination)
         // Step 3: Release the newly taken tile
-        if (!unit.isDestroyed) {
-            unit.removeFromTile()
-            for (payload in ourPayload)
-                payload.removeFromTile()
-        }
+        unit.removeFromTile()
+        for (payload in ourPayload)
+            payload.removeFromTile()
         // Step 4: Restore the initial position after step 1
         otherUnit.putInTile(theirOldPosition)
         for (payload in theirPayload) {
@@ -682,16 +693,11 @@ class UnitMovement(val unit: MapUnit) {
         }
         // Step 5: Perform the another movement
         otherUnit.movement.moveToTile(ourOldPosition)
-        // Step 6: Restore the position in the new tile after step 3;
-        // if the other unit did not leave its tile, return to our old position instead
-        if (!unit.isDestroyed) {
-            val otherUnitStillAtDestination = !otherUnit.isDestroyed && otherUnit.getTile() == theirOldPosition
-            val ourNewPosition = if (otherUnitStillAtDestination) ourOldPosition else theirOldPosition
-            unit.putInTile(ourNewPosition)
-            for (payload in ourPayload) {
-                payload.putInTile(ourNewPosition)
-                payload.isTransported = true // restore the flag to not leave the payload in the city
-            }
+        // Step 6: Restore the position in the new tile after step 3
+        unit.putInTile(theirOldPosition)
+        for (payload in ourPayload) {
+            payload.putInTile(theirOldPosition)
+            payload.isTransported = true // restore the flag to not leave the payload in the city
         }
         // Step 6: Update states
         otherUnit.mostRecentMoveType = UnitMovementMemoryType.UnitMoved
