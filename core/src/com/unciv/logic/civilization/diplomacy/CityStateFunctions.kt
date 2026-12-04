@@ -96,17 +96,17 @@ class CityStateFunctions(val civInfo: Civilization) {
             if (civ == winner) {
                 diplomacy.addInfluence(20f)
                 civ.addNotification("Your spy successfully rigged the election in [${civInfo.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-            } else {
-                val currentInfluence = diplomacy.getInfluence()
-                if (currentInfluence > 0f) {
-                    diplomacy.addInfluence(-minOf(5f, currentInfluence))
-                }
-                if (spies.any { it.civInfo == civ }) {
-                    civ.addNotification("Your spy lost the election in [${civInfo.civName}] to [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-                } else if (civ == allyCiv) {
-                    // If the previous ally has no spy in the city then we should notify them
-                    allyCiv.addNotification("The election in [${civInfo.civName}] was rigged by [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-                }
+                continue
+            }
+            val currentInfluence = diplomacy.getInfluence()
+            if (currentInfluence > 0f) {
+                diplomacy.setInfluence((currentInfluence - 5f).coerceAtLeast(0f))
+            }
+            if (spies.any { it.civInfo == civ }) {
+                civ.addNotification("Your spy lost the election in [${civInfo.civName}] to [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
+            } else if (civ == allyCiv) {
+                // If the previous ally has no spy in the city then we should notify them
+                allyCiv.addNotification("The election in [${civInfo.civName}] was rigged by [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
             }
         }
 
