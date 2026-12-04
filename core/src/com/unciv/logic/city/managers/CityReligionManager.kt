@@ -244,12 +244,39 @@ class CityReligionManager : IsPartOfGameInfoSerialization {
     @Readonly
     fun getMajorityReligionName(): String? {
         if (followers.isEmpty()) return null
-        val religionWithMaxPressure = followers.maxByOrNull { it.value }!!.key
-        return when {
-            religionWithMaxPressure == Constants.noReligionName -> null
-            followers[religionWithMaxPressure] >= city.population.population / 2 -> religionWithMaxPressure
-            else -> null
+        val population = city.population.population
+        var maxFollowers = 0
+        var religiousFollowers = 0
+        for (count in followers.values) {
+            religiousFollowers += count
+            if (count > maxFollowers) maxFollowers = count
         }
+        if (maxFollowers * 2 < population) return null
+
+        // `followers` omits Constants.noReligionName; atheists are the remaining population
+        val atheists = population - religiousFollowers
+        if (atheists > maxFollowers) return null
+
+        var winner: String? = null
+        var winnerPressure = -1
+        var tied = false
+        for ((religion, count) in followers) {
+            if (count != maxFollowers) continue
+            val pressure = pressures[religion]
+            if (winner == null || pressure > winnerPressure) {
+                winner = religion
+                winnerPressure = pressure
+                tied = false
+            } else if (pressure == winnerPressure) {
+                tied = true
+            }
+        }
+        if (atheists == maxFollowers) {
+            val atheistPressure = pressures[Constants.noReligionName]
+            if (atheistPressure > winnerPressure) return null
+            if (atheistPressure == winnerPressure) tied = true
+        }
+        return if (tied) null else winner
     }
 
     @Readonly
