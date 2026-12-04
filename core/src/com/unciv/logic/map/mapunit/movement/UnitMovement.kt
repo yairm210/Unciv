@@ -411,11 +411,24 @@ class UnitMovement(val unit: MapUnit) {
         if (!canMoveTo(reachableTile, allowSwap = true)) return false
         if (!otherUnit.movement.canMoveTo(ourPosition, allowSwap = true)) return false
 
+        // Reject swaps whose path relies on unexplored tiles (guessed passability/cost)
+        // or a stale cached path whose intermediate tiles are no longer passable.
+        if (!unit.isPreparingParadrop() && !hasValidExploredPathTo(reachableTile)) return false
+        if (!otherUnit.isPreparingParadrop() && !otherUnit.movement.hasValidExploredPathTo(ourPosition)) return false
+
         if (escortedUnit == null) return true // All clear!
 
         // Check whether the escorted unit can move OR swap too
         if (escortedUnit.movement.canMoveTo(reachableTile, allowSwap = false, includeOtherEscortUnit = false)) return true
         return escortedUnit.movement.canUnitSwapToReachableTile(reachableTile, false)
+    }
+
+    @Readonly
+    private fun hasValidExploredPathTo(destination: Tile): Boolean {
+        val distanceToTiles = getDistanceToTiles()
+        if (!distanceToTiles.containsKey(destination)) return false
+        return distanceToTiles.getPathToTile(destination)
+            .all { it.isExplored(unit.civ) && canPassThrough(it) }
     }
 
     /**
