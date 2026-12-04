@@ -155,6 +155,14 @@ open class RulesetValidator protected constructor(
     }
 
     protected open fun checkBuilding(building: Building, lines: RulesetErrorList) {
+        building.buildingTypeLoadWarning?.let { invalidType ->
+            lines.add(
+                "${building.originRuleset}: [${building.name}] has an unknown buildingType '$invalidType'.",
+                RulesetErrorSeverity.Warning,
+                building
+            )
+        }
+
         if (building.requiredTechs().none() && building.cost == -1 && !building.hasUnique(UniqueType.Unbuildable))
             lines.add(
                 "${building.name} is buildable and therefore should either have an explicit cost or reference an existing tech!",

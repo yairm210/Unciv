@@ -33,11 +33,41 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     var greatPersonPoints = Counter<String>()
 
+    enum class BuildingType {
+        Building,
+        NationalWonder,
+        Wonder,
+        InternationalProject
+    }
+
+    var buildingType = BuildingType.Building
+    @Transient
+    var buildingTypeLoadWarning: String? = null
+
+    var isWonder: Boolean
+        get() = buildingType == BuildingType.Wonder
+        set(value) {
+            if (value) buildingType = BuildingType.Wonder
+            else if (buildingType == BuildingType.Wonder) buildingType = BuildingType.Building
+        }
+
+    var isNationalWonder: Boolean
+        get() = buildingType == BuildingType.NationalWonder
+        set(value) {
+            if (value) buildingType = BuildingType.NationalWonder
+            else if (buildingType == BuildingType.NationalWonder) buildingType = BuildingType.Building
+        }
+
+    var isInternationalProject: Boolean
+        get() = buildingType == BuildingType.InternationalProject
+        set(value) {
+            if (value) buildingType = BuildingType.InternationalProject
+            else if (buildingType == BuildingType.InternationalProject) buildingType = BuildingType.Building
+        }
+
+    @Readonly fun isAnyWonder() = buildingType == BuildingType.Wonder || buildingType == BuildingType.NationalWonder
     /** Extra cost percentage when purchasing */
     override var hurryCostModifier = 0
-    var isWonder = false
-    var isNationalWonder = false
-    @Readonly fun isAnyWonder() = isWonder || isNationalWonder
     var requiredBuilding: String? = null
 
     /** A strategic resource that will be consumed by this building */
@@ -54,7 +84,11 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     lateinit var ruleset: Ruleset
 
-    override fun getUniqueTarget() = if (isAnyWonder()) UniqueTarget.Wonder else UniqueTarget.Building
+    override fun getUniqueTarget() = when (buildingType) {
+        BuildingType.InternationalProject -> UniqueTarget.InternationalProject
+        BuildingType.Wonder, BuildingType.NationalWonder -> UniqueTarget.Wonder
+        else -> UniqueTarget.Building
+    }
 
     override fun makeLink() = if (isAnyWonder()) "Wonder/$name" else "Building/$name"
 
@@ -126,6 +160,12 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     }
 
     override fun getProductionCost(civInfo: Civilization, city: City?): Int {
+        // International projects have a different cost calculation, see
+        // https://civilization.fandom.com/wiki/International_Project_(Civ5)#Strategy
+        if (isInternationalProject) {
+            return civInfo.gameInfo.getInternationalProject(name)?.getCost() ?: 0
+        }
+        
         var productionCost = cost.toFloat()
         val stateForConditionals = city?.state ?: civInfo.state
 
@@ -161,7 +201,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     override fun canBePurchasedWithStat(city: City?, stat: Stat): Boolean {
         val purchaseReason = canBePurchasedWithStatReasons(null, stat)
-        if (purchaseReason != PurchaseReason.UniqueAllowed && stat == Stat.Gold && isAnyWonder()) return false
+        if (purchaseReason != PurchaseReason.UniqueAllowed && stat == Stat.Gold && (isAnyWonder() || isInternationalProject)) return false
         if (city == null) return purchaseReason.purchasable
 
         val conditionalState = city.state
@@ -403,6 +443,14 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 yield(RejectionReasonType.NationalWonderAlreadyBuilt.toInstance())
         }
 
+        // International Projects
+        if (isInternationalProject) {
+            // Only reject if completed
+            val project = civ.gameInfo.getInternationalProject(name)
+            if (project?.isConstructed() ?: false && project.isClaimed)
+                yield(RejectionReasonType.InternationalProjectAlreadyBuilt.toInstance())
+        }
+
         if (requiredBuilding != null && !cityConstructions.containsBuildingOrEquivalent(requiredBuilding!!)) {
             yield(RejectionReasonType.RequiresBuildingInThisCity.toInstance("Requires a [${civ.getEquivalentBuilding(requiredBuilding!!)}] in this city"))
         }
@@ -528,6 +576,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
             "Wonder", "Wonders" -> isAnyWonder()
             "National Wonder", "National" -> isNationalWonder
             "World Wonder", "World" -> isWonder
+            "International Project" -> isInternationalProject
             else -> {
                 if (filter == name) return true
                 if (filter == replaces) return true
