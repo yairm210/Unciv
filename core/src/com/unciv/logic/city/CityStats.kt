@@ -414,13 +414,11 @@ class CityStats(val city: City) {
         }
 
         if (hasExtraAnnexUnhappiness())
-            unhappinessFromCitizens *= 2f
+            unhappinessFromCitizens *= 1.34f // Civ V GlobalDefines: UNHAPPINESS_PER_OCCUPIED_POPULATION
 
         if (unhappinessFromCitizens < 0) unhappinessFromCitizens = 0f
 
         newHappinessList["Population"] = -unhappinessFromCitizens * unhappinessModifier
-
-        if (hasExtraAnnexUnhappiness()) newHappinessList["Occupied City"] = -2f //annexed city
 
         val happinessFromSpecialists = statsFromSpecialists.happiness.toInt().toFloat()
         if (happinessFromSpecialists > 0) newHappinessList["Specialists"] = happinessFromSpecialists
