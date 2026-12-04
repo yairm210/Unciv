@@ -9,7 +9,8 @@ open class UniqueMap() {
     // *shares* the list of uniques with the other map, to save on memory and allocations
     // This is a memory/speed tradeoff, since there are *600 unique types*,
     // 750 including deprecated, and EnumMap creates a N-sized array where N is the number of objects in the enum
-    private val typedUniqueMap = EnumMap<UniqueType, ArrayList<Unique>>(UniqueType::class.java)
+    @PublishedApi
+    internal val typedUniqueMap = EnumMap<UniqueType, ArrayList<Unique>>(UniqueType::class.java)
 
     constructor(uniques: Sequence<Unique>) : this() {
         addUniques(uniques.asIterable())
@@ -90,10 +91,10 @@ open class UniqueMap() {
             }
 
     @Readonly
-    fun forEachMatchingUnique(uniqueType: UniqueType, gameContext: GameContext, op: (Unique)->Unit)
+    inline fun forEachMatchingUnique(uniqueType: UniqueType, gameContext: GameContext, op: (Unique)->Unit)
         = forEachMatchingUnique(uniqueType, gameContext, NO_UNIQUE_FILTER, op)
     @Readonly
-    fun forEachMatchingUnique(uniqueType: UniqueType, gameContext: GameContext, filter:(Unique)->Boolean, op: (Unique)->Unit) {
+    inline fun forEachMatchingUnique(uniqueType: UniqueType, gameContext: GameContext, filter:(Unique)->Boolean, op: (Unique)->Unit) {
         val list = typedUniqueMap[uniqueType] ?: return
         forEachMatchingUnique(list, gameContext, filter, op)
     }
@@ -118,7 +119,7 @@ open class UniqueMap() {
     }
 
     @Readonly
-    fun forEachMatchingUnique(list: List<Unique>, gameContext: GameContext, filter:(Unique)->Boolean, op: (Unique)->Unit) {
+    inline fun forEachMatchingUnique(list: List<Unique>, gameContext: GameContext, filter:(Unique)->Boolean, op: (Unique)->Unit) {
         for (i in 0..<list.size) {
             val unique = list[i]
             if (unique.isTimedTriggerable) continue
@@ -132,26 +133,6 @@ open class UniqueMap() {
     fun hasMatchingUnique(uniqueType: UniqueType, state: GameContext = GameContext.EmptyState): Boolean {
         val uniques = typedUniqueMap[uniqueType] ?: return false
         return uniques.any { !it.isTimedTriggerable && it.conditionalsApply(state) }
-    }
-
-    /** Non-allocating check equivalent to `getMatchingUniques(uniqueType, state).filter(filter).any()`,
-     *  including the unique multiplier > 0 requirement. */
-    @Readonly
-    fun hasMatchingMultipliedUnique(
-        uniqueType: UniqueType,
-        state: GameContext = GameContext.EmptyState,
-        filter: (Unique) -> Boolean = NO_UNIQUE_FILTER
-    ): Boolean {
-        val uniques = typedUniqueMap[uniqueType] ?: return false
-        for (i in 0..<uniques.size) {
-            val unique = uniques[i]
-            if (!unique.isTimedTriggerable
-                && filter(unique)
-                && unique.conditionalsApply(state)
-                && unique.getUniqueMultiplier(state) > 0
-            ) return true
-        }
-        return false
     }
 
     @Readonly
