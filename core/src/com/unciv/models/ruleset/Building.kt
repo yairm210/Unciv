@@ -33,12 +33,41 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     var greatPersonPoints = Counter<String>()
 
+    enum class BuildingType {
+        Building,
+        NationalWonder,
+        Wonder,
+        InternationalProject
+    }
+
+    var buildingType = BuildingType.Building
+    @Transient
+    var buildingTypeLoadWarning: String? = null
+
+    var isWonder: Boolean
+        get() = buildingType == BuildingType.Wonder
+        set(value) {
+            if (value) buildingType = BuildingType.Wonder
+            else if (buildingType == BuildingType.Wonder) buildingType = BuildingType.Building
+        }
+
+    var isNationalWonder: Boolean
+        get() = buildingType == BuildingType.NationalWonder
+        set(value) {
+            if (value) buildingType = BuildingType.NationalWonder
+            else if (buildingType == BuildingType.NationalWonder) buildingType = BuildingType.Building
+        }
+
+    var isInternationalProject: Boolean
+        get() = buildingType == BuildingType.InternationalProject
+        set(value) {
+            if (value) buildingType = BuildingType.InternationalProject
+            else if (buildingType == BuildingType.InternationalProject) buildingType = BuildingType.Building
+        }
+
+    @Readonly fun isAnyWonder() = buildingType == BuildingType.Wonder || buildingType == BuildingType.NationalWonder
     /** Extra cost percentage when purchasing */
     override var hurryCostModifier = 0
-    var isWonder = false
-    var isNationalWonder = false
-    var isInternationalProject = false
-    @Readonly fun isAnyWonder() = isWonder || isNationalWonder
     var requiredBuilding: String? = null
 
     /** A strategic resource that will be consumed by this building */
@@ -55,9 +84,9 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     lateinit var ruleset: Ruleset
 
-    override fun getUniqueTarget() = when {
-        isInternationalProject -> UniqueTarget.InternationalProject
-        isAnyWonder() -> UniqueTarget.Wonder
+    override fun getUniqueTarget() = when (buildingType) {
+        BuildingType.InternationalProject -> UniqueTarget.InternationalProject
+        BuildingType.Wonder, BuildingType.NationalWonder -> UniqueTarget.Wonder
         else -> UniqueTarget.Building
     }
 
@@ -547,7 +576,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
             "Wonder", "Wonders" -> isAnyWonder()
             "National Wonder", "National" -> isNationalWonder
             "World Wonder", "World" -> isWonder
-            "International Project", "International" -> isInternationalProject
+            "International Project" -> isInternationalProject
             else -> {
                 if (filter == name) return true
                 if (filter == replaces) return true

@@ -2,6 +2,9 @@ package com.unciv.models.ruleset
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.files.FileHandle
+import com.badlogic.gdx.utils.JsonReader
+import com.badlogic.gdx.utils.JsonValue
+import com.badlogic.gdx.utils.SerializationException
 import com.unciv.Constants
 import com.unciv.json.fromJsonFile
 import com.unciv.json.json
@@ -38,6 +41,45 @@ import com.unciv.utils.Log
 import org.jetbrains.annotations.VisibleForTesting
 import yairm210.purity.annotations.Readonly
 import kotlin.collections.set
+
+private fun migrateLegacyBuildingTypes(buildingsJson: JsonValue): Map<Int, String> {
+    val legacyFields = listOf(
+        "isWonder" to Building.BuildingType.Wonder,
+        "isNationalWonder" to Building.BuildingType.NationalWonder,
+        "isInternationalProject" to Building.BuildingType.InternationalProject
+    )
+    val invalidBuildingTypes = HashMap<Int, String>()
+
+    for ((index, buildingJson) in buildingsJson.withIndex()) {
+        val explicitBuildingType = buildingJson.get("buildingType")
+        if (explicitBuildingType != null) {
+            val typeName = if (explicitBuildingType.isString) explicitBuildingType.asString() else null
+            if (typeName != null && Building.BuildingType.entries.any { it.name == typeName }) continue
+
+            val invalidValue = typeName ?: explicitBuildingType.toString()
+            invalidBuildingTypes[index] = invalidValue
+            buildingJson.remove("buildingType")
+            buildingJson.addChild("buildingType", JsonValue(Building.BuildingType.Building.name))
+            continue
+        }
+
+        val legacyTypes = legacyFields.filter { (fieldName, _) ->
+            buildingJson.getBoolean(fieldName, false)
+        }
+        if (legacyTypes.size > 1) {
+            val buildingName = buildingJson.getString("name", "<unnamed>")
+            val conflictingFields = legacyTypes.joinToString { it.first }
+            throw SerializationException(
+                "Building [$buildingName] has conflicting building type fields: $conflictingFields"
+            )
+        }
+
+        val buildingType = legacyTypes.firstOrNull()?.second ?: continue
+        buildingJson.addChild("buildingType", JsonValue(buildingType.name))
+    }
+
+    return invalidBuildingTypes
+}
 
 /** Specifies filenames to load for a Ruleset, and how to extract shared views over their contents.
  *
@@ -511,7 +553,14 @@ class Ruleset {
         }
 
         val buildingsFile = RulesetFile.Buildings.file()
-        if (buildingsFile.exists()) buildings += createHashmap(json().fromJsonFile(Array<Building>::class.java, buildingsFile))
+        if (buildingsFile.exists()) {
+            val buildingsJson = JsonReader().parse(buildingsFile)
+            val invalidBuildingTypes = migrateLegacyBuildingTypes(buildingsJson)
+            val loadedBuildings = json().fromJson(Array<Building>::class.java, buildingsJson.toString())
+            for ((index, invalidValue) in invalidBuildingTypes)
+                loadedBuildings[index].buildingTypeLoadWarning = invalidValue
+            buildings += createHashmap(loadedBuildings)
+        }
 
         val terrainsFile = RulesetFile.Terrains.file()
         if (terrainsFile.exists()) {

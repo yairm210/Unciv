@@ -393,14 +393,16 @@ object Conditionals {
                 val civ = state.relevantCiv
                 val sourceName = unique?.sourceObjectName
                 val project = state.gameInfo?.getInternationalProject(sourceName)
-                !(civ == null || project == null) && project.isGreatestContributor(civ) // Civ 5 gives first player priority if tied, we give bonus to all tied players instead
+                if (civ == null || project == null) return false
+                project.isGreatestContributor(civ) // Civ 5 gives first player priority if tied, we give bonus to all tied players instead
             }
             UniqueType.ConditionalInternationalProjectContributionAbove -> {
                 val civ = state.relevantCiv
                 val sourceName = unique?.sourceObjectName
                 val project = state.gameInfo?.getInternationalProject(sourceName)
                 val percentage = Countables.getCountableAmount(conditional.params[0], state)
-                !(civ == null || project == null || percentage == null) && project.hasContributionAbove(civ, percentage)
+                if (civ == null || project == null || percentage == null) return false
+                project.hasContributionAbove(civ, percentage)
             }
 
             else -> false

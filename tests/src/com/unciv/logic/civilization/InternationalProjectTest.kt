@@ -28,7 +28,7 @@ class InternationalProjectTest {
         civ2 = testGame.addCiv()
         city1 = testGame.addCity(civ1, testGame.getTile(HexCoord.Zero))
         city2 = testGame.addCity(civ2, testGame.getTile(2, 2))
-        building = testGame.createBuilding("Gain [10] [Gold] <if greatest contribution>",
+        building = testGame.createBuilding("Gain [10] [Gold] <if our contribution is the highest>",
             "Gain [10] [Culture] <if contribution is above [[100] / [Remaining [Major] Civilizations]]%>",)
         building.cost = 10 // Base cost, with 2 civs actual cost should be 20
         building.isInternationalProject = true

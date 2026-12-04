@@ -177,9 +177,6 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     }
 
     fun initializeInternationalProjects() {
-        for (project in internationalProjects.values)
-            project.setTransients(this)
-
         for (building in ruleset.buildings.values) {
             if (building.isInternationalProject)
                 getOrCreateInternationalProject(building.name)
