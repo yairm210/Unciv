@@ -17,12 +17,12 @@ import com.unciv.models.ruleset.tile.ResourceSupplyList
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.models.ruleset.unique.UniqueType
+import com.unciv.utils.EnumLookup
 import com.unciv.models.translations.fillPlaceholders
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.utils.Log
 import yairm210.purity.annotations.Cache
 import org.jetbrains.annotations.VisibleForTesting
-import yairm210.purity.annotations.Immutable
 import yairm210.purity.annotations.Pure
 import yairm210.purity.annotations.Readonly
 import kotlin.math.ceil
@@ -155,10 +155,7 @@ enum class DiplomaticModifiers(val text: String) {
     ReturnedCapturedUnits("You returned captured units to us"),
     BelieveSameReligion("We believe in the same religion");
 
-    companion object{
-        @Immutable private val valuesAsMap = entries.associateBy { it.name }
-        @Pure fun safeValueOf(name: String) = valuesAsMap[name]
-    }
+    companion object : EnumLookup<DiplomaticModifiers>(entries)
 }
 
 class DiplomacyManager() : IsPartOfGameInfoSerialization {
