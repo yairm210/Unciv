@@ -922,7 +922,7 @@ class CityStateFunctions(val civInfo: Civilization) {
     }
 
     @Readonly
-    fun forEachUniqueProvidedByCityStates(uniqueType: UniqueType, gameContext: GameContext, op: (unique: Unique) -> Unit) {
+    inline fun forEachUniqueProvidedByCityStates(uniqueType: UniqueType, gameContext: GameContext, op: (unique: Unique) -> Unit) {
         if (civInfo.isCityState) return
         for (uniqueMap in civInfo.cache.cityStateBonusUniqueMaps)
             uniqueMap.forEachMatchingUnique(uniqueType, gameContext, op)
