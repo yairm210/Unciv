@@ -3419,8 +3419,8 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Nation, Tech, Policy, FounderBelief, FollowerBelief, Building, Unit, UnitType, Promotion, Terrain, Improvement, Resource, Ruins, Speed, Difficulty, EventChoice
 
 ## CityState uniques
-??? example  "Provides military units every ≈[positiveAmount] turns"
-	Example: "Provides military units every ≈[3] turns"
+??? example  "Provides [baseUnitFilter] units every ≈[positiveAmount] turns"
+	Example: "Provides [Melee] units every ≈[3] turns"
 
 	Applicable to: CityState
 

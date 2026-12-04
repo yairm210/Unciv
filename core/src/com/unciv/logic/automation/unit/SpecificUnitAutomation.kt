@@ -47,6 +47,9 @@ object SpecificUnitAutomation {
                     && (tile.civilianUnit == null || tile.civilianUnit == general)
             }
 
+        // With one candidate or none there is nothing to score, so skip the path searches below
+        if (militaryUnitTilesInDistance.size <= 1) return militaryUnitTilesInDistance.firstOrNull()
+
         val closestReachableEnemyCityTile = HeadTowardsEnemyCityAutomation.getEnemyCitiesByPriority(general)
             .map { it.getCenterTile() }
             .firstOrNull { general.canReach(it) }
