@@ -2,6 +2,7 @@
 
 package com.unciv.logic.map.mapunit.movement
 
+import com.badlogic.gdx.utils.IntFloatMap
 import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.automation.Timers.Companion.timeThis
@@ -69,7 +70,7 @@ class UnitMovement(val unit: MapUnit) {
         considerZoneOfControl: Boolean = true,
         tilesToIgnoreBitset: BitSet? = null,
         canPassThroughCache: ArrayList<Boolean?> = ArrayList(),
-        movementCostCache: HashMap<Int, Float> = HashMap(),
+        movementCostCache: IntFloatMap = IntFloatMap(),
         includeOtherEscortUnit: Boolean = true
     ): PathsToTilesWithinTurn = timeThis("getMovementToTilesAtPosition") {
         if (UncivGame.Current.settings.useAStarPathfinding) {
@@ -120,8 +121,12 @@ class UnitMovement(val unit: MapUnit) {
                         // cities and units goes kaput.
                         else -> {
                             val key = HexMath.tilesAndNeighborUniqueIndex(tileToCheck, neighbor)
-                            val movementCost = movementCostCache.getOrPut(key) {
-                                MovementCost.getMovementCostBetweenAdjacentTilesEscort(unit, tileToCheck, neighbor, considerZoneOfControl, includeOtherEscortUnit)
+                            var movementCost = movementCostCache.get(key, Float.NaN)
+                            if (movementCost.isNaN()) {
+                                movementCost = MovementCost.getMovementCostBetweenAdjacentTilesEscort(
+                                    unit, tileToCheck, neighbor, considerZoneOfControl, includeOtherEscortUnit
+                                )
+                                movementCostCache.put(key, movementCost)
                             }
                             tileToCheckMovement + movementCost
                         }
@@ -151,7 +156,7 @@ class UnitMovement(val unit: MapUnit) {
      * Does not consider if the [destination] tile can actually be entered, use [canMoveTo] for that.
      * Returns an empty list if there's no way to get to the destination.
      */
-    @Readonly
+    @Readonly @Suppress("purity") // reuses thread-local scratch arrays reset before returning
     fun getShortestPath(destination: Tile, avoidDamagingTerrain: Boolean = false): List<Tile> = timeThis<List<Tile>>("getShortestPath")  {
         if (unit.cache.cannotMove) return listOf()
         if (UncivGame.Current.settings.useAStarPathfinding)
@@ -180,93 +185,245 @@ class UnitMovement(val unit: MapUnit) {
             return listOf(currentTile)
         }
 
-        var tilesToCheck = listOf(currentTile)
-        val movementTreeParents = HashMap<Tile, Tile?>() // contains a map of "you can get from X to Y in that turn"
-        movementTreeParents[currentTile] = null
-
-        var distance = 1
-        val unitMaxMovement = unit.getMaxMovement().toFloat()
-        val newTilesToCheck = ArrayList<Tile>()
-        val visitedTilesBitset = BitSet(currentTile.tileMap.tileList.size)
-        visitedTilesBitset.set(currentTile.zeroBasedIndex)
+        val tileList = currentTile.tileMap.tileList
+        val mapSize = tileList.size
         val civilization = unit.civ
-
-        val passThroughCacheNew = ArrayList<Boolean?>(currentTile.tileMap.tileList.size)
-        val movementCostCache = HashMap<Int, Float>()
-        val canMoveToCache = HashMap<Tile, Boolean>()
-
-        while (true) {
-            newTilesToCheck.clear()
-            fun isUnfriendlyCityState(tile:Tile): Boolean = tile.getOwner().let { it != null && it.isCityState
-                    && it.getDiplomacyManager(unit.civ)?.isRelationshipLevelLT(RelationshipLevel.Friend) == true }
-
-            // When comparing booleans, we get false first, so we need to negate the isLand / isCityState checks
-            // By order of preference: 1. Land tiles 2. Aerial distance 3. Not city states
-            val comparison: Comparator<Tile> = if (unit.type.isLandUnit())
-                compareBy({!it.isLand}, {it.aerialDistanceTo(destination)}, ::isUnfriendlyCityState)
-            else compareBy({it.aerialDistanceTo(destination)}, ::isUnfriendlyCityState)
-
-            val tilesByPreference = tilesToCheck.sortedWith(comparison)
-
-            for (tileToCheck in tilesByPreference) {
-                val distanceToTilesThisTurn = if (distance == 1) {
-                    getDistanceToTiles(true, passThroughCacheNew, movementCostCache) // check cache
+        val scratch = acquireShortestPathScratch(mapSize)
+        try {
+            var tilesToCheck = listOf(currentTile)
+            val parentTile = scratch.parentTile
+            val hasParent = scratch.hasParent
+            var parentTouched = scratch.parentTouched
+            var parentCount = 0
+            fun setParent(idx: Int, parent: Tile?) {
+                hasParent.set(idx)
+                parentTile[idx] = parent
+                if (parentCount >= parentTouched.size) {
+                    parentTouched = parentTouched.copyOf(parentTouched.size * 2)
+                    scratch.parentTouched = parentTouched
                 }
-                else {
-                    getMovementToTilesAtPosition(
-                        tileToCheck.position,
-                        unitMaxMovement,
-                        false,
-                        visitedTilesBitset,
-                        passThroughCacheNew,
-                        movementCostCache
-                    )
-                }
-                for (reachableTile in distanceToTilesThisTurn.keys) {
-                    // Avoid damaging terrain on first pass
-                    if (avoidDamagingTerrain && unit.getDamageFromTerrain(reachableTile) > 0)
-                        continue
-                    // Avoid Enemy Territory if Civilian and Automated. For multi-turn pathing
-                    if (unit.isCivilian() && unit.isAutomated() && reachableTile.isEnemyTerritory(civilization))
-                        continue
-                    if (reachableTile == destination) {
-                        val path = mutableListOf(destination)
-                        // Traverse the tree upwards to get the list of tiles leading to the destination
-                        var intermediateTile = tileToCheck
-                        while (intermediateTile != currentTile) {
-                            path.add(intermediateTile)
-                            intermediateTile = movementTreeParents[intermediateTile]!!
-                        }
-                        path.reverse() // and reverse in order to get the list in chronological order
-                        pathfindingCache.setShortestPathCache(destination, path)
+                parentTouched[parentCount++] = idx
+            }
+            setParent(currentTile.zeroBasedIndex, null)
 
-                        return path
+            var distance = 1
+            val unitMaxMovement = unit.getMaxMovement().toFloat()
+            val newTilesToCheck = ArrayList<Tile>()
+            val visitedTilesBitset = scratch.visitedTiles
+            visitedTilesBitset.set(currentTile.zeroBasedIndex)
+
+            val passThroughCacheNew = ArrayList<Boolean?>()
+            val passThroughByte = scratch.passThroughByte
+            var passTouched = scratch.passTouched
+            var passCount = 0
+            fun setPassThrough(idx: Int, value: Boolean) {
+                if (passThroughByte[idx].toInt() == 0) {
+                    if (passCount >= passTouched.size) {
+                        passTouched = passTouched.copyOf(passTouched.size * 2)
+                        scratch.passTouched = passTouched
+                    }
+                    passTouched[passCount++] = idx
+                }
+                passThroughByte[idx] = if (value) 1 else 2
+            }
+
+            val movementCostCache = scratch.movementCostCache
+            val canMoveToByte = scratch.canMoveToByte
+            var moveTouched = scratch.moveTouched
+            var moveCount = 0
+            val avoidEnemyTerritory = unit.isCivilian() && unit.isAutomated()
+            val isLandUnit = unit.type.isLandUnit()
+            val destIdx = destination.zeroBasedIndex
+
+            val distArr = scratch.stepDist
+            var stepReached = scratch.stepReached
+            var waveA = scratch.waveA
+            var waveB = scratch.waveB
+            val escortStopped = unit.isEscorting() && unit.getOtherEscortUnit()?.currentMovement == 0f
+            val usableMaxMovement = if (unit.isEscorting())
+                minOf(unitMaxMovement, unit.getOtherEscortUnit()!!.currentMovement)
+            else unitMaxMovement
+
+            fun canPassThroughFast(idx: Int, tile: Tile): Boolean {
+                val cached = passThroughByte[idx].toInt()
+                if (cached != 0) return cached == 1
+                val value = canPassThrough(tile)
+                setPassThrough(idx, value)
+                return value
+            }
+
+            fun canMoveToFast(idx: Int, tile: Tile): Boolean {
+                val cached = canMoveToByte[idx].toInt()
+                if (cached != 0) return cached == 1
+                val value = canMoveTo(tile)
+                if (moveCount >= moveTouched.size) {
+                    moveTouched = moveTouched.copyOf(moveTouched.size * 2)
+                    scratch.moveTouched = moveTouched
+                }
+                moveTouched[moveCount++] = idx
+                canMoveToByte[idx] = if (value) 1 else 2
+                return value
+            }
+
+            fun buildPath(lastParent: Tile): List<Tile> {
+                val path = mutableListOf(destination)
+                var intermediateTile = lastParent
+                while (intermediateTile != currentTile) {
+                    path.add(intermediateTile)
+                    intermediateTile = parentTile[intermediateTile.zeroBasedIndex]!!
+                }
+                path.reverse()
+                pathfindingCache.setShortestPathCache(destination, path)
+                return path
+            }
+
+            try {
+                while (true) {
+                    newTilesToCheck.clear()
+                    fun isUnfriendlyCityState(tile: Tile): Boolean = tile.getOwner().let {
+                        it != null && it.isCityState
+                            && it.getDiplomacyManager(unit.civ)?.isRelationshipLevelLT(RelationshipLevel.Friend) == true
                     }
 
-                    if (movementTreeParents.containsKey(reachableTile)) continue // We cannot be faster than anything existing...
-                    if (!isUnknownTileWeShouldAssumeToBePassable(reachableTile) &&
-                        !canMoveToCache.getOrPut(reachableTile) { canMoveTo(reachableTile) })
-                    // This is a tile that we can't actually enter - either an intermediary tile containing our unit, or an enemy unit/city
-                        continue
-                    movementTreeParents[reachableTile] = tileToCheck
-                    newTilesToCheck.add(reachableTile)
+                    // When comparing booleans, we get false first, so we need to negate the isLand / isCityState checks
+                    // By order of preference: 1. Land tiles 2. Aerial distance 3. Not city states
+                    val comparison: Comparator<Tile> = if (isLandUnit)
+                        compareBy({ !it.isLand }, { it.aerialDistanceTo(destination) }, ::isUnfriendlyCityState)
+                    else compareBy({ it.aerialDistanceTo(destination) }, ::isUnfriendlyCityState)
+
+                    val tilesByPreference = tilesToCheck.sortedWith(comparison)
+
+                    for (tileToCheck in tilesByPreference) {
+                        if (distance == 1) {
+                            val distanceToTilesThisTurn = getDistanceToTiles(true, passThroughCacheNew, movementCostCache) // check cache
+                            for (reachableTile in distanceToTilesThisTurn.keys) {
+                                // Avoid damaging terrain on first pass
+                                if (avoidDamagingTerrain && unit.getDamageFromTerrain(reachableTile) > 0)
+                                    continue
+                                // Avoid Enemy Territory if Civilian and Automated. For multi-turn pathing
+                                if (avoidEnemyTerritory && reachableTile.isEnemyTerritory(civilization))
+                                    continue
+                                val rIdx = reachableTile.zeroBasedIndex
+                                if (rIdx == destIdx) return buildPath(tileToCheck)
+                                if (hasParent.get(rIdx)) continue // We cannot be faster than anything existing...
+                                if (!isUnknownTileWeShouldAssumeToBePassable(reachableTile) && !canMoveToFast(rIdx, reachableTile))
+                                    // This is a tile that we can't actually enter - either an intermediary tile containing our unit, or an enemy unit/city
+                                    continue
+                                setParent(rIdx, tileToCheck)
+                                newTilesToCheck.add(reachableTile)
+                            }
+                            for (pi in 0..<passThroughCacheNew.size) {
+                                val cached = passThroughCacheNew[pi]
+                                if (cached != null) setPassThrough(pi, cached)
+                            }
+                        } else {
+                            val startIdx = tileToCheck.zeroBasedIndex
+                            distArr[startIdx] = 0f
+                            stepReached[0] = startIdx
+                            var reachedCount = 1
+                            try {
+                                if (unitMaxMovement > 0f && !unit.cache.cannotMove && !escortStopped) {
+                                    waveA[0] = startIdx
+                                    var waveSize = 1
+                                    while (waveSize > 0) {
+                                        var nextWaveSize = 0
+                                        for (wi in 0..<waveSize) {
+                                            val u = waveA[wi]
+                                            val uDist = distArr[u]
+                                            val uTile = tileList[u]
+                                            for (neighbor in uTile.neighbors) {
+                                                val v = neighbor.zeroBasedIndex
+                                                if (visitedTilesBitset.get(v)) continue
+                                                var totalDistanceToTile: Float = when {
+                                                    !neighbor.isExplored(civilization) -> uDist + 1f
+                                                    !canPassThroughFast(v, neighbor) -> unitMaxMovement
+                                                    else -> {
+                                                        val key = HexMath.tilesAndNeighborUniqueIndex(uTile, neighbor)
+                                                        var movementCost = movementCostCache.get(key, Float.NaN)
+                                                        if (movementCost.isNaN()) {
+                                                            movementCost = MovementCost.getMovementCostBetweenAdjacentTilesEscort(
+                                                                unit, uTile, neighbor, false, true
+                                                            )
+                                                            movementCostCache.put(key, movementCost)
+                                                        }
+                                                        uDist + movementCost
+                                                    }
+                                                }
+                                                val cur = distArr[v]
+                                                if (cur == Float.MAX_VALUE || cur > totalDistanceToTile) {
+                                                    if (cur == Float.MAX_VALUE) {
+                                                        if (reachedCount >= stepReached.size) {
+                                                            stepReached = stepReached.copyOf(stepReached.size * 2)
+                                                            scratch.stepReached = stepReached
+                                                        }
+                                                        stepReached[reachedCount++] = v
+                                                    }
+                                                    if (totalDistanceToTile < usableMaxMovement - Constants.minimumMovementEpsilon) {
+                                                        if (nextWaveSize >= waveB.size) {
+                                                            waveB = waveB.copyOf(waveB.size * 2)
+                                                            scratch.waveB = waveB
+                                                        }
+                                                        waveB[nextWaveSize++] = v
+                                                    } else {
+                                                        totalDistanceToTile = usableMaxMovement
+                                                    }
+                                                    distArr[v] = totalDistanceToTile
+                                                }
+                                            }
+                                        }
+                                        val tmp = waveA
+                                        waveA = waveB
+                                        waveB = tmp
+                                        scratch.waveA = waveA
+                                        scratch.waveB = waveB
+                                        waveSize = nextWaveSize
+                                    }
+                                }
+                                for (ri in 0..<reachedCount) {
+                                    val rIdx = stepReached[ri]
+                                    val reachableTile = tileList[rIdx]
+                                    if (avoidDamagingTerrain && unit.getDamageFromTerrain(reachableTile) > 0)
+                                        continue
+                                    if (avoidEnemyTerritory && reachableTile.isEnemyTerritory(civilization))
+                                        continue
+                                    if (rIdx == destIdx) return buildPath(tileToCheck)
+                                    if (hasParent.get(rIdx)) continue
+                                    if (!isUnknownTileWeShouldAssumeToBePassable(reachableTile) && !canMoveToFast(rIdx, reachableTile))
+                                        continue
+                                    setParent(rIdx, tileToCheck)
+                                    newTilesToCheck.add(reachableTile)
+                                }
+                            } finally {
+                                for (ri in 0..<reachedCount) distArr[stepReached[ri]] = Float.MAX_VALUE
+                            }
+                        }
+                    }
+
+                    if (newTilesToCheck.isEmpty()) {
+                        // there is NO PATH (eg blocked by enemy units)
+                        pathfindingCache.setShortestPathCache(destination, emptyList())
+                        return emptyList()
+                    }
+
+                    // add newTilesToCheck to visitedTiles so we do not path over these tiles in a later iteration
+                    for (tile in newTilesToCheck) visitedTilesBitset.set(tile.zeroBasedIndex)
+                    // no need to check tiles that are surrounded by reachable tiles, only need to check the edgemost tiles.
+                    // Because anything we can reach from intermediate tiles, can be more easily reached by the edgemost tiles,
+                    // since we'll have to pass through an edgemost tile in order to reach the destination anyway
+                    tilesToCheck = newTilesToCheck.filterNot { tile -> tile.neighbors.all { visitedTilesBitset.get(it.zeroBasedIndex) } }
+
+                    distance++
                 }
+            } finally {
+                for (k in 0..<parentCount) parentTile[parentTouched[k]] = null
+                for (k in 0..<passCount) passThroughByte[passTouched[k]] = 0
+                for (k in 0..<moveCount) canMoveToByte[moveTouched[k]] = 0
+                hasParent.clear()
+                visitedTilesBitset.clear()
+                movementCostCache.clear()
             }
-
-            if (newTilesToCheck.isEmpty()) {
-                // there is NO PATH (eg blocked by enemy units)
-                pathfindingCache.setShortestPathCache(destination, emptyList())
-                return emptyList()
-            }
-
-            // add newTilesToCheck to visitedTiles so we do not path over these tiles in a later iteration
-            for (tile in newTilesToCheck) visitedTilesBitset.set(tile.zeroBasedIndex)
-            // no need to check tiles that are surrounded by reachable tiles, only need to check the edgemost tiles.
-            // Because anything we can reach from intermediate tiles, can be more easily reached by the edgemost tiles,
-            // since we'll have to pass through an edgemost tile in order to reach the destination anyway
-            tilesToCheck = newTilesToCheck.filterNot { tile -> tile.neighbors.all { visitedTilesBitset.get(it.zeroBasedIndex) } }
-
-            distance++
+        } finally {
+            scratch.inUse = false
         }
         return emptyList()
     }
@@ -946,7 +1103,7 @@ class UnitMovement(val unit: MapUnit) {
     fun getDistanceToTiles(
         considerZoneOfControl: Boolean = true,
         passThroughCacheNew: ArrayList<Boolean?>? = null,
-        movementCostCache: HashMap<Int, Float>? = null,
+        movementCostCache: IntFloatMap? = null,
         includeOtherEscortUnit: Boolean = true
     ): PathsToTilesWithinTurn {
         if (UncivGame.Current.settings.useAStarPathfinding) {
@@ -969,7 +1126,7 @@ class UnitMovement(val unit: MapUnit) {
             considerZoneOfControl,
             null,
             passThroughCacheNew ?: ArrayList(unit.getTile().tileMap.tileList.size),
-            movementCostCache ?: HashMap(),
+            movementCostCache ?: IntFloatMap(),
             includeOtherEscortUnit
         )
 
@@ -1080,4 +1237,34 @@ class PathsToTilesWithinTurn : LinkedHashMap<Tile, UnitMovement.ParentTileAndTot
         }
         return reversePathList.reversed()
     }
+}
+
+private class ShortestPathScratch(val size: Int) {
+    var inUse = false
+    val visitedTiles = BitSet(size)
+    val hasParent = BitSet(size)
+    val parentTile = arrayOfNulls<Tile>(size)
+    var parentTouched = IntArray(256)
+    val passThroughByte = ByteArray(size)
+    var passTouched = IntArray(256)
+    val canMoveToByte = ByteArray(size)
+    var moveTouched = IntArray(256)
+    val stepDist = FloatArray(size) { Float.MAX_VALUE }
+    var stepReached = IntArray(128)
+    var waveA = IntArray(128)
+    var waveB = IntArray(128)
+    val movementCostCache = IntFloatMap()
+}
+
+private val shortestPathScratchPool = ThreadLocal<ShortestPathScratch?>()
+
+private fun acquireShortestPathScratch(mapSize: Int): ShortestPathScratch {
+    val existing = shortestPathScratchPool.get()
+    if (existing != null && !existing.inUse && existing.size >= mapSize) {
+        existing.inUse = true
+        return existing
+    }
+    val created = ShortestPathScratch(mapSize).also { it.inUse = true }
+    if (existing == null || existing.size < mapSize) shortestPathScratchPool.set(created)
+    return created
 }
