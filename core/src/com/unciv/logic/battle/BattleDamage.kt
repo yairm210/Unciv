@@ -303,7 +303,10 @@ object BattleDamage {
         if (defender.isCivilian()) return 0
         val ratio = getAttackingStrength(attacker, defender, tileToAttackFrom) / getDefendingStrength(
                 attacker, defender, tileToAttackFrom)
-        return (damageModifier(ratio, true, randomnessFactor) * getHealthDependantDamageRatio(defender)).roundToInt()
+        val damage = (damageModifier(ratio, true, randomnessFactor) * getHealthDependantDamageRatio(defender)).roundToInt()
+        // As in Civ V, a melee attacker always survives taking a city at 0 HP
+        if (defender is CityCombatant && defender.isDefeated()) return minOf(damage, attacker.getHealth() - 1)
+        return damage
     }
 
     @Readonly

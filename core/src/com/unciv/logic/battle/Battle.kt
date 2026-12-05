@@ -389,10 +389,10 @@ object Battle {
         } else if (attacker.isRanged() && !attacker.isAirUnit()) {  // Air Units are Ranged, but take damage as well
             defender.takeDamage(potentialDamageToDefender) // straight up
         } else if (defender is CityCombatant && defender.isDefeated()) {
-            // As in Civ V, a city at 0 HP still deals its full damage to the melee attacker before falling,
-            // but the attacker always survives with at least 1 HP and takes the city.
+            // As in Civ V, a city at 0 HP still deals its full damage to the melee attacker before falling
+            // (capped in calculateDamageToAttacker so the attacker survives and takes the city).
             // The round-by-round loop below would end on the first point dealt to the city instead.
-            attacker.takeDamage(minOf(potentialDamageToAttacker, attacker.getHealth() - 1))
+            attacker.takeDamage(potentialDamageToAttacker)
         } else {
             //melee attack is complicated, because either side may defeat the other midway
             //so...for each round, we randomize who gets the attack in. Seems to be a good way to work for now.

@@ -313,7 +313,8 @@ class BattleTest(private val pathfindingAlgorithm: PathfindingAlgorithm) {
         testGame.gameInfo.currentPlayer = testGame.gameInfo.currentPlayerCiv.civID
 
         val attacker = MapUnitCombatant(defaultAttackerUnit)
-        assertTrue(BattleDamage.calculateDamageToAttacker(attacker, CityCombatant(defenderCity)) >= 10)
+        // the AI and the battle preview must see that the attacker survives
+        assertEquals(9, BattleDamage.calculateDamageToAttacker(attacker, CityCombatant(defenderCity)))
 
         // when
         Battle.attack(attacker, CityCombatant(defenderCity))
