@@ -281,6 +281,45 @@ class BattleTest(private val pathfindingAlgorithm: PathfindingAlgorithm) {
     }
 
     @Test
+    fun `city at 0 HP should still deal full damage to melee attacker`() {
+        // given
+        val defenderCity = testGame.addCity(defenderCiv, testGame.getTile(0,1), initialPopulation = 1)
+        defenderCity.health = 1
+
+        testGame.gameInfo.currentPlayerCiv = testGame.addCiv() // otherwise test crashes when puppetying city
+        testGame.gameInfo.currentPlayer = testGame.gameInfo.currentPlayerCiv.civID
+
+        val attacker = MapUnitCombatant(defaultAttackerUnit)
+        val expectedDamage = BattleDamage.calculateDamageToAttacker(attacker, CityCombatant(defenderCity))
+        assertTrue(expectedDamage > 1)
+
+        // when
+        val damageDealt = Battle.attack(attacker, CityCombatant(defenderCity))
+
+        // then
+        assertEquals(expectedDamage, damageDealt.defenderDealt)
+        assertEquals(100 - expectedDamage, defaultAttackerUnit.health)
+        assertEquals(attackerCiv, defenderCity.civ)
+    }
+
+    @Test
+    fun `should not conquer city at 0 HP when its damage kills the melee attacker`() {
+        // given
+        val defenderCity = testGame.addCity(defenderCiv, testGame.getTile(0,1), initialPopulation = 1)
+        defenderCity.health = 1
+        defaultAttackerUnit.health = 1
+
+        // when
+        Battle.attack(MapUnitCombatant(defaultAttackerUnit), CityCombatant(defenderCity))
+
+        // then
+        assertEquals(0, defaultAttackerUnit.health)
+        assertFalse(attackerCiv.units.getCivUnits().contains(defaultAttackerUnit))
+        assertEquals(defenderCiv, defenderCity.civ)
+        assertFalse(defenderCity.getCenterTile().militaryUnit == defaultAttackerUnit)
+    }
+
+    @Test
     fun `should not conquer city when defeated and ranged attacked`() {
         // given
         val attackerUnit = testGame.addUnit("Archer", attackerCiv, testGame.getTile(0,2))
