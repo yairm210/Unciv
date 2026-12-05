@@ -1,3 +1,17 @@
+## 5.0.5
+
+Show civilization name above unit/city in battle preview - By DavidZal
+
+Allow mapgenerator to track duplicate civs correctly - By SeventhM
+
+Fix global city filters using the counting civilization - By sanketpatel32 (new contributor!)
+
+Many small LLM changes - By Qualia-Li 
+
+Apply global "[relativeAmount] Strength" uniques to units - By ibrahim-iqbal
+
+Check "Can only attack [tileFilter] tiles" against the attacker's civ - By og-orca (new contributor!)
+
 ## 5.0.4
 
 Avoid ANRs
