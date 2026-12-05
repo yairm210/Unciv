@@ -288,6 +288,55 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
                     }
                 }.filterNotNull()
 
+    /** Non-allocating short-circuit equivalent to `getTilesInDistance(origin, distance).any(predicate)`. */
+    @Readonly
+    fun anyTileInDistance(origin: HexCoord, distance: Int, predicate: (Tile) -> Boolean): Boolean {
+        for (d in 0..distance) {
+            if (anyTileAtDistance(origin, d, predicate)) return true
+        }
+        return false
+    }
+
+    /** Non-allocating short-circuit equivalent to `getTilesAtDistance(origin, distance).any(predicate)`. */
+    @Readonly
+    fun anyTileAtDistance(origin: HexCoord, distance: Int, predicate: (Tile) -> Boolean): Boolean {
+        if (distance <= 0) return predicate(get(origin))
+        if (distance == 1) {
+            for (tile in get(origin).neighbors) {
+                if (predicate(tile)) return true
+            }
+            return false
+        }
+        val centerX = origin.x
+        val centerY = origin.y
+        var currentX = centerX - distance
+        var currentY = centerY - distance
+        var tile: Tile?
+        repeat(distance) {
+            tile = getIfTileExistsOrNull(currentX, currentY)
+            if (tile != null && predicate(tile)) return true
+            tile = getIfTileExistsOrNull(2 * centerX - currentX, 2 * centerY - currentY)
+            if (tile != null && predicate(tile)) return true
+            currentX += 1
+        }
+        repeat(distance) {
+            tile = getIfTileExistsOrNull(currentX, currentY)
+            if (tile != null && predicate(tile)) return true
+            tile = getIfTileExistsOrNull(2 * centerX - currentX, 2 * centerY - currentY)
+            if (tile != null && predicate(tile)) return true
+            currentX += 1
+            currentY += 1
+        }
+        repeat(distance) {
+            tile = getIfTileExistsOrNull(currentX, currentY)
+            if (tile != null && predicate(tile)) return true
+            tile = getIfTileExistsOrNull(2 * centerX - currentX, 2 * centerY - currentY)
+            if (tile != null && predicate(tile)) return true
+            currentY += 1
+        }
+        return false
+    }
+
     /** @return All tiles in a hexagon of radius [distance], including the tile at [origin] and all up to [distance] steps away.
      *  Respects map edges and world wrap. */
     @Readonly
