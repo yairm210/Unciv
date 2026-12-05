@@ -303,20 +303,25 @@ class BattleTest(private val pathfindingAlgorithm: PathfindingAlgorithm) {
     }
 
     @Test
-    fun `should not conquer city at 0 HP when its damage kills the melee attacker`() {
+    fun `melee attacker survives with 1 HP and conquers city at 0 HP when its damage would be lethal`() {
         // given
         val defenderCity = testGame.addCity(defenderCiv, testGame.getTile(0,1), initialPopulation = 1)
         defenderCity.health = 1
-        defaultAttackerUnit.health = 1
+        defaultAttackerUnit.health = 10
+
+        testGame.gameInfo.currentPlayerCiv = testGame.addCiv() // otherwise test crashes when puppetying city
+        testGame.gameInfo.currentPlayer = testGame.gameInfo.currentPlayerCiv.civID
+
+        val attacker = MapUnitCombatant(defaultAttackerUnit)
+        assertTrue(BattleDamage.calculateDamageToAttacker(attacker, CityCombatant(defenderCity)) >= 10)
 
         // when
-        Battle.attack(MapUnitCombatant(defaultAttackerUnit), CityCombatant(defenderCity))
+        Battle.attack(attacker, CityCombatant(defenderCity))
 
         // then
-        assertEquals(0, defaultAttackerUnit.health)
-        assertFalse(attackerCiv.units.getCivUnits().contains(defaultAttackerUnit))
-        assertEquals(defenderCiv, defenderCity.civ)
-        assertFalse(defenderCity.getCenterTile().militaryUnit == defaultAttackerUnit)
+        assertEquals(1, defaultAttackerUnit.health)
+        assertEquals(attackerCiv, defenderCity.civ)
+        assertEquals(defenderCity.getCenterTile(), defaultAttackerUnit.getTile())
     }
 
     @Test
