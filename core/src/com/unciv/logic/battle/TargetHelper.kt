@@ -15,7 +15,7 @@ object TargetHelper {
     fun getAttackableEnemies(
         unit: MapUnit,
         unitDistanceToTiles: PathsToTilesWithinTurn,
-        tilesToCheck: List<Tile>? = null,
+        tilesToCheck: Collection<Tile>? = null,
         stayOnTile: Boolean = false
     ): ArrayList<AttackableTile> = timeThis("getAttackableEnemies") {
         val rangeOfAttack = unit.getRange()
@@ -101,7 +101,7 @@ object TargetHelper {
             }
 
     @Readonly
-    private fun tileContainsAttackableEnemy(unit: MapUnit, tile: Tile, tilesToCheck: List<Tile>?): Boolean {
+    private fun tileContainsAttackableEnemy(unit: MapUnit, tile: Tile, tilesToCheck: Collection<Tile>?): Boolean {
         if (tile !in (tilesToCheck ?: unit.civ.viewableTiles) || !containsAttackableEnemy(tile, MapUnitCombatant(unit)) )
             return false
         val mapCombatant = Battle.getMapCombatantOfTile(tile)

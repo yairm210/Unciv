@@ -488,7 +488,8 @@ object UnitAutomation {
                 unit.getTile().position,
                 unit.getMaxMovement() * turnLimit
         )
-        val closeEnemy = TargetHelper.getAttackableEnemies(unit, unitDistanceToTiles, tilesToCheck = unit.getTile().getTilesInDistance(tileLimit).toList())
+        val nearbyTiles = unit.getTile().getTilesInDistance(tileLimit).toHashSet()
+        val closeEnemy = TargetHelper.getAttackableEnemies(unit, unitDistanceToTiles, tilesToCheck = nearbyTiles)
             .filterNot { unitView.getBaseUnit().isRanged() && it.tileToAttack.isCityCenter() && it.tileToAttack.getCity()!!.health == 1 } // occurs fairly often probably because AI dumb
             .filter { unit.getDamageFromTerrain(it.tileToAttackFrom) <= 0 }  // Don't attack from a mountain or near enemy citadels
             .filter {

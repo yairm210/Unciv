@@ -34,6 +34,22 @@ class TargetHelperTest {
     }
 
     @Test
+    fun `candidate tiles restrict targets without changing attack order`() {
+        val unit = testGame.addUnit("Warrior", attackerCiv, testGame.getTile(0, 0))
+        val first = testGame.getTile(1, 0)
+        val second = testGame.getTile(0, 1)
+        val excluded = testGame.getTile(1, 1)
+        for (tile in listOf(first, second, excluded)) testGame.addUnit("Warrior", defenderCiv, tile)
+        val reachable = unit.movement.getDistanceToTiles()
+        val all = TargetHelper.getAttackableEnemies(unit, reachable, stayOnTile = true).map { it.tileToAttack }
+        assertEquals(setOf(first, second, excluded), all.toSet())
+        val allowed = all.filter { it != excluded }
+        val targets = TargetHelper.getAttackableEnemies(unit, reachable, allowed.reversed().toHashSet(), stayOnTile = true)
+        assertEquals(allowed, targets.map { it.tileToAttack })
+        assertTrue(TargetHelper.getAttackableEnemies(unit, reachable, emptySet(), stayOnTile = true).isEmpty())
+    }
+
+    @Test
     fun `should retrieve city bombardable tiles`() {
         // given
         val attackerCity = testGame.addCity(attackerCiv, testGame.getTile(HexCoord.Zero))
