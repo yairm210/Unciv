@@ -1457,7 +1457,7 @@ object UniqueTriggerActivation {
                         // Make a pair of the name and the group instance
                         .map { it to group }
                     }
-                    .shuffled().firstOrNull()
+                    .shuffled(rng).firstOrNull()
                 if (pair == null) return null
 
                 return {
