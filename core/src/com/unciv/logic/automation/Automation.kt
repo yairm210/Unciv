@@ -52,54 +52,89 @@ object Automation {
         return rank
     }
 
-    // More complicated logic to properly weigh Food vs other Stats (esp Production)
-    @Readonly
-    private fun getFoodModWeight(city: City, surplusFood: Float): Float {
-        val speed = city.civ.gameInfo.speed.modifier
-        // Zero out Growth if close to Unhappiness limit
-        if (city.civ.getHappiness() < -8)
-            return 0f
-        if (city.civ.isAI()) {
-            // Value 1 Growth at less than 2 Production, but above 1 Production + 1 Gold
-            return 1.5f
-        }
-        // Human weights. May be different since AI Happiness is always "easier"
-        // Only apply these for Default to not interfere with Focus weights
-        if (city.getCityFocus() == CityFocus.NoFocus) {
-            if (city.population.population < 5)
-                return 2f
-            if (surplusFood > city.population.getFoodToNextPopulation() / (10 * speed))
-                return 0.75f // get Growth just under Production
+    /**
+     * Precomputed city-level constants for [rankStatsForCityWork], avoiding redundant unique queries
+     * and [CityStats] allocations when ranking many tiles/specialists in a single population pass.
+     */
+    internal class CityWorkRankingContext(val city: City) {
+        val cityAIFocus = city.getCityFocus()
+        val cityStatsObj = city.cityStats
+        val currentConstruction = city.cityConstructions.getCurrentConstruction()
+        val isPerpetualConstruction = currentConstruction is PerpetualConstruction
+        val allTechsAreResearched = city.civ.tech.allTechsAreResearched()
+        val isSmallCity = city.population.population < 10
+        val civGoldNegative = city.civ.stats.statsForNextTurn.gold < 0
+        val civHappiness = city.civ.getHappiness()
+        val isAI = city.civ.isAI()
+        val foodToNextPopThreshold = city.population.getFoodToNextPopulation() / (10 * city.civ.gameInfo.speed.modifier)
+        val growthNullified: Boolean
+        val growthMultiplier: Float
+        val specialistHappinessBonus: Float
+
+        init {
+            var nullified = false
+            city.forEachMatchingUnique(UniqueType.NullifiesGrowth, city.state) { _: Unique ->
+                nullified = true
+            }
+            growthNullified = nullified
+
+            if (nullified) {
+                growthMultiplier = 0f
+            } else {
+                var bonus = 1f
+                for (growthBonus in cityStatsObj.getGrowthBonus(1f)) {
+                    bonus += growthBonus.value.food
+                }
+                if (city.isWeLoveTheKingDayActive() && civHappiness >= 0) {
+                    bonus += 0.25f
+                }
+                growthMultiplier = bonus
+            }
+
+            var specHappiness = 0f
+            city.forEachMatchingUnique(UniqueType.UnhappinessFromPopulationTypePercentageChange, city.state) { unique: Unique ->
+                if (unique.params[1] == "Specialists" && city.matchesFilter(unique.params[2]))
+                    specHappiness -= unique.params[0].toFloat() / 100f
+            }
+            specialistHappinessBonus = specHappiness
         }
 
-        return 1f
+        @Readonly
+        fun getFoodModWeight(surplusFood: Float): Float {
+            if (civHappiness < -8) return 0f
+            if (isAI) return 1.5f
+            if (cityAIFocus == CityFocus.NoFocus) {
+                if (city.population.population < 5) return 2f
+                if (surplusFood > foodToNextPopThreshold) return 0.75f
+            }
+            return 1f
+        }
     }
 
     @Readonly
-    fun rankStatsForCityWork(stats: Stats, city: City, areWeRankingSpecialist: Boolean): Float
+    fun rankStatsForCityWork(stats: Stats, city: City, areWeRankingSpecialist: Boolean): Float =
+        rankStatsForCityWork(stats, CityWorkRankingContext(city), areWeRankingSpecialist)
+
+    @Readonly
+    internal fun rankStatsForCityWork(stats: Stats, context: CityWorkRankingContext, areWeRankingSpecialist: Boolean): Float
         = timeThis("Automation.rankStatsForCityWork") {
-        val cityAIFocus = city.getCityFocus()
+        val city = context.city
+        val cityAIFocus = context.cityAIFocus
         val yieldStats = stats.clone()
-        val cityStatsObj = city.cityStats
-        val civInfo = city.civ
-        val allTechsAreResearched = civInfo.tech.allTechsAreResearched()
+        val cityStatsObj = context.cityStatsObj
 
         if (areWeRankingSpecialist) {
-            // Specialist Happiness Percentage Change 0f-1f
-            city.forEachMatchingUnique(UniqueType.UnhappinessFromPopulationTypePercentageChange, city.state) { unique: Unique ->
-                if (unique.params[1] == "Specialists" && city.matchesFilter(unique.params[2]))
-                    yieldStats.happiness -= (unique.params[0].toFloat() / 100f)  // relative val is negative, make positive
-            }
-            if (yieldStats.science == 3f || yieldStats.science >= 5f )
+            yieldStats.happiness += context.specialistHappinessBonus
+            if (yieldStats.science == 3f || yieldStats.science >= 5f)
                 yieldStats.science *= 1.3f
         }
 
-        val surplusFood = city.cityStats.currentCityStats[Stat.Food]
+        val surplusFood = cityStatsObj.currentCityStats[Stat.Food]
         val starving = surplusFood < 0
         // If current Production converts Food into Production, then calculate increased Production Yield
-        if (cityStatsObj.canConvertFoodToProduction(surplusFood, city.cityConstructions.getCurrentConstruction())) {
+        if (cityStatsObj.canConvertFoodToProduction(surplusFood, context.currentConstruction)) {
             // calculate delta increase of food->prod. This isn't linear
-            yieldStats.production += cityStatsObj.getProductionFromExcessiveFood(surplusFood+yieldStats.food) - cityStatsObj.getProductionFromExcessiveFood(surplusFood)
+            yieldStats.production += cityStatsObj.getProductionFromExcessiveFood(surplusFood + yieldStats.food) - cityStatsObj.getProductionFromExcessiveFood(surplusFood)
             yieldStats.food = 0f  // all food goes to 0
         }
 
@@ -114,7 +149,7 @@ object Automation {
             growthFood = 0f
         }
         yieldStats.food = 1f
-        
+
         // Apply base weights
         yieldStats.applyRankingWeights()
 
@@ -130,47 +165,32 @@ object Automation {
 
         // Growth is penalized when Unhappy, see GlobalUniques.json
         // No Growth if <-10, 1/4 if <0
-        // Reusing food growth code from CityStats.updateFinalStatList()
-        var growthNullifyingUnique = false
-        city.forEachMatchingUnique(UniqueType.NullifiesGrowth, city.state) { _: Unique ->
-            growthNullifyingUnique = true
-        }
-        if (!growthNullifyingUnique) {
-            var newGrowthFood = growthFood  // running count of growthFood
-            val cityStats = CityStats(city)
-            val growthBonuses = cityStats.getGrowthBonus(growthFood)
-            for (growthBonus in growthBonuses) {
-                newGrowthFood += growthBonus.value.food
-            }
-            if (city.isWeLoveTheKingDayActive() && city.civ.getHappiness() >= 0) {
-                newGrowthFood += growthFood / 4
-            }
-            newGrowthFood = newGrowthFood.coerceAtLeast(0f) // floor to 0 for safety
-            
-            yieldStats.food += newGrowthFood * foodBaseWeight * getFoodModWeight(city, surplusFood)
+        if (!context.growthNullified) {
+            val newGrowthFood = (growthFood * context.growthMultiplier).coerceAtLeast(0f)
+            yieldStats.food += newGrowthFood * foodBaseWeight * context.getFoodModWeight(surplusFood)
         }
 
-        if (city.population.population < 10) {
+        if (context.isSmallCity) {
             // "small city" - we care more about food and less about global problems like gold science and culture
             // Food already handled above. Gold/Culture have low weights in Stats already
             yieldStats.science /= 2
         }
 
-        if (city.civ.stats.statsForNextTurn.gold < 0) {
+        if (context.civGoldNegative) {
             // We have a global problem, we need to deal with it before it leads to science loss
             yieldStats.gold *= 2
         }
 
-        if (city.civ.getHappiness() < 5) {
+        if (context.civHappiness < 5) {
             yieldStats.happiness *= 2
         }
 
-        if (allTechsAreResearched) {
+        if (context.allTechsAreResearched) {
             // Science is useless at this point
             yieldStats.science *= 0
         }
 
-        if (city.cityConstructions.getCurrentConstruction() is PerpetualConstruction) {
+        if (context.isPerpetualConstruction) {
             // With 4:1 conversion of production to science, production is overvalued by a factor (12*4)/7 = 6.9
             yieldStats.production /= 6
         }
