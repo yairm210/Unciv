@@ -663,9 +663,12 @@ class City : IsPartOfGameInfoSerialization, INamed {
     @Deprecated(message = "forEachLocalMatchingUnique is faster. If not viable, then this can still be used",
         replaceWith = ReplaceWith("forEachLocalMatchingUnique"))
     fun getLocalMatchingUniques(uniqueType: UniqueType, gameContext: GameContext = state): Sequence<Unique> {
+        val resourceUniques = if (uniqueType in getRuleset().resourceLocalUniqueTypes)
+            getLocalResources().flatMap { it.uniqueMap.getUniques(uniqueType) }.filter { it.isLocalEffect }
+        else emptySequence()
         val uniques = cityConstructions.builtBuildingUniqueMap.getUniques(uniqueType).filter { it.isLocalEffect } +
             religion.getUniques(uniqueType) +
-            getLocalResources().flatMap { it.uniqueMap.getUniques(uniqueType) }.filter { it.isLocalEffect }
+            resourceUniques
         return uniques.filter { !it.isTimedTriggerable && it.conditionalsApply(gameContext) }
                 .flatMap { it.getMultiplied(gameContext) }
     }
@@ -675,8 +678,27 @@ class City : IsPartOfGameInfoSerialization, INamed {
     fun forEachLocalMatchingUnique(uniqueType: UniqueType, gameContext: GameContext = state, op: (unique: Unique)->Unit) {
         cityConstructions.builtBuildingUniqueMap.forEachMatchingUnique(uniqueType, gameContext, isLocalUniqueFilter, op)
         religion.forEachMatchingUnique(uniqueType, gameContext, op)
-        for (resource in getLocalResources())
-            resource.forEachMatchingUnique(uniqueType, gameContext, isLocalUniqueFilter, op)
+        if (uniqueType in getRuleset().resourceLocalUniqueTypes) {
+            var firstResource: TileResource? = null
+            @LocalState var seenResources: HashSet<TileResource>? = null
+            for (tilePos in tiles) {
+                val tile = tileMap[tilePos]
+                val resource = tile.tileResource ?: continue
+                if (!resource.uniqueMap.hasTagUnique(uniqueType.placeholderText)) continue
+                if (resource === firstResource || (seenResources != null && resource in seenResources)) continue
+                if (!tile.providesResources(civ)) continue
+                if (firstResource == null) {
+                    firstResource = resource
+                } else {
+                    if (seenResources == null) {
+                        seenResources = HashSet(2)
+                        seenResources.add(firstResource)
+                    }
+                    seenResources.add(resource)
+                }
+                resource.forEachMatchingUnique(uniqueType, gameContext, isLocalUniqueFilter, op)
+            }
+        }
     }
 
     // Local effects depend on owned, extractable deposits, even when all copies are exported.
