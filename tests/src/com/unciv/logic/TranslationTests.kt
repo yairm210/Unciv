@@ -48,6 +48,7 @@ import com.unciv.utils.Log
 import java.io.BufferedReader
 import java.io.StringReader
 import java.io.Writer
+import java.nio.file.Files
 import java.security.MessageDigest
 import org.junit.Assert
 import org.junit.Ignore
@@ -1130,22 +1131,33 @@ class TranslationTests {
 
     @Test
     fun `TranslationFileWriter output should be read back unchanged`() {
-        val translations = linkedMapOf(
-            "is" to "", // intentionally translated as nothing, see #16205
-            "Two\nlines" to "Zwei\nZeilen",
-            "Some [param]" to "Ein [param]",
-        )
-        val lines = translations.map { TranslationFileWriter.formatTranslationLine(it.key, it.value, isTranslated = true) } +
-            TranslationFileWriter.formatTranslationLine("Not translated yet", "", isTranslated = false)
-
-        val file = FileHandle.tempFile("translations")
+        val language = "Klingon"
+        val modFolder = FileHandle(Files.createTempDirectory("unciv-translations-").toFile())
         try {
-            file.writeString(lines.joinToString("\n"), false, TranslationFileReader.charset)
-            val readBack = TranslationFileReader.read(file)
-            readBack.remove(UniqueType.Comment.text) // always added by the reader
-            Assert.assertEquals(translations, readBack)
+            modFolder.child("jsons/Buildings.json").writeString(
+                """[{"name":"Translated"},{"name":"Translated as nothing"},{"name":"Not translated yet"}]""", false)
+            val languageFile = modFolder.child("jsons/translations/$language.properties")
+            // The "Unused" ones are not in the json, the writer preserves them separately
+            languageFile.writeString("""
+                Translated = mughta'
+                Translated as nothing = ""
+                Unused with [param] = [param] lo'be'lu'
+                Unused\nwith newline = lo'be'lu'\nchu'
+                Unused translated as nothing = ""
+            """.trimIndent(), false, TranslationFileReader.charset)
+
+            val original = TranslationFileReader.read(languageFile)
+            Assert.assertEquals("", original["Translated as nothing"])
+            val modTranslations = Translations()
+            modTranslations.createTranslations(language, original, noDiacritics = true)
+
+            TranslationFileWriter.generateTranslationFiles(modTranslations, modFolder, baseTranslations = Translations())
+
+            Assert.assertTrue("The writer should have added the missing key",
+                "Not translated yet = " in languageFile.readString(TranslationFileReader.charset).lines())
+            Assert.assertEquals(original, TranslationFileReader.read(languageFile))
         } finally {
-            file.delete()
+            modFolder.deleteDirectory()
         }
     }
 

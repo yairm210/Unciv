@@ -157,7 +157,8 @@ object TranslationFileWriter {
      * @param backup Whether to back up the old files
      * @return A map with the percentages of translated lines per language
      */
-    private fun generateTranslationFiles(
+    @VisibleForTesting
+    fun generateTranslationFiles(
         translations: Translations,
         modFolder: FileHandle? = null,
         baseTranslations: Translations? = null,
@@ -403,7 +404,7 @@ object TranslationFileWriter {
             }
 
             val translationValue = autocorrectSingleParamMismatch(parsedLine.translationKey, resolution.value)
-            stringBuilder.appendLine(formatTranslationLine(parsedLine.translationKey, translationValue, resolution.isTranslated))
+            stringBuilder.appendTranslation(parsedLine.translationKey, translationValue, resolution.isTranslated)
         }
 
         val file = getFileHandle(modFolder, languageFileLocation.format(language))
@@ -470,19 +471,19 @@ object TranslationFileWriter {
             .associateBy { it.key.getPlaceholderText() }
         for ((hashKey, entry) in oldEntriesWithHashKey) {
             if (hashKey !in keysToPreserve) continue
-            stringBuilder.appendLine(formatTranslationLine(entry.key, entry.value, isTranslated = true))
+            stringBuilder.appendTranslation(entry.key, entry.value, isTranslated = true)
         }
     }
 
-    /** Formats one line of a language file so that [TranslationFileReader.read] will get the same [value] back.
+    /** Appends one line of a language file so that [TranslationFileReader.read] will get the same [value] back.
      *  An empty [value] that [is a translation][isTranslated] is intentional and must be written as `""`,
      *  as having nothing after the separator means "not translated yet".
      */
-    @Pure
-    @VisibleForTesting
-    fun formatTranslationLine(key: String, value: String, isTranslated: Boolean): String {
-        val fileValue = if (isTranslated && value.isEmpty()) "\"\"" else value.escapeNewLines()
-        return key.escapeNewLines() + keyValueSeparator + fileValue
+    private fun StringBuilder.appendTranslation(key: String, value: String, isTranslated: Boolean) {
+        append(key.escapeNewLines())
+        append(keyValueSeparator)
+        if (isTranslated && value.isEmpty()) append("\"\"\n")
+        else appendLine(value.escapeNewLines())
     }
 
     private fun writeLanguagePercentages(percentages: HashMap<String, CompletionPercentage>, modFolder: FileHandle? = null) {
