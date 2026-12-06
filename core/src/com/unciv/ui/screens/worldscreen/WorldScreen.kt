@@ -681,26 +681,45 @@ class WorldScreen(
     /** The unit [cycleThroughDueUnits] returned last - the next search starts after it */
     private var lastCycledUnit: MapUnitView? = null
 
-    /** Returns the next due unit, but preferably not [unitToSkip]: this is returned only if it is the only remaining due unit
-     *  (not with the alternate cycle order, which never returns it). */
+    /**
+     * Returns the next due unit, preferring not [unitToSkip] (returned only if it is the only remaining due unit).
+     *
+     * With [GameSettings.alternateUnitCycleOrder], units are ordered by distance from the capital
+     * (stable), then walked in that order. The old nearest-to-current-unit approach ping-ponged
+     * between two nearby units and never reached farther ones.
+     */
     private fun cycleThroughDueUnits(unitToSkip: MapUnitView?): MapUnitView? {
         val civView = selectedGameView.getCivView(viewingCiv)
+        val dueUnits = civView.getUnits().filter { it.due && it.isIdle() }.toList()
+        if (dueUnits.isEmpty()) return null
+
         val nextDueUnit = if (GUI.getSettings().alternateUnitCycleOrder) {
-            val center = unitToSkip?.getTile()
-                ?: civView.getCapital()?.getCenterTile()
+            val center = civView.getCapital()?.getCenterTile()
                 ?: selectedGameView.tileMapView.getTile(HexCoord.Zero)
-            val dueUnits = civView.getUnits().filter { it.due && it.isIdle() && it != unitToSkip }
-            if (center == null) dueUnits.firstOrNull()
-            else dueUnits.minByOrNull { it.getTile().aerialDistanceTo(center) }
+                ?: dueUnits.first().getTile()
+            val byDistance = dueUnits.sortedBy { it.getTile().aerialDistanceTo(center) }
+            nextAfter(byDistance, lastCycledUnit, unitToSkip)
         } else {
-            // Search starts right after the unit we last cycled to
-            val units = civView.getUnits()
-            val start = units.indexOf(lastCycledUnit) + 1 // not found: 0
-            val dueUnits = (units.drop(start) + units.take(start)).filter { it.due && it.isIdle() }
-            dueUnits.firstOrNull { it != unitToSkip } ?: dueUnits.firstOrNull()
+            // Search starts right after the unit we last cycled to, in civ unit list order
+            val units = civView.getUnits().toList()
+            val start = (units.indexOf(lastCycledUnit) + 1).coerceAtLeast(0)
+            val rotated = (units.drop(start) + units.take(start)).filter { it.due && it.isIdle() }
+            rotated.firstOrNull { it != unitToSkip } ?: rotated.firstOrNull()
         }
         if (nextDueUnit != null) lastCycledUnit = nextDueUnit
         return nextDueUnit
+    }
+
+    /** Next entry in [ordered] after [last], preferring not [avoid]; wraps around. */
+    private fun nextAfter(
+        ordered: List<MapUnitView>,
+        last: MapUnitView?,
+        avoid: MapUnitView?
+    ): MapUnitView? {
+        if (ordered.isEmpty()) return null
+        val start = ordered.indexOf(last).let { if (it < 0) 0 else it + 1 }
+        val rotated = ordered.drop(start) + ordered.take(start)
+        return rotated.firstOrNull { it != avoid } ?: rotated.firstOrNull()
     }
 
     fun switchToNextUnit(resetDue: Boolean = true) {
