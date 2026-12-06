@@ -1,28 +1,12 @@
 ## 5.0.6
 
-perf(allocation): "cached string join" now does less allocation and is faster and simpler, triple win
+CPU performance improvments
 
-By SomeTroglodyte:
-- Console command to force units of other civs to do actions 
-- Generalize cached safeValueOf and fix UniqueParameterType.Stockpile translatability 
+Console command to force units of other civs to do actions - By SomeTroglodyte
 
-By Qualia-Li:
-- City-states joining an ally's war set no minimum war duration 
-- Document three intentional departures from Civ V 
-- Require at least half of a city's population for a majority religion, fixing odd-population rounding 
-- AI majors can enter the territory of city-states that consider them friends, as in Civ V 
-- AI missionaries and inquisitors avoid dangerous tiles as destinations 
-- Disallow unit swaps whose path crosses unexplored or impassable tiles 
-- perf: pre-size newViewableTiles, avoid sequence chains, and skip unused barbarian viewedCivs scan 
-- Fix occupied city unhappiness double-counting the extra -2 and use Civ V's 1.34 per occupied citizen 
-- Only civilizations hit by a nuclear blast receive the nuclear-weapons diplomatic penalty, as in Civ V 
-- perf: avoid lazy allocation and redundant ocean-unique check in cannotPassThroughReason 
-- Fix city-state election rigging to always pick a rigging spy and floor other majors' influence loss at zero, as in Civ V 
-- Seed OneTimeUnitGetsName shuffle with the trigger's state-based RNG 
+Many small LLM changes - By Qualia-Li
 
-By christophermancini (new contributor!):
-- perf(mem): Cache ForeignCivView in GameView and reuse TileView in TileMapView 
-- fix(mem): Avoid retaining Civilization in DiplomacyAction across turns 
+Memory performance improvements - By christophermancini (new contributor!)
 
 Undim improvement icons on the next tile update - By alphaNumericEntity (new contributor!)
 
