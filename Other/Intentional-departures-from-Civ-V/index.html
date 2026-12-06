@@ -1654,6 +1654,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#peace-with-a-city-state-needs-the-minimum-war-duration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Peace with a city-state needs the minimum war duration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-treasury-can-go-below-zero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The treasury can go below zero
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-borders-defensive-pacts-and-research-agreements-need-the-enabling-tech-on-both-sides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Borders, Defensive Pacts and Research Agreements need the enabling tech on both sides
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1820,6 +1853,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#peace-with-a-city-state-needs-the-minimum-war-duration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Peace with a city-state needs the minimum war duration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-treasury-can-go-below-zero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The treasury can go below zero
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-borders-defensive-pacts-and-research-agreements-need-the-enabling-tech-on-both-sides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Borders, Defensive Pacts and Research Agreements need the enabling tech on both sides
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1855,6 +1921,15 @@
 <h2 id="great-warpath-does-not-provide-railroad-bonuses-for-connected-cities">Great Warpath does not provide railroad bonuses for connected cities</h2>
 <p>This is <a href="https://github.com/yairm210/Unciv/issues/12261">a discrepancy in Civ V rules</a> - if all jungles are like roads, then they shouldn't be considered railroads for production purposes.</p>
 <p>The idea is that if you can quickly transport goods with railroads that yields a production bonus - moving fast through jungles may be possible, but not with industrial amounts of goods.</p>
+<h2 id="peace-with-a-city-state-needs-the-minimum-war-duration">Peace with a city-state needs the minimum war duration</h2>
+<p>In Civ V, peace with a city-state is only blocked while its ally is at war with you (<code>CvMinorCivAI::IsPeaceBlocked</code>), so you can declare war, take what you want and make peace on the same turn.</p>
+<p>Unciv applies the same minimum war duration as between major civilizations, so declaring war on a city-state has a cost.</p>
+<h2 id="the-treasury-can-go-below-zero">The treasury can go below zero</h2>
+<p>In Civ V, the treasury is set to 0 when a turn would take it negative, and units are disbanded once the deficit reaches 5 gold (<code>CvTreasury::DoGold</code>).</p>
+<p>In Unciv, the balance can go negative, and units are disbanded only once it reaches -200.</p>
+<h2 id="open-borders-defensive-pacts-and-research-agreements-need-the-enabling-tech-on-both-sides">Open Borders, Defensive Pacts and Research Agreements need the enabling tech on both sides</h2>
+<p>In Civ V, these agreements are refused only when neither side has the enabling technology (<code>CvDeal::IsPossibleToTradeItem</code>).</p>
+<p>Unciv requires both sides to have it.</p>
 
 
 
