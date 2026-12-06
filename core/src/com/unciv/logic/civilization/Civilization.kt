@@ -18,6 +18,7 @@ import com.unciv.logic.trade.TradeRequest
 import com.unciv.models.Counter
 import com.unciv.models.metadata.GameParameters
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.Policy
 import com.unciv.models.ruleset.nation.CityStateType
 import com.unciv.models.ruleset.nation.Difficulty
@@ -944,7 +945,7 @@ class Civilization : IsPartOfGameInfoSerialization {
         scoreBreakdown["Tiles"] = cities.sumOf { city -> city.getTiles().count { !it.isWater } } * 1 * mapSizeModifier
         scoreBreakdown["Wonders"] = modConstants.scoreFromWonders * cities
             .sumOf { city ->
-                city.cityConstructions.getBuiltBuildings().count { it.isWonder }
+                city.cityConstructions.getBuiltBuildings().count { it.type == BuildingType.Wonder }
             }.toDouble()
         scoreBreakdown["Technologies"] = tech.techsResearched.size * 4.0
         scoreBreakdown["Future Tech"] = tech.repeatingTechsResearched * 10.0

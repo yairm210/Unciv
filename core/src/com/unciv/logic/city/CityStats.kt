@@ -4,6 +4,7 @@ import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.unique.Unique
@@ -270,9 +271,9 @@ class CityStats(val city: City) {
             when {
                 currentConstruction is BaseUnit ->
                     city.getMatchingUniques(UniqueType.PercentProductionUnits)
-                currentConstruction is Building && currentConstruction.isAnyWonder() ->
+                currentConstruction is Building && currentConstruction.type != BuildingType.Building ->
                     city.getMatchingUniques(UniqueType.PercentProductionWonders)
-                currentConstruction is Building && !currentConstruction.isAnyWonder() ->
+                currentConstruction is Building && currentConstruction.type == BuildingType.Building ->
                     city.getMatchingUniques(UniqueType.PercentProductionBuildings)
                 else -> emptySequence() // Science/Gold production
             }

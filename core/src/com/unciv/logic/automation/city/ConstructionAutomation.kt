@@ -15,6 +15,7 @@ import com.unciv.logic.map.BFS
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.MilestoneType
@@ -63,7 +64,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     private val buildings = city.getRuleset().buildings.values.asSequence()
         .filterNot { (civInfo.isHuman() && it.name in city.disabledConstructions) || shouldAvoidConstruction(it) }
 
-    private val nonWonders = buildings.filterNot { it.isAnyWonder() }
+    private val nonWonders = buildings.filter { it.type == BuildingType.Building }
         .filterNot { buildableBuildings[it.name] == false } // if we already know that this building can't be built here then don't even consider it
 
     private val units = city.getRuleset().units.values.asSequence()
@@ -262,9 +263,9 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     private fun addBuildingChoices() {
         val cityBaseline = computeCityBaseline()
         for (building in buildings.filterBuildable()) {
-            if (building.isWonder && city.isPuppet) continue
+            if (building.type != BuildingType.Building && city.isPuppet) continue
             // We shouldn't try to build wonders in undeveloped cities and empires
-            if (building.isWonder && (!cityIsOverAverageProduction || civInfo.cities.sumOf { it.population.population } < 12)) continue
+            if (building.type != BuildingType.Building && (!cityIsOverAverageProduction || civInfo.cities.sumOf { it.population.population } < 12)) continue
             addChoice(relativeCostEffectiveness, building, getValueOfBuilding(building, cityBaseline))
         }
     }
@@ -281,9 +282,9 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     @Readonly
     private fun getOnetimeUniqueBonuses(building: Building): Float {
         var value = 0f
-        if (building.isWonder) {
+        if (building.type != BuildingType.Building) {
             // Buildings generally don't have these uniques, and Wonders generally only one of these, so we can save some time by not checking every building for every unique
-            if (!building.isNationalWonder) value -= civInfo.gameInfo.getAliveMajorCivs().sortedByDescending { it.getStatForRanking(RankingType.Technologies) }.indexOf(civInfo)
+            value -= civInfo.gameInfo.getAliveMajorCivs().sortedByDescending { it.getStatForRanking(RankingType.Technologies) }.indexOf(civInfo)
             // Wonders are a one-time occurence: value less if someone is going to build them before us anyways
             value += when {
                 building.hasUnique(UniqueType.OneTimeFreePolicy) || building.hasUnique(UniqueType.OneTimeAmountFreePolicies) -> civInfo.getPersonality().culture

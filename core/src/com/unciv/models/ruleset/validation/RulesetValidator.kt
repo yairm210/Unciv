@@ -11,6 +11,7 @@ import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.ruleset.BeliefType
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.EventChoice
 import com.unciv.models.ruleset.IRulesetObject
 import com.unciv.models.ruleset.Ruleset
@@ -165,6 +166,13 @@ open class RulesetValidator protected constructor(
             lines.add("${building.name} should replace ${building.replaces} but does not have uniqueTo assigned!")
         if (building.replaces == building.name)
             lines.add("${building.name} replaces itself!")
+
+        val buildingType = building.buildingType
+        if (buildingType != null && !Building.BuildingType.isValid(buildingType))
+            lines.add(
+                "${building.name} has unknown buildingType '$buildingType'! Valid values: ${Building.BuildingType.names().joinToString()}",
+                RulesetErrorSeverity.Error, building
+            )
     }
 
     protected open fun addCityStateTypeErrors(lines: RulesetErrorList) {
@@ -461,14 +469,14 @@ open class RulesetValidator protected constructor(
                 building.cost == -1 && techColumn.techs.map { it.name }.contains(building.requiredTech) }.toList()
 
 
-            val nonWondersWithoutAssignedCost = buildingsWithoutAssignedCost.filter { !it.isAnyWonder() }
+            val nonWondersWithoutAssignedCost = buildingsWithoutAssignedCost.filter { it.type == BuildingType.Building }
             if (techColumn.buildingCost == -1 && nonWondersWithoutAssignedCost.any())
                 lines.add(
                     "Tech Column number ${techColumn.columnNumber} has no explicit building cost leaving "+nonWondersWithoutAssignedCost.joinToString()+" unassigned",
                     RulesetErrorSeverity.Warning, sourceObject = null
                 )
 
-            val wondersWithoutAssignedCost = buildingsWithoutAssignedCost.filter { it.isAnyWonder() }
+            val wondersWithoutAssignedCost = buildingsWithoutAssignedCost.filter { it.type != BuildingType.Building }
             if (techColumn.wonderCost == -1 && wondersWithoutAssignedCost.any())
                 lines.add(
                     "Tech Column number ${techColumn.columnNumber} has no explicit wonder cost leaving "+wondersWithoutAssignedCost.joinToString()+" unassigned",

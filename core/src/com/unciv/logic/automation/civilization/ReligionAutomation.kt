@@ -1,6 +1,7 @@
 package com.unciv.logic.automation.civilization
 
 import com.unciv.Constants
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.managers.ReligionState
@@ -294,7 +295,7 @@ object ReligionAutomation {
                     when {
                         ruleSet.buildings.containsKey(unique.params[1]) -> {
                             unique.stats.sum() *
-                                if (ruleSet.buildings[unique.params[1]]!!.isNationalWonder) 0.25f //there's at most 1 copy of each of these in our empire, and the AI is slow at getting it
+                                if (ruleSet.buildings[unique.params[1]]!!.type == BuildingType.NationalWonder) 0.25f //there's at most 1 copy of each of these in our empire, and the AI is slow at getting it
                                 else 1f // Yields from regular buildings won't need the upfront purchase cost as is the case with religion buildings, but they may have weird requirements (gardens etc.)
 
                         }

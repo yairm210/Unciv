@@ -10,6 +10,7 @@ import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.civilization.OverviewAction
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
@@ -65,7 +66,7 @@ class CityTurnManager(val city: City) {
         if (city.population.population <= 3) return CityFocus.NoFocus
         val construction = city.cityConstructions.getCurrentConstruction()
         // Focus citizens on production while the city builds a world wonder or spaceship part.
-        if (construction is Building && construction.isWonder) return CityFocus.ProductionFocus
+        if (construction is Building && construction.type == BuildingType.Wonder) return CityFocus.ProductionFocus
         if (construction is INonPerpetualConstruction && construction.hasUnique(UniqueType.SpaceshipPart))
             return CityFocus.ProductionFocus
         return CityFocus.NoFocus

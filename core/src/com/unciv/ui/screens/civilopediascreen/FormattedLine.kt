@@ -1,6 +1,7 @@
 package com.unciv.ui.screens.civilopediascreen
 
 import com.badlogic.gdx.Gdx
+import com.unciv.models.ruleset.Building.BuildingType
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Colors
 import com.badlogic.gdx.graphics.Pixmap
@@ -227,8 +228,8 @@ data class FormattedLine (
                 CivilopediaCategories.UnitType to ruleSet.unitTypes,
                 CivilopediaCategories.Unit to ruleSet.units,
                 CivilopediaCategories.Technology to ruleSet.technologies,
-                CivilopediaCategories.Building to ruleSet.buildings.filter { !it.value.isAnyWonder() },
-                CivilopediaCategories.Wonder to ruleSet.buildings.filter { it.value.isAnyWonder() },
+                CivilopediaCategories.Building to ruleSet.buildings.filter { it.value.type == BuildingType.Building },
+                CivilopediaCategories.Wonder to ruleSet.buildings.filter { it.value.type == BuildingType.Wonder || it.value.type == BuildingType.NationalWonder },
                 CivilopediaCategories.UnitNameGroup to ruleSet.unitNameGroups
             )
             val result = allObjectMapsSequence
