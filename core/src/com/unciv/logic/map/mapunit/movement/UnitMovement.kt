@@ -41,7 +41,7 @@ import java.util.BitSet
  * teleportToClosestMoveableTile has something akin to pathing logic as well, iterating over nearby
  * tiles, and calling getPathBetweenTiles to see if the unit can reach them.
  *
- * getAerialPathsToCities is the aerial equivalent of getMovementToTilesAtPosition.
+ * [AirUnitAutomation.getAerialPathsToCities][com.unciv.logic.automation.unit.AirUnitAutomation] is the aerial equivalent of getMovementToTilesAtPosition.
  *
  * getPathBetweenTiles uses {@link com.unciv.logic.map.BFS} for single-turn pathing to a target.
  */
@@ -336,7 +336,7 @@ class UnitMovement(val unit: MapUnit) {
         unit.cache.cannotMove ->
             destination == unit.getTile()
         unit.baseUnit.isAirUnit() ->
-            unit.currentTile.aerialDistanceTo(destination) <= unit.getMaxMovementForAirUnits()
+            unit.currentTile.aerialDistanceTo(destination) <= unit.getAirUnitMovementRange()
         unit.isPreparingParadrop() ->
             canParadropOn(destination, unit.currentTile.aerialDistanceTo(destination))
         else ->
@@ -352,7 +352,7 @@ class UnitMovement(val unit: MapUnit) {
         return when {
             unit.cache.cannotMove -> sequenceOf(unit.getTile())
             unit.baseUnit.isAirUnit() ->
-                unit.getTile().getTilesInDistanceRange(IntRange(1, unit.getMaxMovementForAirUnits()))
+                unit.getTile().getTilesInDistanceRange(IntRange(1, unit.getAirUnitMovementRange()))
             unit.isPreparingParadrop() -> {
                 unit.getTile().getTilesInDistance(unit.cache.paradropDestinationTileFilters.maxOf { it.value } )
                     .filter { unit.movement.canParadropOn(it, it.aerialDistanceTo(unit.getTile())) }
@@ -411,11 +411,24 @@ class UnitMovement(val unit: MapUnit) {
         if (!canMoveTo(reachableTile, allowSwap = true)) return false
         if (!otherUnit.movement.canMoveTo(ourPosition, allowSwap = true)) return false
 
+        // Reject swaps whose path relies on unexplored tiles (guessed passability/cost)
+        // or a stale cached path whose intermediate tiles are no longer passable.
+        if (!unit.isPreparingParadrop() && !hasValidExploredPathTo(reachableTile)) return false
+        if (!otherUnit.isPreparingParadrop() && !otherUnit.movement.hasValidExploredPathTo(ourPosition)) return false
+
         if (escortedUnit == null) return true // All clear!
 
         // Check whether the escorted unit can move OR swap too
         if (escortedUnit.movement.canMoveTo(reachableTile, allowSwap = false, includeOtherEscortUnit = false)) return true
         return escortedUnit.movement.canUnitSwapToReachableTile(reachableTile, false)
+    }
+
+    @Readonly
+    private fun hasValidExploredPathTo(destination: Tile): Boolean {
+        val distanceToTiles = getDistanceToTiles()
+        if (!distanceToTiles.containsKey(destination)) return false
+        return distanceToTiles.getPathToTile(destination)
+            .all { it.isExplored(unit.civ) && canPassThrough(it) }
     }
 
     /**
@@ -514,6 +527,8 @@ class UnitMovement(val unit: MapUnit) {
         }
 
         if (unit.isPreparingParadrop()) { // paradropping units move differently
+            // Reject an over-capacity landing before removeFromTile, or a failed putInTile strands the carrier.
+            if (!canMoveTo(destination)) return
             val origin = unit.getTile()
             unit.action = null
             unit.removeFromTile()
@@ -536,10 +551,13 @@ class UnitMovement(val unit: MapUnit) {
             return
         }
 
+        // Snapshot before leaving the origin. [MapUnit.canTransport] is destination-dependent and
+        // rejects a full carrier's existing passengers, so it must not decide who travels.
+        val payloadUnits = snapshotTransportedPassengers()
         val distanceToTiles = getDistanceToTiles(considerZoneOfControl)
         val pathToDestination = distanceToTiles.getPathToTile(destination)
         val movableTiles = pathToDestination.takeWhile { canPassThrough(it) }
-        val lastReachableTile = movableTiles.lastOrNull { canMoveTo(it) }
+        val lastReachableTile = movableTiles.lastOrNull { canMoveTo(it, carriedPayload = payloadUnits) }
             ?: return  // no tiles can pass though/can move to
         unit.mostRecentMoveType = UnitMovementMemoryType.UnitMoved
         val pathToLastReachableTile = distanceToTiles.getPathToTile(lastReachableTile)
@@ -574,7 +592,7 @@ class UnitMovement(val unit: MapUnit) {
 
             // In case something goes wrong, cache the last tile we were able to end on
             // We can assume we can pass through this tile, as we would have broken earlier
-            if (unit.movement.canMoveTo(tile, assumeCanPassThrough = true)) {
+            if (unit.movement.canMoveTo(tile, assumeCanPassThrough = true, carriedPayload = payloadUnits)) {
                 lastReachedEnterableTile = tile
                 unit.useMovementPoints(passingMovementSpent)
                 unit.removeFromTile()
@@ -603,10 +621,8 @@ class UnitMovement(val unit: MapUnit) {
             unit.currentMovement = 0f
 
 
-        // The .toList() here is because we have a sequence that's running on the units in the tile,
-        // then if we move one of the units we'll get a ConcurrentModificationException, se we save them all to a list
-        val payloadUnits = origin.getUnits().filter { it.isTransported && unit.canTransport(it) }.toList()
-        // bring along the payloads
+        // bring along the payloads snapshotted at the origin. Not re-selected with [MapUnit.canTransport]:
+        // that looks at the destination and drops passengers once the carrier is full.
         for (payload in payloadUnits) {
             payload.removeFromTile()
             for (tile in pathToLastReachableTile) {
@@ -714,10 +730,12 @@ class UnitMovement(val unit: MapUnit) {
      * DOES NOT designate whether we can reach that tile in the current turn
      * @param includeOtherEscortUnit determines whether or not this method will also check if the other escort unit [canMoveTo] if it has one.
      * Leave it as default unless you know what [canMoveTo] does.
+     * @param carriedPayload passengers to count for a carrier, for [moveToTile] to pass the ones it
+     * snapshotted at the origin. By default these are the passengers on the carrier's current tile.
      */
     @Readonly
-    fun canMoveTo(tile: Tile, assumeCanPassThrough: Boolean = false, allowSwap: Boolean = false, includeOtherEscortUnit: Boolean = true) =
-        getCannotMoveToReason(tile, assumeCanPassThrough, allowSwap, includeOtherEscortUnit) == null
+    fun canMoveTo(tile: Tile, assumeCanPassThrough: Boolean = false, allowSwap: Boolean = false, includeOtherEscortUnit: Boolean = true, carriedPayload: List<MapUnit>? = null) =
+        getCannotMoveToReason(tile, assumeCanPassThrough, allowSwap, includeOtherEscortUnit, carriedPayload) == null
 
     enum class CannotMoveToReason{
         TerrainImpassable,
@@ -732,7 +750,7 @@ class UnitMovement(val unit: MapUnit) {
     }
 
     @Readonly
-    fun getCannotMoveToReason(tile: Tile, assumeCanPassThrough: Boolean = false, allowSwap: Boolean = false, includeOtherEscortUnit: Boolean = true): CannotMoveToReason? {
+    fun getCannotMoveToReason(tile: Tile, assumeCanPassThrough: Boolean = false, allowSwap: Boolean = false, includeOtherEscortUnit: Boolean = true, carriedPayload: List<MapUnit>? = null): CannotMoveToReason? {
         if (unit.baseUnit.isAirUnit())
             return getAirUnitCannotMoveToReason(tile, unit)
 
@@ -757,7 +775,75 @@ class UnitMovement(val unit: MapUnit) {
 
         if (!tileIsEmpty) return CannotMoveToReason.TileIsNotEmpty
 
+        if (carrierPayloadCannotEnter(tile, allowSwap, carriedPayload)) return CannotMoveToReason.NoAirUnitTransport
+
         return null
+    }
+
+    /**
+     * Owned passengers already aboard. Not new boarding requests: [MapUnit.canTransport] would reject
+     * them once the carrier is full, and it also depends on whichever tile the carrier currently occupies.
+     */
+    @Readonly
+    private fun snapshotTransportedPassengers(): List<MapUnit> {
+        if (!unit.hasTile()) return emptyList()
+        return unit.getTile().getUnits()
+            .filter { it.isTransported && it.owner == unit.owner && unit.isTransportTypeOf(it) }
+            .toList()
+    }
+
+    /**
+     * A loaded carrier may only end its turn where the whole payload still fits in carrier slots.
+     * City air slots are a separate pool: untransported aircraft are not counted.
+     * Same-tile placement stays allowed so an already over-capacity carrier can be put back on its tile.
+     */
+    @Readonly
+    private fun carrierPayloadCannotEnter(tile: Tile, allowSwap: Boolean, payload: List<MapUnit>?): Boolean {
+        if (unit.hasTile() && tile == unit.getTile()) return false
+
+        if (payload == null) {
+            // Non-carriers never carry a payload. Checked before scanning the tile: canMoveTo is hot.
+            if (!unit.hasUnique(UniqueType.CarryAirUnits) && !unit.hasUnique(UniqueType.CarryExtraAirUnits))
+                return false
+            val livePayload = snapshotTransportedPassengers()
+            if (livePayload.isEmpty()) return false
+            return !carriedPayloadFits(tile, livePayload, allowSwap)
+        }
+        if (payload.isEmpty()) return false
+        return !carriedPayloadFits(tile, payload, allowSwap)
+    }
+
+    /** Military or civilian unit standing on [tile] that a swap would move away. */
+    @Readonly
+    private fun unitLeavingOnSwap(tile: Tile): MapUnit? {
+        val departing = if (unit.isCivilian()) tile.civilianUnit else tile.militaryUnit
+        if (departing == null || departing == unit) return null
+        if (departing.owner != unit.owner) return null
+        return departing
+    }
+
+    /**
+     * Prospective transported occupancy is destination transported aircraft plus [payload].
+     * Passengers already on the destination, and aircraft a swap will take away, are not counted twice.
+     * Each incoming aircraft is checked against that group and added only after it fits.
+     */
+    @Readonly
+    private fun carriedPayloadFits(tile: Tile, payload: List<MapUnit>, allowSwap: Boolean): Boolean {
+        @LocalState
+        val projected = ArrayList<MapUnit>(payload.size + tile.airUnits.size)
+        val departing = if (allowSwap) unitLeavingOnSwap(tile) else null
+        for (occupant in tile.airUnits) {
+            if (!occupant.isTransported) continue
+            if (occupant in payload) continue
+            if (departing != null && occupant.owner == departing.owner && departing.isTransportTypeOf(occupant))
+                continue
+            projected.add(occupant)
+        }
+        for (passenger in payload) {
+            if (unit.checkCarryCapacity(passenger, projected.asSequence()) <= 0) return false
+            projected.add(passenger)
+        }
+        return true
     }
 
     @Readonly
@@ -822,19 +908,18 @@ class UnitMovement(val unit: MapUnit) {
             && !tile.isCityCenter())
             return CannotMoveToReason.BoatCannotGoOnLand
 
-        val unitSpecificAllowOcean: Boolean by lazy {
-            unit.civ.tech.specificUnitsCanEnterOcean &&
-                unit.civ.getMatchingUniques(UniqueType.UnitsMayEnterOcean)
-                    .any { unit.matchesFilter(it.params[0]) }
-        }
+        var specificOceanAllowed = false
         if (tile.isWater && unit.baseUnit.isLandUnit && !unit.cache.canMoveOnWater) {
             if (!unit.civ.tech.unitsCanEmbark) return CannotMoveToReason.CannotEmbark
             if (unit.cache.cannotEmbark) return CannotMoveToReason.CannotEmbark
-            if (tile.isOcean && !unit.civ.tech.embarkedUnitsCanEnterOcean && !unitSpecificAllowOcean)
-                return CannotMoveToReason.CannotEnterOcean
+            if (tile.isOcean && !unit.civ.tech.embarkedUnitsCanEnterOcean) {
+                if (!unitSpecificAllowOcean()) return CannotMoveToReason.CannotEnterOcean
+                specificOceanAllowed = true
+            }
         }
         if (tile.isOcean && !unit.civ.tech.allUnitsCanEnterOcean) { // Apparently all Polynesian naval units can enter oceans
-            if (!unitSpecificAllowOcean && unit.cache.cannotEnterOceanTiles) return CannotMoveToReason.CannotEnterOcean
+            if (unit.cache.cannotEnterOceanTiles && !specificOceanAllowed && !unitSpecificAllowOcean())
+                return CannotMoveToReason.CannotEnterOcean
         }
 
         if (unit.cache.canEnterCityStates && tile.getOwner()?.isCityState == true)
@@ -864,12 +949,22 @@ class UnitMovement(val unit: MapUnit) {
         return null
     }
 
+    @Readonly
+    private fun unitSpecificAllowOcean(): Boolean {
+        if (!unit.civ.tech.specificUnitsCanEnterOcean) return false
+        var allowed = false
+        unit.civ.forEachMatchingUnique(UniqueType.UnitsMayEnterOcean) { unique ->
+            if (!allowed && unit.matchesFilter(unique.params[0])) allowed = true
+        }
+        return allowed
+    }
+
 
     /**
      * @param includeOtherEscortUnit determines whether or not this method will also check if the other escort units [getDistanceToTiles] if it has one.
      * Leave it as default unless you know what [getDistanceToTiles] does.
      */
-    @Readonly
+    @Readonly @Suppress("purity") // fills the per-unit cache
     fun getDistanceToTiles(
         considerZoneOfControl: Boolean = true,
         passThroughCacheNew: ArrayList<Boolean?>? = null,
@@ -883,6 +978,13 @@ class UnitMovement(val unit: MapUnit) {
                 else aStarPathingWithoutEscort
             return pathingMap.getMovementToTilesAtPosition()
         }
+        // Only the default call is cacheable - callers passing their own caches expect them to be filled
+        val isDefaultCall = considerZoneOfControl && includeOtherEscortUnit
+            && passThroughCacheNew == null && movementCostCache == null
+        if (isDefaultCall) {
+            pathfindingCache.getDistanceToTilesCache()?.let { return it }
+        }
+
         val distanceToTiles = getMovementToTilesAtPosition(
             unit.currentTile.position,
             unit.currentMovement,
@@ -893,6 +995,7 @@ class UnitMovement(val unit: MapUnit) {
             includeOtherEscortUnit
         )
 
+        if (isDefaultCall) pathfindingCache.setDistanceToTilesCache(distanceToTiles)
         return distanceToTiles
     }
 
@@ -904,46 +1007,6 @@ class UnitMovement(val unit: MapUnit) {
         if (UncivGame.Current.settings.useAStarPathfinding)
             roadPathing.getShortestPath(destinationTile)?.let { listOf(unit.currentTile) + it }
         else MapPathing.getRoadPath(unit.civ, unit.getTile(), destinationTile)
-
-    fun getAerialPathsToCities(): HashMap<Tile, ArrayList<Tile>> {
-        var tilesToCheck = ArrayList<Tile>()
-        /** each tile reached points to its parent tile, where we got to it from */
-        val tilesReached = HashMap<Tile, Tile>()
-
-        val startingTile = unit.currentTile
-        tilesToCheck.add(startingTile)
-        tilesReached[startingTile] = startingTile
-
-
-        while (tilesToCheck.isNotEmpty()) {
-            val newTilesToCheck = ArrayList<Tile>()
-            for (currentTileToCheck in tilesToCheck) {
-                currentTileToCheck.forEachTileInDistance(unit.getRange(), { unit.movement.canMoveTo(it) }) { reachableTile ->
-                    if (!tilesReached.containsKey(reachableTile)) {
-                        tilesReached[reachableTile] = currentTileToCheck
-                        newTilesToCheck.add(reachableTile)
-                    }
-                }
-            }
-            tilesToCheck = newTilesToCheck
-        }
-
-        val pathsToCities = HashMap<Tile, ArrayList<Tile>>()
-
-        for (city in tilesReached.keys) {
-            val path = ArrayList<Tile>()
-            var currentCity = city
-            while (currentCity != startingTile) { // we don't add the "starting tile" to the arraylist
-                path.add(currentCity)
-                currentCity = tilesReached[currentCity]!! // go to parent
-            }
-            path.reverse()
-            pathsToCities[city] = path
-        }
-
-        pathsToCities.remove(startingTile)
-        return pathsToCities
-    }
 
     /**
      * @returns the set of [Tile] between [from] and [to] tiles.
@@ -983,6 +1046,7 @@ class PathfindingCache(private val unit: MapUnit) {
     private var destination: Tile? = null
     private var movement = -1f
     private var currentTile: Tile? = null
+    private var distanceToTilesCache: PathsToTilesWithinTurn? = null
 
     /** Check if the caches are valid (only checking if the unit has moved or consumed movement points;
      * the isPlayerCivilization check is performed in the functions because we want isValid() == false
@@ -1005,7 +1069,17 @@ class PathfindingCache(private val unit: MapUnit) {
         }
     }
 
+    /** Cached result of the default [UnitMovement.getDistanceToTiles]. AI only, same validity as the shortest path cache */
+    fun getDistanceToTilesCache(): PathsToTilesWithinTurn? =
+        if (unit.civ.isHuman() || !isValid()) null else distanceToTilesCache
+
+    fun setDistanceToTilesCache(paths: PathsToTilesWithinTurn) {
+        if (unit.civ.isHuman() || !isValid()) return
+        distanceToTilesCache = paths
+    }
+
     fun clear() {
+        distanceToTilesCache = null
         movement = unit.currentMovement
         currentTile = unit.getTile()
         destination = null

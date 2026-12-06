@@ -17,12 +17,12 @@ import com.unciv.models.ruleset.tile.ResourceSupplyList
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.models.ruleset.unique.UniqueType
+import com.unciv.utils.EnumLookup
 import com.unciv.models.translations.fillPlaceholders
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.utils.Log
 import yairm210.purity.annotations.Cache
 import org.jetbrains.annotations.VisibleForTesting
-import yairm210.purity.annotations.Immutable
 import yairm210.purity.annotations.Pure
 import yairm210.purity.annotations.Readonly
 import kotlin.math.ceil
@@ -155,10 +155,7 @@ enum class DiplomaticModifiers(val text: String) {
     ReturnedCapturedUnits("You returned captured units to us"),
     BelieveSameReligion("We believe in the same religion");
 
-    companion object{
-        @Immutable private val valuesAsMap = entries.associateBy { it.name }
-        @Pure fun safeValueOf(name: String) = valuesAsMap[name]
-    }
+    companion object : EnumLookup<DiplomaticModifiers>(entries)
 }
 
 class DiplomacyManager() : IsPartOfGameInfoSerialization {
@@ -344,11 +341,15 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
                 comparesAs > 0 -> getInfluence() >= 30
                 else -> getInfluence().let { it >= 0 && it < 30 } && relationshipLevel() == level
             }
+            RelationshipLevel.Competitor ->
+                // Competitor lies between Afraid and Neutral, so this one needs the distinction
+                relationshipLevel().compareTo(level).sign == comparesAs
             else ->
-                // Outside the potentially expensive questions, do it the easy way
+                // Outside the potentially expensive questions, do it the easy way:
+                // Afraid and Neutral compare alike against every other level, so the tribute check is not needed.
                 // Except - Enum.compareTo does not behave quite like other compareTo's
                 // or like kotlinlang.org says, thus the `sign`
-                relationshipLevel().compareTo(level).sign == comparesAs
+                relationshipIgnoreAfraid().compareTo(level).sign == comparesAs
         }
     }
     /** @see compareRelationshipLevel */
@@ -514,7 +515,7 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
         if (religion != null && religion == otherCiv.religionManager.religion?.name)
             modifierPercent -= 25f  // 25% slower degrade when sharing a religion
 
-        for (civ in civInfo.gameInfo.civilizations.filter { it.isMajorCiv() && it != otherCiv}) {
+        for (civ in civInfo.gameInfo.civilizations.filter { it.isMajorCiv && it != otherCiv}) {
             civ.forEachMatchingUnique(UniqueType.OtherCivsCityStateRelationsDegradeFaster) { unique ->
                 modifierPercent += unique.params[0].toFloat()
             }
@@ -682,6 +683,22 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
         diplomaticModifiers[modifier.name] = amount
     }
 
+    /**
+     * Allows repeatedly adding to a modifier without worrying that it will reach ridiculous levels.
+     * Add 20 to 0 -> 20 (+20) (same as [addModifier]).
+     * Add 20 to 20 -> 30 (+10).
+     * Add 20 to 60 -> 65 (+5).
+     * Works for both positive and negative values.
+     */
+    fun addDiminishingModifier(modifier: DiplomaticModifiers, amount: Float) {
+        addModifier(
+            modifier,
+            // caution if we are dealing with positive AND negative values
+            if (amount == 0f || sign(amount) != sign(getModifier(modifier))) amount 
+            else amount * amount / (getModifier(modifier) + amount)
+        ) 
+    }
+
     @Readonly
     internal fun getModifier(modifier: DiplomaticModifiers): Float {
         if (!hasModifier(modifier)) return 0f
@@ -700,14 +717,15 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
     fun signDeclarationOfFriendship() {
         setModifier(DiplomaticModifiers.DeclarationOfFriendship, 35f)
         otherCivDiplomacy().setModifier(DiplomaticModifiers.DeclarationOfFriendship, 35f)
-        // before adjusting with game speed - consider side effects
-        setFlag(DiplomacyFlags.DeclarationOfFriendship, 30)
-        otherCivDiplomacy().setFlag(DiplomacyFlags.DeclarationOfFriendship, 30)
+        // Lasts as long as other diplomatic deals, so it scales with game speed like them
+        val duration = civInfo.gameInfo.speed.dealDuration
+        setFlag(DiplomacyFlags.DeclarationOfFriendship, duration)
+        otherCivDiplomacy().setFlag(DiplomacyFlags.DeclarationOfFriendship, duration)
 
         for (thirdCiv in getCommonKnownCivsWithSpectators()) {
             thirdCiv.addNotification("[${civInfo.civName}] and [${otherCiv.civName}] have signed a Declaration of Friendship!",
                 NotificationCategory.Diplomacy, civInfo.civName, NotificationIcon.Diplomacy, otherCiv.civName)
-            if (thirdCiv.isSpectator()) continue
+            if (thirdCiv.isSpectator) continue
             thirdCiv.getDiplomacyManager(civInfo)!!.setFriendshipBasedModifier()
             thirdCiv.getDiplomacyManager(otherCiv)!!.setFriendshipBasedModifier()
         }
@@ -760,7 +778,7 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
         for (thirdCiv in getCommonKnownCivsWithSpectators()) {
             thirdCiv.addNotification("[${civInfo.civName}] and [${otherCiv.civName}] have signed a Defensive Pact!",
                 NotificationCategory.Diplomacy, civInfo.civName, NotificationIcon.Diplomacy, otherCiv.civName)
-            if (thirdCiv.isSpectator()) return
+            if (thirdCiv.isSpectator) return
             thirdCiv.getDiplomacyManager(civInfo)!!.setDefensivePactBasedModifier()
         }
 
@@ -833,7 +851,7 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
         }
         val otherCivOpinionChangeFromBeingDenounced = INITIAL_OPINION_CHANGE_WHEN_DENOUNCED * 2f.pow(-0.5f * activeDenunciationsAgainstOtherCiv)
         Log.debug("%s is upset that %s denounced them: %.1f opinion", otherCivName, civInfo.civName, otherCivOpinionChangeFromBeingDenounced)
-        otherCivDiplomacy().setModifier(DiplomaticModifiers.Denunciation, otherCivOpinionChangeFromBeingDenounced)
+        otherCivDiplomacy().addDiminishingModifier(DiplomaticModifiers.Denunciation, otherCivOpinionChangeFromBeingDenounced)
         
         // denouncements are active for 30 turns
         // before adjusting with game speed - consider possible side effects of this
@@ -861,7 +879,7 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
                 civInfo.civName, NotificationIcon.Diplomacy, otherCiv.civName
             )
             
-            if (thirdCiv.isSpectator())
+            if (thirdCiv.isSpectator)
                 continue
 
             // their diplomacy with us

@@ -10,7 +10,6 @@ import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.BFS
 import com.unciv.logic.map.mapunit.MapUnit
-import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
@@ -24,6 +23,8 @@ import com.unciv.models.stats.Stat
 import com.unciv.models.stats.Stats
 import com.unciv.ui.screens.cityscreen.CityScreen
 import com.unciv.ui.screens.victoryscreen.RankingType
+import com.unciv.view.GameView
+import com.unciv.view.TileView
 import yairm210.purity.annotations.Readonly
 import kotlin.math.max
 import kotlin.math.sqrt
@@ -170,7 +171,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         var modifier = 1 + sqrt(unitsToCitiesRatio) / 2
         if (isAtWar) modifier *= 2
 
-        if (Automation.afraidOfBarbarians(civInfo)) modifier = 2f // military units are pro-growth if pressured by barbs
+        if (Automation.afraidOfBarbarians(GameView(civInfo.gameInfo, civInfo).civView)) modifier = 2f // military units are pro-growth if pressured by barbs
         if (!cityIsOverAverageProduction) modifier /= 5 // higher production cities will deal with this
 
         val civilianUnit = city.getCenterTile().civilianUnit
@@ -188,7 +189,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         val buildableWorkboatUnits = units
             .filter {
                 it.hasUnique(UniqueType.CreateWaterImprovements)
-                    && Automation.allowAutomatedConstruction(civInfo, city, it)
+                    && Automation.allowAutomatedConstruction(GameView(civInfo.gameInfo, civInfo).civView, city, it)
             }.filterBuildable()
             .toSet()
         if (buildableWorkboatUnits.isEmpty()) return
@@ -204,11 +205,13 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
 
         // Define what makes a tile worth sending a Workboat to
         // todo Prepare for mods that allow improving water tiles without a resource?
+        val gameView = GameView(civInfo.gameInfo, civInfo)
+        val civView = gameView.civView
         @Readonly
-        fun Tile.isWorthImproving(): Boolean {
-            if (getOwner() != civInfo) return false
-            if (!WorkerAutomation.hasWorkableSeaResource(this, civInfo)) return false
-            return WorkerAutomation.isNotBonusResourceOrWorkable(this, civInfo)
+        fun TileView.isWorthImproving(): Boolean {
+            if (getOwner() != civView) return false
+            if (!WorkerAutomation.hasWorkableSeaResource(this, civView)) return false
+            return WorkerAutomation.isNotBonusResourceOrWorkable(this, civView)
         }
 
         // Search for a tile justifying producing a Workboat
@@ -216,10 +219,10 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         @Readonly
         fun findTileWorthImproving(): Boolean {
             val searchMaxTiles = civInfo.gameInfo.ruleset.modOptions.constants.workboatAutomationSearchMaxTiles
-            val bfs = BFS(city.getCenterTile()) {
+            val bfs = BFS(gameView.getTile(city.getCenterTile())) {
                 (it.isWater || it.isCityCenter())
-                    && (it.getOwner() == null || it.isFriendlyTerritory(civInfo))
-                    && it.isExplored(civInfo)  // Sending WB's through unexplored terrain would be cheating
+                    && (it.getOwner() == null || it.isFriendlyTerritory())
+                    && it.isExplored()  // Sending WB's through unexplored terrain would be cheating
             }
             do {
                 val tile = bfs.nextStep() ?: break
@@ -237,7 +240,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         val workerEquivalents = units
             .filter {
                 it.hasUnique(UniqueType.BuildImprovements)
-                        && Automation.allowAutomatedConstruction(civInfo, city, it)
+                        && Automation.allowAutomatedConstruction(GameView(civInfo.gameInfo, civInfo).civView, city, it)
             }.filterBuildable()
         if (workerEquivalents.none()) return // for mods with no worker units
 
@@ -363,7 +366,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             buildingStats[stat] *= personality.scaledFocus(PersonalityValue[stat])
         }
 
-        return Automation.rankStatsValue(buildingStats.clone(), civInfo)
+        return Automation.rankStatsValue(buildingStats.clone(), GameView(civInfo.gameInfo, civInfo).civView)
     }
 
     // NOT readonly safe, since it alters the tile ownership of real tiles

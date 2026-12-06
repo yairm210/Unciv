@@ -4,7 +4,9 @@ import com.unciv.logic.GameInfo
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
 import com.unciv.logic.map.mapgenerator.RiverGenerator
+import com.unciv.models.UnitActionType
 import com.unciv.models.ruleset.tile.TerrainType
+import com.unciv.models.ruleset.unique.UniqueParameterType
 import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.stats.Stat
@@ -43,6 +45,11 @@ internal enum class ConsoleParameterType(
     diplomacyFlag( { DiplomacyFlags.entries.map { it.name } }),
     diplomaticModifier( { DiplomaticModifiers.entries.map { it.name } }),
     newCivName({ ruleset.nations.keys.filterNot { civilizations.any { civ -> civ.nation.name == it } } }),
+    tileFilter( { UniqueParameterType.TileFilter.getKnownValuesForAutocomplete(ruleset) }, preferquoted = true),
+    gpName( { ruleset.units.values.filter { it.isGreatPerson }.map { it.name } } ),
+    quest( { ruleset.quests.keys } ),
+    cityState( { civilizations.filter { it.isCityState }.map { it.civID } } ),
+    unitAction({ UnitActionType.entries.filter { it != UnitActionType.TriggerUnique }.map { it.name } }),
     ;
 
     private fun getOptions(console: DevConsolePopup) = console.gameInfo.getOptions()

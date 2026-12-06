@@ -21,16 +21,17 @@ import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.popups.ConfirmPopup
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class MajorCivDiplomacyTable(private val diplomacyScreen: DiplomacyScreen) {
     val viewingCiv = diplomacyScreen.viewingCiv
 
     private enum class ModifierColor(val color: Color, val upperValueThreshold: Int) {
-        VeryNegative(Color(1f, 0.15f, 0.15f, 1f), -16), // red-pink
-        Negative(Color(1f, 0.6f, 0f, 1f), -4), // orange-yellow
-        Insignificant(Color.LIGHT_GRAY, 3),
-        Positive(Color(0f, 0.65f, 0f, 1f), 15), // dark green
+        VeryNegative(Color(1f, 0.15f, 0.15f, 1f), -26), // red-pink
+        Negative(Color(1f, 0.6f, 0f, 1f), -6), // orange-yellow
+        Insignificant(Color.LIGHT_GRAY, 5),
+        Positive(Color(0f, 0.75f, 0f, 1f), 25), // darker green
         VeryPositive(Color(0.15f, 1f, 0.15f, 1f), Int.MAX_VALUE); // lighter green
         
         companion object {
@@ -162,7 +163,7 @@ class MajorCivDiplomacyTable(private val diplomacyScreen: DiplomacyScreen) {
 
     private fun getDeclareFriendshipButton(otherCiv: Civilization): TextButton {
         val declareFriendshipButton =
-            "Offer Declaration of Friendship ([30] turns)".toTextButton()
+            "Offer Declaration of Friendship ([${viewingCiv.gameInfo.speed.dealDuration}] turns)".toTextButton()
         declareFriendshipButton.onClick {
             otherCiv.popupAlerts.add(
                 PopupAlert(
@@ -215,7 +216,7 @@ class MajorCivDiplomacyTable(private val diplomacyScreen: DiplomacyScreen) {
     private fun getDiplomacyModifiersTable(otherCivDiplomacyManager: DiplomacyManager): Table {
         val diplomacyModifiersTable = Table()
         diplomacyModifiersTable.defaults().spaceBottom(4f)
-        for (modifier in otherCivDiplomacyManager.diplomaticModifiers) {
+        for (modifier in otherCivDiplomacyManager.diplomaticModifiers.entries.sortedByDescending { abs(it.value) }) {
             // Angry about attacked CS and destroyed CS do not stack
             if (modifier.key == DiplomaticModifiers.AttackedProtectedMinor.name
                 && otherCivDiplomacyManager.hasModifier(DiplomaticModifiers.DestroyedProtectedMinor))

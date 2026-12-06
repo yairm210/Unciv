@@ -59,6 +59,23 @@ class CivInfoTransientCache(val civInfo: Civilization) {
         val ruleset = civInfo.gameInfo.ruleset
 
         val state = civInfo.state
+
+        for (building in ruleset.buildings.values) {
+            if (building.uniqueTo != null && civInfo.matchesFilter(building.uniqueTo!!)) {
+                uniqueBuildings.add(building)
+            }
+        }
+
+        for (improvement in ruleset.tileImprovements.values)
+            if (improvement.uniqueTo != null && civInfo.matchesFilter(improvement.uniqueTo!!))
+                uniqueImprovements.add(improvement)
+
+        for (unit in ruleset.units.values) {
+            if (unit.uniqueTo != null && civInfo.matchesFilter(unit.uniqueTo!!)) {
+                uniqueUnits.add(unit)
+            }
+        }
+
         val buildingsToRequiredResources = ruleset.buildings.values
                 .filter { civInfo.getEquivalentBuilding(it) == it }
                 .associateWith { it.requiredResources(state) }
@@ -78,22 +95,6 @@ class CivInfoTransientCache(val civInfo: Civilization) {
                 lastEraResourceUsedForBuilding[resource] = lastEraForBuilding
             if (lastEraForUnit != null)
                 lastEraResourceUsedForUnit[resource] = lastEraForUnit
-        }
-
-        for (building in ruleset.buildings.values) {
-            if (building.uniqueTo != null && civInfo.matchesFilter(building.uniqueTo!!)) {
-                uniqueBuildings.add(building)
-            }
-        }
-
-        for (improvement in ruleset.tileImprovements.values)
-            if (improvement.uniqueTo != null && civInfo.matchesFilter(improvement.uniqueTo!!))
-                uniqueImprovements.add(improvement)
-
-        for (unit in ruleset.units.values) {
-            if (unit.uniqueTo != null && civInfo.matchesFilter(unit.uniqueTo!!)) {
-                uniqueUnits.add(unit)
-            }
         }
     }
 
@@ -116,25 +117,25 @@ class CivInfoTransientCache(val civInfo: Civilization) {
         // Well, because it gets REALLY LARGE so it's a lot of memory space,
         // and we never actually iterate on the explored tiles (only check contains()),
         // so there's no fear of concurrency problems.
-        civInfo.viewableTiles.asSequence().forEach { tile ->
+        for (tile in civInfo.viewableTiles) {
             tile.setExplored(civInfo, true, explorerPosition)
         }
 
 
-        val viewedCivs = HashMap<Civilization, Tile>()
-        for (tile in civInfo.viewableTiles) {
-            val tileOwner = tile.getOwner()
-            if (tileOwner != null) viewedCivs[tileOwner] = tile
-            val unitOwner = tile.getFirstUnit()?.civ
-            if (unitOwner != null) viewedCivs[unitOwner] = tile
-        }
-
         if (!civInfo.isBarbarian) {
+            val viewedCivs = HashMap<Civilization, Tile>()
+            for (tile in civInfo.viewableTiles) {
+                val tileOwner = tile.getOwner()
+                if (tileOwner != null) viewedCivs[tileOwner] = tile
+                val unitOwner = tile.getFirstUnit()?.civ
+                if (unitOwner != null) viewedCivs[unitOwner] = tile
+            }
+
             for (entry in viewedCivs) {
                 val metCiv = entry.key
                 if (metCiv == civInfo || metCiv.isBarbarian || civInfo.diplomacy.containsKey(metCiv.civID)) continue
                 civInfo.diplomacyFunctions.makeCivilizationsMeet(metCiv)
-                if(!civInfo.isSpectator())
+                if(!civInfo.isSpectator)
                     civInfo.addNotification("We have encountered [${metCiv.civName}]!",
                         entry.value.position,
                         NotificationCategory.Diplomacy, metCiv.civName,
@@ -198,8 +199,14 @@ class CivInfoTransientCache(val civInfo: Civilization) {
             return
         }
 
-        val newViewableTiles = HashSet<Tile>(ourTilesAndNeighboringTiles)
-        newViewableTiles.addAll(civInfo.units.getCivUnits().flatMap { unit -> unit.viewableTiles.asSequence().filter { it.getOwner() != civInfo } })
+        val expectedCapacity = maxOf(ourTilesAndNeighboringTiles.size, civInfo.viewableTiles.size) * 4 / 3 + 32
+        val newViewableTiles = HashSet<Tile>(expectedCapacity)
+        newViewableTiles.addAll(ourTilesAndNeighboringTiles)
+        for (unit in civInfo.units.getCivUnits()) {
+            for (tile in unit.viewableTiles) {
+                if (tile.getOwner() != civInfo) newViewableTiles.add(tile)
+            }
+        }
 
         for (otherCiv in civInfo.getKnownCivs()) {
             if (otherCiv.allyCiv == civInfo || otherCiv == civInfo.allyCiv) {
@@ -232,14 +239,14 @@ class CivInfoTransientCache(val civInfo: Civilization) {
             if (civInfo.naturalWonders.contains(tile.naturalWonder))
                 continue
             civInfo.naturalWonders.add(tile.naturalWonder!!)
-            if (civInfo.isSpectator()) continue // don't trigger anything
+            if (civInfo.isSpectator) continue // don't trigger anything
 
             civInfo.addNotification("We have discovered [${tile.naturalWonder}]!",
                 tile.position, NotificationCategory.General, "StatIcons/Happiness")
 
             val statsGained = Stats()
 
-            val discoveredNaturalWonders = civInfo.gameInfo.civilizations.filter { it != civInfo && it.isMajorCiv() }
+            val discoveredNaturalWonders = civInfo.gameInfo.civilizations.filter { it != civInfo && it.isMajorCiv }
                     .flatMap { it.naturalWonders }
             if (tile.terrainHasUnique(UniqueType.GrantsStatsToFirstToDiscover)
                     && !discoveredNaturalWonders.contains(tile.naturalWonder!!)) {
@@ -268,7 +275,7 @@ class CivInfoTransientCache(val civInfo: Civilization) {
 
             if (!statsGained.isEmpty() && naturalWonder != null) {
                 civInfo.addStats(statsGained)
-                civInfo.addNotification("We have received [${statsGained}] for discovering [${naturalWonder}]",
+                civInfo.addNotification("We have received [${statsGained.toStringForNotifications()}] for discovering [${naturalWonder}]",
                     Notification.NotificationCategory.General, statsGained.toString()
                     )
             }
@@ -386,7 +393,7 @@ class CivInfoTransientCache(val civInfo: Civilization) {
         val newResourceUniqueMap = UniqueMap()
         for (resource in summarizedResourceSupply)
             if (resource.amount > 0)
-                newResourceUniqueMap.addUniques(resource.resource.uniqueObjects)
+                newResourceUniqueMap.addUniques(resource.resource.uniqueObjects.filterNot { it.isLocalEffect })
         
         civInfo.detailedCivResources = newDetailedCivResources
         civInfo.summarizedCivResourceSupply = summarizedResourceSupply

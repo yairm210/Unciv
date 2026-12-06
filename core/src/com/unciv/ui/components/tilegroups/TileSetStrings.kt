@@ -1,5 +1,7 @@
 package com.unciv.ui.components.tilegroups
 
+import com.unciv.view.isCivilian
+import com.unciv.view.isMilitary
 import com.unciv.UncivGame
 import com.unciv.logic.map.NeighborDirection
 import com.unciv.view.ForeignCivView
@@ -98,22 +100,23 @@ class TileSetStrings(
     // On large maps, this can end up as quite a lot of space, some tens of MB!
     // In order to save on space, we have this function that gets several strings and returns their concat,
     //  but is able to retrieve the existing concat if it exists, letting us essentially save each string exactly once.
-    private val stringConcatHashmap = HashMap<Pair<String, String>, String>()
+    private val stringConcatHashmap = HashMap<String, HashMap<String, String>>()
+
+    /** Two-string concat without vararg or [Pair] allocation. */
+    fun getString(first: String, second: String): String {
+        if (first == "") return second
+        val inner = stringConcatHashmap.getOrPut(first) { HashMap() }
+        var result = inner[second]
+        if (result == null) {
+            result = first + second
+            inner[second] = result
+        }
+        return result
+    }
+
     fun getString(vararg strings: String): String {
         var currentString = ""
-        for (str in strings) {
-            if (currentString == "") {
-                currentString = str
-                continue
-            }
-            val pair = Pair(currentString, str)
-            if (stringConcatHashmap.containsKey(pair)) currentString = stringConcatHashmap[pair]!!
-            else {
-                val newString = currentString + str
-                stringConcatHashmap[pair] = newString
-                currentString = newString
-            }
-        }
+        for (str in strings) currentString = getString(currentString, str)
         return currentString
     }
 
@@ -149,7 +152,10 @@ class TileSetStrings(
     /** For caching image locations based on given parameters (era, style, etc)
      * Based on what the final image would look like if all parameters existed,
      * like "pikeman-France-Medieval era": "pikeman" */
-    val imageParamsToImageLocation = HashMap<String,String>()
+    private data class UnitImageKey(val unitName: String, val era: String, val civName: String, val style: String, val embarked: Boolean)
+    private data class OwnedTileImageKey(val baseLocation: String, val era: String, val style: String)
+    private val unitImageCache = HashMap<UnitImageKey, String>()
+    private val ownedTileImageCache = HashMap<OwnedTileImageKey, String>()
 
 
     val embarkedMilitaryUnitLocation = getString(unitsLocation, "EmbarkedUnit-Military")
@@ -208,21 +214,15 @@ class TileSetStrings(
 
     fun getUnitImageLocation(unit: ForeignMapUnitView): String {
         val civView = unit.civ()
-        val imageKey = getString(
-            unit.name, tag,
-            civView.getEraName(), tag,
-            civView.civName, tag,
-            civView.getStyle(), tag,
-            unit.isEmbarked().toString()
-        )
+        val imageKey = UnitImageKey(unit.name, civView.getEra().name, civView.civName, civView.getStyle(), unit.isEmbarked())
         // if in cache return that
-        val currentImageMapping = imageParamsToImageLocation[imageKey]
+        val currentImageMapping = unitImageCache[imageKey]
         if (currentImageMapping != null) return currentImageMapping
 
         val imageLocation = tryGetUnitImageLocation(unit)
             ?: fallback?.tryGetUnitImageLocation(unit)
             ?: ""
-        imageParamsToImageLocation[imageKey] = imageLocation
+        unitImageCache[imageKey] = imageLocation
         return imageLocation
     }
 
@@ -236,16 +236,14 @@ class TileSetStrings(
     }
 
     fun getOwnedTileImageLocation(baseLocation: String, owner: ForeignCivView): String {
-        val imageKey = getString(baseLocation, tag,
-            owner.getEraName(), tag,
-            owner.getStyleOrCivName())
-        val currentImageMapping = imageParamsToImageLocation[imageKey]
+        val imageKey = OwnedTileImageKey(baseLocation, owner.getEra().name, owner.getStyleOrCivName())
+        val currentImageMapping = ownedTileImageCache[imageKey]
         if (currentImageMapping != null) return currentImageMapping
 
         val imageLocation = tryGetOwnedTileImageLocation(baseLocation, owner)
             ?: baseLocation
 
-        imageParamsToImageLocation[imageKey] = imageLocation
+        ownedTileImageCache[imageKey] = imageLocation
         return imageLocation
     }
 }

@@ -19,7 +19,6 @@ import com.unciv.models.stats.Stat
 import com.unciv.ui.screens.victoryscreen.RankingType
 import com.unciv.utils.randomWeighted
 import yairm210.purity.annotations.Readonly
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.random.Random
@@ -61,7 +60,7 @@ class CityStateFunctions(val civInfo: Civilization) {
         }
 
         // Unique unit for militaristic city-states
-        if (uniqueTypes.contains(UniqueType.CityStateMilitaryUnits)) {
+        if (uniqueTypes.contains(UniqueType.CityStateMilitaryUnits) || uniqueTypes.contains(UniqueType.CityStateMilitaryUnitsOld)) {
             val possibleUnits = possibleUnits()
             if (possibleUnits.isNotEmpty())
                 civInfo.cityStateUniqueUnit = possibleUnits.random(rng).name
@@ -79,37 +78,31 @@ class CityStateFunctions(val civInfo: Civilization) {
         val spies = capital.espionage.getAllStationedSpies().filter { it.action == SpyAction.RiggingElections }
         if (spies.isEmpty()) return
 
-        fun getVotesFromSpy(spy: Spy?): Float {
-            if (spy == null) return 20f
-            var votes = (civInfo.getDiplomacyManagerOrMeet(spy.civInfo).influence / 2)
+        fun getVotesFromSpy(spy: Spy): Float {
+            var votes = civInfo.getDiplomacyManagerOrMeet(spy.civInfo).influence / 2
             votes += (spy.getSkillModifierPercent() * spy.getEfficiencyModifier()).toFloat() // ranges from 30 to 90
-            return votes
+            return votes.coerceAtLeast(1f)
         }
 
-        val parties: MutableList<Spy?> = spies.toMutableList()
-        parties.add(null) // Null spy is a neuteral party in the election
+        // Civ V (CvMinorCivAI::DoElection): one of the rigging spies always wins (no neutral party)
         val randomSeed = capital.location.x * capital.location.y + 123f * civInfo.gameInfo.turns
-        val winner: Civilization? = parties.randomWeighted(Random(randomSeed.toInt()))  { getVotesFromSpy(it) }?.civInfo
-
-        // There may be no winner, in that case all spies will lose 5 influence
-        if (winner == null) {
-            // No spy won the election, the civs that tried to rig the election loose influence
-            for (spy in spies) {
-                civInfo.getDiplomacyManager(spy.civInfo)!!.addInfluence(-5f)
-                spy.civInfo.addNotification("Your spy lost the election in [$capital]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-            }
-            return
-        }
-
+        val winner: Civilization = spies.randomWeighted(Random(randomSeed.toInt())) { getVotesFromSpy(it) }.civInfo
         val allyCiv = civInfo.allyCiv
 
-        // Winning civ gets influence and all others loose influence
+        // Winning civ gains 20 influence; other known major civs lose up to 5 influence, floored at 0
         for (civ in civInfo.getKnownCivs().toList()) {
-            val influence = if (civ == winner) 20f else -5f
-            civInfo.getDiplomacyManager(civ)!!.addInfluence(influence)
-            if (civ == winner)  {
+            if (!civ.isMajorCiv) continue
+            val diplomacy = civInfo.getDiplomacyManager(civ)!!
+            if (civ == winner) {
+                diplomacy.addInfluence(20f)
                 civ.addNotification("Your spy successfully rigged the election in [${civInfo.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-            } else if (spies.any { it.civInfo == civ}) {
+                continue
+            }
+            val currentInfluence = diplomacy.getInfluence()
+            if (currentInfluence > 0f) {
+                diplomacy.setInfluence((currentInfluence - 5f).coerceAtLeast(0f))
+            }
+            if (spies.any { it.civInfo == civ }) {
                 civ.addNotification("Your spy lost the election in [${civInfo.civName}] to [${winner.civName}]!", capital.location, NotificationCategory.Espionage, NotificationIcon.Spy)
             } else if (civ == allyCiv) {
                 // If the previous ally has no spy in the city then we should notify them
@@ -128,7 +121,7 @@ class CityStateFunctions(val civInfo: Civilization) {
 
         // Great Prophets can't be gotten from CS
         val giftableUnits = civInfo.gameInfo.ruleset.units.values.filter { it.isGreatPerson
-                && !it.hasUnique(UniqueType.MayFoundReligion) }
+                && !it.hasUnique(UniqueType.MayFoundReligion, GameContext.IgnoreConditionals) }
         if (giftableUnits.isEmpty()) // For badly defined mods that don't have great people but do have the policy that makes city states grant them
             return
         val rng = civInfo.getDiplomacyManager(receivingCiv)!!.state.stateBasedRandom("CityStateFunctions.giveGreatPersonToPatron")
@@ -144,6 +137,11 @@ class CityStateFunctions(val civInfo: Civilization) {
     fun giveMilitaryUnitToPatron(receivingCiv: Civilization) {
         val city = NextTurnAutomation.getForeignCityNearCapital(civInfo.getCapital(), receivingCiv)?.city ?: return
         val rng = civInfo.getDiplomacyManager(receivingCiv)!!.state.stateBasedRandom("CityStateFunctions.giveGreatPersonToPatron")
+        val relationship = civInfo.getDiplomacyManager(receivingCiv)!!.relationshipIgnoreAfraid()
+        val unitFilters = getMilitaryUnitBonuses(civInfo.cityStateType, relationship)
+            .filter { it.conditionalsApply(receivingCiv.state) }
+            .map { giftedUnitFilter(it) }
+            .toList()
 
         @Readonly
         fun giftableUniqueUnit(): BaseUnit? {
@@ -158,7 +156,8 @@ class CityStateFunctions(val civInfo: Civilization) {
         @Readonly
         fun randomGiftableUnit() =
                 city.cityConstructions.getConstructableUnits()
-                .filter { !it.isCivilian() && it.isLandUnit && it.uniqueTo == null }
+                .filter { it.uniqueTo == null }
+                .filter { unit -> unitFilters.any { unit.matchesFilter(it, receivingCiv.state) } }
                 // Does not make us go over any resource quota
                 .filter { unit -> unit.getResourceRequirementsPerTurn(receivingCiv.state).none {
                     it.value > 0 && receivingCiv.getResourceAmount(it.key) < it.value
@@ -223,7 +222,7 @@ class CityStateFunctions(val civInfo: Civilization) {
 
     @Readonly
     fun getProtectorCivs() : List<Civilization> {
-        if(civInfo.isMajorCiv()) return emptyList()
+        if(civInfo.isMajorCiv) return emptyList()
         return civInfo.diplomacy.values
             .filter{ !it.otherCiv.isDefeated() && it.diplomaticStatus == DiplomaticStatus.Protector }
             .map{ it.otherCiv }
@@ -251,7 +250,7 @@ class CityStateFunctions(val civInfo: Civilization) {
     @Readonly
     fun otherCivCanPledgeProtection(otherCiv: Civilization): Boolean {
         // Must be a known city state
-        if(!civInfo.isCityState || !otherCiv.isMajorCiv() || otherCiv.isDefeated() || !civInfo.knows(otherCiv))
+        if(!civInfo.isCityState || !otherCiv.isMajorCiv || otherCiv.isDefeated() || !civInfo.knows(otherCiv))
             return false
         val diplomacy = civInfo.getDiplomacyManager(otherCiv)!!
         // Can't pledge too soon after withdrawing
@@ -272,7 +271,7 @@ class CityStateFunctions(val civInfo: Civilization) {
     @Readonly
     fun otherCivCanWithdrawProtection(otherCiv: Civilization): Boolean {
         // Must be a known city state
-        if(!civInfo.isCityState || !otherCiv.isMajorCiv() || otherCiv.isDefeated() || !civInfo.knows(otherCiv))
+        if(!civInfo.isCityState || !otherCiv.isMajorCiv || otherCiv.isDefeated() || !civInfo.knows(otherCiv))
             return false
         val diplomacy = civInfo.getDiplomacyManager(otherCiv)!!
         // Can't withdraw too soon after pledging
@@ -290,7 +289,7 @@ class CityStateFunctions(val civInfo: Civilization) {
         var newAlly: Civilization? = null
 
         val maxInfluence = civInfo.diplomacy
-            .filter { it.value.otherCiv.isMajorCiv() && !it.value.otherCiv.isDefeated() }
+            .filter { it.value.otherCiv.isMajorCiv && !it.value.otherCiv.isDefeated() }
             .maxByOrNull { it.value.getInfluence() }
         if (maxInfluence != null && maxInfluence.value.getInfluence() >= 60) {
             newAlly = maxInfluence.value.otherCiv
@@ -333,7 +332,8 @@ class CityStateFunctions(val civInfo: Civilization) {
             )
             if (newAlly != null && oldAlly.knows(newAlly)){
                 val diplomacyManager = oldAlly.getDiplomacyManager(newAlly)!!
-                diplomacyManager.addModifier(DiplomaticModifiers.StoleOurAlly, -10f)
+                // Match the -100f floor used by other city-state grievance modifiers
+                diplomacyManager.addModifier(DiplomaticModifiers.StoleOurAlly, -10f, limit = -100f)
             }
             oldAlly.cache.updateViewableTiles()
             oldAlly.cache.updateCivResources()
@@ -419,6 +419,64 @@ class CityStateFunctions(val civInfo: Civilization) {
         }
         civInfo.destroy(notificationLocation.toHexCoord())
     }
+    
+    fun hostileTakeover(otherCiv: Civilization) {
+        val notificationLocation = civInfo.getCapital()!!.location
+        otherCiv.addNotification("We have bought the City-State of [${civInfo.civName}], bringing them under our control!",
+            notificationLocation,
+            NotificationCategory.Diplomacy, civInfo.civName,
+            NotificationIcon.Diplomacy, otherCiv.civName)
+
+        for (civ in civInfo.gameInfo.civilizations.filter { it != otherCiv })
+            civ.addNotification("[${otherCiv.civName}] has bought the City-State of [${civInfo.civName}], bringing them under their control.",
+                notificationLocation,
+                NotificationCategory.Diplomacy, civInfo.civName,
+                NotificationIcon.Diplomacy, otherCiv.civName)
+        
+        // OPTIONAL: Make other civs angry because you circumvented their protection pledge/stole their alliance
+        // Merchants of Venice in base BNW don't anger other civs when you puppet CSes, but considering how you can buy any CS regardless of influence, I felt it'd be appropriate to cause a bit of tension.
+        /* val allyCiv = civInfo.allyCiv
+        if (allyCiv != null && allyCiv.knows(otherCiv)) {
+            val allyDiplomacy = allyCiv.getDiplomacyManager(otherCiv)!!
+            allyDiplomacy.addModifier(DiplomaticModifiers.StoleOurAlly, -60f)
+
+            if (allyCiv.playerType != PlayerType.Human)
+                otherCiv.addNotification(
+                    "[${allyCiv.civName}] is outraged that you bought out [${civInfo.civName}], whom they were allied with!",
+                    NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, allyCiv.civName
+                )
+        }
+            
+        for (protector in civInfo.cityStateFunctions.getProtectorCivs().filter { allyCiv != null && it != allyCiv }) {
+            val protectorDiplomacy = protector.getDiplomacyManager(otherCiv) ?: continue
+            protectorDiplomacy.addModifier(
+                DiplomaticModifiers.DestroyedProtectedMinor,
+                -20f,
+                limit = -100f
+            )
+            if (protector.playerType != PlayerType.Human)   // Humans can have their own emotions
+                otherCiv.addNotification(
+                    "[${protector.civName}] is angry that you bought out [${civInfo.civName}], whom they had pledged to protect!",
+                    NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, protector.civName
+                )
+        } */
+
+        for (unit in civInfo.units.getCivUnits())
+            unit.gift(otherCiv)
+
+        // Make sure this CS can never be liberated
+        for (it in civInfo.gameInfo.getCities().filter { it.foundingCivObject == civInfo }) {
+            it.foundingCivObject = null
+            it.isOriginalCapital = false
+        }
+
+        for (city in civInfo.cities) {
+            city.espionage.removeAllPresentSpies(SpyFleeReason.CityBought)
+            city.moveToCiv(otherCiv)
+            city.isPuppet = true // Human players get a popup that allows them to annex instead
+        }
+        civInfo.destroy(notificationLocation.toHexCoord())
+    }
 
     @Readonly
     fun getTributeWillingness(demandingCiv: Civilization, demandingWorker: Boolean = false): Int {
@@ -458,20 +516,34 @@ class CityStateFunctions(val civInfo: Civilization) {
         if (civInfo.getDiplomacyManager(demandingCiv)!!.getInfluence() < -30)
             modifiers["Influence below -30"] = -300
 
-        // Slight optimization, we don't do the expensive stuff if we have no chance of getting a >= 0 result
-        if (!requireWholeList && modifiers.values.sum() < -200)
+        val constants = civInfo.gameInfo.ruleset.modOptions.constants
+        val globalTributeModifier = constants.tributeGlobalModifier
+        val localTributeModifier = constants.tributeLocalModifier
+        val aliveMajorCivs = civInfo.gameInfo.getAliveMajorCivs()
+        val numAlivePlayers = aliveMajorCivs.size.coerceAtLeast(1)
+
+        // Both constants bound their bonuses for ranked civs when the Int multiplications below fit.
+        // A matching intimidation Unique can add to those bonuses, so it requires the full calculation.
+        val checkEarlyExit = !requireWholeList
+            && globalTributeModifier >= 0 && localTributeModifier >= 0
+            && globalTributeModifier.toLong() * numAlivePlayers <= Int.MAX_VALUE
+            && 4L * localTributeModifier <= Int.MAX_VALUE
+        if (checkEarlyExit
+            && modifiers.values.sum().toLong() + globalTributeModifier + localTributeModifier < 0
+            && demandingCiv in aliveMajorCivs
+            && !demandingCiv.hasUnique(UniqueType.CityStateEasilyIntimidatedByForce))
             return modifiers
 
         // highest force is rank=0
-        val forceRank = civInfo.gameInfo.getAliveMajorCivs().sortedByDescending { it.getStatForRanking(
+        val forceRank = aliveMajorCivs.sortedByDescending { it.getStatForRanking(
             RankingType.Force) }.indexOf(demandingCiv)
-        // probably not necessary, but just in case, avoid division by zero if there's some edge case where no players are alive
-        val numAlivePlayers = max(civInfo.gameInfo.getAliveMajorCivs().size, 1)
-        val globalModifier = civInfo.gameInfo.ruleset.modOptions.constants.tributeGlobalModifier
         // apparently lowest force gets some pity points
-        modifiers["Military Rank"] = globalModifier * (numAlivePlayers - forceRank) / numAlivePlayers
+        modifiers["Military Rank"] = globalTributeModifier * (numAlivePlayers - forceRank) / numAlivePlayers
 
-        if (!requireWholeList && modifiers.values.sum() < -100)
+        if (checkEarlyExit
+            && modifiers.values.sum().toLong() + localTributeModifier < 0
+            && forceRank >= 0
+            && !demandingCiv.hasUnique(UniqueType.CityStateEasilyIntimidatedByForce))
             return modifiers
 
         val bullyRange = (civInfo.gameInfo.tileMap.tileMatrix.size / 10).coerceIn(5, 10)   // Longer range for larger maps
@@ -487,15 +559,30 @@ class CityStateFunctions(val civInfo: Civilization) {
                 else 0
             }
         val forceRatio = forceNearCity.toFloat() / csForce.toFloat()
-        val localModifier = civInfo.gameInfo.ruleset.modOptions.constants.tributeLocalModifier
-
         modifiers["Military near City-State"] = when {
-            forceRatio > 3f -> localModifier
-            forceRatio > 2f -> localModifier * 4/5
-            forceRatio > 1.5f -> localModifier * 3/5
-            forceRatio > 1f -> localModifier * 2/5
-            forceRatio > 0.5f -> localModifier / 5
+            forceRatio > 3f -> localTributeModifier
+            forceRatio > 2f -> localTributeModifier * 4/5
+            forceRatio > 1.5f -> localTributeModifier * 3/5
+            forceRatio > 1f -> localTributeModifier * 2/5
+            forceRatio > 0.5f -> localTributeModifier / 5
             else -> 0
+        }
+        
+        if (demandingCiv.hasUnique(uniqueType = UniqueType.CityStateEasilyIntimidatedByForce)) {
+            var dreadfulMilitaryModifier = 0.0f
+            demandingCiv.forEachMatchingUnique(UniqueType.CityStateEasilyIntimidatedByForce) {
+                unique -> dreadfulMilitaryModifier += unique.params[0].toFloat() / 100
+            }
+            
+            // in CivV's CvMinorCivAI.cpp the military bonus from gunboats is based on both global and local mil score
+            // so here we grab both and apply the modifier to the sum
+            var potentialDreadFromMilitary = 0.0f
+            if (modifiers.containsKey("Military Rank"))
+                potentialDreadFromMilitary += modifiers["Military Rank"]!!.toFloat()
+            if (modifiers.containsKey("Military near City-State"))
+                potentialDreadFromMilitary += modifiers["Military near City-State"]!!.toFloat()
+            
+            modifiers["Intimidation bonus"] = (potentialDreadFromMilitary * dreadfulMilitaryModifier).toInt()
         }
 
         return modifiers
@@ -551,7 +638,7 @@ class CityStateFunctions(val civInfo: Civilization) {
         // Check if city-state invaded by other civs
         if (getNumThreateningBarbarians() > 0) return // Assume any players are there to fight barbarians
 
-        for (otherCiv in civInfo.getKnownCivs().filter { it.isMajorCiv() }.toList()) {
+        for (otherCiv in civInfo.getKnownCivs().filter { it.isMajorCiv }.toList()) {
             if (civInfo.isAtWarWith(otherCiv)) continue
             if (otherCiv.hasUnique(UniqueType.CityStateTerritoryAlwaysFriendly)) continue
             val diplomacy = civInfo.getDiplomacyManager(otherCiv)!!
@@ -759,6 +846,13 @@ class CityStateFunctions(val civInfo: Civilization) {
     fun cityStateDestroyed(attacker: Civilization) {
         if (!civInfo.isCityState) return // What are we doing here?
 
+        // If this City-State is later liberated, it should remember
+        // We hates it forever* (*forever not guaranteed) 
+        val destroyedInfluence = -120f
+        val attackerDiplomacy = civInfo.getDiplomacyManager(attacker)
+        if (attackerDiplomacy != null && attackerDiplomacy.influence > destroyedInfluence)
+            attackerDiplomacy.setInfluenceWithoutSideEffects(destroyedInfluence)
+        
         for (protector in civInfo.cityStateFunctions.getProtectorCivs()) {
             if (!protector.knows(attacker)) // Who?
                 continue
@@ -789,7 +883,7 @@ class CityStateFunctions(val civInfo: Civilization) {
             return
 
         for (thirdCiv in civInfo.getKnownCivs()
-            .filter { it != attacker && it.isAlive() && it.knows(attacker) && !it.isAtWarWith(attacker) && it.isMajorCiv() }
+            .filter { it != attacker && it.isAlive() && it.knows(attacker) && !it.isAtWarWith(attacker) && it.isMajorCiv }
         ) {
             thirdCiv.addNotification(
                 "[${civInfo.civName}] is being attacked by [${attacker.civName}] and asks all major civilizations to help them out by gifting them military units.",
@@ -843,5 +937,21 @@ class CityStateFunctions(val civInfo: Civilization) {
             return if (uniqueType == null) cityStateUniqueMap.getAllUniques()
             else cityStateUniqueMap.getUniques(uniqueType)
         }
+
+        /** The unit gifts a city-state of [cityStateType] provides at [relationshipLevel] */
+        @Readonly
+        fun getMilitaryUnitBonuses(cityStateType: CityStateType, relationshipLevel: RelationshipLevel): Sequence<Unique> =
+            getCityStateBonuses(cityStateType, relationshipLevel, UniqueType.CityStateMilitaryUnits) +
+                getCityStateBonuses(cityStateType, relationshipLevel, UniqueType.CityStateMilitaryUnitsOld)
+
+        /** The [baseUnitFilter][com.unciv.models.ruleset.unique.UniqueParameterType.BaseUnitFilter] of a unit gift unique */
+        @Readonly
+        fun giftedUnitFilter(unique: Unique): String =
+            if (unique.type == UniqueType.CityStateMilitaryUnitsOld) "{Military} {Land}"
+            else unique.params[0]
+
+        /** The turns between gifts of a unit gift unique */
+        @Readonly
+        fun giftedUnitTurns(unique: Unique): Int = unique.params.last().toInt()
     }
 }

@@ -118,9 +118,10 @@ class CityStats(val city: City) {
 
     @Readonly
     private fun getStatsFromProduction(production: Float): Stats? {
-        if (Stat.isStat(city.cityConstructions.currentConstructionName())) {
+        val currentName = city.cityConstructions.currentConstructionName() // Once: the queue can change between two reads
+        if (Stat.isStat(currentName)) {
             val stats = Stats()
-            val stat = Stat.valueOf(city.cityConstructions.currentConstructionName())
+            val stat = Stat.valueOf(currentName)
             stats[stat] = production * getStatConversionRate(stat)
             return stats
         }
@@ -413,13 +414,11 @@ class CityStats(val city: City) {
         }
 
         if (hasExtraAnnexUnhappiness())
-            unhappinessFromCitizens *= 2f
+            unhappinessFromCitizens *= 1.34f // Civ V GlobalDefines: UNHAPPINESS_PER_OCCUPIED_POPULATION
 
         if (unhappinessFromCitizens < 0) unhappinessFromCitizens = 0f
 
         newHappinessList["Population"] = -unhappinessFromCitizens * unhappinessModifier
-
-        if (hasExtraAnnexUnhappiness()) newHappinessList["Occupied City"] = -2f //annexed city
 
         val happinessFromSpecialists = statsFromSpecialists.happiness.toInt().toFloat()
         if (happinessFromSpecialists > 0) newHappinessList["Specialists"] = happinessFromSpecialists
@@ -434,6 +433,12 @@ class CityStats(val city: City) {
                 if (!newHappinessList.containsKey(source)) newHappinessList[source] = 0f
                 newHappinessList[source] = newHappinessList[source]!! + stats.totalStats.happiness
             }
+
+        // "[relativeAmount]% [Happiness]" scales the happiness this city produces, not its unhappiness (#16025)
+        val happinessPercentBonus = statPercentBonusTree.totalStats.happiness
+        if (happinessPercentBonus != 0f)
+            for ((source, amount) in newHappinessList)
+                if (amount > 0f) newHappinessList[source] = amount * happinessPercentBonus.toPercent()
 
         // we don't want to modify the existing happiness list because that leads
         // to concurrency problems if we iterate on it while changing
@@ -506,8 +511,9 @@ class CityStats(val city: City) {
         val statsFromSpecialists = getStatsFromSpecialists(city.population.getNewSpecialists())
         val statsFromUniquesBySource = getStatsFromUniquesBySource()
         updateBaseStatList(statsFromBuildings, statsFromSpecialists, statsFromUniquesBySource)
-        updateCityHappiness(statsFromBuildings, statsFromSpecialists, statsFromUniquesBySource)
+        // Percent bonuses first, so "[relativeAmount]% [Happiness]" can apply to city happiness (#16025)
         updateStatPercentBonusList(currentConstruction)
+        updateCityHappiness(statsFromBuildings, statsFromSpecialists, statsFromUniquesBySource)
 
         updateFinalStatList(currentConstruction, calculateGrowthModifiers) // again, we don't edit the existing currentCityStats directly, in order to avoid concurrency exceptions
 

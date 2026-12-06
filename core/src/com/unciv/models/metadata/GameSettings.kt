@@ -8,6 +8,7 @@ import com.unciv.UncivGame
 import com.unciv.logic.multiplayer.FriendList
 import com.unciv.logic.multiplayer.chat.ChatWebSocket
 import com.unciv.models.UncivSound
+import com.unciv.models.translations.TranslationCache
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.fonts.FontFamilyData
 import com.unciv.ui.components.fonts.Fonts
@@ -22,6 +23,7 @@ import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.time.Duration
 import java.util.Locale
+import kotlin.math.abs
 
 /** Settings that apply across all games, stored in GameSettings.json */
 class GameSettings {
@@ -51,9 +53,16 @@ class GameSettings {
     var notificationScroll: String = NotificationsScroll.UserSetting.default().name
     var showMinimap = true
     var showTutorials = true
-    // There have no UI other than the "Reset tutorials" button:
+    // These have no UI other than the "Reset tutorials" button:
     var tutorialsShown = HashSet<String>()
     var tutorialTasksCompleted = HashSet<String>()
+
+    enum class AutomaticPromotions(private val label: String) {
+        ForAllUnits("For all units"),
+        ForAutomatedUnits("For automated units"),
+        Off("Off");
+        override fun toString() = label.tr()
+    }
 
     enum class LongPressIndicatorSetting {
         Default, Off, On, Debug; // Debug only offered on Debug page of Options
@@ -72,6 +81,15 @@ class GameSettings {
     /** Size of automatic display of UnitSet art in Civilopedia - 0 to disable */
     var pediaUnitArtSize = 0f
 
+    enum class WidgetPosition(private val label: String) {
+        /** Right, above minimap */ Right("Right, above minimap"),
+        /** Bottom, left of minimap */ Bottom("Bottom, left of minimap");
+        override fun toString() = label.tr()
+    }
+    /** Where the Tile info pane sits: [WidgetPosition.Right] or [WidgetPosition.Bottom] */
+    // also controlled by dragging the tile info pane
+    var tileInfoPosition: WidgetPosition = WidgetPosition.Right
+
     //// Visual Hints
     var showUnitMovements = false
     var showSettlersSuggestedCityLocations = true
@@ -83,7 +101,8 @@ class GameSettings {
 
     //// Performance
     var continuousRendering = false
-    var alternativeRendering = false
+    /** User override for using a plain SpriteBatch; null = automatic, see [isAlternativeRenderingEnabled] */
+    var alternativeRendering: Boolean? = null
 
     //// Experimental
     var unitMovementButtonAnimation = false
@@ -115,7 +134,9 @@ class GameSettings {
     var stopAutomatedWorkersRemoveVegetation = false
     var automatedUnitsMoveOnTurnStart = false
     var automatedUnitsCanUpgrade = false
+    /** Superseded by [automaticPromotions], retained for migration purposes */
     var automatedUnitsChoosePromotions = false
+    var automaticPromotions = AutomaticPromotions.Off
     var citiesAutoBombardAtEndOfTurn = false
     var autoAssignSpecialistsInNewCities = true
 
@@ -214,6 +235,12 @@ class GameSettings {
 
     //region <Methods>
 
+    /** Resolves [alternativeRendering]: an explicit user choice wins, otherwise auto-detect.
+     *  See https://github.com/carlislefox/libgdx-texture-array-batch/issues/1 -
+     *  TL;DR the Mali-G68 GPU gives horrendous results with TextureArrayBatch, all other GPUs should default to false. */
+    fun isAlternativeRenderingEnabled() =
+        alternativeRendering ?: (Gdx.graphics?.glVersion?.rendererString == "Mali-G68")
+
     fun save() {
         if (Gdx.app == null) return // Simulation mode from ConsoleLauncher
         refreshWindowSize()
@@ -251,15 +278,9 @@ class GameSettings {
         return Collator.getInstance(getCurrentLocale())
     }
 
-    /** A NumberFormat for the chosen [language] - cached instance, do not mutate */
-    @Readonly
-    fun getCurrentNumberFormat(): DecimalFormat {
-        return LocaleCode.getNumberFormatFromLanguage(language)
-    }
-
     /** A NumberFormat for the chosen [language] - mutable and can be configured in [block] right away */
     fun getAndModifyCurrentNumberFormat(block: (DecimalFormat.() -> Unit)?): DecimalFormat {
-        val formatter = LocaleCode.getNumberFormatFromLanguage(language).clone() as DecimalFormat
+        val formatter = TranslationCache.getNumberFormatter()
         if (block != null) formatter.block()
         return formatter
     }
@@ -327,10 +348,11 @@ class GameSettings {
     }
 
     enum class ScreenSize(
-        @Suppress("unused")  // Actual width determined by screen aspect ratio, this as comment only
-        val virtualWidth: Float,
-        val virtualHeight: Float
+        private val virtualWidth: Float,
+        private val virtualHeight: Float
     ) {
+        /** Concrete dimensions come from [guess], see [getHeight] */
+        Auto(0f, 0f),
         Micro(630f,420f),
         Tiny(750f,500f),
         Small(900f,600f),
@@ -340,6 +362,24 @@ class GameSettings {
         FullHD(1920f, 1280f),
         QuadHD(2560f, 1707f);
         override fun toString() = name.tr() // Allow direct use in a SelectBox
+
+        /** Minimum virtual height of the stage. For [Auto] taken from the size guessed from the physical screen.
+         *  (The actual stage width is determined by screen aspect ratio, see [getWidth]) */
+        fun getHeight(): Float = if (this == Auto) guess().virtualHeight else virtualHeight
+        /** Nominal virtual width, informational only. For [Auto] taken from the size guessed from the physical screen. */
+        fun getWidth(): Float = if (this == Auto) guess().virtualWidth else virtualWidth
+
+        companion object {
+            /** Picks the concrete [ScreenSize] giving roughly the same number of virtual units per physical inch of the shorter screen side everywhere */
+            fun guess(): ScreenSize {
+                val mode = Gdx.graphics.displayMode
+                val shorterSideInches = minOf(mode.width / Gdx.graphics.ppiX, mode.height / Gdx.graphics.ppiY)
+                // On desktop you use a mouse pointer, on phones you use your fat fingers
+                val unitsPerInch = if (Gdx.app.type != ApplicationType.Desktop) 230f else 100f
+                val targetVirtualHeight = shorterSideInches * unitsPerInch
+                return entries.filter { it != Auto }.minBy { abs(it.virtualHeight - targetVirtualHeight) }
+            }
+        }
     }
 
     class GameSettingsAutoPlay {

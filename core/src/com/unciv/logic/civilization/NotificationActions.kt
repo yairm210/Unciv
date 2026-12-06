@@ -13,7 +13,7 @@ import com.unciv.ui.screens.cityscreen.CityScreen
 import com.unciv.ui.screens.diplomacyscreen.DiplomacyScreen
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewScreen
-import com.unciv.ui.screens.overviewscreen.EspionageOverviewScreen
+import com.unciv.ui.screens.espionage.EspionageScreen
 import com.unciv.ui.screens.pickerscreens.PolicyPickerScreen
 import com.unciv.ui.screens.pickerscreens.PromotionPickerScreen
 import com.unciv.ui.screens.pickerscreens.TechPickerScreen
@@ -62,7 +62,7 @@ class LocationAction(private val location: HexCoord = HexCoord.Zero) : Notificat
 class TechAction(private val techName: String = "") : NotificationAction {
     override fun execute(worldScreen: WorldScreen) {
         val tech = worldScreen.gameInfo.ruleset.technologies[techName]
-        worldScreen.game.pushScreen{ TechPickerScreen(worldScreen.selectedCiv, tech) }
+        worldScreen.game.pushScreen { TechPickerScreen(worldScreen.selectedGameView.civView.getCiv(), tech) }
     }
 }
 
@@ -73,7 +73,7 @@ class CityAction(private val city: HexCoord = HexCoord.Zero) : NotificationActio
             ?: return
         val cityView = worldScreen.selectedGameView.getCityView(cityObject)
         if (cityView.isOwnedByViewer())
-            worldScreen.game.pushScreen{ CityScreen(cityView) }
+            worldScreen.game.pushScreen { CityScreen(cityView) }
     }
     companion object {
         fun withLocation(city: City) = listOf(LocationAction(city.location), CityAction(city.location))
@@ -84,8 +84,6 @@ class CityAction(private val city: HexCoord = HexCoord.Zero) : NotificationActio
 class DiplomacyAction : NotificationAction {
     private val otherCivName: String
     private var showTrade: Boolean
-    @Transient
-    private lateinit var otherCiv: Civilization
 
     @Suppress("unused") // Used for deserialization
     constructor(): this("", false)
@@ -95,16 +93,11 @@ class DiplomacyAction : NotificationAction {
         this.showTrade = showTrade
     }
 
-    constructor(otherCiv: Civilization, showTrade: Boolean = false) {
-        this.otherCiv = otherCiv
-        this.otherCivName = otherCiv.civID
-        this.showTrade = showTrade
-    }
+    constructor(otherCiv: Civilization, showTrade: Boolean = false) : this(otherCiv.civID, showTrade)
 
     override fun execute(worldScreen: WorldScreen) {
         val currentCiv = worldScreen.selectedCiv
-        if (!::otherCiv.isInitialized)
-            otherCiv = worldScreen.gameInfo.getCivilization(otherCivName)
+        val otherCiv = worldScreen.gameInfo.getCivilization(otherCivName)
 
         if (showTrade && otherCiv == currentCiv)
             // Because TradeTable will set up otherCiv against that one,
@@ -117,7 +110,7 @@ class DiplomacyAction : NotificationAction {
         if (showTrade && currentCiv.isAtWarWith(otherCiv))
             showTrade = false  // Can't trade right now
 
-        worldScreen.game.pushScreen{ 
+        worldScreen.game.pushScreen {
             DiplomacyScreen(
             worldScreen.selectedGameView.civView,
             worldScreen.selectedGameView.getForeignCivView(otherCiv),
@@ -214,10 +207,10 @@ class PolicyAction(
     }
 }
 
-/** Open [EspionageOverviewScreen] */
+/** Open [EspionageScreen] */
 class EspionageAction : NotificationAction {
     override fun execute(worldScreen: WorldScreen) {
-        worldScreen.game.pushScreen { EspionageOverviewScreen(worldScreen.selectedCiv, worldScreen) }
+        worldScreen.game.pushScreen { EspionageScreen(worldScreen.selectedCiv, worldScreen) }
     }
     companion object {
         fun withLocation(location: HexCoord?): Sequence<NotificationAction> =

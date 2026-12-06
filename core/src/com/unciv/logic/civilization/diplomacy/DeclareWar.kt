@@ -178,7 +178,7 @@ object DeclareWar {
         }
         
         // Defensive pact chains are not allowed now
-        if (diplomacyManager.civInfo.isMajorCiv()) {
+        if (diplomacyManager.civInfo.isMajorCiv) {
             if (!isOffensiveWar && warType != WarType.DefensivePactWar && !civAtWarWith.isCityState)
                 callInDefensivePactAllies(diplomacyManager)                
             callInCityStateAllies(diplomacyManager)
@@ -191,7 +191,10 @@ object DeclareWar {
 
         diplomacyManager.removeModifier(DiplomaticModifiers.YearsOfPeace)
         diplomacyManager.setFlag(DiplomacyFlags.DeclinedPeace, diplomacyManager.civInfo.gameInfo.ruleset.modOptions.constants.minimumWarDuration) // AI won't propose peace for 10 turns
-        diplomacyManager.setFlag(DiplomacyFlags.DeclaredWar, diplomacyManager.civInfo.gameInfo.ruleset.modOptions.constants.minimumWarDuration) // AI won't agree to trade for 10 turns
+        // A city-state joining its ally's war chose nothing, so neither side is held to the minimum war duration.
+        // While the ally still fights, peace with the city-state stays blocked by the ally check.
+        if (warType != WarType.CityStateAllianceWar)
+            diplomacyManager.setFlag(DiplomacyFlags.DeclaredWar, diplomacyManager.civInfo.gameInfo.ruleset.modOptions.constants.minimumWarDuration) // AI won't agree to trade for 10 turns
         diplomacyManager.removeFlag(DiplomacyFlags.BorderConflict)
 
         // War results in removal of embassies for both sides
@@ -204,7 +207,7 @@ object DeclareWar {
         val otherCivDiplomacy = diplomacyManager.otherCivDiplomacy()
         val warType = declareWarReason.warType
 
-        otherCivDiplomacy.setModifier(DiplomaticModifiers.DeclaredWarOnUs, -20f)
+        otherCivDiplomacy.addDiminishingModifier(DiplomaticModifiers.DeclaredWarOnUs, -20f)
         otherCivDiplomacy.removeModifier(DiplomaticModifiers.ReturnedCapturedUnits)
 
         // Apply warmongering
@@ -224,14 +227,22 @@ object DeclareWar {
         for (thirdCiv in diplomacyManager.getCommonKnownCivs()) {
             if ((thirdCiv.isAtWarWith(otherCiv) || thirdCiv == declareWarReason.allyCiv) && !thirdCiv.isAtWarWith(civInfo)) {
                 // Improve our relations
-                if (thirdCiv.isCityState) thirdCiv.getDiplomacyManager(civInfo)!!.addInfluence(10f)
+                if (thirdCiv.isCityState) addSharedEnemyInfluence(thirdCiv.getDiplomacyManager(civInfo)!!)
                 else thirdCiv.getDiplomacyManager(civInfo)!!.addModifier(DiplomaticModifiers.SharedEnemy, 5f * civInfo.getPersonality().modifierFocus(PersonalityValue.Loyal, .3f))
             } else if (thirdCiv.isAtWarWith(civInfo)) {
                 // Improve their relations
-                if (thirdCiv.isCityState) thirdCiv.getDiplomacyManager(otherCiv)!!.addInfluence(10f)
+                if (thirdCiv.isCityState) addSharedEnemyInfluence(thirdCiv.getDiplomacyManager(otherCiv)!!)
                 else thirdCiv.getDiplomacyManager(otherCiv)!!.addModifier(DiplomaticModifiers.SharedEnemy, 5f * civInfo.getPersonality().modifierFocus(PersonalityValue.Loyal, .3f))
             }
         }
+    }
+
+    /** A city-state gains 10 influence per declaration against its enemy, but only up to Friend (30),
+     *  so a chain of declarations in one turn cannot stack it into an alliance */
+    private fun addSharedEnemyInfluence(cityStateDiplomacy: DiplomacyManager) {
+        val roomBelowFriend = 30f - cityStateDiplomacy.influence
+        if (roomBelowFriend <= 0f) return
+        cityStateDiplomacy.addInfluence(minOf(10f, roomBelowFriend))
     }
 
     private fun breakTreaties(diplomacyManager: DiplomacyManager) {

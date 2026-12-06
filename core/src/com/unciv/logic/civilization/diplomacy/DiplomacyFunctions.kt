@@ -32,14 +32,21 @@ class DiplomacyFunctions(val civInfo: Civilization) {
         civInfo.diplomacy[otherCiv.civID] = DiplomacyManager(civInfo, otherCiv)
             .apply { diplomaticStatus = DiplomaticStatus.Peace }
 
-        if (!otherCiv.isSpectator())
+        // As in Civ V, city-state influence starts at its resting point (e.g. from policies or religion),
+        // since Civ V already moves influence toward it before the two civs have met.
+        // The ally is updated on the city-state's next turn: a new ally declares war on its enemies,
+        // which needs both sides to have met already.
+        if (civInfo.isCityState && otherCiv.isMajorCiv && !warOnContact)
+            civInfo.getDiplomacyManager(otherCiv)!!.run { influence = getCityStateInfluenceRestingPoint() }
+
+        if (!otherCiv.isSpectator)
             otherCiv.popupAlerts.add(PopupAlert(AlertType.FirstContact, civInfo.civID))
 
         if (civInfo.isCurrentPlayer())
             UncivGame.Current.settings.addCompletedTutorialTask("Meet another civilization")
 
 
-        if (civInfo.isCityState && otherCiv.isMajorCiv()) {
+        if (civInfo.isCityState && otherCiv.isMajorCiv) {
             if (warOnContact || otherCiv.isMinorCivAggressor()) return // No gift if they are bad people, or we are just about to be at war
 
             val cityStateLocation = if (civInfo.cities.isEmpty()) null else civInfo.getCapital()!!.location
@@ -50,7 +57,7 @@ class DiplomacyFunctions(val civInfo: Civilization) {
             // For now, it might be overkill though.
             var meetString = "[${civInfo.civName}] has given us [${giftAmount.toStringForNotifications()}] as a token of goodwill for meeting us"
             val religionMeetString = "[${civInfo.civName}] has also given us [${faithAmount.toStringForNotifications()}]"
-            if (civInfo.diplomacy.count { it.value.otherCiv.isMajorCiv() } == 1) {
+            if (civInfo.diplomacy.count { it.value.otherCiv.isMajorCiv } == 1) {
                 giftAmount.timesInPlace(2f)
                 meetString = "[${civInfo.civName}] has given us [${giftAmount.toStringForNotifications()}] as we are the first major civ to meet them"
             }
@@ -103,7 +110,7 @@ class DiplomacyFunctions(val civInfo: Civilization) {
      */
     @Readonly
     private fun canTradeEmbassies(): Boolean {
-        return civInfo.isMajorCiv() && civInfo.hasUnique(UniqueType.EnablesEmbassies)
+        return civInfo.isMajorCiv && civInfo.hasUnique(UniqueType.EnablesEmbassies)
     }
 
     /**
@@ -111,7 +118,7 @@ class DiplomacyFunctions(val civInfo: Civilization) {
      */
     @Readonly
     fun canOfferEmbassyTo(otherCiv: Civilization): Boolean {
-        if (!canTradeEmbassies() || !otherCiv.isMajorCiv() || civInfo.getCapital() == null)
+        if (!canTradeEmbassies() || !otherCiv.isMajorCiv || civInfo.getCapital() == null)
             return false
 
         val theirDiploManager = otherCiv.getDiplomacyManager(civInfo)!!
@@ -125,7 +132,7 @@ class DiplomacyFunctions(val civInfo: Civilization) {
      */
     @Readonly
     fun canEstablishEmbassyWith(otherCiv: Civilization): Boolean {
-        if (!canTradeEmbassies() || !otherCiv.isMajorCiv() || otherCiv.getCapital() == null)
+        if (!canTradeEmbassies() || !otherCiv.isMajorCiv || otherCiv.getCapital() == null)
             return false
 
         val ourDiploManager = civInfo.getDiplomacyManager(otherCiv)!!
@@ -157,14 +164,14 @@ class DiplomacyFunctions(val civInfo: Civilization) {
 
     @Readonly
     fun canSignDeclarationOfFriendshipWith(otherCiv: Civilization): Boolean {
-        return otherCiv.isMajorCiv() && !otherCiv.isAtWarWith(civInfo)
+        return otherCiv.isMajorCiv && !otherCiv.isAtWarWith(civInfo)
             && !civInfo.getDiplomacyManager(otherCiv)!!.hasFlag(DiplomacyFlags.Denunciation)
             && !civInfo.getDiplomacyManager(otherCiv)!!.hasFlag(DiplomacyFlags.DeclarationOfFriendship)
     }
 
     @Readonly
     fun canSignResearchAgreement(): Boolean {
-        if (!civInfo.isMajorCiv()) return false
+        if (!civInfo.isMajorCiv) return false
         if (!civInfo.hasUnique(UniqueType.EnablesResearchAgreements)) return false
         if (civInfo.tech.allTechsAreResearched()) return false
         return true
@@ -198,7 +205,7 @@ class DiplomacyFunctions(val civInfo: Civilization) {
 
     @Readonly
     fun canSignDefensivePact(): Boolean {
-        if (!civInfo.isMajorCiv()) return false
+        if (!civInfo.isMajorCiv) return false
         if (!civInfo.hasUnique(UniqueType.EnablesDefensivePacts)) return false
         return true
     }
@@ -234,6 +241,10 @@ class DiplomacyFunctions(val civInfo: Civilization) {
             return true
         // Players can always pass through city-state tiles
         if (!civInfo.isAIOrAutoPlaying() && otherCiv.isCityState) return true
+        // AI majors can pass through the tiles of city-states that consider them friends, as in Civ V
+        if (otherCiv.isCityState && !civInfo.isCityState
+            && otherCiv.getDiplomacyManager(civInfo)?.isConsideredFriendlyTerritory() == true)
+            return true
         return false
     }
 }

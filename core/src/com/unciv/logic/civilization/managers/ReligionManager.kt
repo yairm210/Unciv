@@ -12,6 +12,7 @@ import com.unciv.models.Counter
 import com.unciv.models.Religion
 import com.unciv.models.ruleset.Belief
 import com.unciv.models.ruleset.BeliefType
+import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
@@ -116,7 +117,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
     @Readonly
     fun faithForPantheon(additionalCivs: Int = 0): Int {
         val gameInfo = civInfo.gameInfo
-        val numCivs = additionalCivs + gameInfo.civilizations.count { it.isMajorCiv() && it.religionManager.religion != null }
+        val numCivs = additionalCivs + gameInfo.civilizations.count { it.isMajorCiv && it.religionManager.religion != null }
         val cost = gameInfo.ruleset.modOptions.constants.pantheonBase + numCivs * gameInfo.ruleset.modOptions.constants.pantheonGrowth
         return (cost * gameInfo.speed.faithCostModifier).roundToInt()
     }
@@ -127,7 +128,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
     fun canFoundOrExpandPantheon(): Boolean {
         if (!civInfo.gameInfo.isReligionEnabled()) return false
         if (religionState > ReligionState.Pantheon) return false
-        if (!civInfo.isMajorCiv()) return false
+        if (!civInfo.isMajorCiv) return false
         if (numberOfBeliefsAvailable(BeliefType.Pantheon) == 0)
             return false // no more available pantheons
         if (civInfo.gameInfo.civilizations.any { it.religionManager.religionState == ReligionState.EnhancedReligion }
@@ -144,7 +145,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
             // paid for the initial pantheon using faith
             storedFaith -= faithForPantheon()
         }
-        religion = Religion(beliefName, civInfo.gameInfo, civInfo)
+        religion = Religion(beliefName, civInfo.gameInfo, civInfo, civInfo.gameInfo.turns)
         civInfo.gameInfo.religions[beliefName] = religion!!
         for (city in civInfo.cities)
             city.religion.addPressure(beliefName, 200 * city.population.population)
@@ -183,12 +184,13 @@ class ReligionManager : IsPartOfGameInfoSerialization {
     @Readonly
     fun canGenerateProphet(ignoreFaithAmount: Boolean = false): Boolean {
         if (!civInfo.gameInfo.isReligionEnabled()) return false // No religion, no prophets
-        if (religion == null || religionState == ReligionState.None) return false // First get a pantheon, then we'll talk about a real religion
         if (getGreatProphetEquivalent() == null) return false
         if (!ignoreFaithAmount && storedFaith < faithForNextGreatProphet()) return false
-        if (!civInfo.isMajorCiv()) return false
+        if (!civInfo.isMajorCiv) return false
         if (civInfo.hasUnique(UniqueType.MayNotGenerateGreatProphet)) return false
-        if (religionState == ReligionState.Pantheon && remainingFoundableReligions() == 0) return false // too many have been founded
+        // No pantheon needed, as in Civ V: a civ without a religion only needs one still to found,
+        // and picks its pantheon belief when founding
+        if (religionState < ReligionState.Religion && remainingFoundableReligions() == 0) return false // too many have been founded
         return true
     }
 
@@ -214,7 +216,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
             val prophet = civInfo.units.addUnit(prophetUnit, birthCity) ?: return
             if (birthCity != null) // e.g. mosque of djenne bonuses
                 prophetUnit.addConstructionBonuses(prophet, birthCity.cityConstructions)
-            prophet.religion = religion!!.name
+            prophet.religion = religion?.name
             storedFaith -= prophetCost
             civInfo.civConstructions.boughtItemsWithIncreasingPrice.add(prophetUnit.name, 1)
         }
@@ -226,7 +228,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
         val ruleset = gameInfo.ruleset
         val multiplier = ruleset.modOptions.constants.religionLimitMultiplier
         val base = ruleset.modOptions.constants.religionLimitBase
-        val civCount = gameInfo.civilizations.count { it.isMajorCiv() }
+        val civCount = gameInfo.civilizations.count { it.isMajorCiv }
         return min(ruleset.religions.size, base + (civCount * multiplier).toInt())
     }
 
@@ -259,10 +261,10 @@ class ReligionManager : IsPartOfGameInfoSerialization {
 
         val multiplier = ruleset.modOptions.constants.religionLimitMultiplier
         val base = ruleset.modOptions.constants.religionLimitBase
-        val civCount = gameInfo.civilizations.count { it.isMajorCiv() }
+        val civCount = gameInfo.civilizations.count { it.isMajorCiv }
         val hideCivCount = civInfo.shouldHideCivCount()
         if (hideCivCount) {
-            val knownCivs = 1 + civInfo.getKnownCivs().count { it.isMajorCiv() }
+            val knownCivs = 1 + civInfo.getKnownCivs().count { it.isMajorCiv }
             val estimatedCivCount = (
                     gameInfo.gameParameters.minNumberOfPlayers.coerceAtLeast(knownCivs) +
                             gameInfo.gameParameters.maxNumberOfPlayers - 1
@@ -282,10 +284,13 @@ class ReligionManager : IsPartOfGameInfoSerialization {
     @Readonly
     fun numberOfBeliefsAvailable(type: BeliefType): Int {
         val gameInfo = civInfo.gameInfo
-        val numberOfBeliefs = if (type == BeliefType.Any) gameInfo.ruleset.beliefs.values.count()
-        else gameInfo.ruleset.beliefs.values.count { it.type == type }
-        return numberOfBeliefs - gameInfo.religions.flatMap { it.value.getBeliefs(type) }.distinct().count()
-        // We need to do the distinct above, as pantheons and religions founded out of those pantheons might share beliefs
+        return gameInfo.ruleset.beliefs.values.count { belief ->
+            (type == BeliefType.Any || belief.type == type)
+                && getReligionWithBelief(belief) == null
+                && belief.getMatchingUniques(UniqueType.OnlyAvailable, GameContext.IgnoreConditionals)
+                    .all { it.conditionalsApply(civInfo.state) }
+                && belief.getMatchingUniques(UniqueType.Unavailable, civInfo.state).none()
+        }
     }
 
     @Readonly
@@ -298,7 +303,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
         if (!civInfo.gameInfo.isReligionEnabled()) return false // No religion
         if (religionState >= ReligionState.Religion) return false // Already created a major religion
 
-        if (!civInfo.isMajorCiv()) return false // Only major civs may use religion
+        if (!civInfo.isMajorCiv) return false // Only major civs may use religion
 
         if (remainingFoundableReligions() == 0)
             return false // Too bad, too many religions have already been founded
@@ -327,7 +332,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
         if (!civInfo.gameInfo.isReligionEnabled()) return false
         if (religion == null) return false // First found a pantheon
         if (religionState != ReligionState.Religion) return false // First found an actual religion
-        if (!civInfo.isMajorCiv()) return false // Only major civs
+        if (!civInfo.isMajorCiv) return false // Only major civs
 
         if (numberOfBeliefsAvailable(BeliefType.Follower) == 0)
             return false // Mod maker did not provide enough follower beliefs
@@ -473,7 +478,9 @@ class ReligionManager : IsPartOfGameInfoSerialization {
 
 
     internal fun foundReligion(displayName: String, name: String) {
-        val newReligion = Religion(name, civInfo.gameInfo, civInfo)
+        val foundingTurn = religion?.foundingTurn // use the turn when we founded our pantheon
+            ?: civInfo.gameInfo.turns
+        val newReligion = Religion(name, civInfo.gameInfo, civInfo, foundingTurn)
         newReligion.displayName = displayName
         if (religion != null) {
             newReligion.addBeliefs(religion!!.getAllBeliefsOrdered().asIterable())
@@ -510,7 +517,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
 
     @Readonly
     fun maySpreadReligionAtAll(missionary: MapUnit): Boolean {
-        if (!civInfo.isMajorCiv()) return false // Only major civs
+        if (!civInfo.isMajorCiv) return false // Only major civs
         if (!civInfo.gameInfo.isReligionEnabled()) return false // No religion, no spreading
 
         val religion = missionary.civ.gameInfo.religions[missionary.religion] ?: return false

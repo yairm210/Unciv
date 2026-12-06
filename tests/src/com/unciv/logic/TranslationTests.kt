@@ -2,6 +2,7 @@
 package com.unciv.logic
 
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.files.FileHandle
 import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.models.UnitActionType
@@ -12,24 +13,27 @@ import com.unciv.models.metadata.LocaleCode
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.unique.Unique
+import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.validation.UniqueValidator
 import com.unciv.models.stats.Stat
 import com.unciv.models.stats.Stats
 import com.unciv.models.translations.MAX_CONDITIONAL_NESTING
+import com.unciv.models.translations.TranslationCache
 import com.unciv.models.translations.TranslationEntry
 import com.unciv.models.translations.TranslationFileReader
+import com.unciv.models.translations.TranslationFileReader.isCommentLine
+import com.unciv.models.translations.TranslationFileReader.keyValueSeparator
 import com.unciv.models.translations.TranslationFileWriter
 import com.unciv.models.translations.Translations
 import com.unciv.models.translations.Translations.Companion.conditionalOrderingKey
 import com.unciv.models.translations.Translations.Companion.conditionalPlacementKey
 import com.unciv.models.translations.Translations.Companion.defaultConditionalOrderingString
 import com.unciv.models.translations.Translations.Companion.shouldCapitalizeKey
-import com.unciv.models.translations.curlyBraceRegex
 import com.unciv.models.translations.fillPlaceholders
 import com.unciv.models.translations.getModifiers
+import com.unciv.models.translations.getPartsInsideCurlies
 import com.unciv.models.translations.getPlaceholderParameters
 import com.unciv.models.translations.getPlaceholderText
-import com.unciv.models.translations.squareBraceRegex
 import com.unciv.models.translations.tr
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.GitInfo
@@ -41,6 +45,8 @@ import com.unciv.ui.components.fonts.FontRulesetIcons
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.utils.Log
+import java.io.BufferedReader
+import java.io.StringReader
 import java.io.Writer
 import java.security.MessageDigest
 import org.junit.Assert
@@ -107,15 +113,34 @@ class TranslationTests {
         )
     }
 
+    @Test
+    fun translationFileReaderClosesOnceWithOrWithoutBom() {
+        for (bom in listOf("", "\uFEFF")) {
+            var closeCalls = 0
+            val content = bom + "First = uno\n# comment\nCafé = 東京\n"
+            val file = object : FileHandle("memory") {
+                override fun reader(bufferSize: Int, charset: String) = object : BufferedReader(StringReader(content), bufferSize) {
+                    override fun close() {
+                        closeCalls++
+                        super.close()
+                    }
+                }
+            }
+            val result = TranslationFileReader.read(file)
+            Assert.assertEquals(linkedMapOf("First" to "uno", "Café" to "東京", UniqueType.Comment.text to "[comment]"), result)
+            Assert.assertEquals("reader close count for BOM='$bom'", 1, closeCalls)
+        }
+    }
+
 
     @Test
     fun allUnitActionsHaveTemplate() {
-        fun String.getTemplateKey() = if (contains('[')) replace(squareBraceRegex, "[]") else this
-        fun String.getInnerTemplate() = (if (contains('{')) curlyBraceRegex.find(this)?.groupValues?.get(1) else null) ?: this
+        fun String.getTemplateKey() = getPlaceholderText()
+        fun String.getInnerTemplate() = getPartsInsideCurlies().firstOrNull() ?: this
 
         val allKeys = TranslationFileReader.readTemplates { lines ->
-            lines.filterNot { it.isEmpty() || it.startsWith('#') || !it.endsWith(" = ") }
-                .map { it.removeSuffix(" = ").getTemplateKey() }
+            lines.filterNot { it.isCommentLine() }
+                .map { it.removeSuffix(keyValueSeparator).getTemplateKey() }
                 .toMutableSet()
         } ?: return
 
@@ -146,17 +171,46 @@ class TranslationTests {
                 stringsSize > 0)
     }
 
-    /** For every translatable string find its placeholders and check if all translations have them */
+    /** If a translation has exactly one placeholder missing and exactly one unknown, with equal placeholder counts,
+     *  the translator misnamed one: returns the translation with the unknown placeholder renamed, else null. */
+    private fun getRenamedPlaceholderFix(placeholders: List<String>, output: String): String? {
+        val translated = output.getPlaceholderParameters()
+        if (translated.size != placeholders.size) return null
+        val missing = placeholders - translated.toSet()
+        val extra = translated - placeholders.toSet()
+        if (missing.size != 1 || extra.size != 1) return null
+        val oldText = "[${extra[0]}]"
+        if (output.split(oldText).size != 2) return null // must occur exactly once
+        return output.replace(oldText, "[${missing[0]}]")
+    }
+
+    /** Rewrite `key = oldValue` lines in the `language`.properties file, in place */
+    private fun applyPlaceholderFixes(language: String, fixes: Map<String, Pair<String, String>>) {
+        val file = Gdx.files.local("jsons/translations/$language.properties").file()
+        fun String.escaped() = replace("\n", "\\n")
+        val lines = file.readText(Charsets.UTF_8).split("\n").map { line ->
+            val key = fixes.keys.firstOrNull { line.startsWith(it.escaped() + keyValueSeparator) }
+                ?: return@map line
+            val (old, new) = fixes[key]!!
+            val prefix = key.escaped() + keyValueSeparator
+            if (line.substring(prefix.length).trimEnd('\r') != old.escaped()) return@map line
+            prefix + new.escaped() + if (line.endsWith("\r")) "\r" else ""
+        }
+        file.writeText(lines.joinToString("\n"), Charsets.UTF_8)
+    }
+
+    /** For every translatable string find its placeholders and check if all translations have them.
+     *  Where a single placeholder is misnamed, the translation file is fixed in place (the test still fails). */
     @Test
     fun allTranslationsHaveCorrectPlaceholders() {
         loadTranslations()
         var allTranslationsHaveCorrectPlaceholders = true
         val languages = translations.getLanguages()
+        val fixesByLanguage = HashMap<String, MutableMap<String, Pair<String, String>>>()
 
         for ((key, translation) in translations) {
             val translationEntry = translation.entry
-            val placeholders = squareBraceRegex.findAll(translationEntry)
-                    .map { it.value }.toList()
+            val placeholders = translationEntry.getPlaceholderParameters()
             for (language in languages) {
                 val output = translations.getText(key, language)
                 if (output == key) continue // the language doesn't have the required translation, so we got back the key
@@ -164,10 +218,18 @@ class TranslationTests {
                     if (!output.contains(placeholder)) {
                         allTranslationsHaveCorrectPlaceholders = false
                         println("Placeholder `$placeholder` not found in `$language` for entry `$translationEntry`")
+                        val fixed = getRenamedPlaceholderFix(placeholders, output)
+                        if (fixed != null) {
+                            fixesByLanguage.getOrPut(language) { mutableMapOf() }[translationEntry] = output to fixed
+                            println("\tFixing in place: `$output` -> `$fixed`")
+                        }
+                        break
                     }
                 }
             }
         }
+        for ((language, fixes) in fixesByLanguage)
+            applyPlaceholderFixes(language, fixes)
         Assert.assertTrue(
                 "This test will only pass when all translations' placeholders match those of the key",
                 allTranslationsHaveCorrectPlaceholders
@@ -183,13 +245,11 @@ class TranslationTests {
 
         for ((key, translation) in translations) {
             val translationEntry = translation.entry
-            val placeholders = squareBraceRegex.findAll(translationEntry)
-                .map { it.value }.toSet()
+            val placeholders = translationEntry.getPlaceholderParameters().toSet()
             for (language in languages) {
                 val output = translations.getText(key, language)
                 if (output == key) continue // the language doesn't have the required translation, so we got back the key
-                val translatedPlaceholders = squareBraceRegex.findAll(output)
-                    .map { it.value }.toSet()
+                val translatedPlaceholders = output.getPlaceholderParameters().toSet()
                 val extras = translatedPlaceholders - placeholders
                 for (placeholder in extras) {
                     allTranslationsHaveNoExtraPlaceholders = false
@@ -211,7 +271,7 @@ class TranslationTests {
         for ((key, translation) in translations) {
             if (!key.contains('[') || key.contains('<')) continue
             val translationEntry = translation.entry
-            val keyFromEntry = translationEntry.replace(squareBraceRegex, "[]")
+            val keyFromEntry = translationEntry.getPlaceholderText()
             if (key != keyFromEntry) {
                 allPlaceholderKeysMatchEntry = false
                 println("Entry $translationEntry found under bad key $key")
@@ -230,8 +290,8 @@ class TranslationTests {
         var failures = 0
         TranslationFileReader.readTemplates { templateLines ->
             for ((index, template) in templateLines.withIndex()) {
-                if (template.isEmpty() || template.startsWith('#')) continue
-                val key = template.replace(squareBraceRegex, "[]")
+                if (template.isCommentLine()) continue
+                val key = template.getPlaceholderText()
                 if (key in keyToEntryMap) {
                     failures++
                     val (otherEntry, otherLine) = keyToEntryMap[key]!!
@@ -250,9 +310,8 @@ class TranslationTests {
         var noTwoPlaceholdersAreTheSame = true
         TranslationFileReader.readTemplates { templateLines ->
             for (template in templateLines) {
-                if (template.isEmpty() || template.startsWith('#')) continue
-                val placeholders = squareBraceRegex.findAll(template)
-                    .map { it.value }.toList()
+                if (template.isCommentLine()) continue
+                val placeholders = template.getPlaceholderParameters()
 
                 for (placeholder in placeholders)
                     if (placeholders.count { it == placeholder } > 1) {
@@ -273,8 +332,7 @@ class TranslationTests {
         var noTwoPlaceholdersAreTheSame = true
 
         for (translationEntry in translations.values) {
-            val placeholders = squareBraceRegex.findAll(translationEntry.entry)
-                    .map { it.value }.toList()
+            val placeholders = translationEntry.entry.getPlaceholderParameters()
 
             for (placeholder in placeholders)
                 if (placeholders.count { it == placeholder } > 1) {
@@ -294,14 +352,14 @@ class TranslationTests {
         var failed = false
         TranslationFileReader.readTemplates { templateLines ->
             for (line in templateLines) {
-                if (line.isEmpty() || line.startsWith('#')) continue
-                if (line.endsWith(" =")) {
+                if (line.isCommentLine()) continue
+                if (line.endsWith(keyValueSeparator.trimEnd())) {
                     println("$line ends without a space at the end")
                     failed = true
-                } else if (!line.contains(" = ")) {
+                } else if (!line.contains(keyValueSeparator)) {
                     println("$line is missing the equals sign")
                     failed = true
-                } else if (!line.endsWith(" = ")) {
+                } else if (!line.endsWith(keyValueSeparator)) {
                     println("$line has extra characters after the equals sign and space")
                     failed = true
                 }
@@ -341,9 +399,11 @@ class TranslationTests {
 
         var allTranslationsCheckedOut = true
         for ((language, translation) in translationEntry) {
-            if (!translation.startsWith("\"")
+            // An empty translation is valid: a literal "" in the file means intentionally empty (no word boundary)
+            val isEmpty = translation.isEmpty()
+            if (!isEmpty && (!translation.startsWith("\"")
                 || !translation.endsWith("\"")
-                || translation.count { it == '\"' } != 2
+                || translation.count { it == '\"' } != 2)
             ) {
                 allTranslationsCheckedOut = false
                 println("Translation of the word boundary in $language was incorrectly formatted")
@@ -403,13 +463,30 @@ class TranslationTests {
             "Gain [a] and [b]".fillPlaceholders("x", "y")
         )
         Assert.assertEquals(
-            "[x]]",    // TODO Bug in master, should be "[x]"
+            "[x]",
             "[a [b]]".fillPlaceholders("x")
         )
         Assert.assertThrows(
             IllegalArgumentException::class.java,
             { "Gain [a] and [b] or [c]?".fillPlaceholders("x", "y") }
         )
+    }
+
+    /** #15955: the Natural Wonder bonus notification must have a matching template, or it is never translated */
+    @Test
+    fun naturalWonderBonusNotificationHasATemplate() {
+        setupUncivGame()
+        val stats = Stats(gold = 100f).toStringForNotifications()
+        val notification = "We have received [$stats] for discovering [El Dorado]"
+        val templateKeys = mutableSetOf<String>()
+        TranslationFileReader.readTemplates { templateLines ->
+            for (template in templateLines) {
+                if (template.isCommentLine()) continue
+                templateKeys.add(template.substringBefore(keyValueSeparator).getPlaceholderText())
+            }
+        }
+        Assert.assertTrue("No template matches \"$notification\"", notification.getPlaceholderText() in templateKeys)
+        Assert.assertTrue("The stats placeholder should hold untranslated stats", Stats.isStats(stats))
     }
 
     @Test
@@ -587,10 +664,12 @@ class TranslationTests {
     fun testTranslateConditionals() {
         fun setReordered() {
             addTranslation(conditionalOrderingKey, "<when attacking> <for [mapUnitFilter] units> <with a garrison>")
+            TranslationCache.invalidateLanguage()
         }
         fun setBeforeAndCapitalized() {
             addTranslation(conditionalPlacementKey, "before")
             addTranslation(shouldCapitalizeKey, "true")
+            TranslationCache.invalidateLanguage()
         }
         data class TestData(val label: String, val text: String, val expected: String, val setup: ()->Unit = {})
         val testData = listOf(
@@ -775,11 +854,10 @@ class TranslationTests {
             "Foo <a>bar", "Foo+Bar A",
             "Foo<a> bar", "FooBar A",
             "Foo<a>bar", "FooBar A",
-            // TODO Currently "wrong" results
-            "{{a}", "{a",                       // first { pairs with the first }, the inner "{a" isn't looked up as is, but neither does the regex find a match
-            "{a {b} c}", "a {b c}",             // nested {} not supported, only inner "a {b" found, no key lookup or further replace
-            "[][[]", "[",                       // textual replace of "[]"
-            "[]][[]", "][",
+            "{{a}", "{{a}",                     // Unmatched brace: Not matched at all
+            "{a {b} c}", "a B c",               // nested {} now supported
+            "[][[]", "[[]",                     // First pair removed, second counts as no match
+            "[]][[]", "][[]",                   // First pair removed, second counts as no match
         )
     }
 
@@ -802,21 +880,21 @@ class TranslationTests {
             return errors
         }
 
+        fun nested(levels: Int) = "[+1] Sight " + "<a".repeat(levels) + ">".repeat(levels)
         // "expected" is alwas an empty list so we can output lists of _unexpected_ validation errors
         runTestParcours("Validate Uniques with malformed conditionals", ::check,
             "[+1] Sight <when at war>" to emptyList<String>(), emptyList<String>(), // control: perfectly fine
             "[+1] Sight <a>" to listOf("unknown type"), emptyList<String>(), // control: error not reported by validateConditionals
             "[+1] Sight > 9 <when at war>" to listOf("mismatched conditional braces"), emptyList<String>(),
-            "[+1] Sight <for [Civilian] units<hidden from users>>" to listOf("mismatched conditional braces"), emptyList<String>(), // expect emptyList when conditional nesting is supported
+            "[+1] Sight <for [Civilian] units<hidden from users>>" to emptyList<String>(), emptyList<String>(),
             "[+1] Sight <when at war>>" to listOf("mismatched conditional braces"), emptyList<String>(),
             "[+1] Sight <when at war><" to listOf("mismatched conditional braces"), emptyList<String>(),
-            "[+1] Sight <a<a<a>>>" to listOf("mismatched conditional braces"), emptyList<String>(), // expect "unknown type" when conditional nesting is supported
+            "[+1] Sight <a<a<a>>>" to listOf("contains the conditional \"a<a<a>>\", which is of an unknown type"), emptyList<String>(),
             "[+1] Sight <a> <b> <c>" to listOf("unknown type", "unknown type", "unknown type"), emptyList<String>(), // control: errors not reported by validateConditionals
             "[+1] Sight <a> <b> <c>!" to listOf("text between or after conditionals"), emptyList<String>(),
             "[+1] Sight <a>, <b>, <c>" to listOf("text between or after conditionals"), emptyList<String>(),
-
-            //nested(MAX_CONDITIONAL_NESTING + 1) to listOf("excessive nesting of conditionals"), emptyList<String>(),
-            //fun nested(levels: Int) = "[+1] Sight " + "<a".repeat(levels) + ">".repeat(levels)
+            nested(MAX_CONDITIONAL_NESTING) to listOf("which is of an unknown type"), emptyList<String>(),
+            nested(MAX_CONDITIONAL_NESTING + 1) to listOf("excessive nesting of conditionals", "which is of an unknown type"), emptyList<String>(),
         )
     }
 
@@ -856,18 +934,14 @@ class TranslationTests {
             "Hungarian" to "c3d4d2c26bb74b9e263fb839f063d1a478b7f59d0db7c51244d583d3a980b0f3",
             "Japanese" to "d785720f7ccc3924396ee113527c091096e506f0131d897cb318f7c9ac3385b6",
             "Maltese" to "3ca88caee228aed32f986662c27812467b449a09003cf469ed52f8c57eb12310",
-            "Russian" to "5bcf51e491d162ab2280d07105dc43883e611dbd839ca7b036758f05c654dd46",
+            "Russian" to "d4ac55e23bb20405a246ef2d026dca49cf62fc2a8c06b287bb0e945d66977dd8",
             "Simplified_Chinese" to "bf73ef9eb54d24a30f1dfdcfa4f4786c6a9de6b4de9f7865ab6cce8de26d925f",
             "Swedish" to "9bd56a8f06e78c94ae3cf5a1272749f545a20ac6892dd086db834532d70fb2a5",
             "Vietnamese" to "34c5cba47b42d0811b143e3d336260fc5f12733be6b3c8bbb97ad6943fca3388",
-            "generated" to "96ead1ff5d094f84dd7be1cafde621638a278725b5cc130a16937c2eb8ef4cc1",
+            "generated" to "a6345ccfbd590a652696acd8cb4fb5acf7868784055d37f4673ebecb2ac66c40",
         )
 
-        setupUncivGame()
-        loadTranslations()
-        copyTranslationsToUncivGame()
-        setupRuleset()
-        val ruleset = RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
+        val ruleset = translateAndHashCivilopediaSetup()
 
         val (failures, duration, hint) = translateAndHashCivilopedia(
             ruleset, computeHashes, expectedHashes, writeFiles, ::outFileName
@@ -905,11 +979,7 @@ class TranslationTests {
             "generated" to "",
         )
 
-        setupUncivGame()
-        loadTranslations()
-        copyTranslationsToUncivGame()
-        setupRuleset()
-        val ruleset = RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
+        val ruleset = translateAndHashCivilopediaSetup()
         val measurements = mutableListOf<Duration>()
 
         repeat(49) {
@@ -923,6 +993,14 @@ class TranslationTests {
         val average = asDbl.average()
         val stdDev = if (asDbl.size > 1) sqrt(asDbl.sumOf { (it - average) * (it - average) } / (asDbl.size - 1)) else 0.0
         println("\nAverage aggregate tr() duration: ${average.milliseconds} ± ${stdDev.milliseconds}\n")
+    }
+
+    private fun translateAndHashCivilopediaSetup(): Ruleset {
+        setupUncivGame()
+        loadTranslations()
+        copyTranslationsToUncivGame()
+        setupRuleset()
+        return RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
     }
 
     @Suppress("ConstPropertyName")
@@ -1007,6 +1085,7 @@ class TranslationTests {
         for ((key, expectedHash) in expectedHashes) {
             val language = if (key == "generated") "English" else key
             UncivGame.Current.settings.language = language
+            TranslationCache.invalidateLanguage()
             val data = if (key == "generated") generated else civilopedia
             val outWriter = openWriter(key)
             var lines = 0
@@ -1047,5 +1126,34 @@ class TranslationTests {
 
         ///////////////////// Info output /////////////////////
         return Triple(failures, duration, hint)
+    }
+
+    @Test
+    fun commentUniqueWithNestedConditionalWorks() {
+        // Arrange
+        val input = "Comment [[+34]% [Tourism] resource production <in cities with a [Broadcast Tower]>] <starting from the [Industrial era]>"
+
+        setupUncivGame()
+        translations = UncivGame.Current.translations
+        addTranslation("Comment [blah]", "By the way: [blah]")
+        addTranslation("[amount]% [thing] resource production", "Get [amount]% more sequins of the [thing] kind")
+        addTranslation("Tourism", "Twoflower")
+        addTranslation("in cities with a [building]", "when the [building] topples")
+        addTranslation("Broadcast Tower", "Wizzard Tower")
+        addTranslation("starting from the [era]", "unless [era] disagrees")
+        addTranslation("Industrial era", "Ridcully")
+
+        // Act
+        val output = input.tr()
+        val unique = Unique(input)
+        val nestedUnique = Unique(unique.params[0])
+
+        // Assert
+        val expected = "By the way: Get +34% more sequins of the Twoflower kind when the Wizzard Tower topples unless Ridcully disagrees"
+        Assert.assertEquals("translation", expected, output)
+        Assert.assertEquals("unique placeholderText", UniqueType.Comment.placeholderText, input.getPlaceholderText())
+        Assert.assertEquals("unique type", UniqueType.Comment, unique.type)
+        Assert.assertEquals("unique param", UniqueType.PercentResourceProduction.placeholderText, unique.params[0].getPlaceholderText())
+        Assert.assertEquals("type of param as unique", UniqueType.PercentResourceProduction, nestedUnique.type)
     }
 }

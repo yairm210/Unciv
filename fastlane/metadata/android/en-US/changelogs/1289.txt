@@ -1,0 +1,19 @@
+Avoid ANRs
+
+A single unparseable map no longer prevents processing further maps
+
+Many small LLM changes - By Qualia-Li
+
+Avoid city states gifting great units that are sometimes prophets - By SeventhM
+
+Cap the City-State alliance theft opinion penalty - By mvanhorn
+
+By SomeTroglodyte:
+- UI: Allow dragging TileInfo to the bottom
+- Fix TileBuyMenu
+
+By ibrahim-iqbal:
+- Save the window size when the game closes
+- Pass the civ to the tile filter in "Reveal up to [] [tileFilter]"
+- Don't take units a carrier can't carry along when it moves
+- Let barbarian nukes pick a target

@@ -1,5 +1,6 @@
 package com.unciv.models.ruleset.unique
 
+import com.unciv.view.GameView
 import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.automation.civilization.NextTurnAutomation
@@ -16,7 +17,6 @@ import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.logic.map.tile.TileNormalizer
 import com.unciv.models.UncivSound
-import com.unciv.models.UpgradeUnitAction
 import com.unciv.models.ruleset.BeliefType
 import com.unciv.models.ruleset.Event
 import com.unciv.models.ruleset.tile.TerrainType
@@ -28,7 +28,6 @@ import com.unciv.models.translations.hasPlaceholderParameters
 import com.unciv.models.translations.tr
 import com.unciv.ui.audio.MusicTrackChooserFlags
 import com.unciv.ui.audio.SoundPlayer
-import com.unciv.logic.map.mapunit.actions.UnitActionsUpgrade
 import com.unciv.utils.addToMapOfSets
 import com.unciv.utils.randomWeighted
 import java.util.EnumSet
@@ -159,7 +158,7 @@ object UniqueTriggerActivation {
                     else it
                 }
                 val suffixes = unique.params[1].split(',').map { it.trim() }
-                val flags = unique.params[1].split(',')
+                val flags = unique.params[2].split(',')
                     .mapNotNull { param -> MusicTrackChooserFlags.entries.firstOrNull { it.name.equals(param.trim(), true) } }
                     .toCollection(EnumSet.noneOf(MusicTrackChooserFlags::class.java))
                 return {
@@ -169,7 +168,7 @@ object UniqueTriggerActivation {
             }
 
             UniqueType.GetLeaderTitle -> {
-                if (!civInfo.isMajorCiv()) return null
+                if (!civInfo.isMajorCiv) return null
                 return {
                     civInfo.leaderTitle = unique.params[0]
                     if (notification != null)
@@ -403,7 +402,7 @@ object UniqueTriggerActivation {
 
             UniqueType.OneTimeFreePolicy -> {
                 // spectators get all techs at start of game, and if (in a mod) a tech gives a free policy, the game gets stuck on the policy picker screen
-                if (civInfo.isSpectator()) return null
+                if (civInfo.isSpectator) return null
 
                 return {
                     civInfo.policies.freePolicies++
@@ -416,7 +415,7 @@ object UniqueTriggerActivation {
                 }
             }
             UniqueType.OneTimeAmountFreePolicies -> {
-                if (civInfo.isSpectator()) return null
+                if (civInfo.isSpectator) return null
                 val newFreePolicies = unique.params[0].toInt()
 
                 return {
@@ -520,7 +519,7 @@ object UniqueTriggerActivation {
             }
 
             UniqueType.OneTimeFreeGreatPerson -> {
-                if (civInfo.isSpectator()) return null
+                if (civInfo.isSpectator) return null
                 return {
                     civInfo.greatPeople.freeGreatPeople++
                     // Anyone an idea for a good icon?
@@ -528,7 +527,7 @@ object UniqueTriggerActivation {
                         civInfo.addNotification(notification, NotificationCategory.General)
 
                     if (civInfo.isAI() || UncivGame.Current.worldScreen?.autoPlay?.isAutoPlayingAndFullAutoPlayAI() == true) {
-                        NextTurnAutomation.chooseGreatPerson(civInfo)
+                        NextTurnAutomation.chooseGreatPerson(GameView(civInfo.gameInfo, civInfo).civView)
                     }
                     true
                 }
@@ -573,7 +572,7 @@ object UniqueTriggerActivation {
             }
 
             UniqueType.OneTimeFreeTech -> {
-                if (civInfo.isSpectator()) return null
+                if (civInfo.isSpectator) return null
                 return {
                     civInfo.tech.freeTechs += 1
                     if (notification != null)
@@ -582,7 +581,7 @@ object UniqueTriggerActivation {
                 }
             }
             UniqueType.OneTimeAmountFreeTechs -> {
-                if (civInfo.isSpectator()) return null
+                if (civInfo.isSpectator) return null
                 return {
                     civInfo.tech.freeTechs += unique.params[0].toInt()
                     if (notification != null)
@@ -921,7 +920,7 @@ object UniqueTriggerActivation {
             }
 
             UniqueType.OneTimeFreeBelief -> {
-                if (!civInfo.isMajorCiv()) return null
+                if (!civInfo.isMajorCiv) return null
                 val beliefType = BeliefType.valueOf(unique.params[0])
                 val religionManager = civInfo.religionManager
                 if ((beliefType != BeliefType.Pantheon && beliefType != BeliefType.Any)
@@ -975,7 +974,7 @@ object UniqueTriggerActivation {
                 val positions = ArrayList<HexCoord>()
 
                 var explorableTiles = tile.getTilesInDistance(radius)
-                    .filter { !it.isExplored(civInfo) && it.matchesFilter(filter) }
+                    .filter { !it.isExplored(civInfo) && it.matchesFilter(filter, civInfo) }
 
                 if (explorableTiles.none())
                     return null
@@ -1036,7 +1035,7 @@ object UniqueTriggerActivation {
             UniqueType.OneTimeTriggerVoting -> {
                 return {
                     for (civ in civInfo.gameInfo.civilizations)
-                        if (!civ.isBarbarian && !civ.isSpectator())
+                        if (!civ.isBarbarian && !civ.isSpectator)
                             civ.addFlag(
                                 CivFlags.TurnsTillNextDiplomaticVote.name,
                                 civInfo.getTurnsBetweenDiplomaticVotes()
@@ -1048,7 +1047,7 @@ object UniqueTriggerActivation {
             }
 
             UniqueType.OneTimeGlobalSpiesWhenEnteringEra -> {
-                if (!civInfo.isMajorCiv()) return null
+                if (!civInfo.isMajorCiv) return null
                 if (!civInfo.gameInfo.isEspionageEnabled()) return null
 
                 return {
@@ -1069,7 +1068,7 @@ object UniqueTriggerActivation {
             }
 
             UniqueType.OneTimeSpiesLevelUp -> {
-                if (!civInfo.isMajorCiv()) return null
+                if (!civInfo.isMajorCiv) return null
                 if (!civInfo.gameInfo.isEspionageEnabled()) return null
 
                 return {
@@ -1079,7 +1078,7 @@ object UniqueTriggerActivation {
             }
 
             UniqueType.OneTimeGainSpy -> {
-                if (!civInfo.isMajorCiv()) return null
+                if (!civInfo.isMajorCiv) return null
                 if (!civInfo.gameInfo.isEspionageEnabled()) return null
 
                 return {
@@ -1255,13 +1254,12 @@ object UniqueTriggerActivation {
             }
             UniqueType.OneTimeUnitUpgrade, UniqueType.OneTimeUnitSpecialUpgrade -> {
                 if (unit == null) return null
-                val upgradeAction =
-                    if (unique.type == UniqueType.OneTimeUnitSpecialUpgrade)
-                        UnitActionsUpgrade.getAncientRuinsUpgradeAction(unit)
-                    else UnitActionsUpgrade.getFreeUpgradeAction(unit)
-                if (upgradeAction.none()) return null
+                val upgrade = unit.upgrade.getUpgradesOfKind(isSpecial = unique.type == UniqueType.OneTimeUnitSpecialUpgrade)
+                    .filter { unit.upgrade.canPerformUpgrade(it, isFree = true) }
+                    .minByOrNull { it.upgradedUnit.cost }
+                    ?: return null
                 return {
-                    (upgradeAction.minBy { (it as UpgradeUnitAction).unitToUpgradeTo.cost }).action!!()
+                    unit.upgrade.performUpgrade(upgrade, isFree = true)
                     if (notification != null)
                         unit.civ.addNotification(notification, MapUnitAction(unit), NotificationCategory.Units, unit.name, "UnitActionIcons/Upgrade")
                     true
@@ -1421,6 +1419,20 @@ object UniqueTriggerActivation {
                     true
                 }
             }
+            
+            UniqueType.OneTimeUnitTakeOverCityState -> {
+                val canHostileTakeover = unit != null
+                    && unit.currentTile.owningCity?.civ?.isCityState == true
+                    && unit.currentTile.owningCity?.civ != unit.civ
+                    && unit.currentTile.owningCity?.civ?.isAtWarWith(unit.civ) == false
+                
+                if (!canHostileTakeover) return null
+                return {
+                    val takeOverVictim = unit.currentTile.owningCity!!.civ
+                    takeOverVictim.cityStateFunctions.hostileTakeover(unit.civ)
+                    true
+                }
+            }
 
             UniqueType.OneTimeUnitGetsName -> {
                 if (unit == null) return null
@@ -1445,7 +1457,7 @@ object UniqueTriggerActivation {
                         // Make a pair of the name and the group instance
                         .map { it to group }
                     }
-                    .shuffled().firstOrNull()
+                    .shuffled(rng).firstOrNull()
                 if (pair == null) return null
 
                 return {

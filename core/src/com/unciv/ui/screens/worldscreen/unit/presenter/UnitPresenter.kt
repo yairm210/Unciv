@@ -1,5 +1,8 @@
 package com.unciv.ui.screens.worldscreen.unit.presenter
 
+import com.unciv.view.isCivilian
+import com.unciv.view.isPreparingAirSweep
+import com.unciv.view.isPreparingParadrop
 import com.badlogic.gdx.utils.Align
 import com.unciv.logic.map.HexCoord
 import com.unciv.models.ruleset.unique.UniqueType
@@ -101,7 +104,7 @@ class UnitPresenter(private val unitTable: UnitTable, private val worldScreen: W
                 descriptionTable.add("XP".toLabel().apply {
                     onClick {
                         if (selectedUnit == null) return@onClick
-                        worldScreen.game.pushScreen{ PromotionPickerScreen(unit) }
+                        worldScreen.game.pushScreen { PromotionPickerScreen(unit) }
                     }
                 })
                 descriptionTable.add(
@@ -148,7 +151,7 @@ class UnitPresenter(private val unitTable: UnitTable, private val worldScreen: W
             // Since Clear also clears the listeners, we need to re-add them every time
             promotionsTable.onClick {
                 if (selectedUnit == null || promotionsTable.children.isEmpty) return@onClick
-                worldScreen.game.pushScreen{ PromotionPickerScreen(unit) }
+                worldScreen.game.pushScreen { PromotionPickerScreen(unit) }
             }
 
             unitIconHolder.onClick {

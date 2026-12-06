@@ -1,0 +1,9 @@
+perf(allocation): "cached string join" now does less allocation and is faster and simpler, triple win
+
+Console command to force units of other civs to do actions - By SomeTroglodyte
+
+Many small LLM changes - By Qualia-Li
+
+Memory performance improvements - By christophermancini (new contributor!)
+
+Undim improvement icons on the next tile update - By alphaNumericEntity (new contributor!)

@@ -1,6 +1,7 @@
 package com.unciv.models
 
 import com.unciv.Constants
+import com.unciv.logic.map.mapunit.PossibleUpgrade
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.ui.components.fonts.Fonts
@@ -28,6 +29,9 @@ open class UnitAction(
     val associatedUnique: Unique? = null,
     /** If not null, the UI asks for confirmation before invoking [action] */
     val confirmation: UnitActionConfirmation? = null,
+    /** Distinguishes between several actions of the same [type] - `null` for types that yield at most one action.
+     *  Stable between calls, so the view API can look the action up again by ([type], [id]) to invoke it. */
+    val id: String? = null,
     /** Action is Null if this unit *can* execute the action but *not right now* - it's embarked, out of moves, etc */
     val action: (() -> Unit)? = null
 ) {
@@ -57,12 +61,11 @@ open class UnitAction(
  */
 class UpgradeUnitAction(
     title: String,
-    val unitToUpgradeTo: BaseUnit,
-    val goldCostOfUpgrade: Int,
-    val newResourceRequirements: Counter<String>,
-    associatedUnique: Unique?,
+    val upgrade: PossibleUpgrade,
     action: (() -> Unit)?,
-) : UnitAction(UnitActionType.Upgrade, title, associatedUnique = associatedUnique, action = action)
+) : UnitAction(UnitActionType.Upgrade, title, associatedUnique = upgrade.unique, id = upgrade.upgradedUnit.name, action = action) {
+    val unitToUpgradeTo: BaseUnit get() = upgrade.upgradedUnit
+}
 
 /**
  * Unit Actions - generic enum with static, UI-independent properties
@@ -112,5 +115,5 @@ enum class UnitActionType(val value: String) {
     EnhanceReligion("Enhance a Religion"),
     GiftUnit("Gift unit"),
     Skip("Skip turn"),
-    AddInCapital("Add in capital"),
+    AddInCapital("Add in capital")
 }

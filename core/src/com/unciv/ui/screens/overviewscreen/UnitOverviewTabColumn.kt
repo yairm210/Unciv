@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.overviewscreen
 
+import com.unciv.view.isCivilian
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.utils.Align
@@ -100,7 +101,7 @@ enum class UnitOverviewTabColumn(
         }
         @Readonly
         private fun getClosestCityTile(item: MapUnitView): TileView? = item.getTile()
-            .getVisibleTilesInDistance(3).firstOrNull { it.isCityCenter() }
+            .getExploredTilesInDistance(3).firstOrNull { it.isCityCenter() }
     },
 
     Promotions(isNumeric = true) {
@@ -112,7 +113,7 @@ enum class UnitOverviewTabColumn(
     },
 
     Upgrade {
-        //todo these overrides call UnitActionsUpgrade.getUpgradeActionAnywhere independently and possibly repeatedly - caching?
+        //todo these overrides call getPossibleUpgrades independently and possibly repeatedly - caching?
         override fun getEntryString(item: MapUnitView) = getUpgradeSortString(item)
         override fun getEntryActor(item: MapUnitView, iconSize: Float, actionContext: UnitOverviewTab) = getUpgradeTable(item, actionContext)
         override fun getTotalsActor(items: Iterable<MapUnitView>) = items.count { getUpgradeSortString(it) != null }.toCenteredLabel()
