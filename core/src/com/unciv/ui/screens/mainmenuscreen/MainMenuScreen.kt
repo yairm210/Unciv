@@ -276,7 +276,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
                     type = MapType.pangaea
                     temperatureintensity = .7f
                     waterThreshold = -0.1f // mainly land, gets about 30% water
-                    modifyForEasterEgg()
+                    if (game.settings.enableEasterEggs) modifyForEasterEgg()
                 })
 
             launchOnGLThread { // for GL context
