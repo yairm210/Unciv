@@ -547,7 +547,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
             "Wonder", "Wonders" -> isAnyWonder()
             "National Wonder", "National" -> isNationalWonder
             "World Wonder", "World" -> isWonder
-            "International Project", "International" -> isInternationalProject
+            "International Project" -> isInternationalProject
             else -> {
                 if (filter == name) return true
                 if (filter == replaces) return true

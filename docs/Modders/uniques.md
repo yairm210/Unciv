@@ -3840,7 +3840,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Conditional
 
-??? example  "&lt;if greatest contribution&gt;"
+??? example  "&lt;if our contribution is the highest&gt;"
 	Applicable to: Conditional
 
 ??? example  "&lt;if contribution is above [countable]%&gt;"

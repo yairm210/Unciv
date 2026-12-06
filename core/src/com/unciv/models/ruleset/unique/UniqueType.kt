@@ -823,7 +823,7 @@ enum class UniqueType(
 
     ConditionalWithResource("with [resource]", UniqueTarget.Conditional),
     ConditionalWithoutResource("without [resource]", UniqueTarget.Conditional),
-    ConditionalInternationalProjectPlurality("if greatest contribution", UniqueTarget.Conditional),
+    ConditionalInternationalProjectPlurality("if our contribution is the highest", UniqueTarget.Conditional),
     ConditionalInternationalProjectContributionAbove("if contribution is above [countable]%", UniqueTarget.Conditional),
 
 
