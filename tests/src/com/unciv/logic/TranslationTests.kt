@@ -48,7 +48,6 @@ import com.unciv.utils.Log
 import java.io.BufferedReader
 import java.io.StringReader
 import java.io.Writer
-import java.nio.file.Files
 import java.security.MessageDigest
 import org.junit.Assert
 import org.junit.Ignore
@@ -1130,9 +1129,10 @@ class TranslationTests {
     }
 
     @Test
-    fun `TranslationFileWriter output should be read back unchanged`() {
+    fun `Generated translation file keeps newlines in keys and intentionally empty values on roundtrip`() {
+        setupRuleset()
         val language = "Klingon"
-        val modFolder = FileHandle(Files.createTempDirectory("unciv-translations-").toFile())
+        val modFolder = FileHandle.tempDirectory("unciv-translations-")
         try {
             modFolder.child("jsons/Buildings.json").writeString(
                 """[{"name":"Translated"},{"name":"Translated as nothing"},{"name":"Not translated yet"}]""", false)
