@@ -84,8 +84,6 @@ class CityAction(private val city: HexCoord = HexCoord.Zero) : NotificationActio
 class DiplomacyAction : NotificationAction {
     private val otherCivName: String
     private var showTrade: Boolean
-    @Transient
-    private lateinit var otherCiv: Civilization
 
     @Suppress("unused") // Used for deserialization
     constructor(): this("", false)
@@ -95,16 +93,11 @@ class DiplomacyAction : NotificationAction {
         this.showTrade = showTrade
     }
 
-    constructor(otherCiv: Civilization, showTrade: Boolean = false) {
-        this.otherCiv = otherCiv
-        this.otherCivName = otherCiv.civID
-        this.showTrade = showTrade
-    }
+    constructor(otherCiv: Civilization, showTrade: Boolean = false) : this(otherCiv.civID, showTrade)
 
     override fun execute(worldScreen: WorldScreen) {
         val currentCiv = worldScreen.selectedCiv
-        if (!::otherCiv.isInitialized)
-            otherCiv = worldScreen.gameInfo.getCivilization(otherCivName)
+        val otherCiv = worldScreen.gameInfo.getCivilization(otherCivName)
 
         if (showTrade && otherCiv == currentCiv)
             // Because TradeTable will set up otherCiv against that one,
