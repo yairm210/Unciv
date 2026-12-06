@@ -326,6 +326,25 @@ class BattleTest(private val pathfindingAlgorithm: PathfindingAlgorithm) {
     }
 
     @Test
+    fun `air unit gets no survival protection when attacking city at 0 HP`() {
+        // given
+        val defenderCity = testGame.addCity(defenderCiv, testGame.getTile(0,1), initialPopulation = 1)
+        defenderCity.health = 1
+        testGame.addCity(attackerCiv, testGame.getTile(0,3)) // air units need a base
+        val bomber = testGame.addUnit("Bomber", attackerCiv, testGame.getTile(0,3))
+        bomber.health = 1
+        val attacker = MapUnitCombatant(bomber)
+        assertTrue(BattleDamage.calculateDamageToAttacker(attacker, CityCombatant(defenderCity)) >= 1)
+
+        // when
+        Battle.attack(attacker, CityCombatant(defenderCity))
+
+        // then
+        assertEquals(0, bomber.health)
+        assertEquals(defenderCiv, defenderCity.civ)
+    }
+
+    @Test
     fun `should not conquer city when defeated and ranged attacked`() {
         // given
         val attackerUnit = testGame.addUnit("Archer", attackerCiv, testGame.getTile(0,2))
