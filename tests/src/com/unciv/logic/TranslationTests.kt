@@ -1129,6 +1129,27 @@ class TranslationTests {
     }
 
     @Test
+    fun `TranslationFileWriter output should be read back unchanged`() {
+        val translations = linkedMapOf(
+            "is" to "", // intentionally translated as nothing, see #16205
+            "Two\nlines" to "Zwei\nZeilen",
+            "Some [param]" to "Ein [param]",
+        )
+        val lines = translations.map { TranslationFileWriter.formatTranslationLine(it.key, it.value, isTranslated = true) } +
+            TranslationFileWriter.formatTranslationLine("Not translated yet", "", isTranslated = false)
+
+        val file = FileHandle.tempFile("translations")
+        try {
+            file.writeString(lines.joinToString("\n"), false, TranslationFileReader.charset)
+            val readBack = TranslationFileReader.read(file)
+            readBack.remove(UniqueType.Comment.text) // always added by the reader
+            Assert.assertEquals(translations, readBack)
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun commentUniqueWithNestedConditionalWorks() {
         // Arrange
         val input = "Comment [[+34]% [Tourism] resource production <in cities with a [Broadcast Tower]>] <starting from the [Industrial era]>"

@@ -403,7 +403,7 @@ object TranslationFileWriter {
             }
 
             val translationValue = autocorrectSingleParamMismatch(parsedLine.translationKey, resolution.value)
-            stringBuilder.appendTranslation(parsedLine.translationKey, translationValue)
+            stringBuilder.appendLine(formatTranslationLine(parsedLine.translationKey, translationValue, resolution.isTranslated))
         }
 
         val file = getFileHandle(modFolder, languageFileLocation.format(language))
@@ -470,13 +470,19 @@ object TranslationFileWriter {
             .associateBy { it.key.getPlaceholderText() }
         for ((hashKey, entry) in oldEntriesWithHashKey) {
             if (hashKey !in keysToPreserve) continue
-            stringBuilder.appendTranslation(entry.key, entry.value)
+            stringBuilder.appendLine(formatTranslationLine(entry.key, entry.value, isTranslated = true))
         }
     }
 
+    /** Formats one line of a language file so that [TranslationFileReader.read] will get the same [value] back.
+     *  An empty [value] that [is a translation][isTranslated] is intentional and must be written as `""`,
+     *  as having nothing after the separator means "not translated yet".
+     */
     @Pure
-    private fun StringBuilder.appendTranslation(key: String, value: String) {
-        appendLine(key.escapeNewLines() + keyValueSeparator + value.escapeNewLines())
+    @VisibleForTesting
+    fun formatTranslationLine(key: String, value: String, isTranslated: Boolean): String {
+        val fileValue = if (isTranslated && value.isEmpty()) "\"\"" else value.escapeNewLines()
+        return key.escapeNewLines() + keyValueSeparator + fileValue
     }
 
     private fun writeLanguagePercentages(percentages: HashMap<String, CompletionPercentage>, modFolder: FileHandle? = null) {
