@@ -67,6 +67,15 @@ object SpecificUnitAutomation {
         return militaryUnitTile
     }
 
+    /** Uses a "Repair Fleet"-like ability ([UniqueType.OneTimeUnitsInRadiusHeal]) once it would restore enough HP to be worth the unit */
+    fun tryHealUnitsInRadius(unitView: MapUnitView): Boolean {
+        val worthHealing = unitView.getMatchingUniques(UniqueType.OneTimeUnitsInRadiusHeal)
+            .any { unitView.hpRestoredByHealingUnitsInRadius(it) >= MIN_HP_RESTORED_TO_HEAL_UNITS_IN_RADIUS }
+        if (!worthHealing) return false
+        return unitView.tryInvokeTriggerUniqueAction(UniqueType.OneTimeUnitsInRadiusHeal)
+    }
+    private const val MIN_HP_RESTORED_TO_HEAL_UNITS_IN_RADIUS = 150
+
     fun automateCitadelPlacer(unitView: MapUnitView): Boolean {
         val civ = unitView.civ()
         val ruleset = civ.ruleset

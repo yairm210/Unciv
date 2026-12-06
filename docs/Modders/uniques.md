@@ -308,6 +308,13 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: UnitTriggerable
 
+??? example  "Your [mapUnitFilter] units within [nonNegativeAmount] tiles heal [positiveAmount] HP"
+	Heals all of your units matching the filter that are within the given distance of this unit, including those on its own tile.
+
+	Example: "Your [Wounded] units within [3] tiles heal [3] HP"
+
+	Applicable to: UnitTriggerable
+
 ??? example  "[unitTriggerTarget] takes [positiveAmount] damage"
 	Example: "[This Unit] takes [3] damage"
 

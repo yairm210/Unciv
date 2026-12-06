@@ -267,6 +267,12 @@ class MapUnitView internal constructor(
         action.invoke()
         return true
     }
+    /** Total HP that triggering [unique] (a [UniqueType.OneTimeUnitsInRadiusHeal]) from this unit would restore */
+    @Readonly fun hpRestoredByHealingUnitsInRadius(unique: Unique): Int {
+        val amount = unique.params[2].toInt()
+        return UniqueTriggerActivation.getUnitsInRadiusToHeal(unit, unique)
+            .sumOf { minOf(amount, 100 - it.health) }
+    }
     /** `true` if this unit's civ may spread its religion with this unit at all */
     @Readonly fun maySpreadReligion(): Boolean = unit.civ.religionManager.maySpreadReligionAtAll(unit)
     /** `true` if the unit action [unique] has usages left, see [UnitActionModifiers.canUse] */
