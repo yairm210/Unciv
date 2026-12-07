@@ -258,6 +258,19 @@ class UnitMovementTests(private val pathfindingAlgorithm: PathfindingAlgorithm) 
     }
 
     @Test
+    fun `forced displacement clears siege setup`() {
+        val catapult = testGame.addUnit("Catapult", civInfo, tile)
+        catapult.action = UnitActionType.SetUp.value
+        assertTrue(catapult.isSetUpForSiege())
+
+        val otherCiv = testGame.addCiv()
+        testGame.addCity(otherCiv, tile)
+
+        assertNotEquals("Catapult must be displaced from the founded city tile", tile, catapult.currentTile)
+        assertFalse("Forced displacement must clear siege setup", catapult.isSetUpForSiege())
+    }
+
+    @Test
     fun canTeleportWaterUnit() {
         testGame.makeHexagonalMap(5)
         for (i in 1..3) {
