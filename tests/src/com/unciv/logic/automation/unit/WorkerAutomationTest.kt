@@ -13,6 +13,7 @@ import com.unciv.models.stats.Stat
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -183,6 +184,20 @@ internal class WorkerAutomationTest {
         workerAutomation.automateWorkerAction(GameView(civInfo.gameInfo, civInfo).getMapUnitView(currentTile.civilianUnit!!), hashSetOf(), AutomationCache())
 
         assertEquals(improvementInProgress, currentTile.improvementInProgress)
+        assertEquals("Work already done should not be lost", 3, currentTile.turnsToImprovement)
+    }
+
+    @Test
+    fun `should continue improvement in progress that is unique to another civ`() {
+        val currentTile = setupImprovementUnavailableNextToMine()
+        val improvement = currentTile.getTileImprovementInProgress()!!
+        improvement.uniqueTo = testGame.addCiv().civName
+        assertFalse("Our civ should not be able to start this improvement",
+            currentTile.improvementFunctions.canBuildImprovement(improvement, civInfo.state))
+
+        workerAutomation.automateWorkerAction(GameView(civInfo.gameInfo, civInfo).getMapUnitView(currentTile.civilianUnit!!), hashSetOf(), AutomationCache())
+
+        assertEquals(improvement.name, currentTile.improvementInProgress)
         assertEquals("Work already done should not be lost", 3, currentTile.turnsToImprovement)
     }
 
