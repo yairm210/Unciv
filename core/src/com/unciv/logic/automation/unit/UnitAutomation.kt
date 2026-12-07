@@ -18,7 +18,6 @@ import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.battle.TargetHelper
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
-import com.unciv.logic.civilization.MapUnitAction
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
@@ -36,6 +35,7 @@ import com.unciv.view.GameView
 import com.unciv.view.ForeignCityView
 import com.unciv.view.isAtWar
 import com.unciv.view.stateBasedRandom
+import com.unciv.view.shortDisplayName
 import com.unciv.view.MapUnitView
 import com.unciv.view.ForeignCivView
 import com.unciv.view.CityView
@@ -54,11 +54,10 @@ object UnitAutomation {
 
 
     fun automateUnitMoves(unitView: MapUnitView, cache: AutomationCache = AutomationCache()):Unit = timeThis("automateUnitMoves") {
-        val unit = unitView.getUnit()
-        check(!unit.civ.isBarbarian) { "Barbarians is not allowed here." }
+        check(!unitView.civ().isBarbarian()) { "Barbarians is not allowed here." }
 
         // Might die next turn - move!
-        if (unit.getDamageFromTerrain() > 0 && tryHealUnit(unitView, cache)) return
+        if (unitView.getDamageFromTerrain(unitView.getTile()) > 0 && tryHealUnit(unitView, cache)) return
 
 
         if (unitView.isCivilian()) {
@@ -67,7 +66,7 @@ object UnitAutomation {
         }
 
         val isHumanAndNotAutoplaying =
-            unit.civ.isHuman() && GUI.getWorldScreenIfActive()?.autoPlay?.isAutoPlaying() != true
+            unitView.civ().isHuman() && GUI.getWorldScreenIfActive()?.autoPlay?.isAutoPlaying() != true
         // AI promotes units via NextTurnAutomation.automateUnits
         if (isHumanAndNotAutoplaying) NextTurnAutomation.applyPromotions(unitView)
         // AI upgrades units via UseGoldAutomation in NextTurnAutomation
@@ -77,7 +76,7 @@ object UnitAutomation {
         if ((unitView.hasUnique(UniqueType.BuildImprovements) || unitView.hasUnique(UniqueType.FoundCity) || 
                     unitView.hasUnique(UniqueType.FoundPuppetCity) ||
                     unitView.hasUnique(UniqueType.ReligiousUnit) || unitView.hasUnique(UniqueType.CreateWaterImprovements))
-            && !unit.civ.isAtWar()){
+            && !unitView.civ().isAtWar()){
             CivilianUnitAutomation.automateCivilianUnit(unitView, getDangerousTiles(unitView), cache)
             return
         }
@@ -88,7 +87,7 @@ object UnitAutomation {
         }
 
         if (unitView.isAirUnit()) {
-            if (unit.canIntercept())
+            if (unitView.canIntercept())
                 return AirUnitAutomation.automateFighter(unitView, cache)
 
             if (unitView.hasUnique(UniqueType.SelfDestructs))
@@ -682,12 +681,11 @@ object UnitAutomation {
     /** This is what a unit with the 'explore' action does.
     It also explores, but also has other functions, like healing if necessary. */
     fun automatedExplore(unitView: MapUnitView, cache: AutomationCache = AutomationCache()) {
-        val unit = unitView.getUnit()
-        if (tryGoToRuin(unitView) && (!unitView.hasMovement() || unit.isDestroyed)) return
+        if (tryGoToRuin(unitView) && (!unitView.hasMovement() || unitView.isDestroyed())) return
         if (unitView.unitHealth < 80 && tryHealUnit(unitView, cache)) return
         if (tryExplore(unitView, cache)) return
-        unit.civ.addNotification("${unit.shortDisplayName()} finished exploring.", MapUnitAction(unit), NotificationCategory.Units, unit.name, "OtherIcons/Sleep")
-        unit.action = null
+        unitView.tryAddNotification("${unitView.shortDisplayName()} finished exploring.", NotificationCategory.Units, unitView.name, "OtherIcons/Sleep")
+        unitView.tryResetAction()
     }
 
 
