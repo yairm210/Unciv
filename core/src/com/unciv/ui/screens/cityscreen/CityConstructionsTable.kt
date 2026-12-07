@@ -378,11 +378,9 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
                         is BaseUnit -> units.add(constructionButton)
                         is Building -> {
                             when {
-                                dto.construction.isWonder -> buildableWonders += constructionButton
-                                dto.construction.isNationalWonder -> buildableNationalWonders += constructionButton
-                                dto.construction.isInternationalProject -> buildableInternationalProjects += constructionButton
                                 dto.construction.type == BuildingType.Wonder -> buildableWonders += constructionButton
                                 dto.construction.type == BuildingType.NationalWonder -> buildableNationalWonders += constructionButton
+                                dto.construction.type == BuildingType.InternationalProject -> buildableInternationalProjects += constructionButton
                                 else -> buildableBuildings += constructionButton
                             }
                         }

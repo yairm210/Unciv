@@ -36,10 +36,6 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     /** Extra cost percentage when purchasing */
     override var hurryCostModifier = 0
-    var isWonder = false
-    var isNationalWonder = false
-    var isInternationalProject = false
-    @Readonly fun isAnyWonder() = isWonder || isNationalWonder
     @Deprecated("Old boolean for existing mods, use `type` instead")
     private var isWonder = false
     @Deprecated("Old boolean for existing mods, use `type` instead")
@@ -57,14 +53,16 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     var uniqueTo: String? = null
     var buildingType: String? = null
 
-    /** Indicates whether this is a regular building, a (world) wonder or a national wonder */
+    /** Indicates whether this is a regular building, a (world) wonder, a national wonder or an international project */
     enum class BuildingType(val text: String) {
         Building("Building"),
         // Buildable once per game
         Wonder("Wonder"),
         // Buildable once per nation
         // They act like wonders for most cases
-        NationalWonder("National Wonder");
+        NationalWonder("National Wonder"),
+        // Buildable once per game, can be contributed to by all nations
+        InternationalProject("International Project");
 
         companion object : EnumLookup<BuildingType>(entries, { it.text })
     }
@@ -86,11 +84,10 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     lateinit var ruleset: Ruleset
 
     override fun getUniqueTarget() = when {
-        isInternationalProject -> UniqueTarget.InternationalProject
-        isAnyWonder() -> UniqueTarget.Wonder
+        type == BuildingType.InternationalProject -> UniqueTarget.InternationalProject
+        type == BuildingType.Wonder || type == BuildingType.NationalWonder  -> UniqueTarget.Wonder
         else -> UniqueTarget.Building
     }
-    override fun getUniqueTarget() = if (type != BuildingType.Building) UniqueTarget.Wonder else UniqueTarget.Building
 
     override fun makeLink() = if (type != BuildingType.Building) "Wonder/$name" else "Building/$name"
 
@@ -575,15 +572,11 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         // all cases are constants for performance
         return when (filter) {
             "all", "All" -> true
-            "Building", "Buildings" -> !isAnyWonder()
-            "Wonder", "Wonders" -> isAnyWonder()
-            "National Wonder", "National" -> isNationalWonder
-            "World Wonder", "World" -> isWonder
-            "International Project" -> isInternationalProject
             "Building", "Buildings" -> type == BuildingType.Building
             "Wonder", "Wonders" -> type == BuildingType.Wonder || type == BuildingType.NationalWonder
             "National Wonder", "National" -> type == BuildingType.NationalWonder
             "World Wonder", "World" -> type == BuildingType.Wonder
+            "International Project" -> type == BuildingType.InternattionalProject
             else -> {
                 if (filter == name) return true
                 if (filter == replaces) return true
