@@ -612,22 +612,21 @@ object UnitAutomation {
     }
 
     private fun tryTakeBackCapturedCity(unitView: MapUnitView): Boolean {
-        val unit = unitView.getUnit()
-        var capturedCities = unit.civ.getKnownCivs() // This is a Sequence
-                .flatMap { it.cities.asSequence() }
+        var capturedCities = unitView.civ().getKnownCivs().asSequence()
+                .flatMap { it.cities().asSequence() }
                 .filter {
-                    unit.civ.isAtWarWith(it.civ) &&
-                            unit.civ == it.foundingCivObject &&
+                    unitView.civ().isAtWarWith(it.owningCiv()) &&
+                            unitView.civ() == it.getFoundingCiv() &&
                             it.isInResistance() &&
-                            it.health < it.getMaxHealth()
+                            it.getHealth() < it.getMaxHealth()
                 } //Most likely just been captured
 
 
         if (unitView.getBaseUnit().isRanged()) // ranged units don't harm capturable cities, waste of a turn
-            capturedCities = capturedCities.filterNot { it.health == 1 }
+            capturedCities = capturedCities.filterNot { it.getHealth() == 1 }
 
         val closestReachableCapturedCity = capturedCities
-                .map { unitView.getTile().getTileMap().getTile(it.getCenterTile()) } // Temporary bridge until this function uses views
+                .map { it.getCenterTile() }
                 .sortedBy { it.aerialDistanceTo(unitView.getTile()) }
                 .firstOrNull { unitView.canReach(it) }
 
