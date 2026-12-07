@@ -2,6 +2,7 @@ package com.unciv.ui.objectdescriptions
 
 import com.unciv.logic.civilization.Civilization
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetStatsObject
 import com.unciv.models.ruleset.tech.Technology
@@ -55,7 +56,7 @@ object TechnologyDescriptions {
         }
 
         val (wonders, regularBuildings) = getEnabledBuildings(name, ruleset, viewingCiv)
-            .partition { it.isAnyWonder() }
+            .partition { it.type != BuildingType.Building }
 
         if (regularBuildings.isNotEmpty()) {
             lineList += "{Buildings enabled}: "
@@ -111,7 +112,7 @@ object TechnologyDescriptions {
         for (building in enabledBuildings) {
             // We don't need to show the unavailable marker for techs that are already researched
             // since this is mostly a feature to choose which technologies to research.
-            if (building.isWonder && !viewingCiv.tech.isResearched(techName)) {
+            if (building.type == BuildingType.Wonder && !viewingCiv.tech.isResearched(techName)) {
                 val isAlreadyBuilt = viewingCiv.gameInfo.getCities()
                     // This is theoretically not necessary since we already checked the viewingCiv
                     // doesn't have the tech, so it can't have this built anyways. It should be a
@@ -298,7 +299,7 @@ object TechnologyDescriptions {
         }
 
         val (wonders, regularBuildings) = getEnabledBuildings(name, ruleset, null)
-            .partition { it.isAnyWonder() }
+            .partition { it.type != BuildingType.Building }
 
         if (wonders.isNotEmpty()) {
             space()

@@ -17,6 +17,7 @@ import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.logic.multiplayer.isUsersTurn
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.IRulesetObject
@@ -172,7 +173,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         val currentConstructionSnapshot = currentConstructionName()
         if (currentConstructionSnapshot.isEmpty()) return FormattedLine()
         val category = when {
-            ruleset.buildings[currentConstructionSnapshot]?.isAnyWonder() == true ->
+            ruleset.buildings[currentConstructionSnapshot]?.let { it.type != BuildingType.Building } == true ->
                 CivilopediaCategories.Wonder.name
             currentConstructionSnapshot in ruleset.buildings ->
                 CivilopediaCategories.Building.name
@@ -227,7 +228,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     @Readonly
     fun isBuildingWonder(): Boolean {
         val currentConstruction = getCurrentConstruction()
-        return currentConstruction is Building && currentConstruction.isWonder
+        return currentConstruction is Building && currentConstruction.type == BuildingType.Wonder
     }
 
     @Readonly
@@ -332,7 +333,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     fun cheapestStatBuilding(stat: Stat): Building? {
         val queue = constructionQueue
         return city.getRuleset().buildings.values.asSequence()
-            .filter { !it.isAnyWonder() && it.isStatRelated(stat, city) &&
+            .filter { it.type == BuildingType.Building && it.isStatRelated(stat, city) &&
                 (it.isBuildable(this, queue) || it.name in queue) }
             .minByOrNull { it.cost }
     }
@@ -491,7 +492,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             val workDone = getWorkDone(constructionName)
             if (construction is Building) {
                 // Production put into wonders gets refunded
-                if (construction.isWonder && workDone != 0) {
+                if (construction.type == BuildingType.Wonder && workDone != 0) {
                     city.civ.addGold(workDone)
                     city.civ.addNotification(
                         "Excess production for [$constructionName] converted to [$workDone] gold",
@@ -602,7 +603,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             else LocationAction(city.location)
         val locationAndPediaActions = listOf(locationAction, pediaAction)
 
-        if (construction is Building && construction.isWonder) {
+        if (construction is Building && construction.type == BuildingType.Wonder) {
             city.civ.popupAlerts.add(PopupAlert(AlertType.WonderBuilt, construction.name))
             for (civ in city.civ.gameInfo.civilizations) {
                 if (civ.hasExplored(city.getCenterTile()))
