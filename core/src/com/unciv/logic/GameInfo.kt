@@ -37,6 +37,7 @@ import com.unciv.ui.audio.MusicMood
 import com.unciv.ui.audio.MusicTrackChooserFlags
 import com.unciv.logic.files.FileConversions
 import com.unciv.models.InternationalProject
+import com.unciv.models.ruleset.Building
 import com.unciv.ui.screens.worldscreen.status.NextTurnProgress
 import com.unciv.utils.DebugUtils
 import com.unciv.utils.debug
@@ -178,7 +179,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
     fun initializeInternationalProjects() {
         for (building in ruleset.buildings.values) {
-            if (building.isInternationalProject)
+            if (building.type == Building.BuildingType.InternationalProject)
                 getOrCreateInternationalProject(building.name)
         }
     }

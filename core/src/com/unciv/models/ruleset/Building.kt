@@ -161,7 +161,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     override fun getProductionCost(civInfo: Civilization, city: City?): Int {
         // International projects have a different cost calculation, see
         // https://civilization.fandom.com/wiki/International_Project_(Civ5)#Strategy
-        if (isInternationalProject) {
+        if (type == BuildingType.InternationalProject) {
             return civInfo.gameInfo.getInternationalProject(name)?.getCost() ?: 0
         }
         
@@ -200,7 +200,6 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     override fun canBePurchasedWithStat(city: City?, stat: Stat): Boolean {
         val purchaseReason = canBePurchasedWithStatReasons(null, stat)
-        if (purchaseReason != PurchaseReason.UniqueAllowed && stat == Stat.Gold && (isAnyWonder() || isInternationalProject)) return false
         if (purchaseReason != PurchaseReason.UniqueAllowed && stat == Stat.Gold && type != BuildingType.Building) return false
         if (city == null) return purchaseReason.purchasable
 
@@ -444,7 +443,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         }
 
         // International Projects
-        if (isInternationalProject) {
+        if (type == BuildingType.InternationalProject) {
             // Only reject if completed
             val project = civ.gameInfo.getInternationalProject(name)
             if (project?.isConstructed() ?: false && project.isClaimed)
@@ -576,7 +575,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
             "Wonder", "Wonders" -> type == BuildingType.Wonder || type == BuildingType.NationalWonder
             "National Wonder", "National" -> type == BuildingType.NationalWonder
             "World Wonder", "World" -> type == BuildingType.Wonder
-            "International Project" -> type == BuildingType.InternattionalProject
+            "International Project" -> type == BuildingType.InternationalProject
             else -> {
                 if (filter == name) return true
                 if (filter == replaces) return true

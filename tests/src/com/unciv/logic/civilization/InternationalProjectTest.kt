@@ -31,7 +31,7 @@ class InternationalProjectTest {
         building = testGame.createBuilding("Gain [10] [Gold] <if our contribution is the highest>",
             "Gain [10] [Culture] <if contribution is above [[100] / [Remaining [Major] Civilizations]]%>",)
         building.cost = 10 // Base cost, with 2 civs actual cost should be 20
-        building.isInternationalProject = true
+        building.buildingType = Building.BuildingType.InternationalProject.name
         project = testGame.gameInfo.getOrCreateInternationalProject(building.name)
     }
 

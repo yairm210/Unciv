@@ -280,7 +280,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
 
         // International projects are contributed to by all cities
         val construction = getConstruction(constructionName)
-        if (construction is Building && construction.isInternationalProject) {
+        if (construction is Building && construction.type == BuildingType.InternationalProject) {
             return city.civ.gameInfo.getInternationalProject(constructionName)?.getTotalContributions() ?: 0
         }
 
@@ -364,7 +364,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             return
         }
         // Track contributions globally for International Projects
-        if (construction is Building && construction.isInternationalProject) {
+        if (construction is Building && construction.type == BuildingType.InternationalProject) {
             val project = city.civ.gameInfo.getOrCreateInternationalProject(constructionName)
             val civID = city.civ.civID
             project.contributions[civID] = (project.contributions[civID] ?: 0) + productionToAdd
@@ -387,7 +387,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
 
         // Check if this is an international project and the global project threshold has just been met
         val internationalProject = city.civ.gameInfo.getInternationalProject(constructionName)
-        if ((construction is Building) && (construction.isInternationalProject) && (internationalProject?.isConstructed() ?: false)){
+        if ((construction is Building) && (construction.type == BuildingType.InternationalProject) && (internationalProject?.isConstructed() ?: false)){
             internationalProject.completeConstruction()
             return@timeThis
         }
