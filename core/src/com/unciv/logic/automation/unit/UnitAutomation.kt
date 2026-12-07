@@ -143,9 +143,6 @@ object UnitAutomation {
             wander(unitView, stayInTerritory = true)
     }
 
-    /** Number of tiles within [radius] of a tile on an unbounded hex map, including the tile itself */
-    @Readonly private fun tilesInHexRadius(radius: Int) = 1 + 3 * radius * (radius + 1)
-
     @Readonly
     private fun isGoodTileToExplore(unitView: MapUnitView, cache: AutomationCache, tile: TileView, unitVisibilityRange: Int): Boolean {
         val civ = unitView.civ()
@@ -153,9 +150,7 @@ object UnitAutomation {
         return tile.getOwner()?.isCityState != true
                 && (!civ.isCityState || tile.getExploredTilesAtDistance(1).any { it.getOwner() == civ }) // Don't want city-states exploring far outside their borders
                 && unitView.getDamageFromTerrain(tile) <= 0    // Don't take unnecessary damage
-                // Some tile in range is unexplored. Since we can't know what tiles exist that we don't know about, this is a guess.
-                //   On map edges this will be wrong... Units may "hug edges". In practice this is not a big deal. 
-                && tile.getExploredTilesInDistance(unitVisibilityRange).count() < tilesInHexRadius(unitVisibilityRange)
+                && tile.hasUnexploredTilesInDistance(unitVisibilityRange)
                 && ThreatManager.getDistanceToClosestEnemyUnit(civ, cache, tile, 3) > 3 // don't walk in range of enemy units
                 && unitView.canMoveTo(tile) // expensive, evaluate last
                 && unitView.canReach(tile) // expensive, evaluate last
@@ -172,7 +167,7 @@ object UnitAutomation {
             // This could be more elaborate: for example add a malus for distant tiles such as to move not too far away from capital (barb control)
             // or bonus according to tile yields (likely candidates for city locations), but this comes at a cost of performance
             val bestTile = explorableTilesThisTurn
-                .maxBy { it.tileHeight + it.estimateUnexploredTilesAtDistance(unitVisibilityRange) }
+                .maxBy { it.tileHeight + it.countUnexploredTilesAtDistance(unitVisibilityRange) }
             return unitView.tryHeadTowards(bestTile)
         }
 
@@ -203,8 +198,7 @@ object UnitAutomation {
         // If everything around this unit is visible, we can stop.
         // Calculations below are quite expensive especially in the late game.
         val unitTile = unitView.getTile()
-        val tilesInRange = unitTile.getExploredTilesInDistance(5).toList()
-        if (tilesInRange.size == tilesInHexRadius(5) && tilesInRange.all { it.isVisible() }) return false
+        if (!unitTile.hasUnexploredTilesInDistance(5) && unitTile.getExploredTilesInDistance(5).all { it.isVisible() }) return false
 
         val rng = unitView.stateBasedRandom("UnitAutomation.tryFogBust")
         val reachableTilesThisTurn =

@@ -156,7 +156,7 @@ object CityLocationTileRanker {
                 //Tiles close to the city can be worked more quickly, and thus should gain higher weight.
             }
             // Unexplored tiles are unknown - estimate them as an average tile instead of reading the actual map
-            val unexploredTiles = if (i == 0) 0 else newCityTile.estimateUnexploredTilesAtDistance(i)
+            val unexploredTiles = if (i == 0) 0 else newCityTile.countUnexploredTilesAtDistance(i)
             tiles += unexploredTiles
             tileValue += unexploredTilePrior * unexploredTiles * (3f / (i + 1))
         }

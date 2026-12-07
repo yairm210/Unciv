@@ -125,10 +125,20 @@ class TileView internal constructor(private val tile: Tile, val tileMapView: Til
         tile.getTilesAtDistance(distance)
             .filter { viewer == null || it.isExplored(viewer) }
             .map { tileMapView.getTile(it) }
-    /** Views only expose explored tiles, so unexplored tiles at [distance] are estimated as a full hex ring (6 * [distance]) minus the explored ones.
-     * Overestimates near the true map edge, where tiles beyond the edge are counted as unexplored. */
-    @Readonly fun estimateUnexploredTilesAtDistance(distance: Int): Int =
-        (6 * distance - getExploredTilesAtDistance(distance).count()).coerceAtLeast(0)
+    /** Number of existing map tiles at [distance] that have not been explored by [viewer] (0 if [viewer] is null). */
+    @Readonly fun countUnexploredTilesAtDistance(distance: Int): Int {
+        val viewer = viewer ?: return 0
+        var count = 0
+        tile.forEachTileAtDistance(distance) { if (!it.isExplored(viewer)) count++ }
+        return count
+    }
+    /** Whether any existing map tile within [distance] has not been explored by [viewer]. */
+    @Readonly fun hasUnexploredTilesInDistance(distance: Int): Boolean {
+        val viewer = viewer ?: return false
+        var found = false
+        tile.forEachTileInDistance(distance) { if (!it.isExplored(viewer)) found = true }
+        return found
+    }
     @Readonly fun getExploredTilesInDistance(distance: Int): Sequence<TileView> =
         tile.getTilesInDistance(distance)
             .filter { viewer == null || it.isExplored(viewer) }
