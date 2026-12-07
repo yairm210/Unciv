@@ -13,6 +13,7 @@ import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.utils.randomWeighted
 import kotlin.random.Random
+import kotlin.random.nextInt
 
 /** This class deals with the internals of *how* to place resources in tiles
  * It does not contain the logic of *when* to do so */
@@ -104,9 +105,13 @@ object MapRegionResources {
                     tile.setTileResource(resource, majorDeposit)
                     ratioProgress -= 1f
                     amountAdded++
-                    if (baseImpact + randomImpact >= 0) {
+                    if (baseImpact >= 0) {
                         val rng = GameContext(tile = tile).stateBasedRandom("MapRegionResources.tryAddingResourceToTiles")
-                        tileData.placeImpact(impactType, tile, baseImpact + rng.nextInt(randomImpact + 1))
+                        val radius = baseImpact.toLong() + rng.nextInt(0..randomImpact)
+                        // No two tiles can be farther apart than the sum of the map's x and y spans.
+                        val matrix = tile.tileMap.tileMatrix
+                        val mapSpan = matrix.size + matrix.first().size - 2
+                        tileData.placeImpact(impactType, tile, radius.coerceAtMost(mapSpan.toLong()).toInt())
                     }
                     if (amountAdded >= amount) break
                 }

@@ -368,8 +368,7 @@
           "title": "Regional Luxury Exclusion Radius",
           "type": "integer",
           "default": 4,
-          "minimum": 1,
-          "maximum": 8,
+          "minimum": 0,
           "description": "Base exclusion radius in tiles around a luxury placed during regional distribution."
         },
         "regionalLuxuryExtraRadius": {
@@ -377,15 +376,13 @@
           "type": "integer",
           "default": 2,
           "minimum": 0,
-          "maximum": 4,
           "description": "Maximum random addition to the regional luxury exclusion radius, inclusive."
         },
         "randomLuxuryExclusionRadius": {
           "title": "Random Luxury Exclusion Radius",
           "type": "integer",
           "default": 4,
-          "minimum": 1,
-          "maximum": 8,
+          "minimum": 0,
           "description": "Base exclusion radius in tiles around a luxury placed during random world distribution."
         },
         "randomLuxuryExtraRadius": {
@@ -393,7 +390,6 @@
           "type": "integer",
           "default": 2,
           "minimum": 0,
-          "maximum": 4,
           "description": "Maximum random addition to the random world luxury exclusion radius, inclusive."
         },
         "maxLakeSize": {

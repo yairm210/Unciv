@@ -305,9 +305,9 @@ Legend:
     Minimum 0.
 - [^E]: NaturalWonderGenerator uses these to determine the number of Natural Wonders to spawn for a given map size. The number scales linearly with map radius: #wonders = radius * naturalWonderCountMultiplier + naturalWonderCountAddedConstant. The defaults effectively mean Tiny - 1, Small - 2, Medium - 3, Large - 4, Huge - 5, Custom radius >=109 - all G&K wonders.
 - [^F]: MapGenerator.spreadAncientRuins: number of ruins = suitable tile count * this
-- [^Lux]: Regional and random world luxury placement each use their own exclusion radius (1–8 tiles).
+- [^Lux]: Regional and random world luxury placement each use their own exclusion radius in tiles.
     Each deposit blocks subsequent luxury placements that check spacing within that radius, plus a random
-    addition between zero and the configured extra radius (0–4), inclusive. Set the extra radius to zero
+    addition between zero and the configured extra radius, inclusive. Both settings accept non-negative integers. Set the extra radius to zero
     for fixed spacing. For example, a radius of 3 with no addition permits another deposit 4 tiles away.
 - [^H]: MapGenerator.spawnLakesAndCoasts: Water bodies up to this tile count become Lakes
 - [^I]: RiverGenerator: river frequency and length bounds
