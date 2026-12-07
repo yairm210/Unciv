@@ -67,7 +67,6 @@ class InternationalProjectsOverviewTab(
 
     private fun createProjectTable(project: InternationalProject, building: Building?): Table {
         val projectTable = Table()
-        //projectTable.background = BaseScreen.skinStrings.getUiBackground("CityScreen/CityStatsTable/InnerTable", tintColor = ImageGetter.CHARCOAL.cpy().apply { a = 0.85f })
         projectTable.defaults().pad(12f)
 
         // Header row: Icon + Name + Status
