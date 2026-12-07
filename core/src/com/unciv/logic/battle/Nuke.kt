@@ -78,6 +78,18 @@ object Nuke {
 
         attacker.unit.attacksSinceTurnStart.add(targetTile.position)
 
+        // Collect owners of hit units and cities before the blast destroys them
+        val nukedCivs = HashSet<Civilization>()
+        for (tile in hitTiles) {
+            for (unit in tile.getUnits()) {
+                if (unit.civ != attackingCiv) nukedCivs.add(unit.civ)
+            }
+            if (tile.isCityCenter()) {
+                val cityCiv = tile.getCity()?.civ
+                if (cityCiv != null && cityCiv != attackingCiv) nukedCivs.add(cityCiv)
+            }
+        }
+
         for (tile in hitTiles) {
             // Handle complicated effects
             doNukeExplosionForTile(attacker, tile, nukeStrength, targetTile == tile)
@@ -87,10 +99,8 @@ object Nuke {
         // Instead of postBattleAction() just destroy the unit, all other functions are not relevant
         if (attacker.unit.hasUnique(UniqueType.SelfDestructs)) attacker.unit.destroy()
 
-        // It's unclear whether using nukes results in a penalty with all civs, or only affected civs.
-        // For now I'll make it give a diplomatic penalty to all known civs, but some testing for this would be appreciated
-        for (civ in attackingCiv.getKnownCivs()) {
-            civ.getDiplomacyManager(attackingCiv)!!.setModifier(DiplomaticModifiers.UsedNuclearWeapons, -50f)
+        for (civ in nukedCivs) {
+            civ.getDiplomacyManager(attackingCiv)?.setModifier(DiplomaticModifiers.UsedNuclearWeapons, -50f)
         }
 
         if (!attacker.isDefeated()) {

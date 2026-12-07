@@ -411,11 +411,24 @@ class UnitMovement(val unit: MapUnit) {
         if (!canMoveTo(reachableTile, allowSwap = true)) return false
         if (!otherUnit.movement.canMoveTo(ourPosition, allowSwap = true)) return false
 
+        // Reject swaps whose path relies on unexplored tiles (guessed passability/cost)
+        // or a stale cached path whose intermediate tiles are no longer passable.
+        if (!unit.isPreparingParadrop() && !hasValidExploredPathTo(reachableTile)) return false
+        if (!otherUnit.isPreparingParadrop() && !otherUnit.movement.hasValidExploredPathTo(ourPosition)) return false
+
         if (escortedUnit == null) return true // All clear!
 
         // Check whether the escorted unit can move OR swap too
         if (escortedUnit.movement.canMoveTo(reachableTile, allowSwap = false, includeOtherEscortUnit = false)) return true
         return escortedUnit.movement.canUnitSwapToReachableTile(reachableTile, false)
+    }
+
+    @Readonly
+    private fun hasValidExploredPathTo(destination: Tile): Boolean {
+        val distanceToTiles = getDistanceToTiles()
+        if (!distanceToTiles.containsKey(destination)) return false
+        return distanceToTiles.getPathToTile(destination)
+            .all { it.isExplored(unit.civ) && canPassThrough(it) }
     }
 
     /**
@@ -895,19 +908,18 @@ class UnitMovement(val unit: MapUnit) {
             && !tile.isCityCenter())
             return CannotMoveToReason.BoatCannotGoOnLand
 
-        val unitSpecificAllowOcean: Boolean by lazy {
-            unit.civ.tech.specificUnitsCanEnterOcean &&
-                unit.civ.getMatchingUniques(UniqueType.UnitsMayEnterOcean)
-                    .any { unit.matchesFilter(it.params[0]) }
-        }
+        var specificOceanAllowed = false
         if (tile.isWater && unit.baseUnit.isLandUnit && !unit.cache.canMoveOnWater) {
             if (!unit.civ.tech.unitsCanEmbark) return CannotMoveToReason.CannotEmbark
             if (unit.cache.cannotEmbark) return CannotMoveToReason.CannotEmbark
-            if (tile.isOcean && !unit.civ.tech.embarkedUnitsCanEnterOcean && !unitSpecificAllowOcean)
-                return CannotMoveToReason.CannotEnterOcean
+            if (tile.isOcean && !unit.civ.tech.embarkedUnitsCanEnterOcean) {
+                if (!unitSpecificAllowOcean()) return CannotMoveToReason.CannotEnterOcean
+                specificOceanAllowed = true
+            }
         }
         if (tile.isOcean && !unit.civ.tech.allUnitsCanEnterOcean) { // Apparently all Polynesian naval units can enter oceans
-            if (!unitSpecificAllowOcean && unit.cache.cannotEnterOceanTiles) return CannotMoveToReason.CannotEnterOcean
+            if (unit.cache.cannotEnterOceanTiles && !specificOceanAllowed && !unitSpecificAllowOcean())
+                return CannotMoveToReason.CannotEnterOcean
         }
 
         if (unit.cache.canEnterCityStates && tile.getOwner()?.isCityState == true)
@@ -935,6 +947,16 @@ class UnitMovement(val unit: MapUnit) {
             if (escortReason != null) return escortReason
         }
         return null
+    }
+
+    @Readonly
+    private fun unitSpecificAllowOcean(): Boolean {
+        if (!unit.civ.tech.specificUnitsCanEnterOcean) return false
+        var allowed = false
+        unit.civ.forEachMatchingUnique(UniqueType.UnitsMayEnterOcean) { unique ->
+            if (!allowed && unit.matchesFilter(unique.params[0])) allowed = true
+        }
+        return allowed
     }
 
 

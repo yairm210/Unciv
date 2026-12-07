@@ -9,14 +9,14 @@ on:
   push:
     paths:
       - 'build.gradle.kts'
-      - 'gradle-wrapper.properties'
+      - 'gradle/wrapper/gradle-wrapper.properties'
       - 'gradle/libs.versions.toml'
       - 'android/build.gradle.kts'
       - '.github/workflows/androidBuild.yml'
-  pull_request_target:
+  pull_request:
     paths:
       - 'build.gradle.kts'
-      - 'gradle-wrapper.properties'
+      - 'gradle/wrapper/gradle-wrapper.properties'
       - 'gradle/libs.versions.toml'
       - '.github/workflows/androidBuild.yml'
       - 'android/build.gradle.kts'

@@ -27,6 +27,9 @@ import yairm210.purity.annotations.Readonly
  * [parameterName] and can then validate the actual parameters in [Unique]s loaded from json
  * by calling [getErrorSeverity].
  *
+ * [TranslationFileWriter] scans this using [getTranslationWriterStringsForOutput], which defaults to [staticKnownValues],
+ * therefore any static values should be supplied either way for automatic translatability.
+ *
  * Legacy placeholder guessing for untyped uniques in [TranslationFileWriter] is done by
  * [guessTypeForTranslationWriter] utilizing the [isTranslationWriterGuess] overloads.
  *
@@ -479,9 +482,9 @@ enum class UniqueParameterType(
 
     /** Used by [UniqueType.OneTimeGainResource], implementation not centralized */
     Stockpile("stockpile", "Mana", "The name of any stockpiled resource") {
+        override val staticKnownValues = Stat.names() + SubStat.names()
         override fun getKnownValuesForAutocomplete(ruleset: Ruleset): Set<String> {
-            return ruleset.tileResources.filter { it.value.isStockpiled }.keys +
-                Stat.entries.map { it.name } + SubStat.StoredFood.text + SubStat.GoldenAgePoints.text
+            return ruleset.tileResources.filter { it.value.isStockpiled }.keys + staticKnownValues
         }
     },
 

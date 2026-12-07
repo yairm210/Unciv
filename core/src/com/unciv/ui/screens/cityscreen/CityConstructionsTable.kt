@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
 import com.unciv.models.UncivSound
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.PerpetualConstruction
@@ -380,6 +381,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
                                 dto.construction.isWonder -> buildableWonders += constructionButton
                                 dto.construction.isNationalWonder -> buildableNationalWonders += constructionButton
                                 dto.construction.isInternationalProject -> buildableInternationalProjects += constructionButton
+                                dto.construction.type == BuildingType.Wonder -> buildableWonders += constructionButton
+                                dto.construction.type == BuildingType.NationalWonder -> buildableNationalWonders += constructionButton
                                 else -> buildableBuildings += constructionButton
                             }
                         }

@@ -1,3 +1,15 @@
+## 5.0.6
+
+CPU performance improvments
+
+Console command to force units of other civs to do actions - By SomeTroglodyte
+
+Many small LLM changes - By Qualia-Li
+
+Memory performance improvements - By christophermancini (new contributor!)
+
+Undim improvement icons on the next tile update - By alphaNumericEntity (new contributor!)
+
 ## 5.0.5
 
 Show civilization name above unit/city in battle preview - By DavidZal

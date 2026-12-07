@@ -416,7 +416,7 @@ class BattleTest(private val pathfindingAlgorithm: PathfindingAlgorithm) {
 
         // then
         assertEquals(-75f, defenderCiv.getDiplomacyManager(attackerCiv)!!.opinionOfOtherCiv()) // 50 for nuke, 25 for war declaration
-        assertEquals(-55f, thirdCiv.getDiplomacyManager(attackerCiv)!!.opinionOfOtherCiv()) // 50 for nuke, 5 for warmongering
+        assertEquals(-5f, thirdCiv.getDiplomacyManager(attackerCiv)!!.opinionOfOtherCiv()) // 5 for warmongering, unaffected by nuke
     }
 
     @Test

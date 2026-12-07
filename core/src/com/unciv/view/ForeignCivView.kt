@@ -16,7 +16,7 @@ open class ForeignCivView(protected open val civ: Civilization, viewer: Civiliza
     val civID: String get() = civ.civID
     val gold: Int get() = civ.gold
     val isCityState: Boolean get() = civ.isCityState
-    val ruleset = civ.gameInfo.ruleset
+    val ruleset get() = civ.gameInfo.ruleset
 
     // Navigation
     // TEMP - should be removed once migration ends

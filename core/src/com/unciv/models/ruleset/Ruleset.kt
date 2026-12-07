@@ -1,6 +1,7 @@
 package com.unciv.models.ruleset
 
 import com.badlogic.gdx.Gdx
+import com.unciv.models.ruleset.Building.BuildingType
 import com.badlogic.gdx.files.FileHandle
 import com.unciv.Constants
 import com.unciv.json.fromJsonFile
@@ -726,7 +727,7 @@ class Ruleset {
             if (building.cost != -1) continue
             if (building.getMatchingUniques(UniqueType.Unbuildable).any { it.modifiers.isEmpty() }) continue
             val column = building.techColumn(this) ?: continue
-            building.cost = if (building.isAnyWonder()) column.wonderCost else column.buildingCost
+            building.cost = if (building.type != BuildingType.Building) column.wonderCost else column.buildingCost
         }
     }
 

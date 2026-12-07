@@ -4,6 +4,7 @@ import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.unique.Unique
@@ -270,9 +271,9 @@ class CityStats(val city: City) {
             when {
                 currentConstruction is BaseUnit ->
                     city.getMatchingUniques(UniqueType.PercentProductionUnits)
-                currentConstruction is Building && currentConstruction.isAnyWonder() ->
+                currentConstruction is Building && currentConstruction.type != BuildingType.Building ->
                     city.getMatchingUniques(UniqueType.PercentProductionWonders)
-                currentConstruction is Building && !currentConstruction.isAnyWonder() ->
+                currentConstruction is Building && currentConstruction.type == BuildingType.Building ->
                     city.getMatchingUniques(UniqueType.PercentProductionBuildings)
                 else -> emptySequence() // Science/Gold production
             }
@@ -414,13 +415,11 @@ class CityStats(val city: City) {
         }
 
         if (hasExtraAnnexUnhappiness())
-            unhappinessFromCitizens *= 2f
+            unhappinessFromCitizens *= 1.34f // Civ V GlobalDefines: UNHAPPINESS_PER_OCCUPIED_POPULATION
 
         if (unhappinessFromCitizens < 0) unhappinessFromCitizens = 0f
 
         newHappinessList["Population"] = -unhappinessFromCitizens * unhappinessModifier
-
-        if (hasExtraAnnexUnhappiness()) newHappinessList["Occupied City"] = -2f //annexed city
 
         val happinessFromSpecialists = statsFromSpecialists.happiness.toInt().toFloat()
         if (happinessFromSpecialists > 0) newHappinessList["Specialists"] = happinessFromSpecialists
