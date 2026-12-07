@@ -36,8 +36,10 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     /** Extra cost percentage when purchasing */
     override var hurryCostModifier = 0
-    var isWonder = false
-    var isNationalWonder = false
+    @Deprecated("Old boolean for existing mods, use `type` instead")
+    private var isWonder = false
+    @Deprecated("Old boolean for existing mods, use `type` instead")
+    private var isNationalWonder = false
     var requiredBuilding: String? = null
 
     /** A strategic resource that will be consumed by this building */
@@ -64,6 +66,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     }
 
     /** [buildingType] if it names a [BuildingType] (matched by [BuildingType.text]), else derived from [isWonder] / [isNationalWonder] */
+    @Suppress("DEPRECATION")
     val type: BuildingType by lazy {
         buildingType?.let { BuildingType.safeValueOf(it) }
             ?: when { // Fallback to old booleans

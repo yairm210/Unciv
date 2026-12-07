@@ -9,6 +9,7 @@ import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.BeliefType
+import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.models.stats.Stats
@@ -531,8 +532,8 @@ class GlobalUniquesTests {
         city.cityStats.update()
         Assert.assertTrue(city.cityStats.statPercentBonusTree.totalStats.production == 0f)
 
-        // Wonder: the bonus SHOULD apply (isWonder set before any access to `type`, which is lazy)
-        val wonder = game.createBuilding().apply { isWonder = true }
+        // Wonder: the bonus SHOULD apply (buildingType set before any access to `type`, which is lazy)
+        val wonder = game.createBuilding().apply { buildingType = Building.BuildingType.Wonder.text }
         val bonusForWonder = game.createBuilding("[+300]% Production when constructing [${wonder.name}] wonders [in all cities]", "[+1 Production]")
         city.cityConstructions.addBuilding(bonusForWonder)
         city.cityConstructions.addToQueue(wonder, addToTop = true)
