@@ -147,6 +147,7 @@ class UnitManager(val civInfo: Civilization) {
      *  @param updateCivInfo When `true`, calls [updateStatsForNextTurn][Civilization.updateStatsForNextTurn] and possibly [updateCivResources][CivInfoTransientCache]
      */
     fun addUnit(mapUnit: MapUnit, updateCivInfo: Boolean = true) {
+        if (unitList.any { it === mapUnit }) return
         // We create a new list (otherwise some concurrent modification exception will happen)
         val newList = unitList.toMutableList()
         newList.add(mapUnit)
@@ -163,8 +164,9 @@ class UnitManager(val civInfo: Civilization) {
 
     fun removeUnit(mapUnit: MapUnit, updateCivInfo: Boolean = true) {
         // See comment in addUnit().
+        if (unitList.none { it === mapUnit }) return
         val newList = unitList.toMutableList()
-        newList.remove(mapUnit)
+        newList.removeAll { it === mapUnit }
         unitList = newList
         if (!updateCivInfo) return
 
