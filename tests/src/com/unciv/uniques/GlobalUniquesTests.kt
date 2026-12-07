@@ -523,14 +523,19 @@ class GlobalUniquesTests {
         val tile = game.getTile(HexCoord.Zero)
         val city = game.addCity(civInfo, tile, true, 0)
 
-        val buildingToConstruct = game.createBuilding()
-        val building = game.createBuilding("[+300]% Production when constructing [${buildingToConstruct.name}] wonders [in all cities]", "[+1 Production]")
-        city.cityConstructions.addBuilding(building)
-        city.cityConstructions.addToQueue(buildingToConstruct.name)
+        // Non-wonder: the "+Production when constructing [X] wonders" bonus should NOT apply
+        val nonWonder = game.createBuilding()
+        val bonusForNonWonder = game.createBuilding("[+300]% Production when constructing [${nonWonder.name}] wonders [in all cities]", "[+1 Production]")
+        city.cityConstructions.addBuilding(bonusForNonWonder)
+        city.cityConstructions.addToQueue(nonWonder.name)
         city.cityStats.update()
         Assert.assertTrue(city.cityStats.statPercentBonusTree.totalStats.production == 0f)
 
-        buildingToConstruct.isWonder = true
+        // Wonder: the bonus SHOULD apply (isWonder set before any access to `type`, which is lazy)
+        val wonder = game.createBuilding().apply { isWonder = true }
+        val bonusForWonder = game.createBuilding("[+300]% Production when constructing [${wonder.name}] wonders [in all cities]", "[+1 Production]")
+        city.cityConstructions.addBuilding(bonusForWonder)
+        city.cityConstructions.addToQueue(wonder, addToTop = true)
         city.cityStats.update()
         Assert.assertTrue(city.cityStats.statPercentBonusTree.totalStats.production == 300f)
     }
