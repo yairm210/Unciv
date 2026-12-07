@@ -155,9 +155,12 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
 
     /** Only assigns free population */
     internal fun autoAssignPopulation(): Unit = timeThis("CityPopulationManager.autoAssignPopulation") {
-        city.cityStats.update()  // calculate current stats with current assignments
         val freePopulation = getFreePopulation()
-        if (freePopulation <= 0) return
+        if (freePopulation <= 0) {
+            city.cityStats.update()
+            return
+        }
+        city.cityStats.update(updateCivStats = false)  // calculate current stats with current assignments; civ stats updated at end
 
         val cityStats = city.cityStats.currentCityStats
         city.currentGPPBonus = city.getGreatPersonPercentageBonus()  // pre-calculate for use in Automation.rankSpecialist
