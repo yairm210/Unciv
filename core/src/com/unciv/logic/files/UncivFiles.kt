@@ -26,6 +26,8 @@ import com.unciv.logic.HasGameInfoSerializationVersion
 import com.unciv.utils.Log
 import com.unciv.utils.debug
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.InputStream
 import java.io.Writer
 import kotlin.random.Random
@@ -522,6 +524,7 @@ class UncivFiles(
 
 class Autosaves(val files: UncivFiles) {
 
+    @Volatile
     var autoSaveJob: Job? = null
 
     /**
@@ -538,6 +541,7 @@ class Autosaves(val files: UncivFiles) {
      * In a new thread, auto-saves the [gameInfo] directly - only use this with [GameInfo] objects that are guaranteed not to be changed while the autosave is in progress!
      */
     fun requestAutoSaveUnCloned(gameInfo: GameInfo, nextTurn: Boolean = false): Job {
+        autoSaveJob?.cancel()
         val job = Concurrency.run("autoSaveUnCloned") {
             autoSave(gameInfo, nextTurn)
         }
@@ -545,10 +549,14 @@ class Autosaves(val files: UncivFiles) {
         return job
     }
 
-    fun autoSave(gameInfo: GameInfo, nextTurn: Boolean = false) {
-        // get GameSettings to check the maxAutosavesStored in the autoSave function
-        val settings = files.getGeneralSettings()
+    /** Synchronous, blocking variant of [requestAutoSave] for Dev Console use only */
+    fun autoSaveForDevConsole(gameInfo: GameInfo) {
+        Concurrency.runBlocking {
+            autoSave(gameInfo)
+        }
+    }
 
+    private suspend fun autoSave(gameInfo: GameInfo, nextTurn: Boolean = false) {
         // Write to a temp file first and move it over the real one when complete,
         // so a thread dying mid-save can't leave a truncated Autosave behind
         val autosaveFile = files.getSave(AUTOSAVE_FILE_NAME)
@@ -556,20 +564,25 @@ class Autosaves(val files: UncivFiles) {
         val tempFile = autosaveFile.sibling("$AUTOSAVE_FILE_NAME-${Random.nextLong().toULong().toString(16)}.$TEMP_FILE_EXTENSION")
         try {
             files.saveGame(gameInfo, tempFile)
+            currentCoroutineContext().ensureActive()
             tempFile.renameOrMove(autosaveFile)
         } catch (oom: OutOfMemoryError) {
             Log.error("Ran out of memory during autosave", oom)
-            tempFile.delete()
             return  // not much we can do here
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
         }
 
         if (!nextTurn) return
+        currentCoroutineContext().ensureActive()
 
         // keep auto-saves for the last `settings.maxAutosavesStored` turns
         val newAutosaveFile = files.pathToFileHandle(SAVE_FILES_FOLDER)
             .child("$AUTOSAVE_FILE_NAME-${gameInfo.currentPlayer}-${gameInfo.turns}")
         files.getSave(AUTOSAVE_FILE_NAME).copyTo(newAutosaveFile)
 
+        // get GameSettings to check the maxAutosavesStored in the autoSave function
+        val settings = files.getGeneralSettings()
         purgeOldAutosaves(settings.maxAutosavesStored)
     }
 
