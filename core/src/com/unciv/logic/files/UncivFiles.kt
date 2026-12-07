@@ -556,7 +556,7 @@ class Autosaves(val files: UncivFiles) {
         val tempFile = autosaveFile.sibling("$AUTOSAVE_FILE_NAME-${Random.nextLong().toULong().toString(16)}.$TEMP_FILE_EXTENSION")
         try {
             files.saveGame(gameInfo, tempFile)
-            tempFile.moveTo(autosaveFile)
+            tempFile.renameOrMove(autosaveFile)
         } catch (oom: OutOfMemoryError) {
             Log.error("Ran out of memory during autosave", oom)
             tempFile.delete()
