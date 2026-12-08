@@ -388,10 +388,11 @@ object Battle {
             BattleUnitCapture.captureCivilianUnit(attacker, defender)
         } else if (attacker.isRanged() && !attacker.isAirUnit()) {  // Air Units are Ranged, but take damage as well
             defender.takeDamage(potentialDamageToDefender) // straight up
-        } else if (defender is CityCombatant && defender.isDefeated()) {
-            // As in Civ V, a city at 0 HP still deals its full damage to the attacker. For melee attackers
-            // this is capped in calculateDamageToAttacker so the attacker survives and takes the city.
-            // The round-by-round loop below would end on the first point dealt to the city instead.
+        } else if (defender is CityCombatant) {
+            // As in Civ V, melee and air attacks on a city deal both sides' full damage at once, also when the city
+            // falls or is already at 0 HP. When the city falls, calculateDamageToAttacker caps the damage to a melee
+            // attacker so it survives and takes the city. The round-by-round loop below would stop as soon as the city falls.
+            defender.takeDamage(potentialDamageToDefender)
             attacker.takeDamage(potentialDamageToAttacker)
         } else {
             //melee attack is complicated, because either side may defeat the other midway
