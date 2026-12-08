@@ -1,8 +1,5 @@
 package com.unciv.logic.automation.city
 
-import com.unciv.view.GameView
-import com.unciv.view.TileView
-import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.automation.Automation
 import com.unciv.logic.automation.civilization.NextTurnAutomation
@@ -13,7 +10,6 @@ import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.BFS
 import com.unciv.logic.map.mapunit.MapUnit
-import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
@@ -28,6 +24,8 @@ import com.unciv.models.stats.Stat
 import com.unciv.models.stats.Stats
 import com.unciv.ui.screens.cityscreen.CityScreen
 import com.unciv.ui.screens.victoryscreen.RankingType
+import com.unciv.view.GameView
+import com.unciv.view.TileView
 import yairm210.purity.annotations.Readonly
 import kotlin.math.max
 import kotlin.math.sqrt
@@ -111,31 +109,9 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         }
     }
 
-
+    /** Automate city production - choose and set new production. Does nothing if queue is not empty. */
     fun chooseNextConstruction(): Unit = timeThis("ConstructionAutomation.chooseNextConstruction") {
-        if (cityConstructions.getCurrentConstruction() !is PerpetualConstruction) return  // don't want to be stuck on these forever
-        
-        addBuildingChoices()
-
-        if (!city.isPuppet) {
-            addSpaceshipPartChoice()
-            addWorkerChoice()
-            addWorkBoatChoice()
-            addMilitaryUnitChoice()
-        }
-
-        val chosenConstruction: IConstruction =
-            if (relativeCostEffectiveness.isEmpty()) { // choose one of the special constructions instead
-                // add science!
-                when {
-                    PerpetualConstruction.Science.isBuildable(cityConstructions) && !allTechsAreResearched -> PerpetualConstruction.Science
-                    PerpetualConstruction.Gold.isBuildable(cityConstructions) -> PerpetualConstruction.Gold
-                    PerpetualConstruction.Culture.isBuildable(cityConstructions) && !civInfo.policies.allPoliciesAdopted(true) -> PerpetualConstruction.Culture
-                    PerpetualConstruction.Faith.isBuildable(cityConstructions) -> PerpetualConstruction.Faith
-                    else -> PerpetualConstruction.Idle
-                }
-            } else { relativeCostEffectiveness.maxBy { (it.choiceModifier / it.remainingWork.coerceAtLeast(1)).coerceAtLeast(0f) }.choice }
-            //TODO: All bad things are build anyways at the moment, maybe let's stop doing that and chose perpetual construction instead
+        val chosenConstruction = getConstructionToChoose() ?: return
 
         // Do not notify while in resistance (you can't do anything about it) - still notify for puppets ("annex already!")
         // Also do not notify while city screen open - might be a buying spree, not helpful
@@ -153,6 +129,33 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             NotificationCategory.Production,
             NotificationIcon.Construction
         )
+    }
+
+    /** @return The construction that city production automation would/will choose, or `null` to leave the current one unchanged
+     *          (if it can't find anything to produce, this will return PerpetualConstruction.Idle) */
+    fun getConstructionToChoose(): IConstruction? {
+        if (cityConstructions.getCurrentConstruction() !is PerpetualConstruction) return null
+
+        addBuildingChoices()
+
+        if (!city.isPuppet) {
+            addSpaceshipPartChoice()
+            addWorkerChoice()
+            addWorkBoatChoice()
+            addMilitaryUnitChoice()
+        }
+
+        return when  {
+            relativeCostEffectiveness.isNotEmpty() ->
+                //TODO: All bad things are built anyways at the moment, maybe let's stop doing that and choose perpetual construction instead
+                relativeCostEffectiveness.maxBy { (it.choiceModifier / it.remainingWork.coerceAtLeast(1)).coerceAtLeast(0f) }.choice
+            // choose one of the special constructions instead
+            PerpetualConstruction.Science.isBuildable(cityConstructions) && !allTechsAreResearched -> PerpetualConstruction.Science // add science!
+            PerpetualConstruction.Gold.isBuildable(cityConstructions) -> PerpetualConstruction.Gold
+            PerpetualConstruction.Culture.isBuildable(cityConstructions) && !civInfo.policies.allPoliciesAdopted(true) -> PerpetualConstruction.Culture
+            PerpetualConstruction.Faith.isBuildable(cityConstructions) -> PerpetualConstruction.Faith
+            else -> PerpetualConstruction.Idle
+        }
     }
 
     private fun addMilitaryUnitChoice() {
