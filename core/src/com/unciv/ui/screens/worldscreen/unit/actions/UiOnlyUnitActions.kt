@@ -107,8 +107,7 @@ object UiOnlyUnitActions {
                 || (it.params[0] == "Road" && (unitCivBestRoad == RoadStatus.Road || unitCivBestRoad == RoadStatus.Railroad))
                 || (it.params[0] == "Railroad" && (unitCivBestRoad == RoadStatus.Railroad))
         } ?: return null
-        @Suppress("DEPRECATION") // Bridge until View exposes action priority
-        val useFrequency = getUseFrequency(unit.getUnit(), unique, UiUnitActionType.ConnectRoad.defaultUseFrequency)
+        val useFrequency = getUseFrequency(null, unique, UiUnitActionType.ConnectRoad.defaultUseFrequency)
 
         val worldScreen = GUI.getWorldScreen()
         return UiUnitAction(UiUnitActionType.ConnectRoad, useFrequency, // Press once for a multiturn command, it doesn't need to be used that frequently
@@ -137,8 +136,7 @@ object UiOnlyUnitActions {
             )
                 && unit.canBuildImprovement(it)
         }
-        @Suppress("DEPRECATION") // Bridge until View exposes action priority
-        val useFrequency = getUseFrequency(unit.getUnit(), unique, UiUnitActionType.ConstructImprovement.defaultUseFrequency)
+        val useFrequency = getUseFrequency(null, unique, UiUnitActionType.ConstructImprovement.defaultUseFrequency)
 
         return UiUnitAction(UiUnitActionType.ConstructImprovement, useFrequency,
             isCurrentAction = tile.improvementInProgress != null,
