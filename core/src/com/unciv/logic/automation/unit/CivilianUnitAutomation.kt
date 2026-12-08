@@ -82,6 +82,8 @@ object CivilianUnitAutomation {
         if (unit.hasUnique(UniqueType.AddInCapital))
             return SpecificUnitAutomation.automateAddInCapital(unit)
 
+        if (SpecificUnitAutomation.tryHealUnitsInRadius(unit)) return
+
         //todo this now supports "Great General"-like mod units not combining 'aura' and citadel
         // abilities, but not additional capabilities if automation finds no use for those two
         if (unit.hasUnique(UniqueType.StrengthBonusInRadius, ignoreConditionals = true)

@@ -1192,6 +1192,17 @@ object UniqueTriggerActivation {
                     true
                 }
             }
+            UniqueType.OneTimeUnitsInRadiusHeal -> {
+                if (unit == null) return null
+                val unitsToHeal = getUnitsInRadiusToHeal(unit, unique)
+                if (unitsToHeal.isEmpty()) return null
+                return {
+                    for (unitToHeal in unitsToHeal) unitToHeal.healBy(unique.params[2].toInt())
+                    if (notification != null)
+                        unit.civ.addNotification(notification, MapUnitAction(unit), NotificationCategory.Units, unit.name, "Heal Instantly")
+                    true
+                }
+            }
             UniqueType.OneTimeUnitDamage -> {
                 if (unit == null) return null
                 return {
@@ -1484,6 +1495,14 @@ object UniqueTriggerActivation {
             else -> return null
         }
     }
+
+    /** Wounded units of [unit]'s civ that a [UniqueType.OneTimeUnitsInRadiusHeal] [unique] triggered by [unit] would heal */
+    @Readonly
+    fun getUnitsInRadiusToHeal(unit: MapUnit, unique: Unique): List<MapUnit> =
+        unit.currentTile.getTilesInDistance(unique.params[1].toInt())
+            .flatMap { it.getUnits() }
+            .filter { it.civ == unit.civ && it.health < 100 && it.matchesFilter(unique.params[0]) }
+            .toList()
 
     @Readonly
     private fun getNotificationText(notification: String?, triggerNotificationText: String?, effectNotificationText: String): String? {
