@@ -90,9 +90,10 @@ class WorkerAutomation(
         val currentTileIsCreatesOneImprovementMarker = currentTile.isMarkedForCreatesOneImprovement()
         // Must be called before any getPriority checks to guarantee the local road cache is processed
         val citiesToConnect = roadBetweenCitiesAutomation.getNearbyCitiesToConnect(unitView, cache)
+        val canContinueWorkOnCurrentTile = !currentTileIsCreatesOneImprovementMarker
+            && getContinuableImprovement(unitView, currentTile) != null
         // Shortcut, we are working a suitable tile, and we're better off minimizing worker-turns by finishing everything on this tile
-        if (!currentTileIsCreatesOneImprovementMarker
-            && currentTile.improvementInProgress != null && !dangerousTiles.contains(unitView.getTile())
+        if (canContinueWorkOnCurrentTile && !dangerousTiles.contains(unitView.getTile())
             && getFullPriority(unitView.getTile(), unitView) >= 2) {
             return
         }
@@ -103,7 +104,7 @@ class WorkerAutomation(
             return
         }
 
-        if (!currentTileIsCreatesOneImprovementMarker && currentTile.improvementInProgress != null) return // we're working!
+        if (canContinueWorkOnCurrentTile) return // we're working!
 
         if (tileToWork == currentTile && tileHasWorkToDo(unitView.getTile(), unitView)) 
             return startWorkOnCurrentTile(unitView)
@@ -418,6 +419,17 @@ class WorkerAutomation(
     }
 
     /**
+     * The improvement in progress on [tile], or null if there is none or [unitView] can't make progress on it -
+     * e.g. because it became [unavailable][UniqueType.Unavailable] after work on it was started.
+     */
+    @Readonly
+    private fun getContinuableImprovement(unitView: MapUnitView, tile: TileView): TileImprovement? {
+        val improvement = ruleSet.tileImprovements[tile.improvementInProgress] ?: return null
+        if (!unitView.canBuildImprovement(improvement, tile)) return null
+        return improvement
+    }
+
+    /**
      * Determine the improvement appropriate to a given tile and worker
      * Returns null if none is worth it
      * */
@@ -429,7 +441,8 @@ class WorkerAutomation(
         val civ = unitView.civ()
         if (tile.isMarkedForCreatesOneImprovement()) return null
         // You can keep working on half-built improvements, even if they're unique to another civ
-        if (tile.improvementInProgress != null) return ruleSet.tileImprovements[tile.improvementInProgress]
+        val continuableImprovement = getContinuableImprovement(unitView, tile)
+        if (continuableImprovement != null) return continuableImprovement
 
         val currentImprovement = tile.improvement?.let { ruleSet.tileImprovements[it] }
         val potentialTileImprovements = ruleSet.tileImprovements.filter {
