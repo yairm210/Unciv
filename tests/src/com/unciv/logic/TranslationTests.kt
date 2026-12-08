@@ -1129,6 +1129,39 @@ class TranslationTests {
     }
 
     @Test
+    fun `Generated translation file keeps newlines in keys and intentionally empty values on roundtrip`() {
+        setupRuleset()
+        val language = "Klingon"
+        val modFolder = FileHandle.tempDirectory("unciv-translations-")
+        try {
+            modFolder.child("jsons/Buildings.json").writeString(
+                """[{"name":"Translated"},{"name":"Translated as nothing"},{"name":"Not translated yet"}]""", false)
+            val languageFile = modFolder.child("jsons/translations/$language.properties")
+            // The "Unused" ones are not in the json, the writer preserves them separately
+            languageFile.writeString("""
+                Translated = mughta'
+                Translated as nothing = ""
+                Unused with [param] = [param] lo'be'lu'
+                Unused\nwith newline = lo'be'lu'\nchu'
+                Unused translated as nothing = ""
+            """.trimIndent(), false, TranslationFileReader.charset)
+
+            val original = TranslationFileReader.read(languageFile)
+            Assert.assertEquals("", original["Translated as nothing"])
+            val modTranslations = Translations()
+            modTranslations.createTranslations(language, original, noDiacritics = true)
+
+            TranslationFileWriter.generateTranslationFiles(modTranslations, modFolder, baseTranslations = Translations())
+
+            Assert.assertTrue("The writer should have added the missing key",
+                "Not translated yet = " in languageFile.readString(TranslationFileReader.charset).lines())
+            Assert.assertEquals(original, TranslationFileReader.read(languageFile))
+        } finally {
+            modFolder.deleteDirectory()
+        }
+    }
+
+    @Test
     fun commentUniqueWithNestedConditionalWorks() {
         // Arrange
         val input = "Comment [[+34]% [Tourism] resource production <in cities with a [Broadcast Tower]>] <starting from the [Industrial era]>"
