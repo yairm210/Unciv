@@ -4,8 +4,6 @@ import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.automation.civilization.NextTurnAutomation
-import com.unciv.logic.map.mapunit.MapUnit
-import com.unciv.logic.map.mapunit.actions.UnitActionModifiers
 import com.unciv.logic.map.mapunit.actions.UnitActionModifiers.getUseFrequency
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.UnitActionConfirmation
@@ -16,6 +14,7 @@ import com.unciv.ui.screens.pickerscreens.PromotionPickerScreen
 import com.unciv.view.MapUnitView
 import com.unciv.view.hasMovement
 import com.unciv.view.isAirUnit
+import com.unciv.view.isAutomatingRoadConnection
 import com.unciv.view.isMoving
 
 /**
@@ -24,27 +23,26 @@ import com.unciv.view.isMoving
  */
 object UiOnlyUnitActions {
 
-    fun getUnitActions(unit: MapUnit): Sequence<UiUnitAction> {
-        val unitView = GUI.getWorldScreen().selectedGameView.getMapUnitView(unit)
+    fun getUnitActions(unit: MapUnitView): Sequence<UiUnitAction> {
         return sequenceOf(
             getConstructImprovementAction(unit),
             getConnectRoadAction(unit),
-            getPromoteAction(unitView),
-            getShowUnitDestinationAction(unitView),
-            getSwapAction(unitView),
+            getPromoteAction(unit),
+            getShowUnitDestinationAction(unit),
+            getSwapAction(unit),
             getDisbandAction(unit)
         ).filterNotNull()
     }
 
-    private fun getDisbandAction(unit: MapUnit): UiUnitAction {
-        val question = if (unit.currentTile.getOwner() == unit.civ)
-            "Disband this unit for [${unit.baseUnit.getDisbandGold(unit.civ)}] gold?"
+    private fun getDisbandAction(unit: MapUnitView): UiUnitAction {
+        val question = if (unit.getTile().getOwner() == unit.civ())
+            "Disband this unit for [${unit.getBaseUnit().getDisbandGold(unit.civ().getCiv())}] gold?"
         else "Do you really want to disband this unit?"
         return UiUnitAction(UiUnitActionType.DisbandUnit,
             confirmation = UnitActionConfirmation(question, "Disband unit"),
             action = {
-                unit.disband()
-                unit.civ.updateStatsForNextTurn() // less upkeep!
+                unit.tryDisband()
+                unit.civ().getCiv().updateStatsForNextTurn() // less upkeep!
             }.takeIf { unit.hasMovement() }
         )
     }
@@ -94,12 +92,14 @@ object UiOnlyUnitActions {
         )
     }
 
-    private fun getConnectRoadAction(unit: MapUnit): UiUnitAction? {
+    private fun getConnectRoadAction(unit: MapUnitView): UiUnitAction? {
         if (!unit.hasUnique(UniqueType.BuildImprovements)) return null
-        val unitCivBestRoad = unit.civ.tech.getBestRoadAvailable()
+        val unitCivBestRoad = unit.civ().getBestRoadAvailable()
         if (unitCivBestRoad == RoadStatus.None) return null
 
-        val uniquesToCheck = UnitActionModifiers.getUsableUnitActionUniques(unit, UniqueType.BuildImprovements)
+        val uniquesToCheck = unit.getMatchingUniques(UniqueType.BuildImprovements)
+            .filter { !it.hasModifier(UniqueType.UnitActionExtraLimitedTimes) }
+            .filter { unit.canUseUnitActionUnique(it) }
 
         // If a unit has terrainFilter "Land" or improvementFilter "All", then we may proceed.
         // If a unit only had improvement filter "Road" or "Railroad", then we need to also check if that tech is unlocked
@@ -107,7 +107,8 @@ object UiOnlyUnitActions {
                 || (it.params[0] == "Road" && (unitCivBestRoad == RoadStatus.Road || unitCivBestRoad == RoadStatus.Railroad))
                 || (it.params[0] == "Railroad" && (unitCivBestRoad == RoadStatus.Railroad))
         } ?: return null
-        val useFrequency = getUseFrequency(unit, unique, UiUnitActionType.ConnectRoad.defaultUseFrequency)
+        @Suppress("DEPRECATION") // Bridge until View exposes action priority
+        val useFrequency = getUseFrequency(unit.getUnit(), unique, UiUnitActionType.ConnectRoad.defaultUseFrequency)
 
         val worldScreen = GUI.getWorldScreen()
         return UiUnitAction(UiUnitActionType.ConnectRoad, useFrequency, // Press once for a multiturn command, it doesn't need to be used that frequently
@@ -120,8 +121,8 @@ object UiOnlyUnitActions {
         )
     }
 
-    private fun getConstructImprovementAction(unit: MapUnit): UiUnitAction? {
-        if (!unit.cache.hasUniqueToBuildImprovements) return null
+    private fun getConstructImprovementAction(unit: MapUnitView): UiUnitAction? {
+        if (!unit.hasUnique(UniqueType.BuildImprovements)) return null
         // Conditional uniques (e.g. <when above [0] [Stockpile]>) may no longer apply even though
         // the cache flag was set true - use firstOrNull to avoid NoSuchElementException (#15114)
         val unique = unit.getMatchingUniques(UniqueType.BuildImprovements).firstOrNull()
@@ -130,22 +131,19 @@ object UiOnlyUnitActions {
 
         val couldConstruct = unit.hasMovement()
             && !tile.isCityCenter()
-            && unit.civ.gameInfo.ruleset.tileImprovements.values.any {
+            && unit.civ().ruleset.tileImprovements.values.any {
             ImprovementPickerScreen.canReport(
-                tile.improvementFunctions.getImprovementBuildingProblems(
-                    it,
-                    unit.cache.state
-                ).toSet()
+                tile.getImprovementBuildingProblems(it, unit)
             )
                 && unit.canBuildImprovement(it)
         }
-        val useFrequency = getUseFrequency(unit, unique, UiUnitActionType.ConstructImprovement.defaultUseFrequency)
+        @Suppress("DEPRECATION") // Bridge until View exposes action priority
+        val useFrequency = getUseFrequency(unit.getUnit(), unique, UiUnitActionType.ConstructImprovement.defaultUseFrequency)
 
         return UiUnitAction(UiUnitActionType.ConstructImprovement, useFrequency,
-            isCurrentAction = tile.hasImprovementInProgress(),
+            isCurrentAction = tile.improvementInProgress != null,
             action = {
-                val gameView = GUI.getWorldScreen().selectedGameView
-                GUI.pushScreen { ImprovementPickerScreen(gameView.getTile(tile), gameView.getMapUnitView(unit)) {
+                GUI.pushScreen { ImprovementPickerScreen(tile, unit) {
                     if (GUI.getSettings().autoUnitCycle)
                         GUI.getWorldScreen().switchToNextUnit()
                 } }
