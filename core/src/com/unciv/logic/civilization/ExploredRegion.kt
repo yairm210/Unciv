@@ -4,12 +4,14 @@ import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.unciv.logic.IsPartOfGameInfoSerialization
 import com.unciv.logic.map.HexCoord
+import com.unciv.logic.map.HexMath
 import com.unciv.logic.map.HexMath.getLatitude
 import com.unciv.logic.map.HexMath.getLongitude
 import com.unciv.logic.map.HexMath.worldFromLatLong
 import com.unciv.logic.map.MapParameters
 import com.unciv.logic.map.MapShape
 import com.unciv.logic.map.TileMap
+import com.unciv.logic.map.tile.Tile
 import com.unciv.ui.components.tilegroups.TileGroupMap
 import yairm210.purity.annotations.Readonly
 import kotlin.math.abs
@@ -59,6 +61,9 @@ class ExploredRegion : IsPartOfGameInfoSerialization {
     // Bottom right point of the explored region in hex (long;lat) from the center of the map
     private val bottomRight = Vector2()
 
+    /** Off-map coordinates that this civ has legitimately observed do not exist (via unobstructed vision). */
+    private val observedOffMapCoords = HashSet<HexCoord>()
+
     // Getters
     @Readonly fun shouldRecalculateCoords(): Boolean = shouldRecalculateCoords
     @Readonly fun shouldUpdateMinimap(): Boolean = shouldUpdateMinimap
@@ -73,6 +78,7 @@ class ExploredRegion : IsPartOfGameInfoSerialization {
         val toReturn = ExploredRegion()
         toReturn.topLeft.set(topLeft)
         toReturn.bottomRight.set(bottomRight)
+        toReturn.observedOffMapCoords.addAll(observedOffMapCoords)
         return toReturn
     }
 
@@ -253,9 +259,154 @@ class ExploredRegion : IsPartOfGameInfoSerialization {
         setMapParameters(mapParameters)
         topLeft.set(0f, 0f)
         bottomRight.set(0f, 0f)   // back to the "empty" sentinel
+        observedOffMapCoords.clear()
         for (position in exploredPositions)
             expandToInclude(position, null)
         shouldRecalculateCoords = true
         shouldUpdateMinimap = true
+    }
+
+    @Readonly
+    private fun normalizeOffMapCoord(x: Int, y: Int): HexCoord {
+        if (!worldWrap) return HexCoord.of(x, y)
+        val wrapRadius = mapRadius.toInt()
+        if (wrapRadius <= 0) return HexCoord.of(x, y)
+        var nx = x
+        var ny = y
+        // Match TileMap.getIfTileExistsOrNull's (+/- wrapRadius, -/+ wrapRadius) wrap period
+        while (nx - ny > wrapRadius) {
+            nx -= wrapRadius
+            ny += wrapRadius
+        }
+        while (nx - ny <= -wrapRadius) {
+            nx += wrapRadius
+            ny -= wrapRadius
+        }
+        return HexCoord.of(nx, ny)
+    }
+
+    @Readonly
+    private inline fun forEachCoordAtDistance(originX: Int, originY: Int, distance: Int, op: (Int, Int) -> Unit) {
+        var currentX = originX - distance
+        var currentY = originY - distance
+        repeat(distance) {
+            op(currentX, currentY)
+            op(2 * originX - currentX, 2 * originY - currentY)
+            currentX += 1
+        }
+        repeat(distance) {
+            op(currentX, currentY)
+            op(2 * originX - currentX, 2 * originY - currentY)
+            currentX += 1
+            currentY += 1
+        }
+        repeat(distance) {
+            op(currentX, currentY)
+            op(2 * originX - currentX, 2 * originY - currentY)
+            currentY += 1
+        }
+    }
+
+    /** Record missing distance-1 neighbors around an observed [origin] (distance-1 vision is never blocked). */
+    fun recordObservedOffMapNeighbors(tileMap: TileMap, origin: HexCoord) {
+        val ox = origin.x
+        val oy = origin.y
+        for (i in neighborDeltaX.indices) {
+            val nx = ox + neighborDeltaX[i]
+            val ny = oy + neighborDeltaY[i]
+            if (tileMap.getIfTileExistsOrNull(nx, ny) == null) {
+                observedOffMapCoords.add(normalizeOffMapCoord(nx, ny))
+            }
+        }
+    }
+
+    /**
+     * Record any off-map coordinates legitimately observed within [sightDistance] of [origin].
+     * Respects terrain line-of-sight blocking so off-map tiles hidden behind hills/mountains are not recorded.
+     */
+    fun recordObservedOffMapCoords(
+        tileMap: TileMap,
+        origin: Tile,
+        sightDistance: Int,
+        canSeeOverObstacles: Boolean,
+        visibleTiles: Set<Tile>
+    ) {
+        if (sightDistance <= 0) return
+        val ox = origin.position.x
+        val oy = origin.position.y
+        val unitHeight = origin.unitHeight
+
+        // Ring 1 is always unobstructed
+        var clearOffMapThisCall: HashSet<HexCoord>? = null
+        for (i in neighborDeltaX.indices) {
+            val nx = ox + neighborDeltaX[i]
+            val ny = oy + neighborDeltaY[i]
+            if (tileMap.getIfTileExistsOrNull(nx, ny) == null) {
+                val coord = normalizeOffMapCoord(nx, ny)
+                observedOffMapCoords.add(coord)
+                (clearOffMapThisCall ?: HashSet<HexCoord>().also { clearOffMapThisCall = it }).add(coord)
+            }
+        }
+
+        // Rings 2..sightDistance: an off-map coord is observed only if an adjacent ring-(d-1) tile/coord has clear sight
+        for (d in 2..sightDistance) {
+            var nextRingOffMap: ArrayList<HexCoord>? = null
+            forEachCoordAtDistance(ox, oy, d) { cx, cy ->
+                if (tileMap.getIfTileExistsOrNull(cx, cy) != null) return@forEachCoordAtDistance
+                var observed = canSeeOverObstacles
+                if (!observed) {
+                    for (i in neighborDeltaX.indices) {
+                        val ix = cx + neighborDeltaX[i]
+                        val iy = cy + neighborDeltaY[i]
+                        if (HexMath.getDistance(ox, oy, ix, iy) != d - 1) continue
+                        val innerTile = tileMap.getIfTileExistsOrNull(ix, iy)
+                        if (innerTile != null) {
+                            if (innerTile in visibleTiles && innerTile.tileHeight <= unitHeight) {
+                                observed = true
+                                break
+                            }
+                        } else if (clearOffMapThisCall != null && normalizeOffMapCoord(ix, iy) in clearOffMapThisCall) {
+                            observed = true
+                            break
+                        }
+                    }
+                }
+                if (observed) {
+                    val coord = normalizeOffMapCoord(cx, cy)
+                    observedOffMapCoords.add(coord)
+                    (nextRingOffMap ?: ArrayList<HexCoord>().also { nextRingOffMap = it }).add(coord)
+                }
+            }
+            if (nextRingOffMap != null) {
+                (clearOffMapThisCall ?: HashSet<HexCoord>().also { clearOffMapThisCall = it }).addAll(nextRingOffMap)
+            }
+        }
+    }
+
+    @Readonly
+    fun countObservedOffMapAtDistance(origin: HexCoord, distance: Int): Int {
+        if (observedOffMapCoords.isEmpty() || distance <= 0) return 0
+        var count = 0
+        forEachCoordAtDistance(origin.x, origin.y, distance) { cx, cy ->
+            if (normalizeOffMapCoord(cx, cy) in observedOffMapCoords) count++
+        }
+        return count
+    }
+
+    @Readonly
+    fun countObservedOffMapInDistance(origin: HexCoord, distance: Int): Int {
+        if (observedOffMapCoords.isEmpty() || distance <= 0) return 0
+        var count = 0
+        for (d in 1..distance) {
+            forEachCoordAtDistance(origin.x, origin.y, d) { cx, cy ->
+                if (normalizeOffMapCoord(cx, cy) in observedOffMapCoords) count++
+            }
+        }
+        return count
+    }
+
+    companion object {
+        private val neighborDeltaX = intArrayOf(1, 0, -1, -1, 0, 1)
+        private val neighborDeltaY = intArrayOf(1, 1, 0, -1, -1, 0)
     }
 }

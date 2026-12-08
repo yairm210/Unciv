@@ -13,6 +13,7 @@ import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.HexCoord
+import com.unciv.logic.map.HexMath
 import com.unciv.logic.map.mapunit.movement.UnitMovement
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
@@ -848,11 +849,27 @@ class MapUnit : IsPartOfGameInfoSerialization {
     fun updateVisibleTiles(updateCivViewableTiles: Boolean = true, explorerPosition: HexCoord? = null):Unit = timeThis("MapUnit.updateVisibleTiles") {
         val oldViewableTiles = viewableTiles
 
+        val noSight = hasUnique(UniqueType.NoSight)
+        val canSeeOverObstacles = !noSight && hasUnique(UniqueType.CanSeeOverObstacles)
+        val visibilityRange = if (noSight) 0 else getVisibilityRange()
         viewableTiles = when {
-            hasUnique(UniqueType.NoSight) -> hashSetOf(getTile()) // 0 sight distance still means we can see the Tile we're in
-            hasUnique(UniqueType.CanSeeOverObstacles) ->
-                getTile().getTilesInDistance(getVisibilityRange()).toHashSet() // it's that simple
-            else -> getTile().getViewableTilesList(getVisibilityRange()).toHashSet()
+            noSight -> hashSetOf(getTile()) // 0 sight distance still means we can see the Tile we're in
+            canSeeOverObstacles ->
+                getTile().getTilesInDistance(visibilityRange).toHashSet() // it's that simple
+            else -> getTile().getViewableTilesList(visibilityRange).toHashSet()
+        }
+
+        if (!noSight && oldViewableTiles != viewableTiles
+            && viewableTiles.size < HexMath.getNumberOfTilesInHexagon(visibilityRange)
+        ) {
+            val tile = getTile()
+            civ.exploredRegion.recordObservedOffMapCoords(
+                tile.tileMap,
+                tile,
+                visibilityRange,
+                canSeeOverObstacles,
+                viewableTiles
+            )
         }
 
         // Set equality automatically determines if anything changed - https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-abstract-set/equals.html

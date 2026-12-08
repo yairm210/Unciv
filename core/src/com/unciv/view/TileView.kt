@@ -125,10 +125,21 @@ class TileView internal constructor(private val tile: Tile, val tileMapView: Til
         tile.getTilesAtDistance(distance)
             .filter { viewer == null || it.isExplored(viewer) }
             .map { tileMapView.getTile(it) }
-    /** Views only expose explored tiles, so unexplored tiles at [distance] are estimated as a full hex ring (6 * [distance]) minus the explored ones.
-     * Overestimates near the true map edge, where tiles beyond the edge are counted as unexplored. */
-    @Readonly fun estimateUnexploredTilesAtDistance(distance: Int): Int =
-        (6 * distance - getExploredTilesAtDistance(distance).count()).coerceAtLeast(0)
+    /** Views only expose explored tiles, so unexplored tiles at [distance] are estimated as a full hex ring (6 * [distance])
+     * minus explored tiles and off-map coordinates the viewer has legitimately observed do not exist. */
+    @Readonly fun estimateUnexploredTilesAtDistance(distance: Int): Int {
+        val explored = getExploredTilesAtDistance(distance).count()
+        val observedOffMap = viewer?.exploredRegion?.countObservedOffMapAtDistance(tile.position, distance) ?: 0
+        return (6 * distance - explored - observedOffMap).coerceAtLeast(0)
+    }
+    /** Estimated number of unexplored tiles within [distance] (including this tile), subtracting off-map coordinates
+     * the viewer has legitimately observed do not exist. */
+    @Readonly fun estimateUnexploredTilesInDistance(distance: Int): Int {
+        val explored = getExploredTilesInDistance(distance).count()
+        val observedOffMap = viewer?.exploredRegion?.countObservedOffMapInDistance(tile.position, distance) ?: 0
+        val hexDisk = 1 + 3 * distance * (distance + 1)
+        return (hexDisk - explored - observedOffMap).coerceAtLeast(0)
+    }
     @Readonly fun getExploredTilesInDistance(distance: Int): Sequence<TileView> =
         tile.getTilesInDistance(distance)
             .filter { viewer == null || it.isExplored(viewer) }
