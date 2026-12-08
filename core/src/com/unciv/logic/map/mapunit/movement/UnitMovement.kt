@@ -480,8 +480,8 @@ class UnitMovement(val unit: MapUnit) {
         if (allowedTile != null) {
             unit.removeFromTile() // we "teleport" them away
             unit.putInTile(allowedTile)
-            // Cancel sleep or fortification if forcibly displaced - for now, leave movement / auto / explore orders
-            if (unit.isSleeping() || unit.isFortified() || unit.isGuarding())
+            // Cancel sleep, fortification, guard, or siege setup if forcibly displaced - for now, leave movement / auto / explore orders
+            if (unit.isSleeping() || unit.isFortified() || unit.isGuarding() || unit.isSetUpForSiege())
                 unit.action = null
             unit.mostRecentMoveType = UnitMovementMemoryType.UnitTeleported
 
