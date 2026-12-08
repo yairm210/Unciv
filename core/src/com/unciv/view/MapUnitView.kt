@@ -110,9 +110,18 @@ class MapUnitView internal constructor(
     /** @throws com.unciv.logic.map.mapunit.movement.UnitMovement.UnreachableDestinationException if no tile can be reached this turn towards [targetTileView] */
     @Readonly fun getTileToMoveToThisTurn(targetTileView: TileView): TileView =
         gameView.tileMapView.getTile(unit.movement.getTileToMoveToThisTurn(targetTileView.unwrap()))
-    /** Tiles this unit can reach this turn, with the total movement needed to get there. */
-    @Readonly fun getDistanceToTiles(): Map<TileView, Float> =
-        unit.movement.getDistanceToTiles().entries.associate { gameView.tileMapView.getTile(it.key) to it.value.totalMovement }
+    /** Tiles this unit can reach this turn, with the total movement needed to get there.
+     *  @param startingTile If given, compute reach from this tile instead of the unit's current tile
+     *  @param movementBudget If given, use this total movement instead of the unit's current movement (enables multi-turn reach) */
+    @Readonly fun getDistanceToTiles(startingTile: TileView? = null, movementBudget: Float? = null): Map<TileView, Float> {
+        val paths = if (startingTile != null || movementBudget != null)
+            unit.movement.getMovementToTilesAtPosition(
+                (startingTile?.unwrap() ?: unit.currentTile).position,
+                movementBudget ?: unit.currentMovement
+            )
+        else unit.movement.getDistanceToTiles()
+        return paths.entries.associate { gameView.tileMapView.getTile(it.key) to it.value.totalMovement }
+    }
     @Readonly fun getPathToTile(tileView: TileView): List<TileView> =
         unit.movement.getDistanceToTiles().getPathToTile(tileView.unwrap()).map { gameView.tileMapView.getTile(it) }
     @Readonly fun getRoadPath(tileView: TileView): List<TileView>? =
@@ -150,10 +159,26 @@ class MapUnitView internal constructor(
             .map { gameView.tileMapView.getTile(it) }
     @Readonly fun getTilesInAttackRange(): List<TileView> =
         unit.getTile().getTilesInDistanceRange(IntRange(1, unit.getRange())).map { gameView.tileMapView.getTile(it) }.toList()
-    /** @param stayOnTile If `true`, only attacks from the tile this unit is standing on are considered */
-    @Readonly fun getAttackableEnemies(stayOnTile: Boolean = false): List<AttackableTileView> =
-        TargetHelper.getAttackableEnemies(unit, unit.movement.getDistanceToTiles(), stayOnTile = stayOnTile)
+    /** @param stayOnTile If `true`, only attacks from the tile this unit is standing on are considered
+     *  @param startingTile If given, compute reachable tiles from this tile instead of the unit's current tile
+     *  @param movementBudget If given, use this total movement instead of the unit's current movement (enables multi-turn reach)
+     *  @param tileRadius If given, only consider enemies within this many tiles of the unit's current tile */
+    @Readonly fun getAttackableEnemies(
+        stayOnTile: Boolean = false,
+        startingTile: TileView? = null,
+        movementBudget: Float? = null,
+        tileRadius: Int? = null
+    ): List<AttackableTileView> {
+        val paths = if (startingTile != null || movementBudget != null)
+            unit.movement.getMovementToTilesAtPosition(
+                (startingTile?.unwrap() ?: unit.currentTile).position,
+                movementBudget ?: unit.currentMovement
+            )
+        else unit.movement.getDistanceToTiles()
+        val tilesToCheck = tileRadius?.let { unit.getTile().getTilesInDistance(it).toList() }
+        return TargetHelper.getAttackableEnemies(unit, paths, tilesToCheck, stayOnTile)
             .map { AttackableTileView(it, viewer, spectatorMode, gameView) }
+    }
     /** The tile this unit is automatically connecting a road to, or `null` if it has none */
     @Readonly fun getAutomatedRoadConnectionDestination(): TileView? =
         unit.automatedRoadConnectionDestination?.let { gameView.tileMapView.getTile(unit.civ.gameInfo.tileMap[it]) }

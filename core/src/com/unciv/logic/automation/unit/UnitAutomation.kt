@@ -10,28 +10,13 @@ import com.unciv.logic.automation.civilization.AutomationCache
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.automation.Automation
-import com.unciv.logic.battle.Battle
-import com.unciv.logic.battle.BattleDamage
-import com.unciv.logic.battle.CityCombatant
-import com.unciv.logic.battle.ICombatant
-import com.unciv.logic.battle.MapUnitCombatant
-import com.unciv.logic.battle.TargetHelper
-import com.unciv.logic.city.City
-import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
 import com.unciv.logic.map.mapunit.UpgradeAvailability
-import com.unciv.logic.map.tile.Tile
 import com.unciv.models.UnitActionType
-import com.unciv.models.UpgradeUnitAction
-import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
-import com.unciv.models.ruleset.unit.BaseUnit
-import com.unciv.logic.map.mapunit.actions.UnitActionsPillage
-import com.unciv.logic.map.mapunit.actions.UnitActionsUpgrade
 import kotlin.math.ceil
-import com.unciv.view.GameView
 import com.unciv.view.ForeignCityView
 import com.unciv.view.isAtWar
 import com.unciv.view.stateBasedRandom
@@ -479,24 +464,23 @@ object UnitAutomation {
      *  Limited by [CLOSE_ENEMY_TURNS_AWAY_LIMIT] and [CLOSE_ENEMY_TILES_AWAY_LIMIT].
      *  Tiles attack from which would result in instant death of the [unit] are ignored. */
     private fun tryAdvanceTowardsCloseEnemy(unitView: MapUnitView): Boolean {
-        val unit = unitView.getUnit()
         // this can be sped up if we check each layer separately
-        val tileLimit = if (unit.baseUnit.isWaterUnit) CLOSE_ENEMY_TILES_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TILES_AWAY_LIMIT
-        val turnLimit = if (unit.baseUnit.isWaterUnit) CLOSE_ENEMY_TURNS_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TURNS_AWAY_LIMIT
-        val unitDistanceToTiles = unit.movement.getMovementToTilesAtPosition(
-                unit.getTile().position,
-                unit.getMaxMovement() * turnLimit
+        val tileLimit = if (unitView.getBaseUnit().isWaterUnit) CLOSE_ENEMY_TILES_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TILES_AWAY_LIMIT
+        val turnLimit = if (unitView.getBaseUnit().isWaterUnit) CLOSE_ENEMY_TURNS_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TURNS_AWAY_LIMIT
+        val closeEnemy = unitView.getAttackableEnemies(
+            startingTile = unitView.getTile(),
+            movementBudget = unitView.getMaxMovement() * turnLimit,
+            tileRadius = tileLimit
         )
-        val closeEnemy = TargetHelper.getAttackableEnemies(unit, unitDistanceToTiles, tilesToCheck = unit.getTile().getTilesInDistance(tileLimit).toList())
-            .filterNot { unitView.getBaseUnit().isRanged() && it.tileToAttack.isCityCenter() && it.tileToAttack.getCity()!!.health == 1 } // occurs fairly often probably because AI dumb
-            .filter { unit.getDamageFromTerrain(it.tileToAttackFrom) <= 0 }  // Don't attack from a mountain or near enemy citadels
+            .filterNot { unitView.getBaseUnit().isRanged() && it.getTileToAttack().isCityCenter() && it.getTileToAttack().getCity()!!.getHealth() == 1 } // occurs fairly often probably because AI dumb
+            .filter { unitView.getDamageFromTerrain(it.getTileToAttackFrom()) <= 0 }  // Don't attack from a mountain or near enemy citadels
             .filter {
             // Ignore units that would 1-shot you if you attacked
-            BattleDamage.calculateDamageToAttacker(MapUnitCombatant(unit), Battle.getMapCombatantOfTile(it.tileToAttack)!!) < unitView.unitHealth }
-            .minByOrNull { it.tileToAttack.aerialDistanceTo(unit.getTile()) }
+            unitView.asCombatant().calculateDamageToAttacker(it.getCombatant()!!) < unitView.unitHealth }
+            .minByOrNull { it.getTileToAttack().aerialDistanceTo(unitView.getTile()) }
 
         if (closeEnemy != null) {
-            unit.movement.headTowards(closeEnemy.tileToAttackFrom)
+            unitView.tryHeadTowards(closeEnemy.getTileToAttackFrom())
             return true
         }
         return false
