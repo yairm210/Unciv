@@ -206,7 +206,7 @@ object Battle {
     }
 
     private fun handleCityDefeated(defender: ICombatant, attacker: ICombatant) {
-        if (!defender.isDefeated() || defender !is CityCombatant || attacker !is MapUnitCombatant || 
+        if (!defender.isDefeated() || defender !is CityCombatant || attacker !is MapUnitCombatant ||
             (!attacker.isMelee() && !attacker.unit.hasUnique(UniqueType.CanDestroyCities, checkCivInfoUniques = true))
             || attacker.unit.hasUnique(UniqueType.CannotCaptureCities, checkCivInfoUniques = true)
         ) return
@@ -388,6 +388,12 @@ object Battle {
             BattleUnitCapture.captureCivilianUnit(attacker, defender)
         } else if (attacker.isRanged() && !attacker.isAirUnit()) {  // Air Units are Ranged, but take damage as well
             defender.takeDamage(potentialDamageToDefender) // straight up
+        } else if (defender is CityCombatant) {
+            // As in Civ V, melee and air attacks on a city deal both sides' full damage at once, also when the city
+            // falls or is already at 0 HP. When the city falls, calculateDamageToAttacker caps the damage to a melee
+            // attacker so it survives and takes the city. The round-by-round loop below would stop as soon as the city falls.
+            defender.takeDamage(potentialDamageToDefender)
+            attacker.takeDamage(potentialDamageToAttacker)
         } else {
             //melee attack is complicated, because either side may defeat the other midway
             //so...for each round, we randomize who gets the attack in. Seems to be a good way to work for now.
