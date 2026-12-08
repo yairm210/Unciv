@@ -38,12 +38,10 @@ import java.util.BitSet
  * so that it doesn't recalculate the same tiles multiple times. This doesn't find optimal paths,
  * but it finds reasonably good paths.
  *
- * teleportToClosestMoveableTile has something akin to pathing logic as well, iterating over nearby
- * tiles, and calling getPathBetweenTiles to see if the unit can reach them.
+ * teleportToClosestMoveableTile uses {@link com.unciv.logic.map.BFS} to find the closest
+ * reachable tile a displaced unit can occupy, ignoring tile owners while searching.
  *
  * [AirUnitAutomation.getAerialPathsToCities][com.unciv.logic.automation.unit.AirUnitAutomation] is the aerial equivalent of getMovementToTilesAtPosition.
- *
- * getPathBetweenTiles uses {@link com.unciv.logic.map.BFS} for single-turn pathing to a target.
  */
 class UnitMovement(val unit: MapUnit) {
 
@@ -443,12 +441,10 @@ class UnitMovement(val unit: MapUnit) {
     fun teleportToClosestMoveableTile() {
         unit.stopEscorting()
         if (unit.isTransported) return // handled when carrying unit is teleported
-        var allowedTile: Tile? = null
-        var distance = 0
-        // When we didn't limit the allowed distance the game would sometimes spend a whole minute looking for a suitable tile.
 
-        if (canPassThrough(unit.getTile())
-            && !isCityCenterCannotEnter(unit.getTile()))
+        val origin = unit.getTile()
+        if (canPassThrough(origin)
+            && !isCityCenterCannotEnter(origin))
             return // This unit can stay here - e.g. it has "May enter foreign tiles without open borders"
 
         // Forced displacement is not an attack. [canMoveTo] treats an enemy civilian as enterable so
@@ -462,20 +458,27 @@ class UnitMovement(val unit: MapUnit) {
             return currentCivInTile == null || currentCivInTile == unit.civ
         }
 
-        while (allowedTile == null && distance < 5) {
-            distance++
-            allowedTile = unit.getTile().getTilesAtDistance(distance)
-                // can the unit be placed safely there? Is tile either unowned or friendly?
-                .filter { isDisplacementDestination(it) && it.getOwner()?.isAtWarWith(unit.civ) != true }
-                // out of those where it can be placed, can it reach them in any meaningful way?
-                .firstOrNull { getPathBetweenTiles(unit.currentTile, it).contains(it) }
+        // Expand outward through tiles the unit can pass through (ignoring tile owners),
+        // stopping at the first tile it may actually occupy.
+        var allowedTile: Tile? = null
+        val canEnterForeignTerrain = unit.cache.canEnterForeignTerrain
+        val bfs = BFS(origin) { unit.baseUnit.isAirUnit() || canPassThrough(it) }
+        try {
+            while (!bfs.hasEnded()) {
+                unit.cache.canEnterForeignTerrain = true
+                val tile = bfs.nextStep() ?: break
+                unit.cache.canEnterForeignTerrain = canEnterForeignTerrain
+                if (tile != origin
+                    && isDisplacementDestination(tile)
+                    && tile.getOwner()?.isAtWarWith(unit.civ) != true
+                ) {
+                    allowedTile = tile
+                    break
+                }
+            }
+        } finally {
+            unit.cache.canEnterForeignTerrain = canEnterForeignTerrain
         }
-
-        // No tile within 4 spaces? move him to a city.
-        val origin = unit.getTile()
-        if (allowedTile == null)
-            allowedTile = unit.civ.cities.flatMap { it.getTiles() }
-                .sortedBy { it.aerialDistanceTo(origin) }.firstOrNull { isDisplacementDestination(it) }
 
         if (allowedTile != null) {
             unit.removeFromTile() // we "teleport" them away
@@ -1007,20 +1010,6 @@ class UnitMovement(val unit: MapUnit) {
         if (UncivGame.Current.settings.useAStarPathfinding)
             roadPathing.getShortestPath(destinationTile)?.let { listOf(unit.currentTile) + it }
         else MapPathing.getRoadPath(unit.civ, unit.getTile(), destinationTile)
-
-    /**
-     * @returns the set of [Tile] between [from] and [to] tiles.
-     * It takes into account the terrain and units possibilities of entering the terrain,
-     * however ignores the diplomatic aspects of such movement like crossing closed borders.
-     */
-    private fun getPathBetweenTiles(from: Tile, to: Tile): MutableSet<Tile> {
-        val tmp = unit.cache.canEnterForeignTerrain
-        unit.cache.canEnterForeignTerrain = true // the trick to ignore tiles owners
-        val bfs = BFS(from) { canPassThrough(it) }
-        bfs.stepUntilDestination(to)
-        unit.cache.canEnterForeignTerrain = tmp
-        return bfs.getReachedTiles()
-    }
 
     fun clearPathfindingCache() {
         pathfindingCache.clear()
