@@ -533,10 +533,17 @@ object UnitAutomation {
             .sortedBy { unitView.getTile().aerialDistanceTo(it.getCenterTile()) }
 
         // Move to the closest city with a tile we can enter nearby
+        val isLandUnit = unitView.getBaseUnit().isLandUnit
+        val isLandUnitInWater = isLandUnit && unitView.getTile().isWater
         for (city in citiesToDefend) {
-            if (unitView.getTile().aerialDistanceTo(city.getCenterTile()) <= 2) return true
-            val tileToMoveTo = city.getCenterTile().getExploredTilesInDistance(2)
-                .firstOrNull { unitView.canMoveTo(it) && unitView.canReach(it) } ?: continue
+            if (!isLandUnitInWater && unitView.getTile().aerialDistanceTo(city.getCenterTile()) <= 2) return true
+            val candidates = city.getCenterTile().getExploredTilesInDistance(2)
+                .filter { tile ->
+                    if (isLandUnit && tile.isWater) return@filter false
+                    unitView.canMoveTo(tile)
+                }
+                .sortedBy { tile -> if (tile.getOwner() == civ) 0 else 1 }
+            val tileToMoveTo = candidates.firstOrNull { unitView.canReach(it) } ?: continue
             unitView.tryHeadTowards(tileToMoveTo)
             return true
         }
