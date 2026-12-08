@@ -678,28 +678,34 @@ class WorldScreen(
         }
     }
 
-    /** The unit [cycleThroughDueUnits] returned last - the next search starts after it */
+    /** The unit [cycleThroughDueUnits] returned last - the next search starts after it (list-order mode). */
     private var lastCycledUnit: MapUnitView? = null
+
+    /**
+     * Unit ids already visited in the current "cycle by distance" pass.
+     * Keeps nearest-to-current behaviour without ping-ponging between the same two units.
+     */
+    private val closenessCycleVisitedIds = mutableSetOf<Int>()
 
     /**
      * Returns the next due unit, preferring not [unitToSkip] (returned only if it is the only remaining due unit).
      *
-     * With [GameSettings.alternateUnitCycleOrder], units are ordered by distance from the capital
-     * (stable), then walked in that order. The old nearest-to-current-unit approach ping-ponged
-     * between two nearby units and never reached farther ones.
+     * With [GameSettings.alternateUnitCycleOrder], picks the nearest due unit to the current one
+     * that has not yet been visited this pass. When every due unit has been visited, the pass
+     * resets so closeness cycling continues without getting stuck on a pair of neighbors.
      */
     private fun cycleThroughDueUnits(unitToSkip: MapUnitView?): MapUnitView? {
         val civView = selectedGameView.getCivView(viewingCiv)
         val dueUnits = civView.getUnits().filter { it.due && it.isIdle() }.toList()
-        if (dueUnits.isEmpty()) return null
+        if (dueUnits.isEmpty()) {
+            closenessCycleVisitedIds.clear()
+            return null
+        }
 
         val nextDueUnit = if (GUI.getSettings().alternateUnitCycleOrder) {
-            val center = civView.getCapital()?.getCenterTile()
-                ?: selectedGameView.tileMapView.getTile(HexCoord.Zero)
-                ?: dueUnits.first().getTile()
-            val byDistance = dueUnits.sortedBy { it.getTile().aerialDistanceTo(center) }
-            nextAfter(byDistance, lastCycledUnit, unitToSkip)
+            nextDueUnitByCloseness(dueUnits, unitToSkip)
         } else {
+            closenessCycleVisitedIds.clear()
             // Search starts right after the unit we last cycled to, in civ unit list order
             val units = civView.getUnits().toList()
             val start = (units.indexOf(lastCycledUnit) + 1).coerceAtLeast(0)
@@ -710,16 +716,35 @@ class WorldScreen(
         return nextDueUnit
     }
 
-    /** Next entry in [ordered] after [last], preferring not [avoid]; wraps around. */
-    private fun nextAfter(
-        ordered: List<MapUnitView>,
-        last: MapUnitView?,
-        avoid: MapUnitView?
+    /** Nearest due/idle unit to [unitToSkip], skipping ids already seen this closeness pass. */
+    private fun nextDueUnitByCloseness(
+        dueUnits: List<MapUnitView>,
+        unitToSkip: MapUnitView?
     ): MapUnitView? {
-        if (ordered.isEmpty()) return null
-        val start = ordered.indexOf(last).let { if (it < 0) 0 else it + 1 }
-        val rotated = ordered.drop(start) + ordered.take(start)
-        return rotated.firstOrNull { it != avoid } ?: rotated.firstOrNull()
+        val dueIds = dueUnits.mapTo(mutableSetOf()) { it.id }
+        closenessCycleVisitedIds.retainAll(dueIds)
+
+        val center = unitToSkip?.getTile()
+            ?: selectedGameView.getCivView(viewingCiv).getCapital()?.getCenterTile()
+            ?: selectedGameView.tileMapView.getTile(HexCoord.Zero)
+            ?: dueUnits.first().getTile()
+
+        fun unvisitedExceptCurrent() = dueUnits.filter {
+            it != unitToSkip && it.id !in closenessCycleVisitedIds
+        }
+
+        var pool = unvisitedExceptCurrent()
+        if (pool.isEmpty()) {
+            // Completed a full pass over all other due units — start a new closeness pass
+            closenessCycleVisitedIds.clear()
+            pool = unvisitedExceptCurrent()
+        }
+
+        val next = if (center == null) pool.firstOrNull()
+            else pool.minByOrNull { it.getTile().aerialDistanceTo(center) }
+                ?: dueUnits.firstOrNull() // only the current unit remains due
+        if (next != null) closenessCycleVisitedIds += next.id
+        return next
     }
 
     fun switchToNextUnit(resetDue: Boolean = true) {
