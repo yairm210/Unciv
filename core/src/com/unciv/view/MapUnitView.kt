@@ -230,6 +230,13 @@ class MapUnitView internal constructor(
         unit.automatedRoadConnectionDestination = null
         return true
     }
+    /** Starts an automated road connection from this unit's tile to [tileView] */
+    fun tryStartRoadConnection(tileView: TileView): Boolean {
+        unit.automatedRoadConnectionDestination = tileView.position()
+        unit.action = Constants.connectRoadAction
+        unit.automated = true
+        return true
+    }
     fun tryDisband(): Boolean {
         unit.disband()
         return true
