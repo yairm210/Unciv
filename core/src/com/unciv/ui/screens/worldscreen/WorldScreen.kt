@@ -740,9 +740,8 @@ class WorldScreen(
             pool = unvisitedExceptCurrent()
         }
 
-        val next = if (center == null) pool.firstOrNull()
-            else pool.minByOrNull { it.getTile().aerialDistanceTo(center) }
-                ?: dueUnits.firstOrNull() // only the current unit remains due
+        val next = pool.minByOrNull { it.getTile().aerialDistanceTo(center) }
+            ?: dueUnits.firstOrNull() // only the current unit remains due
         if (next != null) closenessCycleVisitedIds += next.id
         return next
     }
