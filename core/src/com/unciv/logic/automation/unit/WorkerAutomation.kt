@@ -546,7 +546,11 @@ class WorkerAutomation(
         return uniqueImps.any { imp ->
             tile.improvement == imp.name ||
                 (unitView.canBuildImprovement(imp, tile) &&
-                    tile.getImprovementBuildingProblems(imp, unitView).all { it == ImprovementBuildingProblem.MissingTech })
+                    tile.getImprovementBuildingProblems(imp, unitView).all {
+                        it == ImprovementBuildingProblem.MissingTech
+                            // Unowned tiles may be inside our borders by the time the Polder is buildable
+                            || (it == ImprovementBuildingProblem.OutsideBorders && tile.getOwner() == null)
+                    })
         }
     }
 
