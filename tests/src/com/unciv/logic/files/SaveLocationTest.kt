@@ -2,11 +2,14 @@ package com.unciv.logic.files
 
 import com.badlogic.gdx.Files
 import com.badlogic.gdx.files.FileHandle
+import com.unciv.testing.BaseTestRunner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.mockito.Mockito.*
 
+@RunWith(BaseTestRunner::class)
 class SaveLocationTest {
     @Test
     fun listsVirtualLocalSavesWithoutNativeFiles() {
