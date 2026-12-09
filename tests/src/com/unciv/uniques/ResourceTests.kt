@@ -375,4 +375,17 @@ class ResourceTests {
         // then
         assertEquals(2, civInfo.getCivResourcesByName()[resource.name])
     }
+
+    @Test
+    fun `Multiple improved Marble tiles in the same city apply local wonder bonus only once`() {
+        civInfo.tech.addTechnology("Masonry")
+        for (coord in listOf(HexCoord(1, 0), HexCoord(0, 1))) {
+            val marble = game.getTile(coord)
+            marble.setTileResource("Marble")
+            marble.setImprovement("Quarry")
+        }
+        city.cityConstructions.setCurrentConstruction(game.createWonder().name)
+        city.cityStats.update()
+        assertEquals(15f, city.cityStats.statPercentBonusTree.totalStats.production)
+    }
 }
