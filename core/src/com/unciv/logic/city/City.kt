@@ -678,27 +678,9 @@ class City : IsPartOfGameInfoSerialization, INamed {
     fun forEachLocalMatchingUnique(uniqueType: UniqueType, gameContext: GameContext = state, op: (unique: Unique)->Unit) {
         cityConstructions.builtBuildingUniqueMap.forEachMatchingUnique(uniqueType, gameContext, isLocalUniqueFilter, op)
         religion.forEachMatchingUnique(uniqueType, gameContext, op)
-        if (uniqueType in getRuleset().resourceLocalUniqueTypes) {
-            var firstResource: TileResource? = null
-            @LocalState var seenResources: HashSet<TileResource>? = null
-            for (tilePos in tiles) {
-                val tile = tileMap[tilePos]
-                val resource = tile.tileResource ?: continue
-                if (!resource.uniqueMap.hasTagUnique(uniqueType.placeholderText)) continue
-                if (resource === firstResource || (seenResources != null && resource in seenResources)) continue
-                if (!tile.providesResources(civ)) continue
-                if (firstResource == null) {
-                    firstResource = resource
-                } else {
-                    if (seenResources == null) {
-                        seenResources = HashSet(2)
-                        seenResources.add(firstResource)
-                    }
-                    seenResources.add(resource)
-                }
+        if (uniqueType in getRuleset().resourceLocalUniqueTypes)
+            for (resource in getLocalResources())
                 resource.forEachMatchingUnique(uniqueType, gameContext, isLocalUniqueFilter, op)
-            }
-        }
     }
 
     // Local effects depend on owned, extractable deposits, even when all copies are exported.
