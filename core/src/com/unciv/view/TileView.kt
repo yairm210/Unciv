@@ -3,6 +3,7 @@ package com.unciv.view
 import com.unciv.logic.city.City
 import com.unciv.UncivGame
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.map.HexMath
 import com.unciv.logic.map.MapPathing
 import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.mapunit.MapUnit
@@ -137,8 +138,7 @@ class TileView internal constructor(private val tile: Tile, val tileMapView: Til
     @Readonly fun estimateUnexploredTilesInDistance(distance: Int): Int {
         val explored = getExploredTilesInDistance(distance).count()
         val observedOffMap = viewer?.exploredRegion?.countObservedOffMapInDistance(tile.position, distance) ?: 0
-        val hexDisk = 1 + 3 * distance * (distance + 1)
-        return (hexDisk - explored - observedOffMap).coerceAtLeast(0)
+        return (HexMath.getNumberOfTilesInHexagon(distance) - explored - observedOffMap).coerceAtLeast(0)
     }
     @Readonly fun getExploredTilesInDistance(distance: Int): Sequence<TileView> =
         tile.getTilesInDistance(distance)
