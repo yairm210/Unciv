@@ -59,7 +59,7 @@ Unciv uses Gradle 8.11.1 and the Android Gradle Plugin 8.9.1. Can check in File 
 
 ## Without Android Studio
 
-- Ensure you have JDK 11 or higher installed
+- Install JDK 21, the version used by the project's CI builds.
 - Clone the project (see above initial steps)
 - Open a terminal in the Unciv folder and run the following commands
 
