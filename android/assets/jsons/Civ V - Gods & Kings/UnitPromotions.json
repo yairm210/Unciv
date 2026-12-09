@@ -143,7 +143,7 @@
 	{
 		"name": "Besiege", // Not called "Siege" in order to not conflict with siege type units for translations
 		"prerequisites": ["Shock II","Drill II"],
-		"uniques": ["[+50]% Strength <vs cities> <when attacking"],
+		"uniques": ["[+50]% Strength <vs cities> <when attacking>"],
 		"unitTypes": ["Sword","Gunpowder"],
         "column": 6,
         "row": 3
