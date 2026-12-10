@@ -1,8 +1,13 @@
 package com.unciv.logic
 
+import com.unciv.Constants
 import com.unciv.json.json
 import com.unciv.logic.civilization.CivFlags
+import com.unciv.logic.civilization.diplomacy.DiplomacyTurnManager.nextTurn
 import com.unciv.logic.civilization.managers.TurnManager
+import com.unciv.logic.trade.TradeLogic
+import com.unciv.logic.trade.TradeOffer
+import com.unciv.logic.trade.TradeOfferType
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert
@@ -68,5 +73,28 @@ class GameInfoCloneTests {
 
         Assert.assertTrue("votes should be cleared", gameInfo.diplomaticVictoryVotesCast.isEmpty())
         Assert.assertFalse("the next round's results must be processed again", gameInfo.diplomaticVictoryVotesProcessed)
+    }
+
+    @Test
+    fun tradeTurnsPassedOnACloneLeaveTheOriginalAlone() {
+        val game = TestGame().apply { makeHexagonalMap(1) }
+        val a = game.addCiv(game.ruleset.nations["Rome"]!!, isPlayer = true)
+        val b = game.addCiv(game.ruleset.nations["Egypt"]!!)
+        a.diplomacyFunctions.makeCivilizationsMeet(b)
+        val tradeLogic = TradeLogic(a, b)
+        tradeLogic.currentTrade.ourOffers.add(TradeOffer(Constants.openBorders, TradeOfferType.Treaty, speed = game.gameInfo.speed))
+        tradeLogic.currentTrade.theirOffers.add(TradeOffer("Gold per turn", TradeOfferType.Gold_Per_Turn, 3, game.gameInfo.speed))
+        tradeLogic.acceptTrade()
+        val original = game.gameInfo
+        fun durations(gameInfo: GameInfo) = gameInfo.getCivilization(a.civID).getDiplomacyManager(b.civID)!!
+            .trades.flatMap { it.ourOffers + it.theirOffers }.map { it.duration }
+        val durationsBefore = durations(original)
+
+        val clone = original.clone()
+        clone.setTransients()
+        clone.getCivilization(a.civID).getDiplomacyManager(b.civID)!!.nextTurn()
+
+        Assert.assertEquals("the clone's trade should be a turn shorter", durationsBefore.map { it - 1 }, durations(clone))
+        Assert.assertEquals("the original's trade should be unchanged", durationsBefore, durations(original))
     }
 }
