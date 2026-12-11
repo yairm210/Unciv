@@ -643,6 +643,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
     fun isTransportTypeOf(mapUnit: MapUnit): Boolean {
         // Currently, only missiles and airplanes can be carried
         if (!mapUnit.baseUnit.isAirUnit()) return false
+        if (cannotCarry(mapUnit)) return false
         return getMatchingUniques(UniqueType.CarryAirUnits).any { mapUnit.matchesFilter(it.params[1]) }
     }
 
