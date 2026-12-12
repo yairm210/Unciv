@@ -61,17 +61,21 @@ class WorkerAutomation(
     private val ruleSet = civInfo.gameInfo.ruleset
 
     /** Terrain features required by tile improvements unique to [civInfo] (e.g. Marsh for Dutch Polder). */
-    private val reservedFeatureImprovements: Map<String, List<TileImprovement>> =
-        buildMap<String, MutableList<TileImprovement>> {
-            for (imp in civInfo.cache.uniqueImprovements) {
-                if (imp.name.startsWith(Constants.remove)) continue
-                for (terrain in imp.terrainsCanBeBuiltOn) {
-                    if (ruleSet.terrains[terrain]?.type == TerrainType.TerrainFeature) {
-                        getOrPut(terrain) { ArrayList() }.add(imp)
-                    }
-                }
+    private val reservedFeatureImprovements: Map<String, List<TileImprovement>> = getReservedFeatureImprovements()
+
+    @Readonly
+    private fun getReservedFeatureImprovements(): Map<String, List<TileImprovement>> {
+        val result = HashMap<String, MutableList<TileImprovement>>()
+        for (imp in civInfo.cache.uniqueImprovements) {
+            if (imp.name.startsWith(Constants.remove)) continue
+            for (terrain in imp.terrainsCanBeBuiltOn) {
+                if (ruleSet.terrains[terrain]?.type != TerrainType.TerrainFeature) continue
+                @LocalState val improvements = result.getOrPut(terrain) { ArrayList() }
+                improvements.add(imp)
             }
         }
+        return result
+    }
 
 
 
@@ -452,10 +456,7 @@ class WorkerAutomation(
             !ignoreImprovements.contains(it.value)
                     && unitView.canBuildImprovement(it.value, tile)
                     && tile.canBuildImprovement(it.value, unitView)
-                    && !(it.value.name.startsWith(Constants.remove) &&
-                        shouldPreserveFeatureForUniqueImprovement(
-                            tile, unitView, it.value.name.removePrefix(Constants.remove), resource
-                        ))
+                    && !shouldPreserveFeatureForUniqueImprovement(tile, unitView, it.value.name, resource)
                 // Properly exclude removing forest and jungle tiles from potentialTileImprovements.
                     && !(UncivGame.Current.settings.stopAutomatedWorkersRemoveVegetation &&
                         tile.getAllTerrains().any { terrain -> terrain.hasUnique(UniqueType.Vegetation) } &&
@@ -537,9 +538,12 @@ class WorkerAutomation(
     private fun shouldPreserveFeatureForUniqueImprovement(
         tile: TileView,
         unitView: MapUnitView,
-        featureName: String,
+        improvementName: String,
         viewableResource: TileResource?
     ): Boolean {
+        if (reservedFeatureImprovements.isEmpty()) return false
+        if (!improvementName.startsWith(Constants.remove)) return false
+        val featureName = improvementName.removePrefix(Constants.remove)
         val uniqueImps = reservedFeatureImprovements[featureName] ?: return false
         if (featureName !in tile.terrainFeatures) return false
         if (viewableResource != null && viewableResource.resourceType != ResourceType.Bonus) return false
