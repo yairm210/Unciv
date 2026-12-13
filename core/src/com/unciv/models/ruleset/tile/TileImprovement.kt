@@ -14,6 +14,7 @@ import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.ui.objectdescriptions.ImprovementDescriptions
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import yairm210.purity.annotations.LocalState
 import yairm210.purity.annotations.Readonly
@@ -110,20 +111,7 @@ class TileImprovement : RulesetStatsObject() {
     override fun getCivilopediaTextLines(ruleset: Ruleset): List<FormattedLine> =
         ImprovementDescriptions.getCivilopediaTextLines(this, ruleset)
 
-    override fun getSortGroup(ruleset: Ruleset) = when {
-        isGreatImprovement() -> 1
-        name.startsWith("Cancel ") -> 2
-        name.startsWith("Remove ") -> 2
-        name == "Repair" -> 2
-        else -> 0
-    }
-    override fun getSubCategory(ruleset: Ruleset): String? = when {
-        isGreatImprovement() -> "Great Improvement"
-        name.startsWith("Cancel ") -> "Action"
-        name.startsWith("Remove ") -> "Action"
-        name == "Repair" -> "Action"
-        else -> "Tile Improvements"
-    }
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byImprovementType(this)
 
     @Readonly
     fun getConstructorUnits(ruleset: Ruleset): List<BaseUnit> {

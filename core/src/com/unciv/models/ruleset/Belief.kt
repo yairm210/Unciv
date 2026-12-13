@@ -8,6 +8,7 @@ import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.translations.tr
 import com.unciv.ui.objectdescriptions.FormattedLineListBuilder
 import com.unciv.ui.objectdescriptions.FormattedLineListBuilder.Companion.buildCivilopediaText
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import yairm210.purity.annotations.Readonly
 
@@ -46,8 +47,7 @@ class Belief() : RulesetObject() {
 
     override fun makeLink() = "Belief/$name"
     override fun getCivilopediaTextHeader() = FormattedLine(name, icon = makeLink(), header = 2, color = if (type == BeliefType.None) "#e34a2b" else "")
-    override fun getSortGroup(ruleset: Ruleset) = type.ordinal
-    override fun getSubCategory(ruleset: Ruleset) = type.getSubCategory()
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byBeliefType(type)
 
     override fun getCivilopediaTextLines(ruleset: Ruleset): List<FormattedLine> {
         return getCivilopediaTextLines(false)
@@ -113,16 +113,10 @@ class Belief() : RulesetObject() {
  *  @param isFounder - Behaves as "founder" belief, Uniques processed globally for founding civ only
  * */
 enum class BeliefType(val color: String, val isFollower: Boolean = false, val isFounder: Boolean = false) {
-    None("") {
-        override fun getSubCategory() = null
-    },
+    None(""),
     Pantheon("#44c6cc", isFollower = true),
     Founder("#c00000", isFounder = true),
     Follower("#ccaa44", isFollower = true),
     Enhancer("#72cc45", isFounder = true),
-    Any("") {
-        override fun getSubCategory() = null
-    },
-    ;
-    internal open fun getSubCategory(): String? = name
+    Any(""),
 }

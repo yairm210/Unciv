@@ -68,7 +68,7 @@ class CivilopediaScreen private constructor(
             category.getImage?.invoke(item.getIconName(), imageSize),
             flavour = item,
             sortBy = item.getSortGroup(ruleset),
-            subCategory = item.getSubCategory(ruleset)
+            subCategory = item.getSubCategory(ruleset)?.label
         )
     }
 
