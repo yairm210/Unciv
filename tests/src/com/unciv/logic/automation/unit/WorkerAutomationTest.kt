@@ -13,6 +13,7 @@ import com.unciv.models.stats.Stat
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -139,6 +140,65 @@ internal class WorkerAutomationTest {
             "Mine", currentTile.improvementInProgress
         )
         assertTrue(currentTile.turnsToImprovement > 0)
+    }
+
+    /** Places a Worker on a tile with an improvement in progress that is unavailable next to a Mine
+     *  @return the tile the Worker is on */
+    private fun setupImprovementUnavailableNextToMine(): Tile {
+        for (improvement in listOf("Farm", "Mine")) {
+            civInfo.tech.techsResearched.add(testGame.ruleset.tileImprovements[improvement]!!.techRequired!!)
+        }
+
+        val city = testGame.addCity(civInfo, testGame.tileMap[0,0])
+        val currentTile = testGame.tileMap[1,1]
+        for (tile in testGame.tileMap[0,0].getTilesInDistance(3)) tile.baseTerrain = Constants.grassland
+        city.clearWorkedTiles()
+        city.workTile(currentTile)
+
+        val improvement = testGame.createTileImprovement("[+3 Food]", "Unavailable <in tiles adjacent to [Mine] tiles>")
+        improvement.turnsToBuild = 5
+        improvement.terrainsCanBeBuiltOn = listOf(Constants.grassland)
+        currentTile.queueImprovement(improvement.name, 3)
+
+        testGame.addUnit("Worker", civInfo, currentTile)
+        return currentTile
+    }
+
+    @Test
+    fun `should replace improvement in progress that became unavailable`() {
+        val currentTile = setupImprovementUnavailableNextToMine()
+        currentTile.neighbors.first { !it.isCityCenter() }.setImprovementBasic("Mine")
+
+        workerAutomation.automateWorkerAction(GameView(civInfo.gameInfo, civInfo).getMapUnitView(currentTile.civilianUnit!!), hashSetOf(), AutomationCache())
+
+        assertEquals("Worker should have switched to a Farm, as it can't finish what was in progress",
+            "Farm", currentTile.improvementInProgress
+        )
+    }
+
+    @Test
+    fun `should continue improvement in progress that is still available`() {
+        val currentTile = setupImprovementUnavailableNextToMine()
+        val improvementInProgress = currentTile.improvementInProgress
+
+        workerAutomation.automateWorkerAction(GameView(civInfo.gameInfo, civInfo).getMapUnitView(currentTile.civilianUnit!!), hashSetOf(), AutomationCache())
+
+        assertEquals(improvementInProgress, currentTile.improvementInProgress)
+        assertEquals("Work already done should not be lost", 3, currentTile.turnsToImprovement)
+    }
+
+    @Test
+    fun `should continue improvement in progress that is unique to another civ`() {
+        val currentTile = setupImprovementUnavailableNextToMine()
+        val improvement = currentTile.getTileImprovementInProgress()!!
+        improvement.uniqueTo = testGame.addCiv().civName
+        assertFalse("Our civ should not be able to start this improvement",
+            currentTile.improvementFunctions.canBuildImprovement(improvement, civInfo.state))
+
+        workerAutomation.automateWorkerAction(GameView(civInfo.gameInfo, civInfo).getMapUnitView(currentTile.civilianUnit!!), hashSetOf(), AutomationCache())
+
+        assertEquals(improvement.name, currentTile.improvementInProgress)
+        assertEquals("Work already done should not be lost", 3, currentTile.turnsToImprovement)
     }
 
     @Test
