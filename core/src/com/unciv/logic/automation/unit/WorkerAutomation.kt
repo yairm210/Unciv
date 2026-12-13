@@ -451,14 +451,16 @@ class WorkerAutomation(
             .filter { it.second > 0f }
             .maxByOrNull { it.second }?.first
 
+        val lastTerrain = tile.getAllTerrains().last()
+        val removeNullifyYields = if (lastTerrain.hasUnique(UniqueType.NullifyYields))
+            potentialTileImprovements[Constants.remove + lastTerrain.name]
+        else null
         if (currentImprovement != null && civ.isHuman() && !UncivGame.Current.settings.automatedWorkersReplaceImprovements
             && UncivGame.Current.worldScreen?.autoPlay?.isAutoPlayingAndFullAutoPlayAI() == false) {
-            // Note that we might still want to build roads or remove fallout, so we can't exit the function immedietly
-            bestBuildableImprovement = null
+            // Removing fallout restores the tile without replacing its improvement.
+            bestBuildableImprovement = removeNullifyYields
         }
 
-        val lastTerrain = tile.getAllTerrains().last()
-        
         @Readonly fun isRemovable(terrain: Terrain): Boolean =
             potentialTileImprovements.containsKey(Constants.remove + terrain.name)
 
@@ -485,12 +487,12 @@ class WorkerAutomation(
             
             // For bonus resources we just want the highest-yield improvement, not necessarily the resource-yielding improvement
             improvementForResource != null && resource!!.resourceType != ResourceType.Bonus ->
-                if (improvementForResource == currentImprovement) null else improvementForResource
+                if (improvementForResource == currentImprovement) removeNullifyYields else improvementForResource
             
             // If this is a resource that HAS an improvement that we can see, but this unit can't build it, don't waste your time
             resource != null &&
                 resource.resourceType != ResourceType.Bonus &&
-                resource.getImprovements().any() -> return null
+                resource.getImprovements().any() -> removeNullifyYields
             
             bestBuildableImprovement == null -> null
 
