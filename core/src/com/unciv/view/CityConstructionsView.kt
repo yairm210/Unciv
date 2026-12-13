@@ -35,7 +35,7 @@ class CityConstructionsView(private val cityConstructions: CityConstructions, ga
     @Readonly fun getRejectionReasons(construction: INonPerpetualConstruction, queue: List<String> = constructionQueue): Sequence<RejectionReason> =
         construction.getRejectionReasons(cityConstructions, queue)
     @Readonly fun isBuildable(construction: IConstruction): Boolean = construction.isBuildable(cityConstructions)
-    
+
     @Readonly fun canPlaceCreateOneImprovementOn(improvement: TileImprovement, tileView: TileView): Boolean =
         cityConstructions.canPlaceCreateOneImprovementOn(improvement, tileView.unwrap())
     @Readonly fun getTileForImprovement(improvementName: String): TileView? =
@@ -52,6 +52,8 @@ class CityConstructionsView(private val cityConstructions: CityConstructions, ga
         cityConstructions.isConstructionPurchaseAllowed(construction, stat, cost)
     @Readonly fun isConstructionPurchaseBlockedByUnit(construction: INonPerpetualConstruction): Boolean =
         cityConstructions.isConstructionPurchaseBlockedByUnit(construction)
+
+    fun getHintNextConstruction(): String? = cityConstructions.getHintNextConstruction()
 
     // Actions
     fun purchaseConstruction(construction: INonPerpetualConstruction, queuePosition: Int, stat: Stat, tileView: TileView?): Boolean =
