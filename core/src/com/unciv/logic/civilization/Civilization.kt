@@ -614,8 +614,10 @@ class Civilization : IsPartOfGameInfoSerialization {
     @Readonly fun hasResource(resource: TileResource): Boolean = getResourceAmount(resource) > 0
 
     @Readonly
-    fun hasUnique(uniqueType: UniqueType, gameContext: GameContext = state) =
-        getMatchingUniques(uniqueType, gameContext).any()
+    fun hasUnique(uniqueType: UniqueType, gameContext: GameContext = state): Boolean {
+        forEachMatchingUniqueInline(uniqueType, gameContext) { return true }
+        return false
+    }
 
     // Does not return local uniques, only global ones.
     @Readonly
@@ -624,36 +626,34 @@ class Civilization : IsPartOfGameInfoSerialization {
     fun getMatchingUniques(
         uniqueType: UniqueType,
         gameContext: GameContext = state
-    ): Sequence<Unique> = sequence {
-        yieldAll(nation.getMatchingUniques(uniqueType, gameContext))
-        yieldAll(cities.asSequence()
-            .flatMap { city -> city.getMatchingUniquesWithNonLocalEffects(uniqueType, gameContext) }
-        )
-        yieldAll(policies.policyUniques.getMatchingUniques(uniqueType, gameContext))
-        yieldAll(tech.techUniques.getMatchingUniques(uniqueType, gameContext))
-        yieldAll(temporaryUniques.getMatchingTagUniques(uniqueType, gameContext))
-        yieldAll(getEra().getMatchingUniques(uniqueType, gameContext))
-        yieldAll(cityStateFunctions.getUniquesProvidedByCityStates(uniqueType, gameContext))
-        if (religionManager.religion != null)
-            yieldAll(religionManager.religion!!.founderBeliefUniqueMap.getMatchingUniques(uniqueType, gameContext))
-
-        yieldAll(civResourcesUniqueMap.getMatchingUniques(uniqueType, gameContext))
-        yieldAll(gameInfo.getGlobalUniques().getMatchingUniques(uniqueType, gameContext))
+    ): Sequence<Unique> {
+        val result = ArrayList<Unique>()
+        forEachMatchingUniqueInline(uniqueType, gameContext) { result.add(it) }
+        return result.asSequence()
     }
 
     @Readonly
     fun forEachMatchingUnique(uniqueType: UniqueType, gameContext: GameContext = state, op: (unique: Unique)->Unit) {
-        nation.forEachMatchingUnique(uniqueType, gameContext, op)
+        forEachMatchingUniqueInline(uniqueType, gameContext, op)
+    }
+
+    @Readonly
+    private inline fun forEachMatchingUniqueInline(
+        uniqueType: UniqueType,
+        gameContext: GameContext,
+        op: (unique: Unique) -> Unit
+    ) {
+        nation.uniqueMap.forEachMatchingUnique(uniqueType, gameContext, op)
         for (i in 0..<cities.size)
             cities[i].forEachMatchingUniqueWithNonLocalEffects(uniqueType, gameContext, op)
         policies.policyUniques.forEachMatchingUnique(uniqueType, gameContext, op)
         tech.techUniques.forEachMatchingUnique(uniqueType, gameContext, op)
         temporaryUniques.forEachMatchingUnique(uniqueType, gameContext, op)
-        getEra().forEachMatchingUnique(uniqueType, gameContext, op)
+        getEra().uniqueMap.forEachMatchingUnique(uniqueType, gameContext, op)
         cityStateFunctions.forEachUniqueProvidedByCityStates(uniqueType, gameContext, op)
         religionManager.religion?.founderBeliefUniqueMap?.forEachMatchingUnique(uniqueType, gameContext, op)
         civResourcesUniqueMap.forEachMatchingUnique(uniqueType, gameContext, op)
-        gameInfo.getGlobalUniques().forEachMatchingUnique(uniqueType, gameContext, op)
+        gameInfo.getGlobalUniques().uniqueMap.forEachMatchingUnique(uniqueType, gameContext, op)
     }
 
     @Readonly
