@@ -173,12 +173,13 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
             .associateWith { it.stats.getTileStats(city, city.civ)}
 
         val maxSpecialists = getMaxSpecialists().asSequence()
+        val rankingContext = Automation.CityWorkRankingContext(city)
 
         repeat(freePopulation) {
             //evaluate tiles
             val bestTileAndRank = tilesToEvaluate
                 .filterNot { it.providesYield() } // Changes with every tile assigned
-                .associateWith { Automation.rankStatsForCityWork(tileStats[it]!!, city, false) }
+                .associateWith { Automation.rankStatsForCityWork(tileStats[it]!!, rankingContext, false) }
                 // We need to make sure that we work the same tiles as last turn on a tile
                 // so that our workers know to prioritize this tile and don't move to the other tile
                 // This was just the easiest way I could think of.
@@ -190,7 +191,7 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
                 else maxSpecialists
                     .filter { specialistAllocations[it.key] < it.value }
                     .map { it.key }
-                    .associateWith { Automation.rankSpecialist(it, city) }
+                    .associateWith { Automation.rankSpecialist(it, rankingContext) }
                     .maxByOrNull { it.value }
             val bestJob = bestJobAndRank?.key
             val valueBestSpecialist = bestJobAndRank?.value ?: 0f
