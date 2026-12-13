@@ -6,6 +6,7 @@ import com.unciv.UncivGame
 import com.unciv.json.json
 import com.unciv.logic.UncivKtor
 import com.unciv.logic.UncivShowableException
+import com.unciv.logic.files.renameOrMove
 import com.unciv.logic.github.Github.repoNameToFolderName
 import io.ktor.client.plugins.*
 import io.ktor.client.request.*
@@ -550,20 +551,6 @@ object GithubAPI {
         val match = parseAttachmentDispositionRegex.matchAt(disposition, 0)
             ?: return default.removeZipExtension()
         return match.groups[2]!!.value.removeZipExtension()
-    }
-
-    private fun FileHandle.renameOrMove(dest: FileHandle) {
-        // Gdx tries a java rename for Absolute and External, but NOT for Local - rectify that
-        if (type() == Files.FileType.Local) {
-            // See #5346: renameTo 'unpacks' a source folder if the destination exists and is an
-            // empty folder, dropping the name of the source entirely.
-            // Safer to ask for a move to the not-yet-existing full resulting path instead.
-            if (isDirectory)
-                if (file().renameTo(dest.child(name()).file())) return
-                else
-                    if (file().renameTo(dest.file())) return
-        }
-        moveTo(dest)
     }
 
     @Pure
