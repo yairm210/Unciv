@@ -175,9 +175,11 @@ internal class ModCheckTab(
                 if (!shouldCheck) continue
                 if (!isActive) break
 
+                // As in New Game, reject invalid standalone mods before attempting a merge.
+                val standaloneErrors = mod.getErrorList(tryFixUnknownUniques = true)
                 val (combinedRuleset, modLinks) =
-                    if (baseForThisMod == MOD_CHECK_WITHOUT_BASE) {
-                        mod to mod.getErrorList(tryFixUnknownUniques = true)
+                    if (baseForThisMod == MOD_CHECK_WITHOUT_BASE || standaloneErrors.isError()) {
+                        mod to standaloneErrors
                     } else {
                         val (ruleset, errors) = RulesetCache.checkCombinedModLinks(linkedSetOf(mod.name), baseForThisMod)
                         (ruleset ?: mod) to errors
