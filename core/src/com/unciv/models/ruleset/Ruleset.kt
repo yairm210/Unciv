@@ -38,6 +38,7 @@ import com.unciv.ui.screens.civilopediascreen.ICivilopediaText
 import com.unciv.utils.Log
 import org.jetbrains.annotations.VisibleForTesting
 import yairm210.purity.annotations.Readonly
+import java.util.EnumSet
 import kotlin.collections.set
 
 /** Specifies filenames to load for a Ruleset, and how to extract shared views over their contents.
@@ -188,6 +189,15 @@ class Ruleset {
 
     val roadImprovement: TileImprovement? by lazy { RoadStatus.Road.improvement(this) }
     val railroadImprovement: TileImprovement? by lazy { RoadStatus.Railroad.improvement(this) }
+
+    /** Unique types that appear with local effect on at least one [TileResource] in this ruleset. */
+    val resourceLocalUniqueTypes: Set<UniqueType> by lazy {
+        val types = EnumSet.noneOf(UniqueType::class.java)
+        for (resource in tileResources.values)
+            for (unique in resource.uniqueObjects)
+                if (unique.isLocalEffect && unique.type != null) types.add(unique.type)
+        types
+    }
     //endregion
 
     fun clone(): Ruleset {
