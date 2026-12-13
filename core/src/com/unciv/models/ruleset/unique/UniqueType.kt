@@ -977,6 +977,8 @@ enum class UniqueType(
     ///////////////////////////////////////// region 09 UNIT TRIGGERABLES /////////////////////////////////////////
 
     OneTimeUnitHeal("[unitTriggerTarget] heals [positiveAmount] HP", UniqueTarget.UnitTriggerable),
+    OneTimeUnitsInRadiusHeal("Your [mapUnitFilter] units within [nonNegativeAmount] tiles heal [positiveAmount] HP", UniqueTarget.UnitTriggerable,
+        docDescription = "Heals all of your units matching the filter that are within the given distance of this unit, including those on its own tile."),
     OneTimeUnitDamage("[unitTriggerTarget] takes [positiveAmount] damage", UniqueTarget.UnitTriggerable),
     OneTimeUnitGainXP("[unitTriggerTarget] gains [amount] XP", UniqueTarget.UnitTriggerable),
     OneTimeUnitUpgrade("[unitTriggerTarget] upgrades for free", UniqueTarget.UnitTriggerable),

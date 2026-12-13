@@ -274,4 +274,45 @@ class UnitUniquesTests {
         UniqueTriggerActivation.triggerUnique(merchantOfVenice.getUniques().first(), merchantOfVenice)
         Assert.assertTrue(cityStateCapital.civ == mainCiv)
     }
+
+    @Test
+    fun `Great Admiral Repair Fleet heals own nearby naval units and is consumed`() {
+        game.makeHexagonalMap(2)
+        for (tile in game.tileMap.values) game.setTileTerrain(tile.position, Constants.coast)
+        val civ = game.addCiv(isPlayer = true)
+        val enemy = game.addCiv()
+        val centerTile = game.getTile(HexCoord.Zero)
+
+        val admiral = game.addUnit("Great Admiral", civ, centerTile)
+        val shipOnSameTile = game.addUnit("Trireme", civ, centerTile).apply { health = 20 }
+        val adjacentShip = game.addUnit("Trireme", civ, game.getTile(1, 0)).apply { health = 60 }
+        val farShip = game.addUnit("Trireme", civ, game.getTile(2, 0)).apply { health = 30 }
+        val enemyShip = game.addUnit("Trireme", enemy, game.getTile(0, 1)).apply { health = 40 }
+
+        val repairFleet = UnitActions.getUnitActions(admiral, UnitActionType.TriggerUnique)
+            .firstOrNull { it.associatedUnique?.type == UniqueType.OneTimeUnitsInRadiusHeal }
+        Assert.assertNotNull("Great Admiral should have an enabled Repair Fleet action", repairFleet?.action)
+        repairFleet!!.action!!.invoke()
+
+        Assert.assertEquals(100, shipOnSameTile.health)
+        Assert.assertEquals(100, adjacentShip.health)
+        Assert.assertEquals("Ships out of range should not heal", 30, farShip.health)
+        Assert.assertEquals("Foreign ships should not heal", 40, enemyShip.health)
+        Assert.assertTrue("Great Admiral should be consumed", admiral.isDestroyed)
+    }
+
+    @Test
+    fun `Repair Fleet is disabled when no nearby unit is wounded`() {
+        game.makeHexagonalMap(1)
+        for (tile in game.tileMap.values) game.setTileTerrain(tile.position, Constants.coast)
+        val civ = game.addCiv(isPlayer = true)
+        val centerTile = game.getTile(HexCoord.Zero)
+        val admiral = game.addUnit("Great Admiral", civ, centerTile)
+        game.addUnit("Trireme", civ, game.getTile(1, 0))
+
+        val repairFleet = UnitActions.getUnitActions(admiral, UnitActionType.TriggerUnique)
+            .firstOrNull { it.associatedUnique?.type == UniqueType.OneTimeUnitsInRadiusHeal }
+        Assert.assertNotNull("Great Admiral should show the Repair Fleet action", repairFleet)
+        Assert.assertNull("Repair Fleet should be disabled without wounded units", repairFleet!!.action)
+    }
 }
