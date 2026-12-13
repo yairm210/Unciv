@@ -85,6 +85,11 @@ class ModConstants {
 
     // MapGenerator.spreadAncientRuins: number of ruins = suitable tile count * this
     var ancientRuinCountMultiplier = 0.025f
+    // Luxury placement blocks tiles within the base radius plus a random addition from 0 to the extra radius.
+    var regionalLuxuryExclusionRadius = 4
+    var regionalLuxuryExtraRadius = 2
+    var randomLuxuryExclusionRadius = 4
+    var randomLuxuryExtraRadius = 2
     // MapGenerator.spawnLakesAndCoasts: Water bodies up to this tile count become Lakes
     var maxLakeSize = 10
     // RiverGenerator: river frequency and length bounds
