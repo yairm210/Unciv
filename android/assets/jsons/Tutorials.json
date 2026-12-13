@@ -189,7 +189,7 @@
   {
     "name": "EnemyCityNeedsConqueringWithMeleeUnit",
     "steps": [
-      "The city can no longer put up any resistance!\nHowever, to conquer it, you must enter the city with a melee unit"
+      "The city's defences have fallen!\nTo conquer it, you must enter the city with a melee unit.\nThe city will still hit back at that unit, but the unit will survive and take the city."
     ],
     "uniques": ["Will not be displayed in Civilopedia"]
   },
