@@ -118,18 +118,25 @@ class CityStateFunctions(val civInfo: Civilization) {
 
     /** Gain a random great person from the city state */
     fun giveGreatPersonToPatron(receivingCiv: Civilization) {
+        val csCapital = civInfo.getCapital() ?: return
+        val navalCities = receivingCiv.cities.filter { it.isNaval() }
 
-        // Great Prophets can't be gotten from CS
+        // Great Prophets can't be gotten from CS; water Great People (e.g. Great Admiral) require a coastal city
         val giftableUnits = civInfo.gameInfo.ruleset.units.values.filter { it.isGreatPerson
-                && !it.hasUnique(UniqueType.MayFoundReligion, GameContext.IgnoreConditionals) }
+                && !it.hasUnique(UniqueType.MayFoundReligion, GameContext.IgnoreConditionals)
+                && (!it.isWaterUnit || navalCities.isNotEmpty()) }
         if (giftableUnits.isEmpty()) // For badly defined mods that don't have great people but do have the policy that makes city states grant them
             return
         val rng = civInfo.getDiplomacyManager(receivingCiv)!!.state.stateBasedRandom("CityStateFunctions.giveGreatPersonToPatron")
         val giftedUnit = giftableUnits.random(rng)
-        val city = NextTurnAutomation.getForeignCityNearCapital(civInfo.getCapital(), receivingCiv)?.city ?: return
+        val city = if (giftedUnit.isWaterUnit) {
+            navalCities.minByOrNull { it.getCenterTile().aerialDistanceTo(csCapital.getCenterTile()) } ?: return
+        } else {
+            NextTurnAutomation.getForeignCityNearCapital(csCapital, receivingCiv)?.city ?: return
+        }
         val placedUnit = receivingCiv.units.placeUnitNearTile(city.location.toHexCoord(), giftedUnit)
             ?: return
-        val locations = LocationAction(placedUnit.getTile().position, civInfo.getCapital()!!.location.toHexCoord())
+        val locations = LocationAction(placedUnit.getTile().position, csCapital.location.toHexCoord())
         receivingCiv.addNotification( "[${civInfo.civName}] gave us a [${giftedUnit.name}] as a gift!", locations,
             NotificationCategory.Units, civInfo.civName, giftedUnit.name)
     }
