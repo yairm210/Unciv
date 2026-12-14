@@ -609,10 +609,20 @@ class UnitMovementTests(private val pathfindingAlgorithm: PathfindingAlgorithm) 
         val settler = testGame.addUnit("Settler", civInfo, origin)
         val blockedCarrier = testGame.addUnit(blockedCarrierType.name, civInfo, destination)
         carrier.startEscorting()
+        carrier.action = UnitActionType.Fortify.value
+        carrier.turnsFortified = 2
+        carrier.mostRecentMoveType = UnitMovementMemoryType.UnitTeleported
+        fighter.mostRecentMoveType = UnitMovementMemoryType.UnitTeleported
         // The return move silently fails its landing check.
         blockedCarrier.action = UnitActionType.Paradrop.value
         assertFalse(blockedCarrier.movement.canMoveTo(origin, allowSwap = true))
         assertFalse(carrier.cache.ignoresTerrainCost)
+
+        val carrierMovement = carrier.currentMovement
+        val blockedCarrierMovement = blockedCarrier.currentMovement
+        val fighterMovement = fighter.currentMovement
+        val settlerMovement = settler.currentMovement
+        val carrierAttacks = carrier.attacksThisTurn
 
         carrier.movement.swapMoveToTile(destination, keepEscorting = true)
 
@@ -625,34 +635,124 @@ class UnitMovementTests(private val pathfindingAlgorithm: PathfindingAlgorithm) 
         assertTrue(destination.airUnits.isEmpty())
         assertSame(origin, fighter.currentTile)
         assertTrue(fighter.isTransported)
+        assertEquals(carrierMovement, carrier.currentMovement, 0.0001f)
+        assertEquals(blockedCarrierMovement, blockedCarrier.currentMovement, 0.0001f)
+        assertEquals(fighterMovement, fighter.currentMovement, 0.0001f)
+        assertEquals(settlerMovement, settler.currentMovement, 0.0001f)
+        assertEquals(carrierAttacks, carrier.attacksThisTurn)
+        assertEquals(UnitActionType.Fortify.value, carrier.action)
+        assertEquals(2, carrier.turnsFortified)
+        assertEquals(UnitMovementMemoryType.UnitTeleported, carrier.mostRecentMoveType)
+        assertEquals(UnitMovementMemoryType.UnitTeleported, fighter.mostRecentMoveType)
         assertSame(origin, carrier.cache.state.tile)
         assertSame(destination, blockedCarrier.cache.state.tile)
         assertFalse(carrier.cache.ignoresTerrainCost)
     }
 
     @Test
-    fun failedCivilianSwapRestoresBothEscortPairs() {
+    fun failedSingleUnitSwapRestoresEscortLink() {
         val origin = testGame.tileMap[0, 0]
         val destination = testGame.tileMap[1, 0]
+        origin.baseTerrain = Constants.ocean
+        origin.setTransients()
+        destination.baseTerrain = Constants.coast
+        destination.setTransients()
+
+        val carrierType = testGame.createBaseUnit(
+            "Aircraft Carrier", "Can carry [2] [Aircraft] units", "Ignores terrain cost <in [Coast] tiles>"
+        ).apply { movement = 2; strength = 1 }
+        val blockedCarrierType = testGame.createBaseUnit(
+            "Aircraft Carrier", "Cannot enter ocean tiles"
+        ).apply { movement = 2; strength = 1 }
+        val carrier = testGame.addUnit(carrierType.name, civInfo, origin)
+        val settler = testGame.addUnit("Settler", civInfo, origin)
+        val blockedCarrier = testGame.addUnit(blockedCarrierType.name, civInfo, destination)
+        carrier.startEscorting()
+        blockedCarrier.action = UnitActionType.Paradrop.value
+
+        assertFalse(blockedCarrier.movement.canMoveTo(origin, allowSwap = true))
+        carrier.movement.swapMoveToTile(destination)
+
+        assertSame(carrier, origin.militaryUnit)
+        assertSame(settler, origin.civilianUnit)
+        assertSame(blockedCarrier, destination.militaryUnit)
+        assertTrue(carrier.isEscorting())
+        assertTrue(settler.isEscorting())
+        assertSame(settler, carrier.getOtherEscortUnit())
+    }
+
+    @Test
+    fun failedCivilianSwapRestoresBothEscortPairsWithoutCollectingRuins() =
+        checkEscortSwapThroughRuins(blockReturn = true)
+
+    @Test
+    fun civilianSwapWithOpenReturnKeepsBothEscortPairsAndCollectsRuins() =
+        checkEscortSwapThroughRuins(blockReturn = false)
+
+    private fun checkEscortSwapThroughRuins(blockReturn: Boolean) {
+        val origin = testGame.tileMap[0, 0]
+        val intermediate = testGame.tileMap[1, 0]
+        val destination = testGame.tileMap[2, 0]
+        // Force the only route through the ruins tile, so the first escort's move would collect it
+        // before the second escort's blocked return move fails without the swap preflight.
+        for (mapTile in testGame.tileMap.tileList) {
+            mapTile.baseTerrain = Constants.mountain
+            mapTile.setTransients()
+        }
         origin.baseTerrain = Constants.coast
         origin.setTransients()
-        val warrior = testGame.addUnit("Warrior", civInfo, origin)
-        val settler = testGame.addUnit("Settler", civInfo, origin)
+        intermediate.baseTerrain = Constants.plains
+        intermediate.setTransients()
+        intermediate.setImprovementBasic("Ancient ruins")
+        destination.baseTerrain = Constants.plains
+        destination.setTransients()
+
+        // Disembarking normally uses the whole turn. Leave enough movement for the second step.
+        val warrior = testGame.addDefaultMeleeUnitWithUniques(civInfo, origin, "[1] Movement point cost to disembark")
+        val settlerType = testGame.createBaseUnit("Civilian", "[1] Movement point cost to disembark")
+            .apply { movement = 2 }
+        val settler = testGame.addUnit(settlerType.name, civInfo, origin)
         val otherWarrior = testGame.addUnit("Warrior", civInfo, destination)
-        val settlerType = testGame.createBaseUnit("Civilian", "Cannot embark").apply { movement = 2 }
-        val blockedSettler = testGame.addUnit(settlerType.name, civInfo, destination)
+        val returnSettlerType = if (blockReturn)
+            testGame.createBaseUnit("Civilian", "Cannot embark").name
+        else "Settler"
+        val returnSettler = testGame.addUnit(returnSettlerType, civInfo, destination)
         warrior.startEscorting()
         otherWarrior.startEscorting()
-        blockedSettler.action = UnitActionType.Paradrop.value
-        assertFalse(blockedSettler.movement.canMoveTo(origin, allowSwap = true))
+        // The civilian can paradrop with one movement point. Its movement must not cap the
+        // returning warrior's two-step walk during the outer preflight.
+        returnSettler.currentMovement = 1f
+        returnSettler.action = UnitActionType.Paradrop.value
+        assertEquals(!blockReturn, returnSettler.movement.canMoveTo(
+            origin, allowSwap = true, includeOtherEscortUnit = false
+        ))
+
+        val warriorMovement = warrior.currentMovement
+        val settlerMovement = settler.currentMovement
+        val viewableTilesBefore = civInfo.viewableTiles.toSet()
 
         warrior.movement.swapMoveToTile(destination, keepEscorting = true)
+
+        if (!blockReturn) {
+            assertSame(warrior, destination.militaryUnit)
+            assertSame(settler, destination.civilianUnit)
+            assertSame(otherWarrior, origin.militaryUnit)
+            assertSame(returnSettler, origin.civilianUnit)
+            assertNotEquals("Ancient ruins", intermediate.improvement)
+            assertTrue(warrior.isEscorting() && settler.isEscorting())
+            assertTrue(otherWarrior.isEscorting() && returnSettler.isEscorting())
+            return
+        }
 
         assertSame(warrior, origin.militaryUnit)
         assertSame(settler, origin.civilianUnit)
         assertSame(otherWarrior, destination.militaryUnit)
-        assertSame(blockedSettler, destination.civilianUnit)
-        for (unit in listOf(warrior, settler, otherWarrior, blockedSettler))
+        assertSame(returnSettler, destination.civilianUnit)
+        assertEquals("Ancient ruins", intermediate.improvement)
+        assertEquals(warriorMovement, warrior.currentMovement, 0.0001f)
+        assertEquals(settlerMovement, settler.currentMovement, 0.0001f)
+        assertEquals(viewableTilesBefore, civInfo.viewableTiles)
+        for (unit in listOf(warrior, settler, otherWarrior, returnSettler))
             assertTrue(unit.isEscorting())
     }
 
