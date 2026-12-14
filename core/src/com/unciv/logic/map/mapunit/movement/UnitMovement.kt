@@ -656,66 +656,116 @@ class UnitMovement(val unit: MapUnit) {
     /**
      * Swaps this unit with the unit on the given tile
      * Precondition: this unit can swap-move to the given tile, as determined by canUnitSwapTo
+     *
+     * [moveToTile] can silently stop short or do nothing, and [MapUnit.putInTile] throws if the tile is not enterable,
+     * so even when [canUnitSwapTo] said yes the swap can fail halfway (see #15920).
+     * If that happens, both units (and their passengers) are put back where they started instead of crashing the turn.
      */
     fun swapMoveToTile(destination: Tile, keepEscorting: Boolean = false) {
         if (keepEscorting && unit.isEscorting()) return swapMoveEscortPair(destination)
 
+        swapSingleUnitToTile(destination)
+    }
+
+    private fun swapSingleUnitToTile(destination: Tile): Boolean {
+        val otherUnit = (if (unit.isCivilian()) destination.civilianUnit else destination.militaryUnit)
+            ?: return false
         unit.stopEscorting()
-        val otherUnit = (
-            if (unit.isCivilian())
-                destination.civilianUnit
-            else
-                destination.militaryUnit
-            )?: return // The precondition guarantees that there is an eligible same-type unit at the destination
         otherUnit.stopEscorting()
-        val ourOldPosition = unit.getTile()
-        val theirOldPosition = otherUnit.getTile()
+        val ours = SwapPosition(unit)
+        val theirs = SwapPosition(otherUnit)
 
-        val ourPayload = ourOldPosition.getUnits().filter { it.isTransported && unit.isTransportTypeOf(it) }.toList()
-        val theirPayload = theirOldPosition.getUnits().filter { it.isTransported && otherUnit.isTransportTypeOf(it) }.toList()
-
-        // Swap the units
-        // Step 1: Release the destination tile
+        // Release the destination and move our unit there.
         otherUnit.removeFromTile()
-        for (payload in theirPayload)
+        for (payload in theirs.passengers)
             payload.removeFromTile()
-        // Step 2: Perform the movement
-        unit.movement.moveToTile(destination)
-        // Step 3: Release the newly taken tile
+        moveToTile(destination)
+        if (unit.getTile() != destination) {
+            rollbackFailedSwap(listOf(ours, theirs))
+            return false
+        }
+
+        // Temporarily release the destination again so the other unit can move from it.
         unit.removeFromTile()
-        for (payload in ourPayload)
+        for (payload in ours.passengers)
             payload.removeFromTile()
-        // Step 4: Restore the initial position after step 1
-        otherUnit.putInTile(theirOldPosition)
-        for (payload in theirPayload) {
-            payload.putInTile(theirOldPosition)
+        otherUnit.putInTile(theirs.tile)
+        for (payload in theirs.passengers) {
+            payload.putInTile(theirs.tile)
             payload.isTransported = true // restore the flag to not leave the payload in the city
         }
-        // Step 5: Perform the another movement
-        otherUnit.movement.moveToTile(ourOldPosition)
-        // Step 6: Restore the position in the new tile after step 3
-        unit.putInTile(theirOldPosition)
-        for (payload in ourPayload) {
-            payload.putInTile(theirOldPosition)
+        otherUnit.movement.moveToTile(ours.tile)
+        if (otherUnit.getTile() != ours.tile || !canMoveTo(theirs.tile)) {
+            rollbackFailedSwap(listOf(ours, theirs))
+            return false
+        }
+
+        unit.putInTile(theirs.tile)
+        for (payload in ours.passengers) {
+            payload.putInTile(theirs.tile)
             payload.isTransported = true // restore the flag to not leave the payload in the city
         }
-        // Step 6: Update states
         otherUnit.mostRecentMoveType = UnitMovementMemoryType.UnitMoved
         unit.mostRecentMoveType = UnitMovementMemoryType.UnitMoved
         clearPathfindingCache()
         unit.getOtherEscortUnit()?.movement?.clearPathfindingCache()
+        return true
+    }
+
+    private class SwapPosition(val unit: MapUnit) {
+        val tile = unit.getTile()
+        val movement = unit.currentMovement
+        val passengers = unit.movement.snapshotTransportedPassengers()
+    }
+
+    /** Restore previously valid positions without running movement checks or tile entry effects. */
+    private fun rollbackFailedSwap(positions: List<SwapPosition>) {
+        fun placeWithoutChecks(movingUnit: MapUnit, tile: Tile) {
+            when {
+                movingUnit.baseUnit.isAirUnit() -> tile.airUnits.add(movingUnit)
+                movingUnit.isCivilian() -> tile.civilianUnit = movingUnit
+                else -> tile.militaryUnit = movingUnit
+            }
+            movingUnit.currentTile = tile
+        }
+
+        // Vacate all current slots before restoring any original slot.
+        val passengers = positions.flatMap { position -> position.passengers.map { it to position.tile } }.distinct()
+        for (position in positions)
+            position.unit.removeFromTile()
+        for ((passenger, _) in passengers)
+            passenger.removeFromTile()
+        for (position in positions) {
+            placeWithoutChecks(position.unit, position.tile)
+            position.unit.currentMovement = position.movement
+        }
+        for ((passenger, tile) in passengers) {
+            placeWithoutChecks(passenger, tile)
+            passenger.isTransported = true
+            passenger.updateUniques()
+            passenger.movement.clearPathfindingCache()
+        }
+        for (position in positions) {
+            position.unit.updateUniques()
+            position.unit.movement.clearPathfindingCache()
+            position.unit.getOtherEscortUnit()?.movement?.clearPathfindingCache()
+        }
     }
 
     private fun swapMoveEscortPair(destination: Tile) {
         val escortedUnit = unit.getOtherEscortUnit() ?: return
         val destinationWasEscortingUnit = destination.militaryUnit?.takeIf { it.isEscorting() }
+        val positions = listOfNotNull(unit, escortedUnit, destination.militaryUnit, destination.civilianUnit)
+            .map { SwapPosition(it) }
         unit.stopEscorting() // If a moveToTile comes first - it would try to keep the escort and fail
-        fun MapUnit.needsSwapTo() = (if (isCivilian()) destination.civilianUnit else destination.militaryUnit) != null
-        fun MapUnit.swapOrMoveToDestination() =
-            if (needsSwapTo()) movement.swapMoveToTile(destination)
-            else movement.moveToTile(destination)
-        unit.swapOrMoveToDestination()
-        escortedUnit.swapOrMoveToDestination()
+        fun MapUnit.swapOrMoveToDestination(): Boolean {
+            val occupant = if (isCivilian()) destination.civilianUnit else destination.militaryUnit
+            if (occupant != null) return movement.swapSingleUnitToTile(destination)
+            movement.moveToTile(destination)
+            return getTile() == destination
+        }
+        if (!unit.swapOrMoveToDestination() || !escortedUnit.swapOrMoveToDestination())
+            rollbackFailedSwap(positions)
         unit.startEscorting()
         destinationWasEscortingUnit?.startEscorting()
     }
