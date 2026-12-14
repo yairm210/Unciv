@@ -1,15 +1,13 @@
 package com.unciv.logic.automation.unit
 
-import com.unciv.Constants
-import com.unciv.json.json
 import com.unciv.logic.automation.civilization.AutomationCache
-import com.unciv.logic.civilization.ExploredRegion
 import com.unciv.logic.map.HexCoord
 import com.unciv.models.UnitActionType
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import com.unciv.view.GameView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,107 +17,83 @@ import org.junit.runner.RunWith
 class ExploreAutomationTest {
 
     @Test
-    fun `map edge is not leaked before a unit actually observes it`() {
+    fun `unexplored tile view does not leak neighbor existence`() {
         val game = TestGame().apply { makeHexagonalMap(3) }
         val civ = game.addCiv(isPlayer = true)
-        for (tile in game.tileMap.values) {
-            tile.setExplored(civ, true)
-        }
+        val tileMapView = GameView(civ.gameInfo, civ).tileMapView
 
-        // No unit has observed the edge yet, so TileView must still estimate using the unbounded hex ring
-        val edgeTileView = GameView(civ.gameInfo, civ).tileMapView.getTile(game.getTile(HexCoord(3, 0)))
-        assertTrue(
-            "Before observing the edge, TileView must not leak map bounds",
-            edgeTileView.estimateUnexploredTilesAtDistance(2) > 0
-        )
-        assertTrue(
-            "Before observing the edge, estimateUnexploredTilesInDistance must not leak map bounds",
-            edgeTileView.estimateUnexploredTilesInDistance(2) > 0
-        )
-
-        // Once a unit with sight 2 observes the edge directly, its off-map coords are recorded
-        val scout = game.addUnit("Scout", civ, game.getTile(HexCoord(3, 0)))
-        val updatedEdgeTileView = GameView(civ.gameInfo, civ).tileMapView.getTile(scout.getTile())
-        assertEquals(0, updatedEdgeTileView.estimateUnexploredTilesAtDistance(2))
-        assertEquals(0, updatedEdgeTileView.estimateUnexploredTilesInDistance(2))
+        // Neither an interior unexplored tile nor an edge unexplored tile may leak neighbor info
+        val interiorView = tileMapView.getTile(game.getTile(HexCoord(0, 0)))
+        val edgeView = tileMapView.getTile(game.getTile(HexCoord(3, 0)))
+        assertFalse(interiorView.hasUnexploredNeighbor())
+        assertEquals(0, interiorView.countUnexploredNeighbors())
+        assertFalse(edgeView.hasUnexploredNeighbor())
+        assertEquals(0, edgeView.countUnexploredNeighbors())
     }
 
     @Test
-    fun `mountain blocks observing off-map coordinates behind it`() {
+    fun `explored edge tile with all existing neighbors explored has zero unexplored neighbors`() {
         val game = TestGame().apply { makeHexagonalMap(2) }
-        for (tile in game.tileMap.values) {
-            tile.baseTerrain = Constants.grassland
-            tile.setTerrainTransients()
-        }
-        val mountainTile = game.getTile(HexCoord(2, 0))
-        mountainTile.baseTerrain = Constants.mountain
-        mountainTile.setTerrainTransients()
-
         val civ = game.addCiv(isPlayer = true)
-        // Warrior (sight 2, unitHeight 0) stands at (1, 0): (2, 0) has 3 off-map neighbors: (3, 0), (3, 1), (2, -1).
-        // (3, 0) is directly behind the mountain at (2, 0) and must stay blocked, while (3, 1) and (2, -1) are seen via grassland at (2, 1) and (1, -1).
-        game.addUnit("Warrior", civ, game.getTile(HexCoord(1, 0)))
+        for (tile in game.tileMap.values) tile.setExplored(civ, true)
 
-        assertEquals(
-            "Off-map coord (3, 0) behind the mountain must stay blocked while the 2 flanking off-map coords are visible",
-            2,
-            civ.exploredRegion.countObservedOffMapAtDistance(HexCoord(2, 0), 1)
-        )
+        val tileMapView = GameView(civ.gameInfo, civ).tileMapView
+        val edgeView = tileMapView.getTile(game.getTile(HexCoord(2, 0)))
+        assertFalse(edgeView.hasUnexploredNeighbor())
+        assertEquals(0, edgeView.countUnexploredNeighbors())
 
-        // With mountains on all three flanking tiles, all 3 off-map neighbors of (2, 0) must stay blocked
-        val game2 = TestGame().apply { makeHexagonalMap(2) }
-        for (coord in listOf(HexCoord(2, 0), HexCoord(2, 1), HexCoord(1, -1))) {
-            game2.getTile(coord).baseTerrain = Constants.mountain
-            game2.getTile(coord).setTerrainTransients()
-        }
-        val civ2 = game2.addCiv(isPlayer = true)
-        game2.addUnit("Warrior", civ2, game2.getTile(HexCoord(1, 0)))
-        assertEquals(
-            "Off-map coords completely behind a mountain wall must not be recorded as observed",
-            0,
-            civ2.exploredRegion.countObservedOffMapAtDistance(HexCoord(2, 0), 1)
-        )
+        // Mark one existing neighbor of the edge tile unexplored — only that real neighbor is counted
+        game.getTile(HexCoord(1, 0)).setExplored(civ, false)
+        assertTrue(edgeView.hasUnexploredNeighbor())
+        assertEquals(1, edgeView.countUnexploredNeighbors())
     }
 
     @Test
-    fun `ship exploring fully explored map observes edges and finishes instead of oscillating forever`() {
+    fun `ship on fully explored map finishes immediately without stepping onto map edge`() {
         val game = TestGame().apply { makeHexagonalMap(3) }
         for (tile in game.tileMap.values) {
             tile.baseTerrain = "Coast"
             tile.setTerrainTransients()
         }
         val civ = game.addCiv(isPlayer = true)
-        for (tile in game.tileMap.values) {
-            tile.setExplored(civ, true)
-        }
+        for (tile in game.tileMap.values) tile.setExplored(civ, true)
 
-        val ship = game.addUnit("Trireme", civ, game.getTile(HexCoord(3, 0)))
+        val startTile = game.getTile(HexCoord(2, 0)) // 1 tile inland from the (3, 0) map edge
+        val ship = game.addUnit("Trireme", civ, startTile)
         ship.action = UnitActionType.Explore.value
+        ship.currentMovement = ship.getMaxMovement().toFloat()
 
-        // Allow enough turns to observe the perimeter; previously this oscillated forever
-        repeat(15) {
-            if (ship.action == null) return@repeat
-            ship.currentMovement = ship.getMaxMovement().toFloat()
-            val unitView = GameView(civ.gameInfo, civ).getMapUnitView(ship)
-            UnitAutomation.automatedExplore(unitView, AutomationCache())
-        }
+        val unitView = GameView(civ.gameInfo, civ).getMapUnitView(ship)
+        UnitAutomation.automatedExplore(unitView, AutomationCache())
 
-        assertNull("Ship should finish exploring once it observes the map edges instead of looping forever", ship.action)
+        assertNull("Ship should finish exploring immediately when no real unexplored tiles remain", ship.action)
+        assertEquals("Ship should not step onto the map edge when everything is explored", startTile.position, ship.getTile().position)
     }
 
     @Test
-    fun `observed off-map coordinates survive clone and JSON serialization`() {
-        val game = TestGame().apply { makeHexagonalMap(2) }
+    fun `ship near explored map edge moves toward real fog instead of walking onto map edge`() {
+        val game = TestGame().apply { makeHexagonalMap(4) }
+        for (tile in game.tileMap.values) {
+            tile.baseTerrain = "Coast"
+            tile.setTerrainTransients()
+        }
         val civ = game.addCiv(isPlayer = true)
-        game.addUnit("Scout", civ, game.getTile(HexCoord(2, 0)))
+        // Explore everything except the opposite side (x <= -3)
+        for (tile in game.tileMap.values) {
+            tile.setExplored(civ, tile.position.x > -3)
+        }
 
-        val expectedCount = civ.exploredRegion.countObservedOffMapInDistance(HexCoord(2, 0), 2)
-        assertTrue("Scout on map edge should observe off-map coords", expectedCount > 0)
+        val startTile = game.getTile(HexCoord(3, 0)) // 1 tile inland from the (4, 0) map edge
+        val ship = game.addUnit("Trireme", civ, startTile)
+        ship.action = UnitActionType.Explore.value
+        ship.currentMovement = ship.getMaxMovement().toFloat()
 
-        val cloned = civ.exploredRegion.clone()
-        assertEquals(expectedCount, cloned.countObservedOffMapInDistance(HexCoord(2, 0), 2))
+        val unitView = GameView(civ.gameInfo, civ).getMapUnitView(ship)
+        UnitAutomation.automatedExplore(unitView, AutomationCache())
 
-        val roundTripped = json().fromJson(ExploredRegion::class.java, json().toJson(civ.exploredRegion))
-        assertEquals(expectedCount, roundTripped.countObservedOffMapInDistance(HexCoord(2, 0), 2))
+        assertTrue(
+            "Ship should head inland toward unexplored fog rather than walking onto the map edge (pos=${ship.getTile().position})",
+            ship.getTile().position.x < startTile.position.x
+        )
     }
 }

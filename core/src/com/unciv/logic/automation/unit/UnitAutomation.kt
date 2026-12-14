@@ -150,7 +150,7 @@ object UnitAutomation {
         return tile.getOwner()?.isCityState != true
                 && (!civ.isCityState || tile.getExploredTilesAtDistance(1).any { it.getOwner() == civ }) // Don't want city-states exploring far outside their borders
                 && unitView.getDamageFromTerrain(tile) <= 0    // Don't take unnecessary damage
-                && tile.estimateUnexploredTilesInDistance(unitVisibilityRange) > 0
+                && (!tile.isExplored() || (unitVisibilityRange > 0 && tile.getExploredTilesInDistance(unitVisibilityRange - 1).any { it.hasUnexploredNeighbor() }))
                 && ThreatManager.getDistanceToClosestEnemyUnit(civ, cache, tile, 3) > 3 // don't walk in range of enemy units
                 && unitView.canMoveTo(tile) // expensive, evaluate last
                 && unitView.canReach(tile) // expensive, evaluate last
@@ -167,7 +167,11 @@ object UnitAutomation {
             // This could be more elaborate: for example add a malus for distant tiles such as to move not too far away from capital (barb control)
             // or bonus according to tile yields (likely candidates for city locations), but this comes at a cost of performance
             val bestTile = explorableTilesThisTurn
-                .maxBy { it.tileHeight + it.estimateUnexploredTilesAtDistance(unitVisibilityRange) }
+                .maxBy { tile ->
+                    val exploreScore = if (!tile.isExplored()) tile.estimateUnexploredTilesAtDistance(unitVisibilityRange)
+                        else tile.getExploredTilesInDistance(unitVisibilityRange - 1).sumOf { it.countUnexploredNeighbors() }
+                    tile.tileHeight + exploreScore
+                }
             return unitView.tryHeadTowards(bestTile)
         }
 
@@ -198,7 +202,8 @@ object UnitAutomation {
         // If everything around this unit is visible, we can stop.
         // Calculations below are quite expensive especially in the late game.
         val unitTile = unitView.getTile()
-        if (unitTile.estimateUnexploredTilesInDistance(5) == 0 && unitTile.getExploredTilesInDistance(5).all { it.isVisible() }) return false
+        if (unitTile.getExploredTilesInDistance(4).none { it.hasUnexploredNeighbor() }
+            && unitTile.getExploredTilesInDistance(5).all { it.isVisible() }) return false
 
         val rng = unitView.stateBasedRandom("UnitAutomation.tryFogBust")
         val reachableTilesThisTurn =

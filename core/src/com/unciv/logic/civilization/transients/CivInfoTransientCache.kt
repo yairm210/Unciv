@@ -175,11 +175,7 @@ class CivInfoTransientCache(val civInfo: Civilization) {
     fun updateOurTiles():Unit = timeThis("CivInfoTransientCache.updateOurTiles")  {
         ourTilesAndNeighboringTiles = civInfo.cities.asSequence()
             .flatMap { it.getTiles() } // our owned tiles, still distinct
-            .flatMap {
-                if (it.neighbors.count() < 6)
-                    civInfo.exploredRegion.recordObservedOffMapNeighbors(it.tileMap, it.position)
-                sequenceOf(it) + it.neighbors
-            }
+            .flatMap { sequenceOf(it) + it.neighbors }
             // now we got a mix of owned, unowned and competitor-owned tiles, and **duplicates**
             // but Sequence.toSet is just as good at making them distinct as any other operation
             .toSet()
