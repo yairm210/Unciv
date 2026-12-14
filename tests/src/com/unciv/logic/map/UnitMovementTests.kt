@@ -590,6 +590,73 @@ class UnitMovementTests(private val pathfindingAlgorithm: PathfindingAlgorithm) 
     }
 
     @Test
+    fun failedEscortSwapRestoresCarrierPassengerAndMovementCache() {
+        val origin = testGame.tileMap[0, 0]
+        val destination = testGame.tileMap[1, 0]
+        origin.baseTerrain = Constants.ocean
+        origin.setTransients()
+        destination.baseTerrain = Constants.coast
+        destination.setTransients()
+
+        val carrierType = testGame.createBaseUnit(
+            "Aircraft Carrier", "Can carry [2] [Aircraft] units", "Ignores terrain cost <in [Coast] tiles>"
+        ).apply { movement = 2; strength = 1 }
+        val blockedCarrierType = testGame.createBaseUnit(
+            "Aircraft Carrier", "Cannot enter ocean tiles"
+        ).apply { movement = 2; strength = 1 }
+        val carrier = testGame.addUnit(carrierType.name, civInfo, origin)
+        val fighter = testGame.addUnit("Fighter", civInfo, origin)
+        val settler = testGame.addUnit("Settler", civInfo, origin)
+        val blockedCarrier = testGame.addUnit(blockedCarrierType.name, civInfo, destination)
+        carrier.startEscorting()
+        // The return move silently fails its landing check.
+        blockedCarrier.action = UnitActionType.Paradrop.value
+        assertFalse(blockedCarrier.movement.canMoveTo(origin, allowSwap = true))
+        assertFalse(carrier.cache.ignoresTerrainCost)
+
+        carrier.movement.swapMoveToTile(destination, keepEscorting = true)
+
+        assertSame(carrier, origin.militaryUnit)
+        assertSame(settler, origin.civilianUnit)
+        assertSame(blockedCarrier, destination.militaryUnit)
+        assertTrue(carrier.isEscorting())
+        assertTrue(settler.isEscorting())
+        assertEquals(listOf(fighter), origin.airUnits)
+        assertTrue(destination.airUnits.isEmpty())
+        assertSame(origin, fighter.currentTile)
+        assertTrue(fighter.isTransported)
+        assertSame(origin, carrier.cache.state.tile)
+        assertSame(destination, blockedCarrier.cache.state.tile)
+        assertFalse(carrier.cache.ignoresTerrainCost)
+    }
+
+    @Test
+    fun failedCivilianSwapRestoresBothEscortPairs() {
+        val origin = testGame.tileMap[0, 0]
+        val destination = testGame.tileMap[1, 0]
+        origin.baseTerrain = Constants.coast
+        origin.setTransients()
+        val warrior = testGame.addUnit("Warrior", civInfo, origin)
+        val settler = testGame.addUnit("Settler", civInfo, origin)
+        val otherWarrior = testGame.addUnit("Warrior", civInfo, destination)
+        val settlerType = testGame.createBaseUnit("Civilian", "Cannot embark").apply { movement = 2 }
+        val blockedSettler = testGame.addUnit(settlerType.name, civInfo, destination)
+        warrior.startEscorting()
+        otherWarrior.startEscorting()
+        blockedSettler.action = UnitActionType.Paradrop.value
+        assertFalse(blockedSettler.movement.canMoveTo(origin, allowSwap = true))
+
+        warrior.movement.swapMoveToTile(destination, keepEscorting = true)
+
+        assertSame(warrior, origin.militaryUnit)
+        assertSame(settler, origin.civilianUnit)
+        assertSame(otherWarrior, destination.militaryUnit)
+        assertSame(blockedSettler, destination.civilianUnit)
+        for (unit in listOf(warrior, settler, otherWarrior, blockedSettler))
+            assertTrue(unit.isEscorting())
+    }
+
+    @Test
     fun loadedCarrierDoesNotEnterCityThatCannotHoldItsPayload() {
         val cityTile = testGame.tileMap[0, 0]
         for (neighbor in cityTile.neighbors) {
