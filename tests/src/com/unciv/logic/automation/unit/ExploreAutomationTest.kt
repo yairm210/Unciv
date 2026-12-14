@@ -6,6 +6,7 @@ import com.unciv.models.UnitActionType
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import com.unciv.view.GameView
+import com.unciv.view.hasUnexploredNeighbor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
