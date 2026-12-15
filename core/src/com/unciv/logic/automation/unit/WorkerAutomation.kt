@@ -451,12 +451,11 @@ class WorkerAutomation(
         if (tile.improvementInProgress != null) return ruleSet.tileImprovements[tile.improvementInProgress]
 
         val currentImprovement = tile.improvement?.let { ruleSet.tileImprovements[it] }
-        val resource = tile.getViewableResource(civ)
         val potentialTileImprovements = ruleSet.tileImprovements.filter {
             !ignoreImprovements.contains(it.value)
                     && unitView.canBuildImprovement(it.value, tile)
                     && tile.canBuildImprovement(it.value, unitView)
-                    && !shouldPreserveFeatureForUniqueImprovement(tile, unitView, it.value.name, resource)
+                    && !shouldPreserveFeatureForUniqueImprovement(tile, unitView, it.value.name)
                 // Properly exclude removing forest and jungle tiles from potentialTileImprovements.
                     && !(UncivGame.Current.settings.stopAutomatedWorkersRemoveVegetation &&
                         tile.getAllTerrains().any { terrain -> terrain.hasUnique(UniqueType.Vegetation) } &&
@@ -483,6 +482,7 @@ class WorkerAutomation(
         @Readonly fun isRemovable(terrain: Terrain): Boolean =
             potentialTileImprovements.containsKey(Constants.remove + terrain.name)
 
+        val resource = tile.getViewableResource(civ)
         val improvementForResource: TileImprovement? = when {
             resource == null -> null
             
@@ -538,24 +538,28 @@ class WorkerAutomation(
     private fun shouldPreserveFeatureForUniqueImprovement(
         tile: TileView,
         unitView: MapUnitView,
-        improvementName: String,
-        viewableResource: TileResource?
+        improvementName: String
     ): Boolean {
         if (reservedFeatureImprovements.isEmpty()) return false
         if (!improvementName.startsWith(Constants.remove)) return false
         val featureName = improvementName.removePrefix(Constants.remove)
         val uniqueImps = reservedFeatureImprovements[featureName] ?: return false
         if (featureName !in tile.terrainFeatures) return false
+        val viewableResource = tile.getViewableResource(unitView.civ())
         if (viewableResource != null && viewableResource.resourceType != ResourceType.Bonus) return false
-        return uniqueImps.any { imp ->
-            tile.improvement == imp.name ||
-                (unitView.canBuildImprovement(imp, tile) &&
-                    tile.getImprovementBuildingProblems(imp, unitView).all {
-                        it == ImprovementBuildingProblem.MissingTech
-                            // Unowned tiles may be inside our borders by the time the Polder is buildable
-                            || (it == ImprovementBuildingProblem.OutsideBorders && tile.getOwner() == null)
-                    })
+
+        val ignorableProblems = if (tile.getOwner() == null)
+            // Unowned tiles may be inside our borders by the time the unique improvement is buildable
+            setOf(ImprovementBuildingProblem.MissingTech, ImprovementBuildingProblem.OutsideBorders)
+        else setOf(ImprovementBuildingProblem.MissingTech)
+
+        for (imp in uniqueImps) {
+            if (tile.improvement == imp.name) return true
+            if (!unitView.canBuildImprovement(imp, tile)) continue
+            val problems = tile.getImprovementBuildingProblems(imp, unitView)
+            if (ignorableProblems.containsAll(problems)) return true
         }
+        return false
     }
 
     @Readonly
