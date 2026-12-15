@@ -18,10 +18,12 @@ import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.MapUnitAction
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.logic.map.tile.ImprovementBuildingProblem
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.UnitActionType
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.tile.Terrain
+import com.unciv.models.ruleset.tile.TerrainType
 import com.unciv.models.ruleset.tile.TileImprovement
 import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.ruleset.unique.GameContext
@@ -57,6 +59,23 @@ class WorkerAutomation(
         RoadBetweenCitiesAutomation(GameView(civInfo.gameInfo, civInfo).civView, cachedForTurn, cloningSource?.roadBetweenCitiesAutomation)
 
     private val ruleSet = civInfo.gameInfo.ruleset
+
+    /** Terrain features required by tile improvements unique to [civInfo] (e.g. Marsh for Dutch Polder). */
+    private val reservedFeatureImprovements: Map<String, List<TileImprovement>> = getReservedFeatureImprovements()
+
+    @Readonly
+    private fun getReservedFeatureImprovements(): Map<String, List<TileImprovement>> {
+        val result = HashMap<String, MutableList<TileImprovement>>()
+        for (imp in civInfo.cache.uniqueImprovements) {
+            if (imp.name.startsWith(Constants.remove)) continue
+            for (terrain in imp.terrainsCanBeBuiltOn) {
+                if (ruleSet.terrains[terrain]?.type != TerrainType.TerrainFeature) continue
+                @LocalState val improvements = result.getOrPut(terrain) { ArrayList() }
+                improvements.add(imp)
+            }
+        }
+        return result
+    }
 
 
 
@@ -436,6 +455,7 @@ class WorkerAutomation(
             !ignoreImprovements.contains(it.value)
                     && unitView.canBuildImprovement(it.value, tile)
                     && tile.canBuildImprovement(it.value, unitView)
+                    && !shouldPreserveFeatureForUniqueImprovement(tile, unitView, it.value.name)
                 // Properly exclude removing forest and jungle tiles from potentialTileImprovements.
                     && !(UncivGame.Current.settings.stopAutomatedWorkersRemoveVegetation &&
                         tile.getAllTerrains().any { terrain -> terrain.hasUnique(UniqueType.Vegetation) } &&
@@ -513,6 +533,36 @@ class WorkerAutomation(
 
     /** The ruleset resource on the tile, whether or not the viewer can see it */
     @Readonly private fun TileView.getRawResource(): TileResource? = resource?.let { getRuleset().tileResources[it] }
+
+    /** Preserve features required by this civ's unique improvements (e.g. Marsh for Dutch Polder) unless a
+     *  strategic/luxury resource needs clearing or no matching unique improvement can be built on this tile. */
+    @Readonly
+    private fun shouldPreserveFeatureForUniqueImprovement(
+        tile: TileView,
+        unitView: MapUnitView,
+        improvementName: String
+    ): Boolean {
+        if (reservedFeatureImprovements.isEmpty()) return false
+        if (!improvementName.startsWith(Constants.remove)) return false
+        val featureName = improvementName.removePrefix(Constants.remove)
+        val uniqueImps = reservedFeatureImprovements[featureName] ?: return false
+        if (featureName !in tile.terrainFeatures) return false
+        val viewableResource = tile.getViewableResource(unitView.civ())
+        if (viewableResource != null && viewableResource.resourceType != ResourceType.Bonus) return false
+
+        val ignorableProblems = if (tile.getOwner() == null)
+            // Unowned tiles may be inside our borders by the time the unique improvement is buildable
+            setOf(ImprovementBuildingProblem.MissingTech, ImprovementBuildingProblem.OutsideBorders)
+        else setOf(ImprovementBuildingProblem.MissingTech)
+
+        for (imp in uniqueImps) {
+            if (tile.improvement == imp.name) return true
+            if (!unitView.canBuildImprovement(imp, tile)) continue
+            val problems = tile.getImprovementBuildingProblems(imp, unitView)
+            if (ignorableProblems.containsAll(problems)) return true
+        }
+        return false
+    }
 
     @Readonly
     private fun getImprovementRanking(
