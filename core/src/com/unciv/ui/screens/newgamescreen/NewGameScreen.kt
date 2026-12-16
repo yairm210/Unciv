@@ -34,6 +34,7 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.ExpanderTab
+import com.unciv.ui.components.widgets.TabbedPager
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.popups.Popup
@@ -61,9 +62,11 @@ class NewGameScreen(
     private val mapOptionsTable: MapOptionsTable
     private var mapOptionsTableInitialized = false
 
-    init {
-        val isPortrait = isNarrowerThan4to3()
+    private val isPortraitLayout = isNarrowerThan4to3()
+    // Reserve enough room for the player controls and map picker even on small tablets.
+    private val columnWidth = if (isPortraitLayout) stage.width else maxOf(360f, stage.width / 3)
 
+    init {
         // The mods loaded here may come from the last-started game (see GameSetupInfo.fromSettings) -
         // if that combination is now broken (e.g. a mod was updated/removed), silently fall back to
         // defaults instead of opening straight into an unusable, error-flagged mod selection.
@@ -80,10 +83,10 @@ class NewGameScreen(
         rightSideButton.enable()  // now because PlayerPickerTable init might disable it again
         playerPickerTable = PlayerPickerTable(
             this, gameSetupInfo.gameParameters,
-            if (isPortrait) stage.width - 20f else 0f
+            if (isPortraitLayout) stage.width - 20f else columnWidth - 5f
         )
         newGameOptionsTable = GameOptionsTable(
-            this, isPortrait,
+            this, isPortraitLayout,
             updatePlayerPickerTable = { desiredCiv -> playerPickerTable.update(desiredCiv) },
             updatePlayerPickerRandomLabel = { playerPickerTable.updateRandomNumberLabel() }
         )
@@ -95,8 +98,13 @@ class NewGameScreen(
         }
         closeButton.keyShortcuts.add(KeyCharAndCode.BACK)
 
-        if (isPortrait) initPortrait()
-        else initLandscape()
+        // Measure localized controls before deciding whether the three columns fit.
+        val requiredWidth = maxOf(columnWidth, newGameOptionsTable.prefWidth, mapOptionsTable.prefWidth, playerPickerTable.prefWidth)
+        when {
+            isPortraitLayout -> initPortrait()
+            requiredWidth > stage.width / 3 -> initTabs()
+            else -> initLandscape()
+        }
         bottomTable.background = skinStrings.getUiBackground("NewGameScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
         topTable.background = skinStrings.getUiBackground("NewGameScreen/TopTable", tintColor = skinStrings.skinConfig.clearColor)
 
@@ -234,8 +242,29 @@ class NewGameScreen(
     }
 
     /** Subtables may need an upper limit to their width - they can ask this function. */
-    // In sync with isPortrait in init, here so UI details need not know about 3-column vs 1-column layout
-    internal fun getColumnWidth() = floor(stage.width / (if (isNarrowerThan4to3()) 1 else 3))
+    internal fun getColumnWidth() = floor(columnWidth)
+
+    private fun createTabs(fontSize: Int = Constants.defaultFontSize, padding: Float = 10f): TabbedPager {
+        val tabs = TabbedPager(
+            minimumWidth = stage.width, separatorColor = Color.DARK_GRAY, capacity = 3,
+            headerFontSize = fontSize, headerPadding = padding
+        )
+        tabs.addPage("Game Options", newGameOptionsTable.top())
+        tabs.addPage("Map Options", mapOptionsTable.top())
+        tabs.addPage("Civilizations", playerPickerTable.top())
+        return tabs
+    }
+
+    private fun initTabs() {
+        playerPickerTable.disablePlayerListScrolling()
+        var tabs = createTabs()
+        // Keep full-size labels unless the localized titles would require horizontal scrolling.
+        if (tabs.getHeaderPrefWidth() > stage.width)
+            tabs = createTabs(fontSize = 16, padding = 5f)
+        tabs.selectPage(0)
+        scrollPane.setScrollingDisabled(true, true)
+        topTable.add(tabs).grow()
+    }
 
     internal fun refreshExampleMap() {
         if (mapOptionsTableInitialized)
@@ -280,7 +309,7 @@ class NewGameScreen(
         }).expandX().fillX().row()
         topTable.addSeparator(Color.DARK_GRAY, height = 1f)
 
-        (playerPickerTable.playerListTable.parent as ScrollPane).setScrollingDisabled(true,true)
+        playerPickerTable.disablePlayerListScrolling()
         topTable.add(ExpanderTab("Civilizations") {
             it.add(playerPickerTable).row()
         }).expandX().fillX().row()
