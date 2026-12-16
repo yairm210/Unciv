@@ -177,16 +177,24 @@ class DiplomacyFunctions(val civInfo: Civilization) {
         return true
     }
 
+    enum class ResearchAgreementBlocker { OurRequirements, TheirRequirements, Embassies, Friendship, AlreadySigned }
+
     @Readonly
-    fun canSignResearchAgreementNoCostWith (otherCiv: Civilization): Boolean {
-        val ourDiploManager = civInfo.getDiplomacyManager(otherCiv)!!
-        return canSignResearchAgreement()
-            && otherCiv.diplomacyFunctions.canSignResearchAgreement()
-            && meetsEmbassyRequirementFor(otherCiv)
-            && ourDiploManager.hasFlag(DiplomacyFlags.DeclarationOfFriendship)
-            && !ourDiploManager.hasFlag(DiplomacyFlags.ResearchAgreement)
-            && !ourDiploManager.otherCivDiplomacy().hasFlag(DiplomacyFlags.ResearchAgreement)
+    fun getResearchAgreementBlocker(otherCiv: Civilization): ResearchAgreementBlocker? {
+        val diplomacy = civInfo.getDiplomacyManager(otherCiv)!!
+        return when {
+            diplomacy.hasFlag(DiplomacyFlags.ResearchAgreement)
+                || diplomacy.otherCivDiplomacy().hasFlag(DiplomacyFlags.ResearchAgreement) -> ResearchAgreementBlocker.AlreadySigned
+            !canSignResearchAgreement() -> ResearchAgreementBlocker.OurRequirements
+            !otherCiv.diplomacyFunctions.canSignResearchAgreement() -> ResearchAgreementBlocker.TheirRequirements
+            !meetsEmbassyRequirementFor(otherCiv) -> ResearchAgreementBlocker.Embassies
+            !diplomacy.hasFlag(DiplomacyFlags.DeclarationOfFriendship) -> ResearchAgreementBlocker.Friendship
+            else -> null
+        }
     }
+
+    @Readonly
+    fun canSignResearchAgreementNoCostWith(otherCiv: Civilization) = getResearchAgreementBlocker(otherCiv) == null
 
     @Readonly
     fun canSignResearchAgreementWith(otherCiv: Civilization): Boolean {
