@@ -97,4 +97,89 @@ class ExploreAutomationTest {
             ship.getTile().position.x < startTile.position.x
         )
     }
+
+    @Test
+    fun `fast ship uses full movement into deep fog instead of stopping on explored frontier`() {
+        val game = TestGame().apply { makeHexagonalMap(6) }
+        for (tile in game.tileMap.values) {
+            tile.baseTerrain = "Coast"
+            tile.setTerrainTransients()
+        }
+        val civ = game.addCiv(isPlayer = true)
+        // Explore a small area around start (x <= -2), leaving deep ocean fog ahead (x >= -1)
+        for (tile in game.tileMap.values) {
+            tile.setExplored(civ, tile.position.x <= -2)
+        }
+
+        val startTile = game.getTile(HexCoord(-4, 0))
+        val ship = game.addUnit("Trireme", civ, startTile) // 4 movement, 2 sight
+        ship.action = UnitActionType.Explore.value
+        ship.currentMovement = ship.getMaxMovement().toFloat()
+
+        val unitView = GameView(civ.gameInfo, civ).getMapUnitView(ship)
+        UnitAutomation.automatedExplore(unitView, AutomationCache())
+
+        assertTrue(
+            "Fast ship should move full range into deep fog instead of stopping 2 tiles out on the explored frontier (moved=${startTile.aerialDistanceTo(ship.getTile())}, remaining=${ship.currentMovement})",
+            startTile.aerialDistanceTo(ship.getTile()) >= 4
+        )
+    }
+
+    @Test
+    fun `ship does not get stuck against coastal hills or forests hiding unexplored inland tiles`() {
+        val game = TestGame().apply { makeHexagonalMap(4) }
+        for (tile in game.tileMap.values) {
+            when {
+                tile.position.x <= 0 -> tile.baseTerrain = "Coast"
+                tile.position.x == 1 -> {
+                    tile.baseTerrain = "Grassland"
+                    tile.addTerrainFeature("Hill") // blocks ship LOS to x >= 2
+                }
+                else -> tile.baseTerrain = "Grassland"
+            }
+            tile.setTerrainTransients()
+        }
+        val civ = game.addCiv(isPlayer = true)
+        // All ocean (x <= 0) and coastal hills (x == 1) are explored; inland (x >= 2) is unexplored behind hills
+        for (tile in game.tileMap.values) {
+            tile.setExplored(civ, tile.position.x <= 1)
+        }
+
+        val startTile = game.getTile(HexCoord(0, 0))
+        val ship = game.addUnit("Trireme", civ, startTile)
+        ship.action = UnitActionType.Explore.value
+        ship.currentMovement = ship.getMaxMovement().toFloat()
+
+        val unitView = GameView(civ.gameInfo, civ).getMapUnitView(ship)
+        UnitAutomation.automatedExplore(unitView, AutomationCache())
+
+        assertNull("Ship should finish exploring instead of getting stuck against coastal hills blocking inland fog", ship.action)
+    }
+
+    @Test
+    fun `fast ship continues exploring with remaining movement after hitting an unexpected island`() {
+        val game = TestGame().apply { makeHexagonalMap(6) }
+        for (tile in game.tileMap.values) {
+            // Place an unexplored land barrier directly ahead at (0, 0) and (0, 1)
+            tile.baseTerrain = if (tile.position == HexCoord(0, 0) || tile.position == HexCoord(0, 1)) "Grassland" else "Coast"
+            tile.setTerrainTransients()
+        }
+        val civ = game.addCiv(isPlayer = true)
+        for (tile in game.tileMap.values) {
+            tile.setExplored(civ, tile.position.x <= -2)
+        }
+
+        val startTile = game.getTile(HexCoord(-3, 0))
+        val ship = game.addUnit("Trireme", civ, startTile)
+        ship.action = UnitActionType.Explore.value
+        ship.currentMovement = 6f // simulates boosted naval movement
+
+        val unitView = GameView(civ.gameInfo, civ).getMapUnitView(ship)
+        UnitAutomation.automatedExplore(unitView, AutomationCache())
+
+        assertTrue(
+            "Ship with 6 movement should keep using remaining movement after encountering land instead of stopping early (remaining=${ship.currentMovement}, pos=${ship.getTile().position})",
+            ship.currentMovement < 1f
+        )
+    }
 }

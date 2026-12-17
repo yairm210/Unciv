@@ -145,24 +145,53 @@ object UnitAutomation {
     }
 
     @Readonly
-    private fun isGoodTileToExplore(unitView: MapUnitView, cache: AutomationCache, tile: TileView, unitVisibilityRange: Int): Boolean {
+    private fun canRevealThrough(fromTile: TileView, candidate: TileView, canSeeOverObstacles: Boolean): Boolean =
+        (candidate == fromTile || canSeeOverObstacles || candidate.tileHeight <= fromTile.tileHeight)
+            && candidate.hasUnexploredNeighbor()
+
+    @Readonly
+    private fun isGoodTileToExplore(
+        unitView: MapUnitView,
+        cache: AutomationCache,
+        tile: TileView,
+        unitVisibilityRange: Int,
+        canSeeOverObstacles: Boolean
+    ): Boolean {
         val civ = unitView.civ()
         // These should be ordered by increasing computational cost
-        return tile.getOwner()?.isCityState != true
+        return tile != unitView.getTile()
+                && tile.getOwner()?.isCityState != true
                 && (!civ.isCityState || tile.getExploredTilesAtDistance(1).any { it.getOwner() == civ }) // Don't want city-states exploring far outside their borders
                 && unitView.getDamageFromTerrain(tile) <= 0    // Don't take unnecessary damage
-                && (!tile.isExplored() || (unitVisibilityRange > 0 && tile.getExploredTilesInDistance(unitVisibilityRange - 1).any { it.hasUnexploredNeighbor() }))
+                && (!tile.isExplored() || (unitVisibilityRange > 0 && tile.getExploredTilesInDistance(unitVisibilityRange - 1).any { canRevealThrough(tile, it, canSeeOverObstacles) }))
                 && ThreatManager.getDistanceToClosestEnemyUnit(civ, cache, tile, 3) > 3 // don't walk in range of enemy units
                 && unitView.canMoveTo(tile) // expensive, evaluate last
                 && unitView.canReach(tile) // expensive, evaluate last
     }
 
     internal fun tryExplore(unitView: MapUnitView, cache: AutomationCache): Boolean = timeThis("tryExplore") {
-        if (tryGoToRuin(unitView) && (!unitView.hasMovement() || unitView.isDestroyed())) return true
-
         val unitVisibilityRange = unitView.getVisibilityRange()
+        val canSeeOverObstacles = unitView.hasUnique(UniqueType.CanSeeOverObstacles)
+        var moved = false
+        while (unitView.hasMovement() && !unitView.isDestroyed()) {
+            val previousTile = unitView.getTile()
+            if (!tryExploreStep(unitView, cache, unitVisibilityRange, canSeeOverObstacles)) break
+            if (unitView.getTile() == previousTile) break
+            moved = true
+        }
+        return moved
+    }
+
+    private fun tryExploreStep(
+        unitView: MapUnitView,
+        cache: AutomationCache,
+        unitVisibilityRange: Int,
+        canSeeOverObstacles: Boolean
+    ): Boolean {
+        if (tryGoToRuin(unitView)) return true
+
         val explorableTilesThisTurn =
-                unitView.getDistanceToTiles().keys.filter { isGoodTileToExplore(unitView, cache, it, unitVisibilityRange) }
+                unitView.getDistanceToTiles().keys.filter { isGoodTileToExplore(unitView, cache, it, unitVisibilityRange, canSeeOverObstacles) }
         if (explorableTilesThisTurn.any()) {
             // Assign each tile a score for "explore value"
             // This could be more elaborate: for example add a malus for distant tiles such as to move not too far away from capital (barb control)
@@ -170,7 +199,7 @@ object UnitAutomation {
             val bestTile = explorableTilesThisTurn
                 .maxBy { tile ->
                     val exploreScore = if (!tile.isExplored()) tile.estimateUnexploredTilesAtDistance(unitVisibilityRange)
-                        else tile.getExploredTilesInDistance(unitVisibilityRange - 1).sumOf { it.countUnexploredNeighbors() }
+                        else tile.getExploredTilesInDistance(unitVisibilityRange - 1).count { canRevealThrough(tile, it, canSeeOverObstacles) }
                     tile.tileHeight + exploreScore
                 }
             return unitView.tryHeadTowards(bestTile)
@@ -178,7 +207,7 @@ object UnitAutomation {
 
         // Nothing immediate, lets look further. Number increases exponentially with distance - at 10 this took a looong time
         for (tile in unitView.getTile().getExploredTilesInDistance(5))
-            if (isGoodTileToExplore(unitView, cache, tile, unitVisibilityRange))
+            if (isGoodTileToExplore(unitView, cache, tile, unitVisibilityRange, canSeeOverObstacles))
                 return unitView.tryHeadTowards(tile)
         return false
     }
