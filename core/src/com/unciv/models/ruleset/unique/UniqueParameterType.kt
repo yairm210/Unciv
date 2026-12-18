@@ -267,6 +267,7 @@ enum class UniqueParameterType(
             "in foreign cities", "Foreign",
             "in annexed cities", "Annexed",
             "in puppeted cities", "Puppeted",
+            "in all non-puppeted cities",
             "in resisting cities", "Resisting",
             "in cities being razed", "Razing",
             "in holy cities", "Holy",
