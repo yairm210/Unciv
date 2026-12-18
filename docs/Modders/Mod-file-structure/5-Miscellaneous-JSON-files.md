@@ -286,8 +286,8 @@ Legend:
     where %techs is the percentage of techs in the tech tree that are complete
     If no techs exist in this ruleset, %techs = 0.5 (=50%)
 - [^X]: The distance that cities can attack. Minimum 0.
-- [^Y]: The tiles in distance that population in cities can work on. Note: Higher values may lead to performace issues and may cause bugs. cityWorkRange may be greater than cityExpandRange. Minimum 1, maximum 100.
-- [^Z]: The distance that cities can expand their borders to. Note: Higher values may lead to performace issues and may cause bugs. Minimum 1, maximum 100.
+- [^Y]: The tiles in distance that population in cities can work on. Note: Higher values may lead to performance issues and may cause bugs. cityWorkRange may be greater than cityExpandRange. Minimum 1, maximum 100.
+- [^Z]: The distance that cities can expand their borders to. Note: Higher values may lead to performance issues and may cause bugs. Minimum 1, maximum 100.
 - [^C]: Formula for Unit Supply:
     Supply = unitSupplyBase (difficulties.json)
     unitSupplyPerCity \* amountOfCities + (difficulties.json)
@@ -315,7 +315,7 @@ Legend:
 - [^S]: If set, the Improvement picker will silently skip improvements whose tech requirement is more advanced than your current Era + this value. Example: With a 0, Trade posts will not show until the Medieval Era, with a 1 they will already show in the CLassical Era.
 - [^T]: The multiplier of the gold value of a one-sided trade to be stored as gifts.
 - [^U]: The multiplier of the gold value of a regular trade to be stored as gifts. Set to 0 to disable gold gifting in two-sided trades.
-- [^V]: Modifies how quickly the GaveUsGifts dimplomacy modifier runs out. A higher value makes it run out quicker. Normally the gifts reduced by ~2.5% per turn depending on the diplomatic relations with the default value.
+- [^V]: Modifies how quickly the GaveUsGifts diplomacy modifier runs out. A higher value makes it run out quicker. Normally the gifts reduced by ~2.5% per turn depending on the diplomatic relations with the default value.
 - [^W]: Number of air units that can be stationed in a city, not including carried/transported air units.
 
 #### UnitUpgradeCost
@@ -374,7 +374,7 @@ Each tutorial has the following structure:
 | steps           | List of Strings | Optional | Plain text                                       |
 
 If an entry contains both `steps` and `civilopediaText` attributes, the `civilopediaText` is shown first.
-Tutorials shown as Popup can show an show an external image (not part of the texture atlases) if there is an image unter ExtraImages (directly under assets or the Mod folder) having the same name.
+Tutorials shown as Popup can show an external image (not part of the texture atlases) if there is an image under ExtraImages (directly under assets or the Mod folder) having the same name.
 This is searched for, meaning the mod defining the Tutorial is irrelevant, mods can override builtin ExtraImages, and case sensitivity depends on the OS.
 
 ## VictoryTypes.json

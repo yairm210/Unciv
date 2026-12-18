@@ -3,7 +3,7 @@
 ## Images and the texture atlas
 
 Images need to be 'packed' before the game can use them. This preparation step needs to happen only once (as long as the original graphics are not changed).
-The result one ore more a pairs of files - a texture in [png format](https://en.wikipedia.org/wiki/PNG) and a corresponding [atlas](https://en.wikipedia.org/wiki/Texture_atlas) file.
+The result is one or more pairs of files - a texture in [png format](https://en.wikipedia.org/wiki/PNG) and a corresponding [atlas](https://en.wikipedia.org/wiki/Texture_atlas) file.
 If you have a single `Images`folder, the default such pair is named `game.png`/`game.atlas`.
 For your players, the individual images aren't important - only the combined images actually register to the game, so you need to include them in your repository and keep them up to date.
 We still recommend including the originals in a mod, so other developers running from source can access them.
@@ -25,7 +25,7 @@ If you're developing your mod on an Android version of Unciv (not recommended!) 
 If your mod has lots of images (or large ones), the textures might 'spill' into additional texture files - 2048x2048 is the limit for a single texture pack. You will see a `game2.png`, possibly a `game3.png` or more appear.
 This is not good for performance, which is why the base game controls which kinds of images go together into one texture(+atlas).
 This works for mods, too: Create not only one Images folder, but several, the additional ones named "Images.xyz", where xyz will become the filename of the additional texture file (So don't use both Images and Images.game - those will clash). Look at the Unciv base game to get a better idea how that works.
-To minimize texture swaps, try to group them by the situation where in the game they are needed. You can distibute by folder, but having the same subfolders under several "Images.xyz" and distributing the images between them will also work.
+To minimize texture swaps, try to group them by the situation where in the game they are needed. You can distribute by folder, but having the same subfolders under several "Images.xyz" and distributing the images between them will also work.
 
 For an example, you can see the [Alpha Frontier mod](https://github.com/carriontrooper/Alpha-Frontier).
 
