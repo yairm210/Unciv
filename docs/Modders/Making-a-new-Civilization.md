@@ -14,7 +14,7 @@ By the end of this tutorial, you should have a working, generally-available mod 
 
 Each civ has some basic information - what the civ name is, the leader's name, colors and city names.
 
-In addition, each civ has flavor text when declaring war, intoduction etc.
+In addition, each civ has flavor text when declaring war, introduction etc.
 
 All of these need to be filled in in `jsons/Nations.json` file - see [here](https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/Civ%20V%20-%20Gods%20&%20Kings/Nations.json) for the base game file for more examples
 
