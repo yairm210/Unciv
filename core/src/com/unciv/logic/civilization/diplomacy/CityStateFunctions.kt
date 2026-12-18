@@ -321,6 +321,16 @@ class CityStateFunctions(val civInfo: Civilization) {
                 newAlly.getDiplomacyManager(civInfo)!!.setFlag(DiplomacyFlags.MarriageCooldown, unique.params[0].toInt())
             }
 
+            // End any leftover war with another city-state allied to the same patron
+            for (fellowAlly in civInfo.gameInfo.civilizations) {
+                if (fellowAlly == civInfo || !fellowAlly.isCityState || !fellowAlly.isAlive()) continue
+                if (fellowAlly.allyCiv == newAlly && !fellowAlly.isAtWarWith(newAlly) && civInfo.isAtWarWith(fellowAlly)) {
+                    val fellowDiplo = civInfo.getDiplomacyManager(fellowAlly) ?: continue
+                    fellowDiplo.makePeace()
+                    fellowDiplo.addPeaceTreaty()
+                }
+            }
+
             // Join the wars of our new ally - loop through all civs they are at war with
             for (newEnemy in civInfo.gameInfo.civilizations.filter { it.isAtWarWith(newAlly) && it.isAlive() } ) {
                 if (civInfo.isAtWarWith(newEnemy)) continue
