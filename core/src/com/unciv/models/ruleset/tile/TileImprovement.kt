@@ -56,6 +56,17 @@ class TileImprovement : RulesetStatsObject() {
 
     @Readonly fun isGreatImprovement() = hasUnique(UniqueType.GreatImprovement)
     @Readonly fun isRoad() = RoadStatus.entries.any { it != RoadStatus.None && it.name == this.name }
+    @delegate:Transient
+    val hasMaintenanceUnique: Boolean by lazy {
+        hasUnique(UniqueType.ImprovementMaintenance, GameContext.IgnoreConditionals)
+    }
+    @delegate:Transient
+    val hasAllMaintenanceUnique: Boolean by lazy {
+        hasUnique(UniqueType.ImprovementAllMaintenance, GameContext.IgnoreConditionals)
+    }
+    @get:Readonly
+    val hasAnyMaintenanceUnique: Boolean
+        get() = hasMaintenanceUnique || hasAllMaintenanceUnique
     @Readonly fun isAncientRuinsEquivalent(state: GameContext? = GameContext.IgnoreConditionals) =
         hasUnique(UniqueType.IsAncientRuinsEquivalent, state)
     @Readonly fun isBarbarianCampEquivalent(state: GameContext? = GameContext.IgnoreConditionals) =

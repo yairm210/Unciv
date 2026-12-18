@@ -113,18 +113,20 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
             for (tile in city.getTiles()) {
                 if (tile.isCityCenter()) continue
                 // Roads and other improvements can both carry maintenance uniques (#16013)
+                val road = if (tile.getUnpillagedRoad() == RoadStatus.None) null else tile.getUnpillagedRoadImprovement()
                 val improvement = tile.getUnpillagedTileImprovement()
-                if (tile.getUnpillagedRoad() == RoadStatus.None && improvement == null) continue // Cheap checks before pricey checks
-                if (ignoredTileTypes.any { tile.matchesFilter(it, civInfo) }) continue
+                val roadHasMaintenance = road != null && road.hasAnyMaintenanceUnique
+                val improvementHasMaintenance = improvement != null && improvement.hasAnyMaintenanceUnique
+                if (!roadHasMaintenance && !improvementHasMaintenance) continue // Skip tiles with no maintenance uniques before filter/GameContext checks
+                if (ignoredTileTypes.isNotEmpty() && ignoredTileTypes.any { tile.matchesFilter(it, civInfo) }) continue
                 val gameContext = GameContext(civInfo, tile = tile)
-                val road = tile.getUnpillagedRoadImprovement()
-                if (road != null) {
-                    addMaintenanceUniques(road, UniqueType.ImprovementMaintenance, gameContext)
-                    addMaintenanceUniques(road, UniqueType.ImprovementAllMaintenance, gameContext)
+                if (roadHasMaintenance) {
+                    if (road.hasMaintenanceUnique) addMaintenanceUniques(road, UniqueType.ImprovementMaintenance, gameContext)
+                    if (road.hasAllMaintenanceUnique) addMaintenanceUniques(road, UniqueType.ImprovementAllMaintenance, gameContext)
                 }
-                if (improvement != null) {
-                    addMaintenanceUniques(improvement, UniqueType.ImprovementMaintenance, gameContext)
-                    addMaintenanceUniques(improvement, UniqueType.ImprovementAllMaintenance, gameContext)
+                if (improvementHasMaintenance) {
+                    if (improvement.hasMaintenanceUnique) addMaintenanceUniques(improvement, UniqueType.ImprovementMaintenance, gameContext)
+                    if (improvement.hasAllMaintenanceUnique) addMaintenanceUniques(improvement, UniqueType.ImprovementAllMaintenance, gameContext)
                 }
             }
         }
@@ -134,6 +136,7 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
             val tile = civInfo.gameInfo.tileMap[position]
             if (tile.getUnpillagedRoad() == RoadStatus.None) continue // Cheap checks before pricey checks
             val road = tile.getUnpillagedRoadImprovement()!!  // covered by RoadStatus.None test
+            if (!road.hasAllMaintenanceUnique) continue
             val gameContext = GameContext(civInfo, tile = tile)
             addMaintenanceUniques(road, UniqueType.ImprovementAllMaintenance, gameContext)
         }
