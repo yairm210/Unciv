@@ -180,6 +180,45 @@ class DiplomacyManagerTests {
     }
 
     @Test
+    fun `gold gift updates city state friend bonuses immediately`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, cityState)
+        val diplomacy = cityState.getDiplomacyManager(a)!!
+        diplomacy.setInfluence(20f)
+        a.cache.updateCivResources()
+        val friendBonusUniqueMap = cityState.cityStateType.friendBonusUniqueMap
+        assertFalse(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+
+        // when
+        a.addGold(250)
+        cityState.cityStateFunctions.receiveGoldGift(a, 250)
+
+        // then
+        assertTrue(diplomacy.isRelationshipLevelEQ(RelationshipLevel.Friend))
+        assertTrue(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+    }
+
+    @Test
+    fun `gold tribute updates city state friend bonuses immediately`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, cityState)
+        val diplomacy = cityState.getDiplomacyManager(a)!!
+        diplomacy.setInfluence(40f)
+        a.cache.updateCivResources()
+        val friendBonusUniqueMap = cityState.cityStateType.friendBonusUniqueMap
+        assertTrue(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+
+        // when
+        cityState.cityStateFunctions.tributeGold(a)
+
+        // then
+        assertEquals(25f, diplomacy.getInfluence())
+        assertFalse(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+    }
+
+    @Test
     fun `should make city state allied when over threshold and no other civ are allied`() {
         // given
         val cityState = addCiv(cityStateType = "Militaristic")
