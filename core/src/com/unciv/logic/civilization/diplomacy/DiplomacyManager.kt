@@ -22,7 +22,6 @@ import com.unciv.models.translations.fillPlaceholders
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.utils.Log
 import yairm210.purity.annotations.Cache
-import org.jetbrains.annotations.VisibleForTesting
 import yairm210.purity.annotations.Pure
 import yairm210.purity.annotations.Readonly
 import kotlin.math.ceil
@@ -218,9 +217,10 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
 
     /** For city-states. Influence is saved in the CITY STATE -> major civ Diplomacy, NOT in the major civ -> city state diplomacy.
      * Access via getInfluence() and setInfluence() unless you know what you're doing.
-     * Note that not using the setter skips recalculating the ally and bounds checks,
+     * Note that bypassing the setter skips recalculating the ally, city-state bonus caches, and bounds checks,
      * and skipping the getter bypasses the modified value when at war */
     internal var influence = 0f
+        private set
 
     /** Total of each turn Science during Research Agreement */
     internal var totalOfScienceDuringRA = 0
@@ -456,22 +456,27 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
      */
     fun reduceInfluence(amount: Float) {
         if (influence <= 0) return
-        influence = (influence - amount).coerceAtLeast(0f)
+        setInfluence((influence - amount).coerceAtLeast(0f))
     }
 
-    fun setInfluence(amount: Float) {
+    internal inline fun withCityStateBonusCacheUpdate(action: DiplomacyManager.() -> Unit) {
         val wasFriend = getInfluence() >= 30
         val oldAlly = civInfo.allyCiv
-        influence = max(amount, MINIMUM_INFLUENCE)
-        civInfo.cityStateFunctions.updateAllyCivForCityState()
+        this.action()
         val isFriend = getInfluence() >= 30
         if (civInfo.isCityState && wasFriend != isFriend && oldAlly == civInfo.allyCiv)
             otherCiv.cache.updateCivResources()
     }
 
-    @VisibleForTesting
+    fun setInfluence(amount: Float) {
+        withCityStateBonusCacheUpdate {
+            influence = max(amount, MINIMUM_INFLUENCE)
+            civInfo.cityStateFunctions.updateAllyCivForCityState()
+        }
+    }
+
     fun setInfluenceWithoutSideEffects(amount: Float) {
-        influence =amount
+        influence = amount
     }
 
     @Readonly
@@ -536,6 +541,13 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
 
     fun declareWar(declareWarReason: DeclareWarReason = DeclareWarReason(WarType.DirectWar)) =
         DeclareWar.declareWar(this, declareWarReason)
+
+    fun declareWarForCityState(cityState: Civilization, warType: WarType) {
+        sideWithCityState()
+        declareWar(DeclareWarReason(warType, cityState))
+        val cityStateDiplomacy = cityState.getDiplomacyManager(civInfo)!!
+        cityStateDiplomacy.addInfluence(20f) // You went to war for us!!
+    }
 
     //Used for nuke
     @Readonly fun canAttack() = turnsToPeaceTreaty() == 0
@@ -608,7 +620,9 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
 
     /** Should only be called from makePeace */
     private fun makePeaceOneSide() {
-        diplomaticStatus = DiplomaticStatus.Peace
+        withCityStateBonusCacheUpdate {
+            diplomaticStatus = DiplomaticStatus.Peace
+        }
         val otherCiv = otherCiv
         // Get out of others' territory
         for (unit in civInfo.units.getCivUnits().filter { it.getTile().getOwner() == otherCiv }.toList())
