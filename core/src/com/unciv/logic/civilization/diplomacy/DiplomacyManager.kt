@@ -460,8 +460,13 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
     }
 
     fun setInfluence(amount: Float) {
+        val wasFriend = getInfluence() >= 30
+        val oldAlly = civInfo.allyCiv
         influence = max(amount, MINIMUM_INFLUENCE)
         civInfo.cityStateFunctions.updateAllyCivForCityState()
+        val isFriend = getInfluence() >= 30
+        if (civInfo.isCityState && wasFriend != isFriend && oldAlly == civInfo.allyCiv)
+            otherCiv.cache.updateCivResources()
     }
 
     @VisibleForTesting
