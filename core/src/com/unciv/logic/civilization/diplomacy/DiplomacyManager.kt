@@ -614,18 +614,22 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
             if (thirdCiv.allyCiv == civInfo && thirdCiv.isAtWarWith(otherCiv)) {
                 val thirdCivDiplo = thirdCiv.getDiplomacyManager(otherCiv)!!
                 thirdCivDiplo.makePeace()
-
-                // Make the peace treaty so that the civ can't declare war immedietly
-                val tradeLogic = TradeLogic(thirdCiv, otherCiv)
-                tradeLogic.currentTrade.ourOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
-                tradeLogic.currentTrade.theirOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
-                thirdCivDiplo.trades.add(tradeLogic.currentTrade)
-                thirdCivDiplo.otherCivDiplomacy().trades.add(tradeLogic.currentTrade.reverse())
+                // Make the peace treaty so that the civ can't declare war immediately
+                thirdCivDiplo.addPeaceTreaty()
             }
             // Other City-States that are not our ally don't like the fact that we made peace with their enemy
             if (thirdCiv.allyCiv != civInfo && thirdCiv.isAtWarWith(otherCiv))
                 thirdCiv.getDiplomacyManager(civInfo)!!.addInfluence(-10f)
         }
+    }
+
+    /** Adds a symmetric Peace Treaty trade offer to both sides so neither can immediately re-declare war. */
+    fun addPeaceTreaty() {
+        val tradeLogic = TradeLogic(civInfo, otherCiv)
+        tradeLogic.currentTrade.ourOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
+        tradeLogic.currentTrade.theirOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
+        trades.add(tradeLogic.currentTrade)
+        otherCivDiplomacy().trades.add(tradeLogic.currentTrade.reverse())
     }
 
 
