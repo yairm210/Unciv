@@ -5,11 +5,13 @@ import com.unciv.Constants
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.diplomacy.CityStateFunctions
 import com.unciv.logic.civilization.diplomacy.DiplomacyTurnManager.nextTurn
+import com.unciv.logic.civilization.managers.TurnManager
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.BeliefType
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.nation.CityStateType
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.models.stats.Stats
@@ -1003,6 +1005,60 @@ class GlobalUniquesTests {
     // endregion
     
     // region City-State uniques
+    private fun setUpAllyOfCityStateWithAllyBonus(allyBonusUnique: String) =
+        setUpCivWithCityStateBonus(allyBonusUnique, influence = 100f)
+
+    private fun setUpCivWithCityStateBonus(bonusUnique: String, influence: Float): Civilization {
+        game.makeHexagonalMap(3)
+        val cityStateType = CityStateType().apply {
+            name = "Triggering"
+            friendBonusUniques = arrayListOf(bonusUnique)
+            allyBonusUniques = arrayListOf(bonusUnique)
+        }
+        game.ruleset.cityStateTypes[cityStateType.name] = cityStateType
+        val cityState = game.addCiv(cityStateType = cityStateType.name)
+        game.addCity(cityState, game.getTile(HexCoord(0, 2)))
+
+        val civInfo = game.addCiv()
+        game.addCity(civInfo, game.getTile(HexCoord.Zero))
+        civInfo.diplomacyFunctions.makeCivilizationsMeet(cityState)
+        cityState.getDiplomacyManager(civInfo)!!.addInfluence(influence)
+        return civInfo
+    }
+
+    @Test
+    fun cityStateFriendBonusTriggersUponTurnStart() {
+        val civInfo = setUpCivWithCityStateBonus("Free [Warrior] appears <upon turn start>", influence = 40f)
+        Assert.assertTrue(civInfo.units.getCivUnits().none { it.name == "Warrior" })
+
+        TurnManager(civInfo).startTurn()
+
+        Assert.assertTrue(civInfo.units.getCivUnits().any { it.name == "Warrior" })
+    }
+
+    @Test
+    fun cityStateAllyBonusTriggersUponTurnStart() {
+        val civInfo = setUpAllyOfCityStateWithAllyBonus("Free [Warrior] appears <upon turn start>")
+        Assert.assertTrue(civInfo.units.getCivUnits().none { it.name == "Warrior" })
+
+        TurnManager(civInfo).startTurn()
+
+        Assert.assertTrue(civInfo.units.getCivUnits().any { it.name == "Warrior" })
+    }
+
+    @Test
+    fun cityStateAllyBonusTriggersUponDeclaringWar() {
+        val civInfo = setUpAllyOfCityStateWithAllyBonus("Free [Warrior] appears <upon declaring war on [Major] Civilizations>")
+        val enemy = game.addCiv()
+        game.addCity(enemy, game.getTile(HexCoord(0, -2)))
+        civInfo.diplomacyFunctions.makeCivilizationsMeet(enemy)
+        Assert.assertTrue(civInfo.units.getCivUnits().none { it.name == "Warrior" })
+
+        civInfo.getDiplomacyManager(enemy)!!.declareWar()
+
+        Assert.assertTrue(civInfo.units.getCivUnits().any { it.name == "Warrior" })
+    }
+
     @Test
     fun cityStateBNWGunboatDiplomacyInfluenceGainTest() {
         // when
