@@ -133,6 +133,10 @@ class TileView internal constructor(private val tile: Tile, val tileMapView: Til
         tile.getTilesInDistance(distance)
             .filter { viewer == null || it.isExplored(viewer) }
             .map { tileMapView.getTile(it) }
+    /** Number of immediate existing neighbors of this explored tile that [viewer] has not yet explored.
+     *  Returns 0 if [viewer] is null or has not explored this tile, avoiding leaking map bounds beyond explored tiles. */
+    @Readonly fun countUnexploredNeighbors(): Int =
+        if (viewer == null || !tile.isExplored(viewer)) 0 else tile.neighbors.count { !it.isExplored(viewer) }
 
     @Readonly fun isCityCenter(): Boolean = tile.isCityCenter()
     @Readonly fun getContinent(): Int = tile.getContinent()
@@ -322,3 +326,4 @@ class TileView internal constructor(private val tile: Tile, val tileMapView: Til
 @Readonly fun TileView.terrainHasUnique(uniqueType: UniqueType): Boolean = getAllTerrains().any { it.hasUnique(uniqueType) }
 @Readonly fun TileView.getTerrainMatchingUniques(uniqueType: UniqueType): Sequence<Unique> =
     getAllTerrains().asSequence().flatMap { it.getMatchingUniques(uniqueType) }
+@Readonly fun TileView.hasUnexploredNeighbor(): Boolean = countUnexploredNeighbors() > 0
