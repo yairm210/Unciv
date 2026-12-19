@@ -1,3 +1,27 @@
+## 5.0.8
+
+By Qualia-Li:
+- End leftover wars between city-states allied to the same major civ 
+- Match Civ V tech-theft detection and kill roll in Spy.stealTech 
+
+By Kilo-cy:
+- Resize the world top bar when the selected civilization changes 
+- Let players defer incoming trade requests until they use Next Turn 
+
+Trigger triggerable uniques from city-state friend/ally bonuses - By sanketpatel32
+
+By christophermancini:
+- fix(ai): Check explored tiles' unexplored neighbors so exploring units stop at map edges 
+- perf(cpu): Skip local resource scan in City.forEachLocalMatchingUnique when no resource has that unique 
+
+By SomeTroglodyte:
+- AI buys more tiles if it has tons of gold 
+- Web: Groundwork removing unsupported operations 
+
+International projects - By O-spin
+
+Fix typos in the docs - By israrali-dev (new contributor!)
+
 ## 5.0.7
 
 Besiege promotion only applies combat bonus when attacking a city - By FoxFLANG (new contributor!)
