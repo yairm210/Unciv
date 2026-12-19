@@ -24,7 +24,7 @@ Uniques can be modified to do certain things, using special Uniques that are sho
 
 This is done by adding these modifiers after the unique like so: `"Gain [30] [Gold] <after discovering [Steam Power]>"`
 
-The most common type of modifier is a conditional - basically limiting the unique to only apply under certain conditions - so all modifiers are sometimes refered to as conditionals.
+The most common type of modifier is a conditional - basically limiting the unique to only apply under certain conditions - so all modifiers are sometimes referred to as conditionals.
 
 Other more specialized types of modifiers exist:
 
