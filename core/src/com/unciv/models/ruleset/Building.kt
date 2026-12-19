@@ -53,14 +53,16 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     var uniqueTo: String? = null
     var buildingType: String? = null
 
-    /** Indicates whether this is a regular building, a (world) wonder or a national wonder */
+    /** Indicates whether this is a regular building, a (world) wonder, a national wonder or an international project */
     enum class BuildingType(val text: String) {
         Building("Building"),
         // Buildable once per game
         Wonder("Wonder"),
         // Buildable once per nation
         // They act like wonders for most cases
-        NationalWonder("National Wonder");
+        NationalWonder("National Wonder"),
+        // Buildable once per game, can be contributed to by all nations
+        InternationalProject("International Project");
 
         companion object : EnumLookup<BuildingType>(entries, { it.text })
     }
@@ -81,7 +83,11 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     lateinit var ruleset: Ruleset
 
-    override fun getUniqueTarget() = if (type != BuildingType.Building) UniqueTarget.Wonder else UniqueTarget.Building
+    override fun getUniqueTarget() = when {
+        type == BuildingType.InternationalProject -> UniqueTarget.InternationalProject
+        type == BuildingType.Wonder || type == BuildingType.NationalWonder  -> UniqueTarget.Wonder
+        else -> UniqueTarget.Building
+    }
 
     override fun makeLink() = if (type != BuildingType.Building) "Wonder/$name" else "Building/$name"
 
@@ -153,6 +159,12 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     }
 
     override fun getProductionCost(civInfo: Civilization, city: City?): Int {
+        // International projects have a different cost calculation, see
+        // https://civilization.fandom.com/wiki/International_Project_(Civ5)#Strategy
+        if (type == BuildingType.InternationalProject) {
+            return civInfo.gameInfo.getInternationalProject(name)?.getCost() ?: 0
+        }
+        
         var productionCost = cost.toFloat()
         val stateForConditionals = city?.state ?: civInfo.state
 
@@ -430,6 +442,14 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 yield(RejectionReasonType.NationalWonderAlreadyBuilt.toInstance())
         }
 
+        // International Projects
+        if (type == BuildingType.InternationalProject) {
+            // Only reject if completed
+            val project = civ.gameInfo.getInternationalProject(name)
+            if (project?.isConstructed() ?: false && project.isClaimed)
+                yield(RejectionReasonType.InternationalProjectAlreadyBuilt.toInstance())
+        }
+
         if (requiredBuilding != null && !cityConstructions.containsBuildingOrEquivalent(requiredBuilding!!)) {
             yield(RejectionReasonType.RequiresBuildingInThisCity.toInstance("Requires a [${civ.getEquivalentBuilding(requiredBuilding!!)}] in this city"))
         }
@@ -555,6 +575,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
             "Wonder", "Wonders" -> type == BuildingType.Wonder || type == BuildingType.NationalWonder
             "National Wonder", "National" -> type == BuildingType.NationalWonder
             "World Wonder", "World" -> type == BuildingType.Wonder
+            "International Project" -> type == BuildingType.InternationalProject
             else -> {
                 if (filter == name) return true
                 if (filter == replaces) return true
