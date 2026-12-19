@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2703,7 +2703,7 @@ best).</p>
 </tr>
 </tbody>
 </table>
-<p>[^B]: Similar to <a href="#branch-priorities">policy priorites</a> The "priorities" object defines the priority
+<p>[^B]: Similar to <a href="#branch-priorities">policy priorities</a> The "priorities" object defines the priority
 major civilizations' AI give to a policy branch. The AI chooses the policy branch with the highest
 number for their preferred victory type. If two or more candidate branches have the same priority,
 the AI chooses a random branch among the candidates.</p>
@@ -2718,11 +2718,11 @@ branches name and integers. Any branches not listed have a default value of 0</p
 </code></pre></div>
 <h3 id="personality-behaviours">Personality Behaviours</h3>
 <p>Personality Behaviours <strong>are not fully implemented yet</strong> and their names may change. Using them before they
-are ready might make the mod unplayable. <strong><em>The following is WIP - read on at you own peril!</em></strong></p>
+are ready might make the mod unplayable. <strong><em>The following is WIP - read on at your own peril!</em></strong></p>
 <p>There are 7 defining behaviours that influence an AI Civilization's behaviour. A higher value means they will behave more like the attribute.</p>
 <ul>
 <li>Military: Determines how much does the civilization prioritizes building a military, but not necessarily using it. A higher value means more focus on military, a lower value means it is likely more peaceful.</li>
-<li>Agressive: Determines how the civilization uses its units while at war and which buildings they prioritise. A higher value means the civilization is more aggressive, a lower value means it is more defensive.</li>
+<li>Aggressive: Determines how the civilization uses its units while at war and which buildings they prioritise. A higher value means the civilization is more aggressive, a lower value means it is more defensive.</li>
 <li>War: Determines how likely the civilization is to declare war. A 0 means the civ won't declare war at all.</li>
 <li>Commerce: Determines how open the civilization is to trade, value open borders, and liberate city-states. A higher value means more trading frequency even with civilizations they don't like.</li>
 <li>Diplomacy: Determines how likely the civilization is to declare friendship, a defensive pact, peace treaty, or other diplomatic actions.</li>
@@ -2733,7 +2733,7 @@ are ready might make the mod unplayable. <strong><em>The following is WIP - read
 <h2 id="citystatetypesjson">CityStateTypes.json</h2>
 <p><a href="https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/Civ%20V%20-%20Gods%20%26%20Kings/CityStateTypes.json">Link to original</a></p>
 <p>This optional file is used for defining the types of city states. These types determine the benefits major civilizations get when they befriend or ally the city state with influence.
-For base ruleset Mods, if the file is ommitted or contains an empty list, <a href="https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/Civ%20V%20-%20Vanilla/CityStateTypes.json">all types from the Vanilla ruleset</a> are automatically added:
+For base ruleset Mods, if the file is omitted or contains an empty list, <a href="https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/Civ%20V%20-%20Vanilla/CityStateTypes.json">all types from the Vanilla ruleset</a> are automatically added:
 Cultured, Maritime, Mercantile, Militaristic, Religious.</p>
 <p>Each city state type has the following structure:</p>
 <table>
@@ -2918,7 +2918,7 @@ example, the finisher of a policy branch "Tradition" will have the name "Traditi
 </table>
 <h3 id="branch-priorities">Branch priorities</h3>
 <p>The "priorities" object defines the priority major civilizations' AI give to a policy branch. The AI
-chooses the policy branch with the highest sum of the peferred victory type listed here and the
+chooses the policy branch with the highest sum of the preferred victory type listed here and the
 number listed in the personality's priority. If two or more candidate branches have the same
 priority, the AI chooses a random branch among the candidates.</p>
 <p>The object maps victory types to priority values for the major civilization using strings and

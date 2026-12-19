@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3202,8 +3202,8 @@ and city distance in another. In case of conflicts, there is no guarantee which 
     where %techs is the percentage of techs in the tech tree that are complete
     If no techs exist in this ruleset, %techs = 0.5 (=50%)</li>
 <li>[^X]: The distance that cities can attack. Minimum 0.</li>
-<li>[^Y]: The tiles in distance that population in cities can work on. Note: Higher values may lead to performace issues and may cause bugs. cityWorkRange may be greater than cityExpandRange. Minimum 1, maximum 100.</li>
-<li>[^Z]: The distance that cities can expand their borders to. Note: Higher values may lead to performace issues and may cause bugs. Minimum 1, maximum 100.</li>
+<li>[^Y]: The tiles in distance that population in cities can work on. Note: Higher values may lead to performance issues and may cause bugs. cityWorkRange may be greater than cityExpandRange. Minimum 1, maximum 100.</li>
+<li>[^Z]: The distance that cities can expand their borders to. Note: Higher values may lead to performance issues and may cause bugs. Minimum 1, maximum 100.</li>
 <li>[^C]: Formula for Unit Supply:
     Supply = unitSupplyBase (difficulties.json)
     unitSupplyPerCity * amountOfCities + (difficulties.json)
@@ -3231,7 +3231,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 <li>[^S]: If set, the Improvement picker will silently skip improvements whose tech requirement is more advanced than your current Era + this value. Example: With a 0, Trade posts will not show until the Medieval Era, with a 1 they will already show in the CLassical Era.</li>
 <li>[^T]: The multiplier of the gold value of a one-sided trade to be stored as gifts.</li>
 <li>[^U]: The multiplier of the gold value of a regular trade to be stored as gifts. Set to 0 to disable gold gifting in two-sided trades.</li>
-<li>[^V]: Modifies how quickly the GaveUsGifts dimplomacy modifier runs out. A higher value makes it run out quicker. Normally the gifts reduced by ~2.5% per turn depending on the diplomatic relations with the default value.</li>
+<li>[^V]: Modifies how quickly the GaveUsGifts diplomacy modifier runs out. A higher value makes it run out quicker. Normally the gifts reduced by ~2.5% per turn depending on the diplomatic relations with the default value.</li>
 <li>[^W]: Number of air units that can be stationed in a city, not including carried/transported air units.</li>
 </ul>
 <h4 id="unitupgradecost">UnitUpgradeCost</h4>
@@ -3364,7 +3364,7 @@ Also, place it under <code>&lt;mod&gt;/jsons/</code> normally even if the origin
 </tbody>
 </table>
 <p>If an entry contains both <code>steps</code> and <code>civilopediaText</code> attributes, the <code>civilopediaText</code> is shown first.
-Tutorials shown as Popup can show an show an external image (not part of the texture atlases) if there is an image unter ExtraImages (directly under assets or the Mod folder) having the same name.
+Tutorials shown as Popup can show an external image (not part of the texture atlases) if there is an image under ExtraImages (directly under assets or the Mod folder) having the same name.
 This is searched for, meaning the mod defining the Tutorial is irrelevant, mods can override builtin ExtraImages, and case sensitivity depends on the OS.</p>
 <h2 id="victorytypesjson">VictoryTypes.json</h2>
 <p><a href="https://github.com/yairm210/Unciv/tree/master/android/assets/jsons/Civ%20V%20-%20Gods%20&amp;%20Kings/VictoryTypes.json">link to original</a></p>

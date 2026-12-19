@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2381,7 +2381,7 @@
 <h1 id="images-and-audio">Images and Audio</h1>
 <h2 id="images-and-the-texture-atlas">Images and the texture atlas</h2>
 <p>Images need to be 'packed' before the game can use them. This preparation step needs to happen only once (as long as the original graphics are not changed).
-The result one ore more a pairs of files - a texture in <a href="https://en.wikipedia.org/wiki/PNG">png format</a> and a corresponding <a href="https://en.wikipedia.org/wiki/Texture_atlas">atlas</a> file.
+The result is one or more pairs of files - a texture in <a href="https://en.wikipedia.org/wiki/PNG">png format</a> and a corresponding <a href="https://en.wikipedia.org/wiki/Texture_atlas">atlas</a> file.
 If you have a single <code>Images</code>folder, the default such pair is named <code>game.png</code>/<code>game.atlas</code>.
 For your players, the individual images aren't important - only the combined images actually register to the game, so you need to include them in your repository and keep them up to date.
 We still recommend including the originals in a mod, so other developers running from source can access them.
@@ -2400,7 +2400,7 @@ If you're developing your mod on an Android version of Unciv (not recommended!) 
 <p>If your mod has lots of images (or large ones), the textures might 'spill' into additional texture files - 2048x2048 is the limit for a single texture pack. You will see a <code>game2.png</code>, possibly a <code>game3.png</code> or more appear.
 This is not good for performance, which is why the base game controls which kinds of images go together into one texture(+atlas).
 This works for mods, too: Create not only one Images folder, but several, the additional ones named "Images.xyz", where xyz will become the filename of the additional texture file (So don't use both Images and Images.game - those will clash). Look at the Unciv base game to get a better idea how that works.
-To minimize texture swaps, try to group them by the situation where in the game they are needed. You can distibute by folder, but having the same subfolders under several "Images.xyz" and distributing the images between them will also work.</p>
+To minimize texture swaps, try to group them by the situation where in the game they are needed. You can distribute by folder, but having the same subfolders under several "Images.xyz" and distributing the images between them will also work.</p>
 <p>For an example, you can see the <a href="https://github.com/carriontrooper/Alpha-Frontier">Alpha Frontier mod</a>.</p>
 <p>A file <code>Atlases.json</code> (uppercase 'A') in the mod root (not in <code>Images</code> or in <code>jsons</code>) controls which atlases to load, which in turn control which texture (<code>.png</code>) files are read.
 This file is automatically created by the built-in packer. Only the <code>game.atlas</code> file is read by default for backward compatibility.

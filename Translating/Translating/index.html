@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2072,7 +2072,7 @@ You don't need to remove them yourself - they will be automatically removed the 
 </ul>
 <h2 id="diacritics-support">Diacritics support</h2>
 <p>When displaying text, the underlying libraries (libGdx and possibly lwjgl3/GWT) that Unciv uses assume one codepoint in the <a href="https://en.wikipedia.org/wiki/UTF-16">UTF-16</a> representation corresponds to one rendered glyph,
-which causes incorrect display of languages making heavy use of diacritics or of characters outside the <a href="https://en.wikipedia.org/wiki/Plane_(Unicode)#Basic_Multilingual_Plane">basic multilinguial plane</a> like most emoji.
+which causes incorrect display of languages making heavy use of diacritics or of characters outside the <a href="https://en.wikipedia.org/wiki/Plane_(Unicode)#Basic_Multilingual_Plane">basic multilingual plane</a> like most emoji.
 A language file can activate a "trick", where combinations of codepoints that should render as one single glyph are mapped into a "fake alphabet",
 which is created on the fly in the <a href="https://en.wikipedia.org/wiki/Private_Use_Areas">Private Use Area</a> defined by Unicode.</p>
 <p>To activate this feature, set <code>diacritics_support = true</code> in your translation. There are a few additional "settings" - translation lines where the "translation" is some control instruction instead.
