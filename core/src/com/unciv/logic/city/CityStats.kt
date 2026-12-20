@@ -356,7 +356,10 @@ class CityStats(val city: City) {
 
     fun updateTileStats():Unit = timeThis("updateTileStats") {
         val stats = Stats()
-        val workedTiles = city.tilesInRange.asSequence()
+        // Tiles can be owned by a city while outside its work range (e.g. claimed by a Citadel),
+        // so owned tiles must be considered too, or yield-without-population tiles like
+        // Fountain of Youth would never contribute their happiness (#16283)
+        val workedTiles = (city.tilesInRange.asSequence() + city.getTiles()).distinct()
             .filter {
                 city.location.toHexCoord() == it.position
                         || city.isWorked(it)
