@@ -20,6 +20,27 @@ class FreeBuildingTests {
     }
 
     @Test
+    fun `losing a recipient does not renew first four city grants`() {
+        val civ = testGame.addCiv(
+            "Provides a [Aqueduct] in your first [4] cities for free",
+            "Provides the cheapest [Culture] building in your first [4] cities for free"
+        )
+        val other = testGame.addCiv()
+        testGame.addCity(other, testGame.getTile(-2, -2))
+        for (tech in testGame.ruleset.technologies.keys)
+            civ.tech.addTechnology(tech)
+        val cities = (0..4).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
+        for (city in cities.take(4)) {
+            Assert.assertTrue(city.cityConstructions.isBuilt("Aqueduct"))
+            Assert.assertTrue(city.cityConstructions.isBuilt("Monument"))
+        }
+        cities[1].moveToCiv(other)
+        civ.civConstructions.startTurn()
+        Assert.assertFalse(cities.last().cityConstructions.isBuilt("Aqueduct"))
+        Assert.assertFalse(cities.last().cityConstructions.isBuilt("Monument"))
+    }
+
+    @Test
     fun `should only give cheapest stat building in set amount of cities`() {
         val civ = testGame.addCiv("Provides the cheapest [Culture] building in your first [4] cities for free")
         for (tech in testGame.ruleset.technologies.keys)

@@ -118,6 +118,7 @@ class CivConstructions : IsPartOfGameInfoSerialization {
 
     fun addFreeStatBuildings(stat: Stat, amount: Int) {
         for (city in civInfo.cities.take(amount)) {
+            if ((freeStatBuildingsProvided[stat.name]?.size ?: 0) >= amount) break
             if (freeStatBuildingsProvided.contains(stat.name, city.id)) continue
             val building = city.cityConstructions.cheapestStatBuilding(stat)
                 ?: continue
@@ -143,6 +144,7 @@ class CivConstructions : IsPartOfGameInfoSerialization {
     fun addFreeBuildings(building: Building, amount: Int) {
         val equivalentBuilding = civInfo.getEquivalentBuilding(building)
         for (city in civInfo.cities.take(amount)) {
+            if ((freeSpecificBuildingsProvided[equivalentBuilding.name]?.size ?: 0) >= amount) break
             if (freeSpecificBuildingsProvided.contains(equivalentBuilding.name, city.id)
                 || city.cityConstructions.containsBuildingOrEquivalent(building.name)) continue
 
