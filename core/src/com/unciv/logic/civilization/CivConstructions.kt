@@ -10,7 +10,6 @@ import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.models.stats.Stat
 import com.unciv.utils.addToMapOfSets
-import com.unciv.utils.contains
 import com.unciv.utils.yieldAllNotNull
 import yairm210.purity.annotations.Readonly
 
@@ -48,9 +47,13 @@ class CivConstructions : IsPartOfGameInfoSerialization {
      */
     private val freeSpecificBuildingsProvided: HashMap<String, HashSet<String>> = hashMapOf()
 
+    /** First N slots include cities that already had the building or must wait for an eligible one. */
+    private val firstCitySlots = hashMapOf<String, ArrayList<String>>()
+
     fun clone(): CivConstructions {
         val toReturn = CivConstructions()
         toReturn.civInfo = civInfo
+        toReturn.firstCitySlots.putAll(firstCitySlots.mapValues { ArrayList(it.value) })
         toReturn.freeBuildings.putAll(freeBuildings.mapValues { it.value.toHashSet() })
         toReturn.freeStatBuildingsProvided.putAll(freeStatBuildingsProvided.mapValues { it.value.toHashSet() })
         toReturn.freeSpecificBuildingsProvided.putAll(freeSpecificBuildingsProvided.mapValues { it.value.toHashSet() })
@@ -116,14 +119,25 @@ class CivConstructions : IsPartOfGameInfoSerialization {
         }
     }
 
-    fun addFreeStatBuildings(stat: Stat, amount: Int) {
-        for (city in civInfo.cities.take(amount)) {
-            if ((freeStatBuildingsProvided[stat.name]?.size ?: 0) >= amount) break
-            if (freeStatBuildingsProvided.contains(stat.name, city.id)) continue
-            val building = city.cityConstructions.cheapestStatBuilding(stat)
-                ?: continue
+    private inline fun forEachFirstCity(key: String, amount: Int, granted: Set<String>, grant: (City) -> Unit) {
+        if (granted.size >= amount) return
+        // Older saves only record cities that actually received a building.
+        val slots = firstCitySlots.getOrPut(key) { ArrayList(granted) }
+        for (city in civInfo.cities) {
+            if (slots.size < amount && city.id !in slots) slots.add(city.id)
+            if (slots.indexOf(city.id) !in 0 until amount || city.id in granted) continue
+            grant(city)
+            if (granted.size >= amount) break
+        }
+    }
 
-            freeStatBuildingsProvided.addToMapOfSets(stat.name, city.id)
+    fun addFreeStatBuildings(stat: Stat, amount: Int) {
+        val granted = freeStatBuildingsProvided.getOrPut(stat.name) { hashSetOf() }
+        forEachFirstCity("stat:$stat", amount, granted) { city ->
+            val building = city.cityConstructions.cheapestStatBuilding(stat)
+                ?: return@forEachFirstCity
+
+            granted.add(city.id)
             addFreeBuilding(city.id, building.name)
             city.cityConstructions.completeConstruction(building)
         }
@@ -143,12 +157,11 @@ class CivConstructions : IsPartOfGameInfoSerialization {
 
     fun addFreeBuildings(building: Building, amount: Int) {
         val equivalentBuilding = civInfo.getEquivalentBuilding(building)
-        for (city in civInfo.cities.take(amount)) {
-            if ((freeSpecificBuildingsProvided[equivalentBuilding.name]?.size ?: 0) >= amount) break
-            if (freeSpecificBuildingsProvided.contains(equivalentBuilding.name, city.id)
-                || city.cityConstructions.containsBuildingOrEquivalent(building.name)) continue
+        val granted = freeSpecificBuildingsProvided.getOrPut(equivalentBuilding.name) { hashSetOf() }
+        forEachFirstCity("building:${equivalentBuilding.name}", amount, granted) { city ->
+            if (city.cityConstructions.containsBuildingOrEquivalent(building.name)) return@forEachFirstCity
 
-            freeSpecificBuildingsProvided.addToMapOfSets(equivalentBuilding.name, city.id)
+            granted.add(city.id)
             addFreeBuilding(city.id, equivalentBuilding.name)
             city.cityConstructions.completeConstruction(equivalentBuilding)
         }
