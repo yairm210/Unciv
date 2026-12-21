@@ -2,7 +2,6 @@ package com.unciv.logic.automation.civilization
 
 import com.unciv.view.CivView
 import com.unciv.view.ForeignCivView
-import com.unciv.view.GameView
 import com.unciv.view.getCurrentConstruction
 import com.unciv.logic.automation.unit.UnitAutomation
 import com.unciv.logic.city.City
@@ -22,26 +21,25 @@ object UseGoldAutomation {
 
     /** allow AI to spend money to purchase city-state friendship, buildings & unit */
     fun useGold(civView: CivView) {
-        val civ = civView.getCiv()
-        for (unit in civ.units.getCivUnits())
-            UnitAutomation.tryUpgradeUnit(GameView(unit.civ.gameInfo, unit.civ).getMapUnitView(unit))
+        for (unitView in civView.getUnits())
+            UnitAutomation.tryUpgradeUnit(unitView)
 
-        if (civ.isMajorCiv)
+        if (civView.isMajorCiv())
             useGoldForCityStates(civView)
 
-        val acceptableHurryCostModifier = civ.gold.coerceAtLeast(0)/100
+        val acceptableHurryCostModifier = civView.gold.coerceAtLeast(0)/100
         // Ideally we buy things with good gold:production conversion from purchasing and hard-build the rest, but some mods have high hurryCostModifier on everything leading to too much gold being saved.
         // Rather than checking the full ruleset for future available constructions and determining if they're worth it, let's gradually accept less efficiency if it turns out we're saving too much
 
-        for (city in civ.cities.sortedByDescending { it.cityStats.currentCityStats.production }) {
+        for (cityView in civView.cities().sortedByDescending { it.getCurrentCityStats().production }) {
             // Low production cities are disallowed from building military and world wonders, and have low priority for xp buildings
-            val construction = city.cityConstructions.getCurrentConstruction()
+            val construction = cityView.constructions.getCurrentConstruction()
             if (construction !is INonPerpetualConstruction) continue
-            val statBuyCost = construction.getStatBuyCost(city, Stat.Gold) ?: continue
-            if (!city.cityConstructions.isConstructionPurchaseAllowed(construction, Stat.Gold, statBuyCost)) continue
-            if (civ.gold < statBuyCost || construction.hurryCostModifier > acceptableHurryCostModifier) continue
-            if (city.cityConstructions.getWorkDone(construction.name) > 0) continue // Don't buy things we already invested production into (may waste the invested production)
-            city.cityConstructions.purchaseConstruction(construction, 0, autoChooseNextConstruction = true)
+            val statBuyCost = cityView.constructions.getStatBuyCost(construction, Stat.Gold) ?: continue
+            if (!cityView.constructions.isConstructionPurchaseAllowed(construction, Stat.Gold, statBuyCost)) continue
+            if (civView.gold < statBuyCost || construction.hurryCostModifier > acceptableHurryCostModifier) continue
+            if (cityView.constructions.getWorkDone(construction.name) > 0) continue // Don't buy things we already invested production into (may waste the invested production)
+            cityView.constructions.purchaseConstruction(construction, 0, autoChooseNextConstruction = true, Stat.Gold, null)
         }
 
         maybeBuyCityTiles(civView)
@@ -51,24 +49,25 @@ object UseGoldAutomation {
         val civ = civView.getCiv()
         // RARE EDGE CASE: If you ally with a city-state, you may reveal more map that includes ANOTHER civ!
         // So if we don't lock this list, we may later discover that there are more known civs, concurrent modification exception!
-        val knownCityStates = civ.getKnownCivs().filter { it.isCityState && MotivationToAttackAutomation.hasAtLeastMotivationToAttack(civ, GameView(civ.gameInfo, civ).getForeignCivView(it), 0f) <= 0 }.toList()
+        val knownCityStates = civView.getKnownCivs().filter { it.isCityState && MotivationToAttackAutomation.hasAtLeastMotivationToAttack(civ, it, 0f) <= 0 }.toList()
 
         // canBeMarriedBy checks actual cost, but it can't be below 500*speedmodifier, and the later check is expensive
-        if (civ.gold >= 330 && civ.getHappiness() > 0 && civ.hasUnique(UniqueType.CityStateCanBeBoughtForGold)) {
-            for (cityState in knownCityStates.toList() ) {  // Materialize sequence as diplomaticMarriage may kill a CS
+        if (civView.gold >= 330 && civView.getHappiness() > 0 && civView.hasUnique(UniqueType.CityStateCanBeBoughtForGold)) {
+            for (cityStateView in knownCityStates.toList() ) {  // Materialize sequence as diplomaticMarriage may kill a CS
+                val cityState = cityStateView.getCiv()
                 if (cityState.cityStateFunctions.canBeMarriedBy(civ))
                     cityState.cityStateFunctions.diplomaticMarriage(civ)
-                if (civ.getHappiness() <= 0) break // Stop marrying if happiness is getting too low
+                if (civView.getHappiness() <= 0) break // Stop marrying if happiness is getting too low
             }
         }
 
-        if (civ.gold < 500 || knownCityStates.none()) return // skip checks if tryGainInfluence will bail anyway
+        if (civView.gold < 500 || knownCityStates.none()) return // skip checks if tryGainInfluence will bail anyway
         val cityState = knownCityStates
-            .filter { it.allyCiv != civ }
-            .associateWith { NextTurnAutomation.valueCityStateAlliance(GameView(civ.gameInfo, civ).civView, it, true) }
+            .filter { it.getCiv().allyCiv != civ }
+            .associateWith { NextTurnAutomation.valueCityStateAlliance(civView, it.getCiv(), true) }
             .maxByOrNull { it.value }?.takeIf { it.value > 0 }?.key
         if (cityState != null) {
-            tryGainInfluence(civView, GameView(civ.gameInfo, civ).getForeignCivView(cityState))
+            tryGainInfluence(civView, cityState)
         }
     }
 
@@ -227,14 +226,14 @@ object UseGoldAutomation {
     private fun tryGainInfluence(civView: CivView, cityStateView: ForeignCivView) {
         val civInfo = civView.getCiv()
         val cityState = cityStateView.getCiv()
-        if (civInfo.gold < 500) return // Save up, giving 500 gold in one go typically grants +5 influence compared to giving 2×250 gold
+        if (civView.gold < 500) return // Save up, giving 500 gold in one go typically grants +5 influence compared to giving 2×250 gold
         val influence = cityState.getDiplomacyManager(civInfo)!!.getInfluence()
-        val stopSpending =  influence > 60 + 2 * NextTurnAutomation.valueCityStateAlliance(GameView(civInfo.gameInfo, civInfo).civView, cityState, true)
+        val stopSpending =  influence > 60 + 2 * NextTurnAutomation.valueCityStateAlliance(civView, cityState, true)
         // Don't go into a gold gift race: be content with friendship for cheap, or use the gold on more productive uses,
         // for example upgrading an army to conquer the player who's contesting our city states
         if (influence < 10 || stopSpending) return
         // Only make an investment if we got our Pledge to Protect influence at the highest level
-        if (civInfo.gold >= 1000) cityState.cityStateFunctions.receiveGoldGift(civInfo, 1000)
+        if (civView.gold >= 1000) cityState.cityStateFunctions.receiveGoldGift(civInfo, 1000)
         else cityState.cityStateFunctions.receiveGoldGift(civInfo, 500)
         return
     }
