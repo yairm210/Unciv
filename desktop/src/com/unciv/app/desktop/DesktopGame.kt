@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration
 import com.sun.jna.platform.win32.Kernel32Util
 import com.unciv.UncivGame
+import com.unciv.access.Access
 import java.lang.management.GarbageCollectorMXBean
 import java.lang.management.ManagementFactory
 
@@ -15,6 +16,7 @@ class DesktopGame(config: Lwjgl3ApplicationConfiguration, override var customDat
     private val windowListener = UncivWindowListener()
 
     init {
+        Access.output = DesktopSpeech()
         config.setWindowListener(windowListener)
 
         discordUpdater.setOnUpdate {
