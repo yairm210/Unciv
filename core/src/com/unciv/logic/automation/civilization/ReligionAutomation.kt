@@ -85,7 +85,7 @@ object ReligionAutomation {
                 .filter { (it.getStatBuyCost(city, Stat.Faith) ?: return@filter false) <= civInfo.religionManager.storedFaith }
                 .minByOrNull { it.getStatBuyCost(city, Stat.Faith)!! }
                 ?: continue
-            city.cityConstructions.purchaseConstruction(buildingToBePurchased, -1, true, Stat.Faith)
+            city.cityConstructions.purchaseConstruction(buildingToBePurchased, -1, autoChooseNextConstruction = true, Stat.Faith)
             return
         }
     }
@@ -132,7 +132,7 @@ object ReligionAutomation {
             else -> validCitiesToBuy.first()
         }
 
-        cityToBuyMissionary.cityConstructions.purchaseConstruction(missionaryConstruction, -1, true, Stat.Faith)
+        cityToBuyMissionary.cityConstructions.purchaseConstruction(missionaryConstruction, -1, autoChooseNextConstruction = true, Stat.Faith)
         return
     }
 
@@ -147,7 +147,7 @@ object ReligionAutomation {
             .filter { (greatProphetUnit.getStatBuyCost(it, Stat.Faith) ?: return@filter false) <= civInfo.religionManager.storedFaith }
             .minByOrNull { greatProphetUnit.getStatBuyCost(it, Stat.Faith)!! }
             ?: return
-        cityToBuyGreatProphet.cityConstructions.purchaseConstruction(greatProphetUnit, -1, true, Stat.Faith)
+        cityToBuyGreatProphet.cityConstructions.purchaseConstruction(greatProphetUnit, -1, autoChooseNextConstruction = true, Stat.Faith)
     }
 
     private fun buyInquisitorNear(civInfo: Civilization, city: City) {
@@ -178,7 +178,7 @@ object ReligionAutomation {
         val cityToBuy = validCitiesToBuy
             .minByOrNull { it.getCenterTile().aerialDistanceTo(city.getCenterTile()) } ?: return
 
-        cityToBuy.cityConstructions.purchaseConstruction(inquisitorConstruction, -1, true, Stat.Faith)
+        cityToBuy.cityConstructions.purchaseConstruction(inquisitorConstruction, -1, autoChooseNextConstruction = true, Stat.Faith)
     }
 
     private fun buyGreatPerson(civInfo: Civilization) {
@@ -201,7 +201,7 @@ object ReligionAutomation {
 
         val cityToBuy = validCitiesToBuy.first()
 
-        cityToBuy.cityConstructions.purchaseConstruction(greatPersonConstruction, -1, true, Stat.Faith)
+        cityToBuy.cityConstructions.purchaseConstruction(greatPersonConstruction, -1, autoChooseNextConstruction = true, Stat.Faith)
     }
 
     // endregion

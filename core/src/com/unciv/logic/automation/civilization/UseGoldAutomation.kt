@@ -41,7 +41,7 @@ object UseGoldAutomation {
             if (!city.cityConstructions.isConstructionPurchaseAllowed(construction, Stat.Gold, statBuyCost)) continue
             if (civ.gold < statBuyCost || construction.hurryCostModifier > acceptableHurryCostModifier) continue
             if (city.cityConstructions.getWorkDone(construction.name) > 0) continue // Don't buy things we already invested production into (may waste the invested production)
-            city.cityConstructions.purchaseConstruction(construction, 0, true)
+            city.cityConstructions.purchaseConstruction(construction, 0, autoChooseNextConstruction = true)
         }
 
         maybeBuyCityTiles(civView)

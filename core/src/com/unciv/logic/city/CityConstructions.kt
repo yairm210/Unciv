@@ -785,7 +785,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
      *  @param constructionName What to buy (needed since buying something not queued is allowed)
      *  @param queuePosition    Position in the queue or -1 if not from queue
      *                          Note: -1 does not guarantee queue will remain unchanged (validation)
-     *  @param automatic        Flag whether automation should try to choose what next to build (not coming from UI)
+     *  @param autoChooseNextConstruction  Flag whether automation should try to choose what next to build (not coming from UI)
      *                          Note: settings.autoAssignCityProduction is handled later
      *  @param stat             Stat object of the stat with which was paid for the construction
      *  @param tile             Supports [UniqueType.CreatesOneImprovement] the tile to place the improvement from that unique on.
@@ -795,12 +795,12 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     fun purchaseConstruction(
         constructionName: String,
         queuePosition: Int,
-        automatic: Boolean,
+        autoChooseNextConstruction: Boolean,
         stat: Stat = Stat.Gold,
         tile: Tile? = null
     ): Boolean {
         val construction = getConstruction(constructionName) as? INonPerpetualConstruction ?: return false
-        return purchaseConstruction(construction, queuePosition, automatic, stat, tile)
+        return purchaseConstruction(construction, queuePosition, autoChooseNextConstruction, stat, tile)
     }
 
     /**
@@ -811,7 +811,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
      *  @param construction What to buy (needed since buying something not queued is allowed)
      *  @param queuePosition    Position in the queue or -1 if not from queue
      *                          Note: -1 does not guarantee queue will remain unchanged (validation)
-     *  @param automatic        Flag whether automation should try to choose what next to build (not coming from UI)
+     *  @param autoChooseNextConstruction  Flag whether automation should try to choose what next to build (not coming from UI)
      *                          Note: settings.autoAssignCityProduction is handled later
      *  @param stat             Stat object of the stat with which was paid for the construction
      *  @param tile             Supports [UniqueType.CreatesOneImprovement] the tile to place the improvement from that unique on.
@@ -821,7 +821,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     fun purchaseConstruction(
         construction: INonPerpetualConstruction,
         queuePosition: Int,
-        automatic: Boolean,
+        autoChooseNextConstruction: Boolean,
         stat: Stat = Stat.Gold,
         tile: Tile? = null
     ): Boolean {
@@ -873,7 +873,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             }
         }
 
-        if (queuePosition >= 0) removeFromQueue(queuePosition, automatic)
+        if (queuePosition >= 0) removeFromQueue(queuePosition, autoChooseNextConstruction)
         validateConstructionQueue()
 
         // A purchase should never leave the city idle if we invalidated or emptied the queue
