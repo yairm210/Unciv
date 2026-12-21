@@ -3,6 +3,7 @@ package com.unciv.logic.automation.civilization
 import com.unciv.view.CivView
 import com.unciv.view.ForeignCivView
 import com.unciv.view.GameView
+import com.unciv.view.getCurrentConstruction
 import com.unciv.logic.automation.unit.UnitAutomation
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
@@ -198,13 +199,12 @@ object UseGoldAutomation {
 
     @Readonly
     private fun getPotentialProductionBuyCost(civView: CivView): Int {
-        val civ = civView.getCiv()
         var result = 0
-        for (city in civ.cities) {
-            if (city.isPuppet || city.isBeingRazed) continue
-            val construction = city.cityConstructions.getCurrentConstruction()
+        for (cityView in civView.cities()) {
+            if (cityView.isPuppet() || cityView.isBeingRazed()) continue
+            val construction = cityView.constructions.getCurrentConstruction()
             if (construction !is INonPerpetualConstruction) continue
-            val statBuyCost = construction.getStatBuyCost(city, Stat.Gold) ?: continue
+            val statBuyCost = cityView.constructions.getStatBuyCost(construction, Stat.Gold) ?: continue
             result += statBuyCost
         }
         return result
