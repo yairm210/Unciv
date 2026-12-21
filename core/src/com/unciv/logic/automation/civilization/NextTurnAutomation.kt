@@ -85,7 +85,7 @@ object NextTurnAutomation {
 
         chooseTechToResearch(civView)
         automateCityBombardment(civView)
-        if (tradeAndChangeState) UseGoldAutomation.useGold(civInfo)
+        if (tradeAndChangeState) UseGoldAutomation.useGold(civView)
         if (tradeAndChangeState && !civView.isCityState) {
             protectCityStates(civView)
             bullyCityStates(civView)
