@@ -450,9 +450,8 @@ object ReligionAutomation {
             ?: availableReligions.randomOrNull(rng)
             ?: return // Wait what? How did we pass the checking when using a great prophet but not this?
 
-        civInfo.religionManager.foundReligion(chosenReligion, chosenReligion)
-
         val chosenBeliefs = chooseBeliefs(civInfo, civInfo.religionManager.getBeliefsToChooseAtFounding()).toList()
+        civInfo.religionManager.foundReligion(chosenReligion, chosenReligion)
         civInfo.religionManager.chooseBeliefs(chosenBeliefs)
     }
 
