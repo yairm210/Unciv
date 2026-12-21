@@ -511,6 +511,8 @@ class PathingMap(
                     unit.currentTile.position,
                     fpmFromMovement(unit.currentMovement).coerceAtMost(escort?.currentMovement?.toFixedPointMove() ?: MAX_MOVE_THIS_TURN),
                     fpmFromMovement(selfFullMove.coerceAtMost(if (escort != null) otherUntilFullMove else MAX_VALID_TURNS)),
+                    // Like the classic pathfinding cache, only AI units keep their paths while other units move
+                    if (unit.civ.isHuman()) unit.currentTile.tileMap.unitPositionsVersion else 0,
                     )
             }
             return PathingMap(

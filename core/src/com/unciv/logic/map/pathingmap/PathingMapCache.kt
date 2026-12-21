@@ -21,8 +21,10 @@ data class PathingMapCacheKey(
     val startingPoint: HexCoord,
     val moveRemaining: FixedPointMovement,
     val fullMove: FixedPointMovement,
+    /** [com.unciv.logic.map.TileMap.unitPositionsVersion], or 0 where cached paths may ignore other units moving */
+    val unitPositionsVersion: Int = 0,
 ) {
-    override fun toString() = "$startingPoint/$moveRemaining/$fullMove"
+    override fun toString() = "$startingPoint/$moveRemaining/$fullMove/$unitPositionsVersion"
 }
 
 /**

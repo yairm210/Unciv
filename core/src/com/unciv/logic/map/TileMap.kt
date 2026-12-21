@@ -92,6 +92,9 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
     @Transient
     var tileMatrix = ArrayList<ArrayList<Tile?>>() // this works several times faster than a hashmap, the performance difference is really astounding
 
+    /** Bumped whenever a unit is put on or removed from a tile, so cached pathing can tell that other units moved */
+    @Transient var unitPositionsVersion = 0
+
     @Transient var leftX = 0
     @Transient var bottomY = 0
     @Transient var width = 0
