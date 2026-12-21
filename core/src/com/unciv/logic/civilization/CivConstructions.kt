@@ -121,8 +121,20 @@ class CivConstructions : IsPartOfGameInfoSerialization {
 
     private inline fun forEachFirstCity(key: String, amount: Int, granted: Set<String>, grant: (City) -> Unit) {
         if (granted.size >= amount) return
-        // Older saves only record cities that actually received a building.
-        val slots = firstCitySlots.getOrPut(key) { ArrayList(granted) }
+        val slots = firstCitySlots.getOrPut(key) {
+            // Legacy saves lack slot order. Keep current city order, reserving room for lost recipients.
+            val ordered = ArrayList<String>()
+            var unfilled = amount - granted.size
+            for (city in civInfo.cities.take(amount)) {
+                if (city.id !in granted) {
+                    if (unfilled == 0) continue
+                    unfilled--
+                }
+                ordered.add(city.id)
+            }
+            ordered.addAll(granted - ordered)
+            ordered
+        }
         for (city in civInfo.cities) {
             if (slots.size < amount && city.id !in slots) slots.add(city.id)
             if (slots.indexOf(city.id) !in 0 until amount || city.id in granted) continue

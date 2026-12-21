@@ -2,6 +2,8 @@
 
 package com.unciv.logic.civilization
 
+import com.badlogic.gdx.utils.JsonReader
+import com.badlogic.gdx.utils.JsonWriter
 import com.unciv.json.json
 import com.unciv.models.stats.Stat
 import com.unciv.testing.BaseTestRunner
@@ -19,6 +21,24 @@ class FreeBuildingTests {
     @Before
     fun setup() {
         testGame.makeHexagonalMap(5)
+    }
+
+    @Test
+    fun `legacy grants retain city order when earlier cities had the building`() {
+        val civ = testGame.addCiv()
+        val cities = (0..2).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
+        val aqueduct = testGame.ruleset.buildings.getValue("Aqueduct")
+        for (city in cities.take(2)) city.cityConstructions.addBuilding(aqueduct)
+        civ.civConstructions.addFreeBuildings(aqueduct, 3)
+
+        val save = JsonReader().parse(json().toJson(civ.civConstructions))
+        save.remove("firstCitySlots")
+        civ.civConstructions = json().fromJson(CivConstructions::class.java, save.toJson(JsonWriter.OutputType.json))
+        civ.civConstructions.setTransients(civ)
+        civ.civConstructions.addFreeBuildings(aqueduct, 3)
+        cities[1].cityConstructions.removeBuilding(aqueduct)
+        civ.civConstructions.addFreeBuildings(aqueduct, 2)
+        Assert.assertTrue(cities[1].cityConstructions.isBuilt("Aqueduct"))
     }
 
     @Test
