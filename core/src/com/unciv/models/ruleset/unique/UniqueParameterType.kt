@@ -276,6 +276,17 @@ enum class UniqueParameterType(
         ) + Constants.all
 
         override fun getErrorSeverity(parameterText: String, ruleset: Ruleset) = getErrorSeverityForFilter(parameterText, ruleset)
+
+        // "in [cityFilter] cities" wrapper — accept iff the inner cityFilter is known.
+        // Mirrors the runtime wrapper in City.matchesFilter.
+        override fun isKnownValue(parameterText: String, ruleset: Ruleset): Boolean {
+            if (parameterText in staticKnownValues) return true
+            if (parameterText.startsWith("in [") && parameterText.endsWith("] cities")) {
+                val inner = parameterText.removeSurrounding("in [", "] cities")
+                return MultiFilter.multiFilter(inner, { it in staticKnownValues }, true)
+            }
+            return false
+        }
     },
 
     /** Used by [BuildingFilter] and e.g. [UniqueType.ConditionalCityWithBuilding] */
