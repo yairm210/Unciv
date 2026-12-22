@@ -439,7 +439,7 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         if (::musicController.isInitialized) musicController.pause()
         val curGameInfo = gameInfo
         // Since we're pausing the game, we don't need to clone it before autosave - no one else will touch it
-        if (curGameInfo != null) files.autosaves.requestAutoSaveUnCloned(curGameInfo)
+        if (curGameInfo != null) files.autosaves.saveOnPause(curGameInfo)
         Timers.singleton.endTiming()
         super.pause()
     }

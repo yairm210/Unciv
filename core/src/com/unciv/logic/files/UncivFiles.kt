@@ -21,12 +21,17 @@ import com.unciv.models.ruleset.RulesetCache
 import com.unciv.ui.screens.modmanager.ModUIData
 import com.unciv.logic.CompatibilityVersion
 import com.unciv.utils.Concurrency
+import com.unciv.utils.Dispatcher
 import com.unciv.logic.GameInfoSerializationVersion
 import com.unciv.logic.HasGameInfoSerializationVersion
 import com.unciv.utils.Log
 import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.debug
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.InputStream
@@ -550,14 +555,36 @@ class Autosaves(val files: UncivFiles) {
         return job
     }
 
-    /** Synchronous, blocking variant of [requestAutoSave] for Dev Console use only */
-    fun autoSaveForDevConsole(gameInfo: GameInfo) {
-        Concurrency.runBlocking {
-            autoSave(gameInfo)
+    fun saveOnPause(gameInfo: GameInfo) {
+        if (!Dispatcher.usesEventLoop) {
+            requestAutoSaveUnCloned(gameInfo)
+            return
+        }
+        // A browser may dispose the game before the next timer gets a chance to run.
+        autoSaveJob?.cancel()
+        autoSaveJob = null // A completed console save may still be waiting to update the screen.
+        try {
+            writeAutosave(gameInfo)
+        } catch (oom: OutOfMemoryError) {
+            Log.error("Ran out of memory during autosave", oom)
         }
     }
 
-    private suspend fun autoSave(gameInfo: GameInfo, nextTurn: Boolean = false) {
+    /** Reserve the autosave before returning to the UI so a newer request can cancel this one. */
+    fun saveAndReloadForDevConsole(snapshot: GameInfo): Deferred<GameInfo> {
+        val previous = autoSaveJob
+        previous?.cancel()
+        val save = CoroutineScope(Dispatcher.NON_DAEMON).async(start = CoroutineStart.LAZY) {
+            previous?.join()
+            writeAutosave(snapshot, currentCoroutineContext()[Job])
+            files.loadGameByName(AUTOSAVE_FILE_NAME)
+        }
+        autoSaveJob = save
+        save.start()
+        return save
+    }
+
+    private fun writeAutosave(gameInfo: GameInfo, job: Job? = null) {
         // Write to a temp file first and move it over the real one when complete,
         // so a thread dying mid-save can't leave a truncated Autosave behind
         val autosaveFile = files.getSave(AUTOSAVE_FILE_NAME)
@@ -565,15 +592,20 @@ class Autosaves(val files: UncivFiles) {
         val tempFile = autosaveFile.sibling("$AUTOSAVE_FILE_NAME-${Random.nextLong().toULong().toString(16)}.$TEMP_FILE_EXTENSION")
         try {
             files.saveGame(gameInfo, tempFile)
-            currentCoroutineContext().ensureActive()
+            job?.ensureActive()
             tempFile.renameOrMove(autosaveFile)
-        } catch (oom: OutOfMemoryError) {
-            Log.error("Ran out of memory during autosave", oom)
-            return  // not much we can do here
         } finally {
             if (tempFile.exists()) tempFile.delete()
         }
+    }
 
+    private suspend fun autoSave(gameInfo: GameInfo, nextTurn: Boolean = false) {
+        try {
+            writeAutosave(gameInfo, currentCoroutineContext()[Job])
+        } catch (oom: OutOfMemoryError) {
+            Log.error("Ran out of memory during autosave", oom)
+            return
+        }
         if (!nextTurn) return
         currentCoroutineContext().ensureActive()
 
