@@ -21,10 +21,8 @@ data class PathingMapCacheKey(
     val startingPoint: HexCoord,
     val moveRemaining: FixedPointMovement,
     val fullMove: FixedPointMovement,
-    /** [com.unciv.logic.map.TileMap.unitPositionsVersion], or 0 where cached paths may ignore other units moving */
-    val unitPositionsVersion: Int = 0,
 ) {
-    override fun toString() = "$startingPoint/$moveRemaining/$fullMove/$unitPositionsVersion"
+    override fun toString() = "$startingPoint/$moveRemaining/$fullMove"
 }
 
 /**
@@ -47,6 +45,9 @@ internal class PathingMapCache private constructor(
     internal val routeNodes: LongArray,  // Actually Array<RouteNode>
 ) {
     internal val tilesSameTurn: PathsToTilesWithinTurn = PathsToTilesWithinTurn()
+
+    /** How much of the [UnitPositionLog] is known not to affect this cache */
+    @Volatile internal var unitChangesSeen = 0
 
     /** Creates an empty [PathingMapCache], using [tileMap] only for allocating the arrays to the proper size */
     constructor(key: PathingMapCacheKey, tileMap: TileMap) : this(

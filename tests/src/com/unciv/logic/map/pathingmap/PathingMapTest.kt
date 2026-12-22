@@ -458,4 +458,74 @@ class PathingMapTest {
             Assert.assertTrue("$warrior at $position should have moved to x>0", position.x > 0)
         }
     }
+
+    /** Any tile the unit can reach this turn is within 2 tiles of [originTile] */
+    private fun addUnitWithTwoMovement(): MapUnit {
+        val baseUnit = testGame.createBaseUnit()
+        baseUnit.movement = 2
+        return testGame.addUnit(baseUnit.name, civInfo, originTile)
+    }
+
+    @Test
+    fun otherUnitMovesFarAway_keepsCache() {
+        val pathing = PathingMap.createUnitPathingMap(addUnitWithTwoMovement())
+        val otherUnit = testGame.addUnit("Warrior", civInfo, testGame.getTile(HexCoord(0, 7)))
+        val reachable = pathing.getMovementToTilesAtPosition()
+
+        otherUnit.movement.moveToTile(testGame.getTile(HexCoord(0, 6)))
+
+        Assert.assertSame(reachable, pathing.getMovementToTilesAtPosition())
+    }
+
+    @Test
+    fun otherUnitMovesNearby_dropsCache() {
+        val pathing = PathingMap.createUnitPathingMap(addUnitWithTwoMovement())
+        val otherUnit = testGame.addUnit("Warrior", civInfo, testGame.getTile(HexCoord(0, 2)))
+        val reachable = pathing.getMovementToTilesAtPosition()
+
+        otherUnit.movement.moveToTile(testGame.getTile(HexCoord(0, 3)))
+
+        Assert.assertNotSame(reachable, pathing.getMovementToTilesAtPosition())
+    }
+
+    @Test
+    fun ownUnitMovesPastCurrentTurn_keepsCache() {
+        val pathing = PathingMap.createUnitPathingMap(addUnitWithTwoMovement())
+        val otherUnit = testGame.addUnit("Warrior", civInfo, testGame.getTile(HexCoord(0, 5)))
+        val reachable = pathing.getMovementToTilesAtPosition()
+        pathing.getShortestPath(testGame.getTile(HexCoord(0, 8))) // goes past the other unit
+
+        otherUnit.movement.moveToTile(testGame.getTile(HexCoord(0, 6)))
+
+        Assert.assertSame(reachable, pathing.getMovementToTilesAtPosition())
+    }
+
+    @Test
+    fun enemyUnitMovesOffPathPastCurrentTurn_pathIsRecalculated() {
+        // Only way through is a corridor, and an enemy unit is standing in it several turns away
+        for (tile in testGame.tileMap.tileList)
+            if (tile.position.x != 0) testGame.setTileTerrain(tile.position, "Mountain")
+        val enemyCiv = testGame.addBarbarianCiv()
+        val enemy = testGame.addUnit("Warrior", enemyCiv, testGame.getTile(HexCoord(0, 5)))
+        val target = testGame.getTile(HexCoord(0, 8))
+        val pathing = PathingMap.createUnitPathingMap(addUnitWithTwoMovement())
+        Assert.assertNull(pathing.getShortestPath(target))
+
+        enemy.removeFromTile()
+
+        Assert.assertEquals(target, pathing.getShortestPath(target)?.last())
+    }
+
+    @Test
+    fun moreChangesThanRemembered_dropsCache() {
+        val pathing = PathingMap.createUnitPathingMap(addUnitWithTwoMovement())
+        val farTile = testGame.getTile(HexCoord(0, 7))
+        val reachable = pathing.getMovementToTilesAtPosition()
+
+        repeat(UnitPositionLog.CAPACITY) { testGame.tileMap.unitPositionLog.add(farTile.zeroBasedIndex, civInfo.civID) }
+        Assert.assertSame(reachable, pathing.getMovementToTilesAtPosition())
+
+        repeat(UnitPositionLog.CAPACITY + 1) { testGame.tileMap.unitPositionLog.add(farTile.zeroBasedIndex, civInfo.civID) }
+        Assert.assertNotSame(reachable, pathing.getMovementToTilesAtPosition())
+    }
 }

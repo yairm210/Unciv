@@ -1028,12 +1028,12 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
             civilianUnit == mapUnit -> civilianUnit = null
             militaryUnit == mapUnit -> militaryUnit = null
         }
-        onUnitsChanged()
+        onUnitPositionChanged(mapUnit)
     }
 
-    /** Lets cached pathing know that a unit was put on or removed from this tile, see [TileMap.unitPositionsVersion] */
-    internal fun onUnitsChanged() {
-        if (::tileMap.isInitialized) tileMap.unitPositionsVersion++
+    /** Lets cached pathing know that a unit was put on or removed from this tile, see [TileMap.unitPositionLog] */
+    internal fun onUnitPositionChanged(mapUnit: MapUnit) {
+        if (::tileMap.isInitialized) tileMap.unitPositionLog.add(zeroBasedIndex, mapUnit.owner)
     }
 
     fun setImprovementBasic(tileImprovement: TileImprovement?) {
