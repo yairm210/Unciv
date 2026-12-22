@@ -226,9 +226,6 @@ object TranslationFileWriter {
             add("\n######### ${uniqueParameterType.displayName} ###########\n")
             addAll(strings.map { "$it = " })
         }
-
-        for (uniqueTarget in UniqueTarget.entries)
-            add("$uniqueTarget = ")
     }
 
     private fun MutableList<String>.collectGameplayDataLines() {
