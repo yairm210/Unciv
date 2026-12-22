@@ -738,7 +738,8 @@ object Battle {
     private fun automateCityConquer(civInfo: Civilization, city: City) {
         if (!city.hasDiplomaticMarriage()) {
             val foundingCiv = city.foundingCivObject!!
-            var valueAlliance = NextTurnAutomation.valueCityStateAlliance(GameView(civInfo.gameInfo, civInfo).civView, foundingCiv)
+            val gameView = GameView(civInfo.gameInfo, civInfo)
+            var valueAlliance = NextTurnAutomation.valueCityStateAlliance(gameView.civView, gameView.getForeignCivView(foundingCiv))
             if (civInfo.getHappiness() < 0)
                 valueAlliance -= civInfo.getHappiness() // put extra weight on liberating if unhappy
             if (foundingCiv.isCityState && city.civ != civInfo && foundingCiv != civInfo

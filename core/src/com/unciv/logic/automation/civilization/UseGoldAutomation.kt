@@ -64,7 +64,7 @@ object UseGoldAutomation {
         if (civView.gold < 500 || knownCityStates.none()) return // skip checks if tryGainInfluence will bail anyway
         val cityState = knownCityStates
             .filter { it.getCiv().allyCiv != civ }
-            .associateWith { NextTurnAutomation.valueCityStateAlliance(civView, it.getCiv(), true) }
+            .associateWith { NextTurnAutomation.valueCityStateAlliance(civView, it, true) }
             .maxByOrNull { it.value }?.takeIf { it.value > 0 }?.key
         if (cityState != null) {
             tryGainInfluence(civView, cityState)
@@ -228,7 +228,7 @@ object UseGoldAutomation {
         val cityState = cityStateView.getCiv()
         if (civView.gold < 500) return // Save up, giving 500 gold in one go typically grants +5 influence compared to giving 2×250 gold
         val influence = cityState.getDiplomacyManager(civInfo)!!.getInfluence()
-        val stopSpending =  influence > 60 + 2 * NextTurnAutomation.valueCityStateAlliance(civView, cityState, true)
+        val stopSpending =  influence > 60 + 2 * NextTurnAutomation.valueCityStateAlliance(civView, cityStateView, true)
         // Don't go into a gold gift race: be content with friendship for cheap, or use the gold on more productive uses,
         // for example upgrading an army to conquer the player who's contesting our city states
         if (influence < 10 || stopSpending) return
