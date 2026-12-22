@@ -1,15 +1,29 @@
 package com.unciv.ui.components.tilegroups
 
-import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.unciv.view.CivView
-import com.unciv.view.TileMapView
 import com.unciv.view.TileView
-import com.unciv.logic.map.tile.Tile
 import com.unciv.ui.components.tilegroups.layers.*
 import kotlin.math.pow
 import kotlin.math.sqrt
 
+/**
+ *  The actors that draw one tile on a map: terrain, roads, borders, improvements, resources, yields,
+ *  overlays, units and the city button, each in its own [TileLayer].
+ *
+ *  The layers are not children of this [Group]. [TileGroupMap] collects each kind of layer from all tile groups
+ *  into one shared container, so for example all terrain is drawn before any unit. This group only holds the
+ *  tile's position and size; its own [draw] and [act] do nothing for the layers.
+ *
+ *  Subclasses: [WorldTileGroup] for the main map, [CityTileGroup] for the city screen.
+ *  Used directly for the map editor and single-tile pictures, where there is no viewing civ.
+ *
+ *  @param tileView The tile to show, as seen by the viewing civ (or without one, see [update]).
+ *  @param tileSetStrings Image names of the tileset in use.
+ *  @param groupSize Width and height of this group. Slightly larger than [TileGroupMap.groupSize] so neighbouring
+ *         hexagons overlap and leave no gaps.
+ */
+@Suppress("LeakingThis") // The layers are built with `this` before subclasses are initialized; they only keep the reference
 open class TileGroup(
     tileView: TileView,
     val tileSetStrings: TileSetStrings,
@@ -23,17 +37,6 @@ open class TileGroup(
     /** Explored neighbors of [tileView]. Computed once per [update] and shared by all layers, which read it only from within their own update */
     var neighbors: List<TileView> = tileView.getNeighbors().toList()
         private set
-    /*
-        Layers (reordered in TileGroupMap):
-        1) Terrain
-        2) Features: roads
-        3) Borders
-        4) Misc: improvements, resources, yields, citizens, arrows, starting locations (editor)
-        5) Unit Arts
-        6) Overlay:
-        7) Unit Flags
-        8) City Button
-    */
 
     /** Cache simple but frequent calculations.
      * Honestly, I got these numbers empirically by printing `.x` and `.y` after `.center()`, and I'm not totally
@@ -43,20 +46,22 @@ open class TileGroup(
     val hexagonImageOriginY = sqrt((hexagonImageWidth / 2f).pow(2) - (hexagonImageWidth / 4f).pow(2))
     val hexagonImagePosition = Pair(-hexagonImageOriginX / 3f, -hexagonImageOriginY / 4f)
 
+    /** Set for small single-tile pictures (map editor, Civilopedia), which leave out roads */
     var isForMapEditorIcon = false
 
-    @Suppress("LeakingThis") val layerTerrain = TileLayerTerrain(this, groupSize)
-    @Suppress("LeakingThis") val layerFeatures = TileLayerFeatures(this, groupSize)
-    @Suppress("LeakingThis") val layerBorders = TileLayerBorders(this, groupSize)
-    @Suppress("LeakingThis") val layerMisc = TileLayerMisc(this, groupSize)
-    @Suppress("LeakingThis") val layerResource = TileLayerResource(this, groupSize)
-    @Suppress("LeakingThis") val layerImprovement = TileLayerImprovement(this, groupSize)
-    @Suppress("LeakingThis") val layerYield = TileLayerYield(this, groupSize)
-    @Suppress("LeakingThis") val layerOverlay = TileLayerOverlay(this, groupSize)
-    @Suppress("LeakingThis") val layerUnitArt = TileLayerUnitSprite(this, groupSize)
-    @Suppress("LeakingThis") val layerUnitFlag = TileLayerUnitFlag(this, groupSize)
-    @Suppress("LeakingThis") val layerCityButton = TileLayerCityButton(this, groupSize)
+    val layerTerrain = TileLayerTerrain(this, groupSize)
+    val layerFeatures = TileLayerFeatures(this, groupSize)
+    val layerBorders = TileLayerBorders(this, groupSize)
+    val layerMisc = TileLayerMisc(this, groupSize)
+    val layerResource = TileLayerResource(this, groupSize)
+    val layerImprovement = TileLayerImprovement(this, groupSize)
+    val layerYield = TileLayerYield(this, groupSize)
+    val layerOverlay = TileLayerOverlay(this, groupSize)
+    val layerUnitArt = TileLayerUnitSprite(this, groupSize)
+    val layerUnitFlag = TileLayerUnitFlag(this, groupSize)
+    val layerCityButton = TileLayerCityButton(this, groupSize)
 
+    /** All layers, in the order they are updated. [TileGroupMap] decides the order they are drawn in. */
     private val allLayers = listOf(
         layerTerrain,
         layerFeatures, // includes roads
@@ -79,10 +84,12 @@ open class TileGroup(
         layerTerrain.update(null)
     }
 
+    /** Whether [viewingCiv] currently sees this tile (not just explored it) */
     fun isViewable(viewingCiv: CivView) = tileView.isForceVisible()
             || viewingCiv.canSeeTile(tileView)
             || viewingCiv.isSpectator()
 
+    /** Clears what the layers show, for a tile that is unexplored but next to explored ones */
     private fun reset() {
         layerTerrain.reset()
         layerBorders.reset()
@@ -99,6 +106,13 @@ open class TileGroup(
         for (layer in allLayers) layer.isVisible = isVisible
     }
 
+    /**
+     *  Refreshes all layers for [viewingCiv].
+     *
+     *  A `null` viewing civ means no game (map editor, single-tile pictures): everything is shown.
+     *  For a spectator the viewing civ can change between calls, in which case [tileView] is swapped for the same
+     *  tile as the new civ sees it. Unexplored tiles are hidden, or shown as fog when an explored tile is next to them.
+     */
     open fun update(viewingCiv: CivView? = null) {
         if (viewingCiv == null) {
             if (tileView.getCivView() != null)
@@ -138,6 +152,6 @@ open class TileGroup(
         for (layer in allLayers) layer.update(viewingCiv)
     }
 
-    override fun draw(batch: Batch?, parentAlpha: Float) { super.draw(batch, parentAlpha) }
+    /** Does nothing: the layers are acted on by their own containers in [TileGroupMap] */
     override fun act(delta: Float) {}
 }
