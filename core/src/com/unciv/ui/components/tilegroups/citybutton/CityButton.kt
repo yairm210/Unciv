@@ -45,6 +45,19 @@ import yairm210.purity.annotations.Readonly
  *  Floating:
  *  - Health bar (if damaged and viewable), positioned just inside the upper border of [CityTable]
  *  - Hidden unit markers (as little triangles just below [CityTable])
+ *
+ *  Positioning: [TileLayerCityButton][com.unciv.ui.components.tilegroups.layers.TileLayerCityButton] puts this
+ *  button in a wrapper [Group][com.badlogic.gdx.scenes.scene2d.Group] (its [parent]) placed at the tile's position
+ *  on the map. The button only centers itself horizontally on that tile ([centerX]); [moveButtonDown] and
+ *  [moveButtonUp] move the wrapper, not the button.
+ *
+ *  @param foreignCityView The city this button shows, as seen by the viewing civ. All displayed data comes from here.
+ *  @param tileGroup The city center's tile group. Used to read the tile's units (air units, hidden unit markers,
+ *         civilian on the center) and as the reference for the button's position. Note that this position is not
+ *         fixed: with World Wrap, [TileGroupMap][com.unciv.ui.components.tilegroups.TileGroupMap] shifts the
+ *         tile group and the wrapper by a whole map width when the view crosses the map edge, at any time, even
+ *         while the button is moving. So never store or animate to an absolute x taken from it, move relative
+ *         to where the wrapper is now.
  */
 class CityButton(val foreignCityView: ForeignCityView, private val tileGroup: TileGroup) : Table(BaseScreen.skin) {
     companion object {
@@ -275,9 +288,7 @@ class CityButton(val foreignCityView: ForeignCityView, private val tileGroup: Ti
             moveButtonUp()
     }
 
-    // The moves only change y, and relative to where the wrapper is now: with World Wrap the map shifts
-    // the wrapper's x by a whole map width when the view crosses the edge, and an absolute moveTo
-    // would put it back on the old side, so the button shows up a map width away from its city.
+    // The moves only change y, and relative to where the wrapper is now, see the class Kdoc on tileGroup.
     fun moveButtonDown() {
         if (isButtonMoved)
             return
