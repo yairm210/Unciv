@@ -33,6 +33,9 @@ interface PlatformSpecific {
     /** Arbitrary HTTP downloads work (browsers are limited by CORS). */
     val canDownloadFromUrl: Boolean get() = true
 
+    /** Connection to the screen reader, for blind players */
+    val accessibility: PlatformAccessibility get() = PlatformAccessibility.None
+
     companion object {
         private val noPlatform by lazy {
             object : PlatformSpecific {

@@ -12,6 +12,7 @@ import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toStringSigned
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.onClick
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.ScalingTableWrapper
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -79,7 +80,9 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
                 Unit // return type to fit onClick
             }
             label.onClick(action)
+            label.semantics(icon, value = { label.text.toString() })
             image.onClick(action)
+            image.semantics(focusable = false) // same as the label
             add(image).padBottom(defaultImageBottomPad).size(defaultImageSize)
             add(label).padRight(if (noPad) 0f else padRightBetweenStats)
         }
@@ -96,11 +99,13 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         fun addPerTurnLabel(label: Label) {
             add(label).padRight(padRightBetweenStats)
                 .height(Constants.defaultFontSize.toFloat()).top()
+            label.semantics(hidden = true) // part of the value of the label before it
         }
 
 
         addStat("Gold", goldLabel, EmpireOverviewCategories.Stats, true)
         addPerTurnLabel(goldPerTurnLabel)
+        goldLabel.semantics(value = { "${goldLabel.text} (${goldPerTurnLabel.text})" })
 
         addStat("Science", scienceLabel) { TechPickerScreen(worldScreen.selectedGameView.civView.getCiv()) }
 
@@ -109,6 +114,8 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         }
         happinessContainer.onClick(invokeResourcesPage)
         happinessLabel.onClick(invokeResourcesPage)
+        happinessContainer.semantics(focusable = false) // same as the label
+        happinessLabel.semantics("Happiness", value = { happinessLabel.text.toString() })
         add(happinessContainer).padBottom(defaultImageBottomPad).size(defaultImageSize)
         add(happinessLabel).padRight(padRightBetweenStats)
 
@@ -120,6 +127,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         if (worldScreen.gameInfo.isReligionEnabled()) {
             addStat("Faith", faithLabel, EmpireOverviewCategories.Religion, true)
             addPerTurnLabel(faithPerTurnLabel)
+            faithLabel.semantics(value = { "${faithLabel.text} (${faithPerTurnLabel.text})" })
         } else add("Religion: Off".toLabel())
 
 

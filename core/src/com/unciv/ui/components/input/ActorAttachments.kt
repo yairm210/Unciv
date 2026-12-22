@@ -21,6 +21,12 @@ internal class ActorAttachments private constructor(actor: Actor) {
         // Since 'keyShortcuts' has it anyway.
         get() = keyShortcuts.actor
 
+    /** What this actor means to a screen reader, `null` if its text says it all. Set using [Actor.semantics][semantics]. */
+    var semantics: ActorSemantics? = null
+        private set
+
+    fun getOrCreateSemantics() = semantics ?: ActorSemantics().also { semantics = it }
+
     var activationActions: ActivationActionMap? = null
     private var activationListener: ActivationListener? = null
 

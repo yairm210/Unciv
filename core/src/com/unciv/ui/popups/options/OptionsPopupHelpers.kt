@@ -15,6 +15,7 @@ import com.unciv.ui.components.extensions.setFontColor
 import com.unciv.ui.components.extensions.toCheckBox
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.input.onChange
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.TranslatedSelectBox
 import com.unciv.ui.components.widgets.UncivSlider
 import com.unciv.ui.popups.activePopup
@@ -130,6 +131,7 @@ internal interface OptionsPopupHelpers {
         val select = SelectBox<T>(BaseScreen.skin)
         select.setItems(items.toGdxArray())
         select.selected = property.get()
+        select.semantics(text)
         add(select).pad(10f).minWidth(rightWidgetMinWidth).right().row()
 
         select.onChange {
@@ -153,6 +155,7 @@ internal interface OptionsPopupHelpers {
     fun Table.addTranslatedSelectBox(text: String, property: KMutableProperty0<String>, items: Iterable<String>, action: ((String) -> Unit)? = null) {
         add(text.toLabel()).left().fillX()
         val select = TranslatedSelectBox(items as? Collection ?: items.toList(), property.get())
+        select.semantics(text)
         add(select).pad(10f).minWidth(rightWidgetMinWidth).right().row()
 
         select.onChange {
@@ -200,6 +203,7 @@ internal interface OptionsPopupHelpers {
         add(label).left().fillX()
         val select = SelectBox<T>(BaseScreen.skin)
         select.isDisabled = true
+        select.semantics(text)
         add(select).pad(10f).minWidth(rightWidgetMinWidth).right().row()
 
         Concurrency.run("Async SelectBox", CoroutineScope(dispatcher)) {
@@ -248,6 +252,7 @@ internal interface OptionsPopupHelpers {
         ) {
             action(it, slider.isDragging)
         }
+        slider.setAccessibleLabel(text)
         val cell = add(slider).minWidth(rightWidgetMinWidth).right().pad(5f).padTop(10f)
         cell.row()
         return cell

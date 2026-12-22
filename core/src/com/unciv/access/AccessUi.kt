@@ -1,11 +1,9 @@
 package com.unciv.access
 
-import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.InputEvent
-import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Button
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox
@@ -17,305 +15,221 @@ import com.badlogic.gdx.scenes.scene2d.ui.Slider
 import com.badlogic.gdx.scenes.scene2d.ui.TextField
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener
 import com.badlogic.gdx.scenes.scene2d.utils.Disableable
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
+import com.unciv.models.translations.tr
 import com.unciv.ui.components.input.ActivationTypes
 import com.unciv.ui.components.input.ActorAttachments
 import com.unciv.ui.components.input.activate
+import com.unciv.ui.components.input.semanticsOrNull
+import com.unciv.ui.components.widgets.IconCircleButton
 import com.unciv.ui.popups.activePopup
 import com.unciv.ui.screens.basescreen.BaseScreen
-import com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder
-import java.util.WeakHashMap
 
 /**
- * Finds what a player can focus on the current screen, names it, and presses it.
+ *  Finds the controls on a screen, describes them as [AccessNode]s, and operates them.
  *
- * Unciv draws its whole interface itself, so a screen reader sees nothing.
- * This walks the widget tree instead: buttons, checkboxes, dropdowns, text fields,
- * and anything that reacts to a click, in the order they're laid out.
+ *  What a control means comes from its [semantics][com.unciv.ui.components.input.ActorSemantics]
+ *  or the text it shows, and only failing both from [AccessFallback].
  */
 object AccessUi {
+    private val numberOnly = Regex("[+\\-±]?[\\p{Nd}.,/() ]+")
 
     /** The part of the screen that takes input: the topmost popup, or the whole screen. */
     fun activeRoot(screen: BaseScreen): Group = screen.activePopup ?: screen.stage.root
 
-    /** Everything focusable under [root], in layout order. */
-    fun focusables(root: Group): List<Actor> {
-        val result = ArrayList<Actor>()
-        collect(root, result)
-        return tidy(result)
+    /** A screen's name is the label of its root actor */
+    fun screenTitle(screen: BaseScreen): String {
+        val semantics = screen.stage.root.semanticsOrNull
+        return semantics?.spokenText?.invoke()
+            ?: semantics?.label?.trLabel()
+            ?: AccessFallback.screenTitle(screen)
     }
 
-    /** Why an unavailable button is unavailable, from the label the game puts after it. */
-    private val reasons = WeakHashMap<Actor, String>()
+    private fun String.trLabel() = tr(hideIcons = true, hideStats = true).trimEnd(':')
 
-    /** Rows that stand for the one small button inside them. */
-    private val rowButton = WeakHashMap<Actor, Actor>()
+    //region Finding controls
 
-    /** Better names for some items, worked out from their neighbours in [tidy]. */
-    private val names = WeakHashMap<Actor, String>()
-
-    /**
-     * Merges an icon with the number next to it ("Gold" + "12" becomes "Gold 12", one item), and names
-     * a pair of arrow buttons around something "Previous" and "Next".
-     */
-    private fun tidy(all: MutableList<Actor>): List<Actor> {
-        val items = LinkedHashSet(all).toList()
-        val out = ArrayList<Actor>(items.size)
-        var i = 0
-        while (i < items.size) {
-            val a = items[i]
-            val b = items.getOrNull(i + 1)
-            val icon = if (textInside(a).isEmpty()) iconName(a) else null
-            if (icon != null && b != null && b.parent === a.parent && b !is Button && iconName(b) == null
-                && textInside(b).let { it.isNotEmpty() && it.any(Char::isDigit) && it.length < 30 }) {
-                names[a] = icon + " " + textInside(b)
-                out += a
-                i += 2
-                continue
-            }
-            // An unavailable button followed by its reason ("Research The Wheel first"): one item.
-            if ((a as? Disableable)?.isDisabled == true && b is Label) {
-                reasons[a] = textInside(b)
-                out += a
-                i += 2
-                continue
-            }
-            out += a
-            i++
-        }
-        val arrows = out.filter { textInside(it).isEmpty() && iconName(it) == "Back Arrow" }
-        for (group in arrows.groupBy { it.parent }.values) if (group.size == 2) {
-            names[group[0]] = "Previous"
-            names[group[1]] = "Next"
-        }
-        return out
+    /** Every control under [root] the player can move to, in layout order */
+    fun focusables(root: Group): List<Actor> {
+        val result = ArrayList<Actor>()
+        for (child in root.children) collect(child, result)
+        return result
     }
 
     private fun collect(actor: Actor, into: MutableList<Actor>) {
-        if (!actor.isVisible) return
-        // The map has thousands of clickable tiles: Tab skips it (a later change adds a map cursor).
-        if (actor is WorldMapHolder) return
-        if (actor is Button || actor is SelectBox<*> || actor is TextField || actor is Slider) {
+        if (!isShown(actor)) return
+        val focusable = actor.semanticsOrNull?.focusable
+        if (focusable == true || focusable == null && isControl(actor)) {
             into += actor
             return
         }
-        val sizeBefore = into.size
+
+        val firstInside = into.size
         if (actor is Group) for (child in actor.children) collect(child, into)
-        if (!isFocusable(actor)) return
-        val inner = into.subList(sizeBefore, into.size)
-        // A clickable panel whose text all belongs to the buttons inside it (like the main menu)
-        // is just a container: list its buttons, not it. A clickable row with its own text and a
-        // small button inside (like a city's build list) is listed first, then its button.
-        val ownText = textInside(actor)
-        // A clickable panel with no words or icon of its own (a background strip) says nothing useful.
-        if (inner.isEmpty() && ownText.isEmpty() && iconName(actor) == null) return
-        val innerText = inner.joinToString(", ") { textInside(it) }
-        if (inner.isEmpty() || (inner.size <= 2 && ownText.isNotEmpty() && ownText != innerText)) into.add(sizeBefore, actor)
-        // A row with words and one small icon button (a build list's "+"): one stop, and pressing
-        // the row presses that button, so there's no separate wordless "New" to land on by mistake.
-        if (ownText.isNotEmpty() && into.size == sizeBefore + 2 && into[sizeBefore] === actor) {
-            val small = into[sizeBefore + 1]
-            if (textInside(small).isEmpty() && small !is CheckBox) {
-                rowButton[actor] = small
-                into.removeAt(sizeBefore + 1)
+        if (focusable == false || !isClickable(actor)) return
+
+        val inside = into.subList(firstInside, into.size)
+        when {
+            // The shell and the picture of a round button are both clickable
+            inside.size == 1 && isJustPicture(inside[0]) -> inside[0] = actor
+            inside.isNotEmpty() -> {
+                // A clickable row with its own text, and one or two buttons inside: list the row, then its buttons.
+                // Otherwise it's only a container.
+                val ownText = textInside(actor)
+                if (inside.size <= 2 && ownText.isNotEmpty() && ownText != inside.joinToString(", ") { textInside(it) })
+                    into.add(firstInside, actor)
+            }
+            // A clickable background without anything to say is of no use
+            hasLabel(actor) || textInside(actor).isNotEmpty() || AccessFallback.pictureName(actor) != null -> into += actor
+        }
+    }
+
+    private fun isShown(actor: Actor) = actor.isVisible && actor.semanticsOrNull?.hidden != true
+
+    private fun isControl(actor: Actor) =
+        actor is Button || actor is SelectBox<*> || actor is TextField || actor is Slider
+
+    /** Includes tables with [Touchable.childrenOnly], as clicks on the children reach their listeners,
+     *  but not ScrollPanes: their ClickListener only reacts to the mouse entering or leaving. */
+    private fun isClickable(actor: Actor) = actor.touchable != Touchable.disabled && actor !is ScrollPane &&
+        (hasActivation(actor) || actor.listeners.any { it is ClickListener })
+
+    private fun hasActivation(actor: Actor) = ActorAttachments.getOrNull(actor)?.activationActions != null
+
+    private fun hasLabel(actor: Actor) = actor.semanticsOrNull?.run { label ?: defaultLabel ?: spokenText } != null
+
+    private fun isJustPicture(actor: Actor) =
+        !hasActivation(actor) && !hasLabel(actor) && actor is Button && actor !is CheckBox && textInside(actor).isEmpty()
+
+    //endregion
+    //region Describing controls
+
+    fun describe(actor: Actor): AccessNode {
+        val semantics = actor.semanticsOrNull
+        val label = semantics?.label?.trLabel()
+            ?: when (actor) {
+                is CheckBox -> actor.text.toString()
+                is TextField -> actor.messageText?.ifEmpty { null } ?: AccessFallback.captionBefore(actor)
+                is SelectBox<*>, is Slider -> AccessFallback.captionBefore(actor)
+                else -> textInside(actor).takeIf(SpokenText::hasWords)
+                    ?: semantics?.defaultLabel?.trLabel()
+                    ?: AccessFallback.label(actor)
+            }
+            ?: "unlabeled".tr()
+        return AccessNode(
+            label,
+            role = when {
+                actor is CheckBox || semantics?.checked != null -> AccessRole.CheckBox
+                actor is SelectBox<*> -> AccessRole.Dropdown
+                actor is Slider -> AccessRole.Slider
+                actor is TextField -> AccessRole.TextField
+                else -> AccessRole.Button
+            },
+            value = semantics?.value?.invoke() ?: when (actor) {
+                is SelectBox<*> -> actor.selected?.toString().orEmpty()
+                is TextField -> if (actor.isPasswordMode) "" else actor.text
+                is Slider -> actor.value.tr()
+                else -> null
+            },
+            checked = semantics?.checked?.invoke() ?: (actor as? CheckBox)?.isChecked,
+            selected = semantics?.selected?.invoke(),
+            expanded = semantics?.expanded?.invoke(),
+            enabled = !isDisabled(actor),
+            spokenOverride = semantics?.spokenText?.invoke()
+        )
+    }
+
+    private fun isDisabled(actor: Actor) = when (actor) {
+        is Disableable -> actor.isDisabled
+        is IconCircleButton -> actor.isDisabled
+        else -> false
+    }
+
+    /** All the text shown inside [root], in reading order */
+    fun textInside(root: Actor): String {
+        val parts = LinkedHashSet<String>()
+        var picture: Image? = null
+
+        fun addText(text: String) {
+            val plain = SpokenText.removeMarkup(text)
+            if (plain.isEmpty()) return
+            // A bare number right after a picture means "that much of this": 5 after a food icon is "Food 5"
+            val unit = if (numberOnly.matches(plain)) picture?.let { AccessFallback.pictureName(it) } else null
+            parts += if (unit == null) plain else "$unit $plain"
+            picture = null
+        }
+        fun walk(actor: Actor) {
+            if (!isShown(actor)) return
+            val semantics = actor.semanticsOrNull
+            if (actor !== root && semantics != null && (semantics.label ?: semantics.spokenText) != null) {
+                val spoken = semantics.spokenText?.invoke()
+                    ?: listOfNotNull(semantics.label?.trLabel(), semantics.value?.invoke()).joinToString(" ")
+                addText(spoken)
+                return
+            }
+            when (actor) {
+                is Image -> picture = actor
+                is Label -> addText(actor.text.toString())
+                is TextField -> if (!actor.isPasswordMode) addText(actor.text.ifEmpty { actor.messageText.orEmpty() })
+                is SelectBox<*> -> addText(actor.selected?.toString().orEmpty())
+                is Group -> for (child in actor.children) walk(child)
             }
         }
+        walk(root)
+        return parts.joinToString(", ")
     }
 
+    //endregion
+    //region Operating controls
 
-
-
-    private fun isFocusable(actor: Actor): Boolean = when (actor) {
-        is Button, is SelectBox<*>, is TextField, is Slider -> true
-        // A table that reacts to clicks counts even when only its children take touches (the default
-        // for tables): clicks on those children reach its listener. Like the diplomacy screen's civs.
-        else -> actor.touchable != Touchable.disabled && (hasActivation(actor) || actor.listeners.any { it is ClickListener })
-    }
-
-    private fun hasActivation(actor: Actor): Boolean {
-        val attachments = actor.userObject as? ActorAttachments ?: return false
-        return attachments.activationActions != null
-    }
-
-    /** All the text shown inside [actor], in reading order. */
-    fun textInside(actor: Actor): String {
-        val parts = ArrayList<String>()
-        var lastIcon: String? = null
-        val number = Regex("^[+\\-±]?[0-9.,/() ]+$")
-        fun walk(a: Actor) {
-            if (!a.isVisible) return
-            when (a) {
-                is Image -> lastIcon = iconName(a)
-                is Label -> a.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                    // A bare number right after an icon ("5" after the food icon) is read as "Food 5".
-                    val plain = stripMarkup(it)
-                    parts += if (lastIcon != null && number.matches(plain)) "$lastIcon $plain" else it
-                    lastIcon = null
-                }
-                is TextField -> (a.text.ifEmpty { a.messageText ?: "" }).takeIf { it.isNotBlank() }?.let { parts += it }
-                is Group -> for (child in a.children) walk(child)
-            }
-        }
-        walk(actor)
-        return parts.map(::stripMarkup).filter { it.isNotBlank() }.distinct().joinToString(", ")
-    }
-
-    /** Removes libGDX color markup like "[#004085bf]" or "[RED]" and the closing "[]". */
-    private fun stripMarkup(text: String) = text.replace(Regex("\\[(#[0-9a-fA-F]{6,8}|[A-Z_]+)?]"), "").trim()
-
-    /** Buttons that are only a symbol or a picture: name them after it. */
-    private val symbolNames = mapOf("?" to "Civilopedia", "+" to "Add", "-" to "Remove", "×" to "Close", "X" to "Close")
-
-    /** "OtherIcons/Github" -> "Github", from the pictures inside [actor], skipping plain backgrounds. */
-    private fun iconName(actor: Actor): String? {
-        val background = Regex("(?i)circle|whiteDot|background|border|frame|shadow")
-        fun find(a: Actor): String? {
-            if (a is Image) {
-                val region = (a.drawable as? TextureRegionDrawable)?.region as? TextureAtlas.AtlasRegion
-                val name = region?.name?.substringAfterLast('/')
-                if (!name.isNullOrBlank() && !background.containsMatchIn(name))
-                    return name.replace(Regex("([a-z])([A-Z])"), "$1 $2")
-                        .replace(Regex("^Unit Flag Selection (\\w+)$"), "$1 unit")
-                        .replace(Regex("^Unit Flag Selection$"), "Unit")
-                        .replace(Regex("^Map Overlay Toggle (.+)$"), "Show $1 on map")
-                        .replace(Regex("^(Diplomacy|Espionage) W$"), "$1")
-            }
-            if (a is Group) for (c in a.children) find(c)?.let { return it }
-            return null
-        }
-        return find(actor)
-    }
-
-    /** A label shown just before [actor] in its table, like "Difficulty:" before a dropdown. */
-    private fun captionBefore(actor: Actor): String? {
-        val siblings = actor.parent?.children ?: return null
-        val index = siblings.indexOf(actor, true)
-        if (index <= 0) return null
-        val before = siblings[index - 1]
-        return (before as? Label)?.text?.toString()?.let(::stripMarkup)?.trimEnd(':')?.takeIf { it.isNotEmpty() }
-    }
-
-
-
-    /** What a screen reader should say when [actor] gets focus. */
-    fun describe(actor: Actor): String {
-        names[actor]?.let { return "$it, button" }
-        val disabled = (actor as? Disableable)?.isDisabled == true
-        val text = when (actor) {
-            is CheckBox -> "${actor.text}, checkbox, " + if (actor.isChecked) "checked" else "not checked"
-            is SelectBox<*> -> listOfNotNull(captionBefore(actor), actor.selected?.toString(), "dropdown").joinToString(", ")
-            is TextField -> listOfNotNull(captionBefore(actor) ?: actor.messageText, "edit", actor.text.ifEmpty { "blank" }).joinToString(", ")
-            is Slider -> listOfNotNull(captionBefore(actor), "slider", formatNumber(actor.value)).joinToString(", ")
-            else -> {
-                val text = textInside(actor)
-                val inside = symbolNames[text] ?: text.takeIf { it.any(Char::isLetterOrDigit) }
-                    ?: iconName(actor)?.let { icon -> valueBeside(actor)?.let { "$icon $it" } ?: icon } ?: actor.name ?: ""
-                val role = if (actor is Button) "button" else ""
-                listOf(inside.ifEmpty { "unlabeled" }, role).filter { it.isNotEmpty() }.joinToString(", ")
-            }
-        }
-        return describePlain(text, disabled, actor)
-    }
-
-
-    /** A number the game puts right after an icon button, like a city's "Production" icon and its "5". */
-    private fun valueBeside(actor: Actor): String? {
-        val siblings = actor.parent?.children ?: return null
-        val index = siblings.indexOf(actor, true)
-        if (index < 0 || index + 1 >= siblings.size) return null
-        val next = siblings[index + 1] as? Label ?: return null
-        return next.text.toString().trim().takeIf { it.isNotEmpty() && it.length < 12 && it.any(Char::isDigit) }
-    }
-
-
-    private fun describePlain(text: String, disabled: Boolean, actor: Actor): String {
-        if (!disabled) return text
-        // "Negotiate Peace 10 turns" while greyed out means it opens up in 10 turns.
-        Regex("^(.*[A-Za-z])(?<! for),? (\\d+) turns?(, button)?$").find(Access.clean(text))?.let { m ->
-            return listOfNotNull(m.groupValues[1] + ", button, unavailable for ${m.groupValues[2]} turns", reasons[actor]).joinToString(", ")
-        }
-        return listOfNotNull(text, "unavailable", reasons[actor]).joinToString(", ")
-    }
-
-    private fun formatNumber(value: Float) = if (value == value.toInt().toFloat()) value.toInt().toString() else "%.1f".format(value)
-
-    /**
-     * Press [actor] as if it were clicked. Returns what to say afterwards, if anything
-     * (for widgets that change in place, like checkboxes and dropdowns).
-     */
+    /** Press [actor] as if it were clicked, or change its value.
+     *  @param backwards For dropdowns and sliders: go to the previous value instead of the next
+     *  @return What to say afterwards, `null` for buttons: only the caller can know what they changed */
     fun press(actor: Actor, backwards: Boolean = false): String? {
-        if ((actor as? Disableable)?.isDisabled == true) return "Unavailable"
-        // Pressing a row with one small button (a build's "+") is a click on that button, which in the
-        // game also reaches the row: "+" selects the build, then the row's own click adds it.
-        rowButton[actor]?.let { small ->
-            val said = press(small, backwards)
-            if (!actor.activate(ActivationTypes.Tap)) click(actor)
-            return said
-        }
-        when (actor) {
-            is CheckBox -> {
+        if (isDisabled(actor)) return "unavailable".tr()
+        val direction = if (backwards) -1 else 1
+        val adjust = actor.semanticsOrNull?.adjust
+        when {
+            adjust != null -> adjust(direction)
+            actor is Slider -> actor.value += direction * actor.stepSize
+            actor is SelectBox<*> -> cycle(actor, direction)
+            actor is TextField -> {
+                actor.stage.keyboardFocus = actor
+                return typingHint()
+            }
+            else -> {
                 if (!actor.activate(ActivationTypes.Tap)) click(actor)
-                return if (actor.isChecked) "checked" else "not checked"
-            }
-            is SelectBox<*> -> return cycle(actor, if (backwards) -1 else 1)
-            is TextField -> {
-                actor.stage?.keyboardFocus = actor
-                return "Editing. Type, then press Tab to leave."
-            }
-            is Slider -> {
-                actor.value = actor.value + if (backwards) -actor.stepSize else actor.stepSize
-                return formatNumber(actor.value)
+                if (actor !is CheckBox && actor.semanticsOrNull?.checked == null) return null
             }
         }
-        if (!actor.activate(ActivationTypes.Tap)) click(actor)
-        return null
+        return describe(actor).spokenState
     }
 
-    private fun <T> cycle(box: SelectBox<T>, step: Int): String? {
-        val items = box.items
-        if (items.size == 0) return "Empty"
-        val next = ((box.selectedIndex + step) % items.size + items.size) % items.size
-        box.selectedIndex = next  // fires the ChangeEvent the game listens for
-        return box.selected?.toString()
+    fun typingHint() = "Type, then press Enter to confirm or Tab to leave the text box".tr()
+
+    private fun cycle(selectBox: SelectBox<*>, direction: Int) {
+        val count = selectBox.items.size
+        if (count > 0) selectBox.selectedIndex = (selectBox.selectedIndex + direction).mod(count) // fires a ChangeEvent
     }
 
-    /** Simulates a mouse click in the middle of [actor]. */
+    /** Simulates a mouse click in the middle of [actor] */
     private fun click(actor: Actor) {
         val stage = actor.stage ?: return
         val center = actor.localToStageCoordinates(Vector2(actor.width / 2, actor.height / 2))
         for (type in listOf(InputEvent.Type.touchDown, InputEvent.Type.touchUp)) {
-            val event = InputEvent()
-            event.type = type
-            event.stage = stage
-            event.stageX = center.x
-            event.stageY = center.y
-            event.pointer = 0
-            event.button = 0
-            actor.fire(event)
+            actor.fire(InputEvent().apply {
+                this.type = type
+                this.stage = stage
+                stageX = center.x
+                stageY = center.y
+            })
         }
     }
 
-    /** Scrolls [actor] into view if it's inside a scrolling list. */
     fun scrollIntoView(actor: Actor) {
-        var parent = actor.parent
-        while (parent != null) {
-            if (parent is ScrollPane) {
-                val pos = actor.localToActorCoordinates(parent.actor, Vector2(0f, 0f))
-                parent.scrollTo(pos.x, pos.y, actor.width, actor.height)
-                return
-            }
-            parent = parent.parent
-        }
+        val scrollPane = generateSequence(actor.parent) { it.parent }.firstOrNull { it is ScrollPane } as? ScrollPane ?: return
+        val position = actor.localToAscendantCoordinates(scrollPane.actor, Vector2())
+        scrollPane.scrollTo(position.x, position.y, actor.width, actor.height)
     }
 
-    /** "MainMenuScreen" becomes "Main menu". */
-    fun screenTitle(screen: BaseScreen): String {
-        val words = screen::class.simpleName.orEmpty()
-            .removeSuffix("Screen")
-            .replace(Regex("([a-z])([A-Z])"), "$1 $2")
-            .lowercase()
-        return words.replaceFirstChar { it.uppercase() }
-    }
-
-    internal fun stageOf(screen: BaseScreen): Stage = screen.stage
+    //endregion
 }

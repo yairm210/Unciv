@@ -1,114 +1,85 @@
 package com.unciv.access
 
+import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
+import com.unciv.utils.PlatformAccessibility
+import com.unciv.utils.PlatformSpecific
+import com.unciv.utils.launchOnGLThread
 
 /**
- * Screen reader support: makes Unciv playable without seeing the screen.
+ *  Screen reader support: makes Unciv playable without seeing the screen.
  *
- * The core (this package) decides *what* to say and *what* can be focused.
- * Each platform supplies a [SpeechOutput]: NVDA / Windows voice on desktop, TalkBack on Android.
+ *  - What a control means is set by the code building it, see [ActorSemantics][com.unciv.ui.components.input.ActorSemantics].
+ *  - [AccessUi] collects the controls on screen as [AccessNode]s, and [AccessController] moves between them.
+ *  - Each platform passes that on to its screen reader by implementing [PlatformAccessibility].
  */
 object Access {
-
-    /** Set by the platform launcher before the game starts. */
-    var output: SpeechOutput = SpeechOutput.None
+    private const val checkInterval = 2000L
+    /** The same announcement again within this time is a double trigger. Moving the focus always speaks. */
+    private const val repeatInterval = 500L
 
     /**
-     * Whether accessibility is on: only while a screen reader is running (NVDA, TalkBack), or when
-     * turned on by hand (UNCIV_ACCESS=1). Off, the game is unchanged: no speech, and Tab or the
-     * arrow keys do what they always do.
+     *  Whether accessibility is on: only while a screen reader is running, or when forced by setting the
+     *  environment variable `UNCIV_ACCESS` (to use the Windows voice without a screen reader).
+     *  While off, the game is unchanged: no speech, and Tab or Enter do what they always do.
      */
     var enabled = false
         private set
 
-    /** Turned on by hand, even with no screen reader running (for Windows' own voice, or tests). */
     private val forced = System.getenv("UNCIV_ACCESS") != null
+    private val platform: PlatformAccessibility get() = PlatformSpecific.current.accessibility
 
-    /** Checks whether a screen reader is running; called every few seconds, as one can start or stop any time. */
-    fun updateEnabled() {
-        val now = forced || safely { output.isScreenReaderRunning() } == true
-        if (now == enabled) return
-        enabled = now
-        if (now) say("Screen reader support on. " + hint("Press Tab.", ""))
-    }
-
-    /** True on touch screens (Android), where keyboard hints make no sense. */
-    var touch = false
-
-    /** The keyboard [keys] hint on a computer, the [touch] one on a phone. */
-    fun hint(keys: String, touch: String) = if (this.touch) touch else keys
-
+    private var lastCheck = 0L
     private var lastText = ""
     private var lastTime = 0L
 
-    /** Speak [text]. [interrupt] cuts off whatever is being said (use it for focus changes). */
-    fun say(text: String?, interrupt: Boolean = true) {
-        if (!enabled || text.isNullOrBlank()) return
-        val clean = clean(text)
+    /** Screen readers can be started or stopped any time. Cheap enough to be called every frame.
+     *  @param onEnabled Called on the GL thread after [enabled] changed to `true` */
+    fun checkScreenReader(onEnabled: () -> Unit) {
         val now = System.currentTimeMillis()
-        // The same message twice in a row within half a second is almost always a double trigger.
-        if (clean == lastText && now - lastTime < 500) return
-        lastText = clean
+        if (now - lastCheck < checkInterval) return
+        lastCheck = now
+        val platform = platform
+        if (platform === PlatformAccessibility.None) return
+        Concurrency.run("Screen reader check") {
+            val running = forced || platform.isScreenReaderRunning()
+            if (running == enabled) return@run
+            launchOnGLThread {
+                if (running == enabled) return@launchOnGLThread
+                enabled = running
+                if (running) onEnabled()
+            }
+        }
+    }
+
+    /** Speak [text], which must already be translated.
+     *  @param interrupt Stop whatever is being said, otherwise wait for it to finish */
+    fun say(text: String, interrupt: Boolean = true) {
+        val now = System.currentTimeMillis()
+        if (text == lastText && now - lastTime < repeatInterval) return
+        lastText = text
         lastTime = now
-        safely { output.speak(clean, interrupt) }
+        speak(text) { platform.announce(it, interrupt) }
     }
 
-    /** Text as it should be spoken: icon characters removed, symbols turned into words. */
-    fun clean(text: String): String {
-        // Unciv puts icons in text as private-use characters; a screen reader would read them as junk.
-        var clean = text.replace(Regex("\\p{Co}"), "")
-        clean = clean.replace("(☠)", ", uses up the unit")
-        // The top bar's turn counter "⏳ 0 | 4,000 BC" (counted from 0) becomes "Turn 1, 4,000 BC".
-        clean = Regex("⏳[\\s\\p{Z}]*(\\d+)[\\s\\p{Z}]*\\|").replace(clean) { "Turn ${it.groupValues[1].toInt() + 1}," }
-        // "(⏳10)" is "in 10 turns".
-        clean = Regex("⏳[\\s\\p{Z}]*(\\d+)").replace(clean) { "${it.groupValues[1]} turns" }
-        clean = clean.replace("•", ", ").replace("±0", "0").replace("±", "plus or minus ")
-        for ((symbol, word) in symbolWords) clean = clean.replace(symbol.toString(), " $word ")
-        // Unciv pads with special spaces (thin, em...), which plain \\s doesn't catch.
-        clean = clean.replace(Regex("[\\s\\p{Z}]+"), " ").replace("( ", "(").replace(" )", ")")
-            .replace(" ,", ",").replace(" .", ".").replace(":,", ":").replace(Regex("\\.( ?\\.)+"), ".").replace(Regex("([!?])\\."), "$1").trim()
-        // An icon named like the word next to it ("gold Gold"): say it once.
-        clean = Regex("(?i)\\b(\\w+) (\\1)\\b").replace(clean, "$2")
-        clean = Regex("\\b1 turns\\b").replace(clean, "1 turn")
-        // "Gold per turn (5) 25 turns": the amount lasts that long.
-        return Regex("\\) (\\d+) turns").replace(clean, ") for $1 turns")
+    /** Tell the screen reader that the player moved to [node]
+     *  @param context Is spoken before the node itself */
+    fun focus(node: AccessNode, context: String = "") =
+        speak(context + node.spokenText) { platform.onFocus(node, it) }
+
+    private inline fun speak(text: String, output: (String) -> Unit) {
+        if (!enabled) return
+        val spoken = SpokenText.clean(text)
+        if (spoken.isEmpty()) return
+        Log.debug("Screen reader: %s", spoken)
+        safely { output(spoken) }
     }
 
-    /** Unciv's text symbols (see Fonts) spoken as words: "11⏳" becomes "11 turns". */
-    private val symbolWords = mapOf(
-        '⏳' to "turns", '†' to "strength", '‡' to "ranged strength", '➡' to "movement", '…' to "range",
-        '♡' to "health", '⚙' to "production", '¤' to "gold", '⁂' to "food", '⍾' to "science",
-        '♪' to "culture", '⌣' to "happiness", '☮' to "faith", '☠' to "death", '∞' to "never",
-        '↑' to "", '↓' to "", '→' to "then", '◉' to "", '✯' to "", '⌚' to "",
-    )
-
-    /** Queue [text] after whatever is being said. */
-    fun queue(text: String?) = say(text, interrupt = false)
-
-    /** Run [block]; an accessibility failure must never crash the game, so errors are only logged. */
+    /** Run [block], logging any errors: A problem with accessibility must never crash the game. */
     inline fun <T> safely(block: () -> T): T? = try {
         block()
-    } catch (e: Throwable) {
-        Log.error("Screen reader support error", e)
+    } catch (ex: Exception) {
+        Log.error("Error in screen reader support", ex)
         null
-    }
-}
-
-/** Where speech goes. Implemented per platform. */
-interface SpeechOutput {
-    fun speak(text: String, interrupt: Boolean)
-
-    /** Stop speaking right away. */
-    fun silence() {}
-
-    /** Whether a screen reader is running right now, which turns accessibility on. */
-    fun isScreenReaderRunning(): Boolean = false
-
-    /** Name of the screen reader or voice in use, for the welcome message. */
-    val name: String get() = "speech"
-
-    object None : SpeechOutput {
-        override fun speak(text: String, interrupt: Boolean) {}
-        override val name = "no speech"
     }
 }

@@ -9,6 +9,8 @@ import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.access.AccessController
 import com.unciv.logic.GameInfo
+import com.unciv.models.translations.tr
+import com.unciv.ui.components.input.semantics
 import com.unciv.view.GameView
 import com.unciv.view.MapUnitView
 import com.unciv.view.getCapital
@@ -201,6 +203,8 @@ class WorldScreen(
         notificationsScroll.width = stage.width / 2
 
         minimapWrapper.x = stage.width - minimapWrapper.width
+
+        stage.root.semantics(spokenText = { "${selectedCiv.civName.tr(hideIcons = true)}. {Turn} ${gameInfo.turns}".tr() })
 
         // This is the most memory-intensive operation we have currently, most OutOfMemory errors will occur here
         mapHolder.addTiles()
