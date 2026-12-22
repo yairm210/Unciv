@@ -1877538,19 +1877538,19 @@ cumt_TranslationFileWriter_generateTranslationFiles$default = (var$1, var$2, var
     $rt_nativeThread().push(var$1, var$2, var$3, var$4, var$5, var$6, var$7, $ptr);
 },
 cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniqueSystemLines) => {
-    let $uniqueParameterType, var$3, $uniqueType, var$5, $deprecationAnnotation, $uniqueType_0, $strings, $$this$map$iv, $destination$iv$iv, $uniqueTarget, $item$iv$iv, $it, $ptr, $tmp;
+    let $item$iv$iv, var$3, $uniqueType, var$5, $deprecationAnnotation, $uniqueType_0, $uniqueParameterType, $strings, $$this$map$iv, $destination$iv$iv, $it, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();$it = $thread.pop();$item$iv$iv = $thread.pop();$uniqueTarget = $thread.pop();$destination$iv$iv = $thread.pop();$$this$map$iv = $thread.pop();$strings = $thread.pop();$uniqueType_0 = $thread.pop();$deprecationAnnotation = $thread.pop();var$5 = $thread.pop();$uniqueType = $thread.pop();var$3 = $thread.pop();$uniqueParameterType = $thread.pop();$$this$collectUniqueSystemLines = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();$it = $thread.pop();$destination$iv$iv = $thread.pop();$$this$map$iv = $thread.pop();$strings = $thread.pop();$uniqueParameterType = $thread.pop();$uniqueType_0 = $thread.pop();$deprecationAnnotation = $thread.pop();var$5 = $thread.pop();$uniqueType = $thread.pop();var$3 = $thread.pop();$item$iv$iv = $thread.pop();$$this$collectUniqueSystemLines = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $uniqueParameterType = $rt_s(13321);
+        $item$iv$iv = $rt_s(13321);
         var$3 = $rt_nullCheck($$this$collectUniqueSystemLines);
         $ptr = 1;
     case 1:
-        ju_ArrayList_add(var$3, $uniqueParameterType);
+        ju_ArrayList_add(var$3, $item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1877560,16 +1877560,16 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         if ($rt_suspending()) {
             break main;
         }
-        $uniqueParameterType = $tmp;
-        $uniqueParameterType = $rt_nullCheck($uniqueParameterType);
+        $item$iv$iv = $tmp;
+        $item$iv$iv = $rt_nullCheck($item$iv$iv);
         $ptr = 3;
     case 3:
-        $tmp = kc_AbstractList_iterator($uniqueParameterType);
+        $tmp = kc_AbstractList_iterator($item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $uniqueParameterType = $tmp;
-        $uniqueType = $rt_nullCheck($uniqueParameterType);
+        $item$iv$iv = $tmp;
+        $uniqueType = $rt_nullCheck($item$iv$iv);
         $ptr = 4;
     case 4:
         $tmp = kc_AbstractList$IteratorImpl_hasNext($uniqueType);
@@ -1877587,16 +1877587,16 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         if ($rt_suspending()) {
             break main;
         }
-        $uniqueParameterType = $tmp;
-        $uniqueParameterType = $rt_nullCheck($uniqueParameterType);
+        $item$iv$iv = $tmp;
+        $item$iv$iv = $rt_nullCheck($item$iv$iv);
         $ptr = 6;
     case 6:
-        $tmp = kc_AbstractList_iterator($uniqueParameterType);
+        $tmp = kc_AbstractList_iterator($item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         $deprecationAnnotation = $tmp;
-        $uniqueParameterType = $rt_nullCheck($deprecationAnnotation);
+        $item$iv$iv = $rt_nullCheck($deprecationAnnotation);
         $ptr = 8;
         continue main;
     case 7:
@@ -1877607,7 +1877607,7 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         $uniqueType = $tmp;
         $uniqueType = $rt_castToClass($uniqueType, cumru_UniqueType);
         if ($uniqueType === cumru_UniqueType_Comment) {
-            $uniqueType = $rt_nullCheck($uniqueParameterType);
+            $uniqueType = $rt_nullCheck($item$iv$iv);
             $ptr = 4;
             continue main;
         }
@@ -1877615,17 +1877615,16 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         $ptr = 9;
         continue main;
     case 8:
-        $tmp = kc_AbstractList$IteratorImpl_hasNext($uniqueParameterType);
+        $tmp = kc_AbstractList$IteratorImpl_hasNext($item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (var$5) {
-            $ptr = 12;
+            $ptr = 10;
             continue main;
         }
-        $ptr = 10;
-        continue main;
+        return;
     case 9:
         $tmp = cumru_UniqueType_getDeprecationAnnotation($uniqueType_0);
         if ($rt_suspending()) {
@@ -1877634,46 +1877633,29 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         $deprecationAnnotation = $tmp;
         if ($deprecationAnnotation === null) {
             $deprecationAnnotation = $uniqueType_0.$flags6;
-            $ptr = 15;
+            $ptr = 13;
             continue main;
         }
-        $uniqueType = $rt_nullCheck($uniqueParameterType);
+        $uniqueType = $rt_nullCheck($item$iv$iv);
         $ptr = 4;
         continue main;
     case 10:
-        $tmp = cumru_UniqueTarget_getEntries();
+        $tmp = kc_AbstractList$IteratorImpl_next($item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$collectUniqueSystemLines = $tmp;
-        $$this$collectUniqueSystemLines = $rt_nullCheck($$this$collectUniqueSystemLines);
+        $item$iv$iv = $tmp;
+        $uniqueParameterType = $rt_nullCheck($rt_castToClass($item$iv$iv, cumru_UniqueParameterType));
         $ptr = 11;
     case 11:
-        $tmp = kc_AbstractList_iterator($$this$collectUniqueSystemLines);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $uniqueParameterType = $tmp;
-        $$this$collectUniqueSystemLines = $rt_nullCheck($uniqueParameterType);
-        $ptr = 17;
-        continue main;
-    case 12:
-        $tmp = kc_AbstractList$IteratorImpl_next($uniqueParameterType);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $uniqueParameterType = $tmp;
-        $uniqueParameterType = $rt_nullCheck($rt_castToClass($uniqueParameterType, cumru_UniqueParameterType));
-        $ptr = 13;
-    case 13:
         $tmp = $uniqueParameterType.$getTranslationWriterStringsForOutput();
         if ($rt_suspending()) {
             break main;
         }
         $strings = $tmp;
         $strings = $rt_nullCheck($strings);
-        $ptr = 14;
-    case 14:
+        $ptr = 12;
+    case 12:
         $tmp = $strings.$isEmpty();
         if ($rt_suspending()) {
             break main;
@@ -1877685,22 +1877667,22 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
             jl_AbstractStringBuilder_append($uniqueType, $rt_s(13322));
             jl_AbstractStringBuilder_append($uniqueType, $uniqueParameterType.$displayName2);
             jl_AbstractStringBuilder_append($uniqueType, $rt_s(13323));
-            $uniqueParameterType = jl_AbstractStringBuilder_toString($uniqueType);
-            $ptr = 18;
+            $item$iv$iv = jl_AbstractStringBuilder_toString($uniqueType);
+            $ptr = 15;
             continue main;
         }
-        $uniqueParameterType = $rt_nullCheck($deprecationAnnotation);
+        $item$iv$iv = $rt_nullCheck($deprecationAnnotation);
         $ptr = 8;
         continue main;
-    case 15:
+    case 13:
         cumru_UniqueFlag_$callClinit();
         if ($rt_suspending()) {
             break main;
         }
         $uniqueType = cumru_UniqueFlag_HiddenToUsers;
         $deprecationAnnotation = $rt_nullCheck($deprecationAnnotation);
-        $ptr = 16;
-    case 16:
+        $ptr = 14;
+    case 14:
         $tmp = $deprecationAnnotation.$contains2($uniqueType);
         if ($rt_suspending()) {
             break main;
@@ -1877709,52 +1877691,41 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         if (!var$5) {
             $uniqueType = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($uniqueType);
-            $ptr = 21;
+            $ptr = 18;
             continue main;
         }
-        $uniqueType = $rt_nullCheck($uniqueParameterType);
+        $uniqueType = $rt_nullCheck($item$iv$iv);
         $ptr = 4;
         continue main;
-    case 17:
-        $tmp = kc_AbstractList$IteratorImpl_hasNext($$this$collectUniqueSystemLines);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$5 = $tmp;
-        if (var$5) {
-            $ptr = 23;
-            continue main;
-        }
-        return;
-    case 18:
-        ju_ArrayList_add(var$3, $uniqueParameterType);
+    case 15:
+        ju_ArrayList_add(var$3, $item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         $$this$map$iv = $strings;
-        $uniqueParameterType = new ju_ArrayList;
+        $item$iv$iv = new ju_ArrayList;
         var$5 = 10;
-        $ptr = 19;
-    case 19:
+        $ptr = 16;
+    case 16:
         $tmp = kc_CollectionsKt__IterablesKt_collectionSizeOrDefault($$this$map$iv, var$5);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
-        ju_ArrayList__init_0($uniqueParameterType, var$5);
-        $destination$iv$iv = $uniqueParameterType;
+        ju_ArrayList__init_0($item$iv$iv, var$5);
+        $destination$iv$iv = $item$iv$iv;
         $$this$map$iv = $rt_nullCheck($$this$map$iv);
-        $ptr = 20;
-    case 20:
+        $ptr = 17;
+    case 17:
         $tmp = $$this$map$iv.$iterator();
         if ($rt_suspending()) {
             break main;
         }
-        $strings = $tmp;
-        $strings = $rt_nullCheck($strings);
-        $ptr = 26;
+        $uniqueParameterType = $tmp;
+        $uniqueParameterType = $rt_nullCheck($uniqueParameterType);
+        $ptr = 20;
         continue main;
-    case 21:
+    case 18:
         $tmp = cumt_TranslationFileWriter_getTranslatable($this, $uniqueType_0);
         if ($rt_suspending()) {
             break main;
@@ -1877763,90 +1877734,62 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         jl_AbstractStringBuilder_append($uniqueType, $deprecationAnnotation);
         jl_AbstractStringBuilder_append($uniqueType, $rt_s(6971));
         $uniqueType = jl_AbstractStringBuilder_toString($uniqueType);
-        $ptr = 22;
-    case 22:
+        $ptr = 19;
+    case 19:
         ju_ArrayList_add(var$3, $uniqueType);
         if ($rt_suspending()) {
             break main;
         }
-        $uniqueType = $rt_nullCheck($uniqueParameterType);
+        $uniqueType = $rt_nullCheck($item$iv$iv);
         $ptr = 4;
         continue main;
-    case 23:
-        $tmp = kc_AbstractList$IteratorImpl_next($$this$collectUniqueSystemLines);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $$this$collectUniqueSystemLines = $tmp;
-        $uniqueTarget = $rt_castToClass($$this$collectUniqueSystemLines, cumru_UniqueTarget);
-        $$this$collectUniqueSystemLines = new jl_StringBuilder;
-        jl_AbstractStringBuilder__init_($$this$collectUniqueSystemLines);
-        $ptr = 24;
-    case 24:
-        $tmp = jl_StringBuilder_append0($$this$collectUniqueSystemLines, $uniqueTarget);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $$this$collectUniqueSystemLines = $tmp;
-        $$this$collectUniqueSystemLines = $rt_nullCheck($$this$collectUniqueSystemLines);
-        jl_AbstractStringBuilder_append($$this$collectUniqueSystemLines, $rt_s(6971));
-        $$this$collectUniqueSystemLines = jl_AbstractStringBuilder_toString($$this$collectUniqueSystemLines);
-        $ptr = 25;
-    case 25:
-        ju_ArrayList_add(var$3, $$this$collectUniqueSystemLines);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $$this$collectUniqueSystemLines = $rt_nullCheck($uniqueParameterType);
-        $ptr = 17;
-        continue main;
-    case 26:
-        $tmp = $strings.$hasNext();
+    case 20:
+        $tmp = $uniqueParameterType.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (!var$5) {
-            $uniqueType = $destination$iv$iv;
-            $uniqueParameterType = $rt_nullCheck($$this$collectUniqueSystemLines);
-            $ptr = 27;
+            $item$iv$iv = $destination$iv$iv;
+            $uniqueType = $rt_nullCheck($$this$collectUniqueSystemLines);
+            $ptr = 21;
             continue main;
         }
-        $ptr = 28;
+        $ptr = 22;
         continue main;
-    case 27:
-        ju_AbstractCollection_addAll($uniqueParameterType, $uniqueType);
+    case 21:
+        ju_AbstractCollection_addAll($uniqueType, $item$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $uniqueParameterType = $rt_nullCheck($deprecationAnnotation);
+        $item$iv$iv = $rt_nullCheck($deprecationAnnotation);
         $ptr = 8;
         continue main;
-    case 28:
-        $tmp = $strings.$next();
+    case 22:
+        $tmp = $uniqueParameterType.$next();
         if ($rt_suspending()) {
             break main;
         }
         $item$iv$iv = $tmp;
         $it = $rt_castToClass($item$iv$iv, jl_String);
-        $uniqueParameterType = new jl_StringBuilder;
-        jl_AbstractStringBuilder__init_($uniqueParameterType);
-        jl_AbstractStringBuilder_append($uniqueParameterType, $it);
-        jl_AbstractStringBuilder_append($uniqueParameterType, $rt_s(6971));
-        $uniqueType = jl_AbstractStringBuilder_toString($uniqueParameterType);
-        $uniqueParameterType = $rt_nullCheck($destination$iv$iv);
-        $ptr = 29;
-    case 29:
-        ju_ArrayList_add($uniqueParameterType, $uniqueType);
+        $item$iv$iv = new jl_StringBuilder;
+        jl_AbstractStringBuilder__init_($item$iv$iv);
+        jl_AbstractStringBuilder_append($item$iv$iv, $it);
+        jl_AbstractStringBuilder_append($item$iv$iv, $rt_s(6971));
+        $uniqueType = jl_AbstractStringBuilder_toString($item$iv$iv);
+        $item$iv$iv = $rt_nullCheck($destination$iv$iv);
+        $ptr = 23;
+    case 23:
+        ju_ArrayList_add($item$iv$iv, $uniqueType);
         if ($rt_suspending()) {
             break main;
         }
-        $strings = $rt_nullCheck($strings);
-        $ptr = 26;
+        $uniqueParameterType = $rt_nullCheck($uniqueParameterType);
+        $ptr = 20;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $$this$collectUniqueSystemLines, $uniqueParameterType, var$3, $uniqueType, var$5, $deprecationAnnotation, $uniqueType_0, $strings, $$this$map$iv, $destination$iv$iv, $uniqueTarget, $item$iv$iv, $it, $ptr);
+    $rt_nativeThread().push($this, $$this$collectUniqueSystemLines, $item$iv$iv, var$3, $uniqueType, var$5, $deprecationAnnotation, $uniqueType_0, $uniqueParameterType, $strings, $$this$map$iv, $destination$iv$iv, $it, $ptr);
 },
 cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGameplayDataLines) => {
     let $countable, var$3, var$4, $countable_0, $spyAction, $diplomaticModifier, $demand, var$9, var$10, $uiTexts, $focus, $text, $bindingLabel, $ptr, $tmp;
@@ -1958195,8 +1958138,8 @@ cuusm_AddMultiplayerGameScreen$2$1, [[kcji_DebugMetadata$$_impl_create, 2, "AddM
 ["Lcom/unciv/models/translations/TranslationFileWriter$ParsedLine;", "", "raw", "", "isTranslatable", "", "translationKey", "hashMapKey", "defaultValue", "<init>", "(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V", "getRaw", "()Ljava/lang/String;", "()Z", "getTranslationKey", "getHashMapKey", "getDefaultValue", "component1", "component2", "component3", "component4", "component5", "copy", "equals", "other", "hashCode", "", "toString", "Unciv:core"], "", "", 48]], culg_GithubAPI$Repo$Companion$query$1,
 [[kcji_DebugMetadata$$_impl_create, 2, "GithubAPI.kt", [232, 234], ["owner", "repoName", "owner", "repoName", "resp"], ["L$0", "L$1", "L$0", "L$1", "L$2"], [0, 0, 1, 1, 1], "query", "com.unciv.logic.github.GithubAPI$Repo$Companion", [233, 233]], [k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], [], [], "", "", 560]], cumt_TranslationFileWriter$GenerateStringsFromJSONs$Companion, [[k_Metadata$$_impl_create, 1, [2, 4, 0], [1, 0, 3], ["\u0000:\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\u0008\u0003\n\u0002\u0010\"\n\u0002\u0010\u000e\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0002\n\u0002\u0010\u000b\n\u0000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0008\u0008\u0003\u0018\u00002\u00020\u0001B\t\u0008\u0002¢\u0006\u0004\u0008\u0002\u0010\u0003J\u0018\u0010\u000c\u001a\u00020\r2\n\u0010\u000e\u001a\u0006\u0012\u0002\u0008\u00030\u000fH\u0003b\u0002\u0008\u0010J&\u0010\u0011\u001a\u00020\r2\n\u0010\u0012\u001a\u0006\u0012\u0002\u0008\u00030\u000f2\u0006\u0010\u0013\u001a\u00020\u00142\u0008\u0010\u0015\u001a\u0004\u0018\u00010\u0001H\u0002J\u001c\u0010\u0016\u001a\u00020\r2\n\u0010\u0012\u001a\u0006\u0012\u0002\u0008\u00030\u000f2\u0006\u0010\u0013\u001a\u00020\u0014H\u0002J\u001c\u0010\u0017\u001a\u00020\r2\n\u0010\u0012\u001a\u0006\u0012\u0002\u0008\u00030\u000f2\u0006\u0010\u0013\u001a\u00020\u0014H\u0002J*\u0010\u0018\u001a\u00020\r2\u000c\u0010\u0019\u001a\u0008\u0012\u0004\u0012\u00020\u00060\u00052\n\u0010\u0012\u001a\u0006\u0012\u0002\u0008\u00030\u000f2\u0006\u0010\u0013\u001a\u00020\u0014H\u0002J\u0018\u0010\u001a\u001a\n\u0012\u0004\u0012\u00020\u0001\u0018\u00010\u000f2\u0006\u0010\u001b\u001a\u00020\u0006H\u0002R\u0014\u0010\u0004\u001a\u0008\u0012\u0004\u0012\u00020\u00060\u0005X\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\u0007\u001a\u0008\u0012\u0004\u0012\u00020\u00060\u0005X\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\u0008\u001a\u0008\u0012\u0004\u0012\u00020\u00060\u0005X\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\t\u001a\u0008\u0012\u0004\u0012\u00020\n0\u0005X\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\u000b\u001a\u0008\u0012\u0004\u0012\u00020\u00060\u0005X\u0004¢\u0006\u0002\n\u0000¨\u0006\u001c"],
 ["Lcom/unciv/models/translations/TranslationFileWriter$GenerateStringsFromJSONs$Companion;", "", "<init>", "()V", "untranslatableFieldSet", "", "", "preTranslatableFieldSet", "translatableEnumsSet", "translatableUniqueParameterTypes", "Lcom/unciv/models/ruleset/unique/UniqueParameterType;", "fieldsToProcessParameters", "isFieldTypeRelevant", "", "type", "Ljava/lang/Class;", "Lyairm210/purity/annotations/Readonly;", "isFieldTranslatable", "clazz", "field", "Ljava/lang/reflect/Field;", "fieldValue", "isFieldPreTranslatable",
-"isFieldParameterized", "containsPotentiallyQualifiedName", "set", "getJavaClassByName", "name", "Unciv:core"], "", "", 48]], cumt_TranslationFileWriter$GenerateStringsFromJSONs$special$$inlined$sortedBy$1, [[k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], [], [], "", "", 816]], cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1, [[kcji_DebugMetadata$$_impl_create, 2, "TranslationFileWriter.kt", [674, 676], ["$this$sequence", "$this$sequence"], ["L$0", "L$0"], [0, 1], "invokeSuspend", "com.unciv.models.translations.TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1",
-[675, 677]], [k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], ["\u0000\u000e\n\u0000\n\u0002\u0010\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\u0010\u0000\u001a\u00020\u0001*\u000c\u0012\u0008\u0012\u0006\u0012\u0002\u0008\u00030\u00030\u0002H\n"], ["<anonymous>", "", "Lkotlin/sequences/SequenceScope;", "Ljava/lang/Class;"], "", "", 1328]], kcf_FlowKt__TransformKt$onEach$$inlined$unsafeTransform$1$2$1, [[k_Metadata$$_impl_create, 3, [2, 2, 0], [1, 0, 3], [], [], "", "", 48], [kcji_DebugMetadata$$_impl_create,
+"isFieldParameterized", "containsPotentiallyQualifiedName", "set", "getJavaClassByName", "name", "Unciv:core"], "", "", 48]], cumt_TranslationFileWriter$GenerateStringsFromJSONs$special$$inlined$sortedBy$1, [[k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], [], [], "", "", 816]], cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1, [[kcji_DebugMetadata$$_impl_create, 2, "TranslationFileWriter.kt", [671, 673], ["$this$sequence", "$this$sequence"], ["L$0", "L$0"], [0, 1], "invokeSuspend", "com.unciv.models.translations.TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1",
+[672, 674]], [k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], ["\u0000\u000e\n\u0000\n\u0002\u0010\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\u0010\u0000\u001a\u00020\u0001*\u000c\u0012\u0008\u0012\u0006\u0012\u0002\u0008\u00030\u00030\u0002H\n"], ["<anonymous>", "", "Lkotlin/sequences/SequenceScope;", "Ljava/lang/Class;"], "", "", 1328]], kcf_FlowKt__TransformKt$onEach$$inlined$unsafeTransform$1$2$1, [[k_Metadata$$_impl_create, 3, [2, 2, 0], [1, 0, 3], [], [], "", "", 48], [kcji_DebugMetadata$$_impl_create,
 1, "Transform.kt", [217, 218], ["value", "$completion", "value", "$this$onEach_u24lambda_u240", "$i$a$-unsafeTransform-FlowKt__TransformKt$onEach$1", "value", "$completion", "value", "$this$onEach_u24lambda_u240", "$i$a$-unsafeTransform-FlowKt__TransformKt$onEach$1"], ["L$0", "L$1", "L$2", "L$3", "I$0", "L$0", "L$1", "L$2", "L$3", "I$0"], [0, 0, 0, 0, 0, 1, 1, 1, 1, 1], "emit", "kotlinx.coroutines.flow.FlowKt__TransformKt$onEach$$inlined$unsafeTransform$1$2", []]], cuupo_AdvancedTab$generateScreenshots$1$1,
 [[kcji_DebugMetadata$$_impl_create, 2, "AdvancedTab.kt", [], [], [], [], "invokeSuspend", "com.unciv.ui.popups.options.AdvancedTab$generateScreenshots$1$1", []], [k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], ["\u0000\n\n\u0000\n\u0002\u0010\u0002\n\u0002\u0018\u0002\u0010\u0000\u001a\u00020\u0001*\u00020\u0002H\n"], ["<anonymous>", "", "Lkotlinx/coroutines/CoroutineScope;"], "", "", 1328]], cuusm_AddFriendScreen, [[k_Metadata$$_impl_create, 1, [2, 4, 0], [1, 0, 3], ["\u0000\u0012\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u000e\n\u0002\u0008\u0004\u0018\u00002\u00020\u0001B\u001b\u0012\u0008\u0008\u0002\u0010\u0002\u001a\u00020\u0003\u0012\u0008\u0008\u0002\u0010\u0004\u001a\u00020\u0003¢\u0006\u0004\u0008\u0005\u0010\u0006¨\u0006\u0007"],
 ["Lcom/unciv/ui/screens/multiplayerscreens/AddFriendScreen;", "Lcom/unciv/ui/screens/pickerscreens/PickerScreen;", "initialName", "", "initialID", "<init>", "(Ljava/lang/String;Ljava/lang/String;)V", "Unciv:core"], "", "", 48]], cuusm_EditFriendScreen, [[k_Metadata$$_impl_create, 1, [2, 4, 0], [1, 0, 3], ["\u0000\u0012\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0008\u0003\u0018\u00002\u00020\u0001B\u000f\u0012\u0006\u0010\u0002\u001a\u00020\u0003¢\u0006\u0004\u0008\u0004\u0010\u0005¨\u0006\u0006"],
