@@ -1,4 +1,4 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -25,12 +25,12 @@ import com.unciv.ui.popups.activePopup
 import com.unciv.ui.screens.basescreen.BaseScreen
 
 /**
- *  Finds the controls on a screen, describes them as [AccessNode]s, and operates them.
+ *  Finds the controls on a screen, describes them as [ScreenReaderNode]s, and operates them.
  *
  *  What a control means comes from its [semantics][com.unciv.ui.components.input.ActorSemantics]
- *  or the text it shows, and only failing both from [AccessFallback].
+ *  or the text it shows, and only failing both from [ScreenReaderFallback].
  */
-object AccessUi {
+object ScreenReaderUi {
     private val numberOnly = Regex("[+\\-±]?[\\p{Nd}.,/() ]+")
 
     /** The part of the screen that takes input: the topmost popup, or the whole screen. */
@@ -41,7 +41,7 @@ object AccessUi {
         val semantics = screen.stage.root.semanticsOrNull
         return semantics?.spokenText?.invoke()
             ?: semantics?.label?.trLabel()
-            ?: AccessFallback.screenTitle(screen)
+            ?: ScreenReaderFallback.screenTitle(screen)
     }
 
     private fun String.trLabel() = tr(hideIcons = true, hideStats = true).trimEnd(':')
@@ -79,7 +79,7 @@ object AccessUi {
                     into.add(firstInside, actor)
             }
             // A clickable background without anything to say is of no use
-            hasLabel(actor) || textInside(actor).isNotEmpty() || AccessFallback.pictureName(actor) != null -> into += actor
+            hasLabel(actor) || textInside(actor).isNotEmpty() || ScreenReaderFallback.pictureName(actor) != null -> into += actor
         }
     }
 
@@ -103,26 +103,26 @@ object AccessUi {
     //endregion
     //region Describing controls
 
-    fun describe(actor: Actor): AccessNode {
+    fun describe(actor: Actor): ScreenReaderNode {
         val semantics = actor.semanticsOrNull
         val label = semantics?.label?.trLabel()
             ?: when (actor) {
                 is CheckBox -> actor.text.toString()
-                is TextField -> actor.messageText?.ifEmpty { null } ?: AccessFallback.captionBefore(actor)
-                is SelectBox<*>, is Slider -> AccessFallback.captionBefore(actor)
+                is TextField -> actor.messageText?.ifEmpty { null } ?: ScreenReaderFallback.captionBefore(actor)
+                is SelectBox<*>, is Slider -> ScreenReaderFallback.captionBefore(actor)
                 else -> textInside(actor).takeIf(SpokenText::hasWords)
                     ?: semantics?.defaultLabel?.trLabel()
-                    ?: AccessFallback.label(actor)
+                    ?: ScreenReaderFallback.label(actor)
             }
             ?: "unlabeled".tr()
-        return AccessNode(
+        return ScreenReaderNode(
             label,
             role = when {
-                actor is CheckBox || semantics?.checked != null -> AccessRole.CheckBox
-                actor is SelectBox<*> -> AccessRole.Dropdown
-                actor is Slider -> AccessRole.Slider
-                actor is TextField -> AccessRole.TextField
-                else -> AccessRole.Button
+                actor is CheckBox || semantics?.checked != null -> ScreenReaderRole.CheckBox
+                actor is SelectBox<*> -> ScreenReaderRole.Dropdown
+                actor is Slider -> ScreenReaderRole.Slider
+                actor is TextField -> ScreenReaderRole.TextField
+                else -> ScreenReaderRole.Button
             },
             value = semantics?.value?.invoke() ?: when (actor) {
                 is SelectBox<*> -> actor.selected?.toString().orEmpty()
@@ -153,7 +153,7 @@ object AccessUi {
             val plain = SpokenText.removeMarkup(text)
             if (plain.isEmpty()) return
             // A bare number right after a picture means "that much of this": 5 after a food icon is "Food 5"
-            val unit = if (numberOnly.matches(plain)) picture?.let { AccessFallback.pictureName(it) } else null
+            val unit = if (numberOnly.matches(plain)) picture?.let { ScreenReaderFallback.pictureName(it) } else null
             parts += if (unit == null) plain else "$unit $plain"
             picture = null
         }

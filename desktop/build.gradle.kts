@@ -99,7 +99,7 @@ tasks.register<Jar>("dist") {
     exclude("mods", "SaveFiles", "MultiplayerFiles", "GameSettings.json", "lasterror.txt")
     // This is for the .dll and .so files to make the Discord RPC work on all desktops
     from(files(discordDir))
-    // The NVDA screen reader's client library (Windows), loaded by WindowsAccessibility
+    // The NVDA screen reader's client library (Windows), loaded by WindowsScreenReader
     from(files("screen_reader"))
     archiveFileName.set("${BuildConfig.appName}.jar")
 

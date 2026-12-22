@@ -10,7 +10,7 @@ import com.sun.jna.platform.win32.COM.util.annotation.ComMethod
 import com.sun.jna.platform.win32.COM.util.annotation.ComObject
 import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
-import com.unciv.utils.PlatformAccessibility
+import com.unciv.utils.PlatformScreenReader
 import kotlinx.coroutines.channels.Channel
 import java.io.File
 
@@ -19,7 +19,7 @@ import java.io.File
  *  [controller client](https://github.com/nvaccess/nvda/tree/master/extras/controllerClient),
  *  and through the voice built into Windows (SAPI) otherwise.
  */
-internal class WindowsAccessibility : PlatformAccessibility {
+internal class WindowsScreenReader : PlatformScreenReader {
     @Suppress("FunctionName") // Names are given by the library
     private interface NvdaController : Library {
         fun nvdaController_testIfRunning(): Int

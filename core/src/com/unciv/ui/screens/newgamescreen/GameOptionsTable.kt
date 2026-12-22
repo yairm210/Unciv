@@ -354,8 +354,8 @@ class GameOptionsTable(
         }
         maxSlider.isDisabled = locked
 
-        minSlider.setAccessibleLabel(minText)
-        maxSlider.setAccessibleLabel(maxText)
+        minSlider.setScreenReaderLabel(minText)
+        maxSlider.setScreenReaderLabel(maxText)
         add(minText.toLabel()).left().expandX()
         add(minSlider).padTop(10f).row()
         add(maxText.toLabel()).left().expandX()
@@ -385,7 +385,7 @@ class GameOptionsTable(
         val slider = UncivSlider(0f, cityStatesAvailable.toFloat(), 1f, initial = gameParameters.numberOfCityStates.toFloat()) {
             gameParameters.numberOfCityStates = it.toInt()
         }
-        slider.setAccessibleLabel("City-States")
+        slider.setScreenReaderLabel("City-States")
         slider.isDisabled = locked
         add(slider).padTop(10f).row()
     }
@@ -398,7 +398,7 @@ class GameOptionsTable(
         val slider = UncivSlider(100f, 1500f, 5f, initial = gameParameters.maxTurns.toFloat()) {
             gameParameters.maxTurns = it.toInt()
         }
-        slider.setAccessibleLabel("Max Turns")
+        slider.setScreenReaderLabel("Max Turns")
         slider.isDisabled = locked
         val snapValues = floatArrayOf(100f,150f,200f,250f,300f,350f,400f,450f,500f,550f,600f,650f,700f,750f,800f,900f,1000f,1250f,1500f)
         slider.setSnapToValues(threshold = 125f, *snapValues, editLabel = "{Max Turns}:")

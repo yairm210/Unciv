@@ -1,4 +1,4 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame

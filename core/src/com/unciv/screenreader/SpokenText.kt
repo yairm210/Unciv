@@ -1,4 +1,4 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.fonts.DiacriticSupport

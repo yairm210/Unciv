@@ -1,4 +1,4 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -37,7 +37,7 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 
 @RunWith(GdxTestRunner::class)
-class AccessUiTest {
+class ScreenReaderUiTest {
     private lateinit var stage: Stage
 
     @Before
@@ -58,10 +58,10 @@ class AccessUiTest {
     /** Clicks only reach actors that are on a stage */
     private fun table(vararg actors: Actor) = Table().apply {
         for (actor in actors) add(actor)
-        this@AccessUiTest.stage.addActor(this)
+        this@ScreenReaderUiTest.stage.addActor(this)
     }
-    private fun spoken(actor: Actor) = SpokenText.clean(AccessUi.describe(actor).spokenText)
-    private fun spokenControls(root: Group) = AccessUi.focusables(root).map(::spoken)
+    private fun spoken(actor: Actor) = SpokenText.clean(ScreenReaderUi.describe(actor).spokenText)
+    private fun spokenControls(root: Group) = ScreenReaderUi.focusables(root).map(::spoken)
 
     @Test
     fun textIsTheLabelByDefault() {
@@ -94,7 +94,7 @@ class AccessUiTest {
             isDisabled = true
         }
         assertEquals("Close, button, unavailable", spoken(button))
-        assertEquals("unavailable", AccessUi.press(button))
+        assertEquals("unavailable", ScreenReaderUi.press(button))
         assertTrue(!pressed)
     }
 
@@ -102,7 +102,7 @@ class AccessUiTest {
     fun pressingAButtonClicksIt() {
         var presses = 0
         val button = "Close".toTextButton().onClick(UncivSound.Silent) { presses++ }
-        assertNull(AccessUi.press(button))
+        assertNull(ScreenReaderUi.press(button))
         assertEquals(1, presses)
     }
 
@@ -112,7 +112,7 @@ class AccessUiTest {
         val checkBox = "World Wrap".toCheckBox(false) { reported = it }
         table(checkBox).pack()
         assertEquals("World Wrap, checkbox, not checked", spoken(checkBox))
-        assertEquals("checked", AccessUi.press(checkBox))
+        assertEquals("checked", ScreenReaderUi.press(checkBox))
         assertTrue(checkBox.isChecked && reported)
     }
 
@@ -121,7 +121,7 @@ class AccessUiTest {
         var isOn = false
         val toggle = Table().onClick(UncivSound.Silent) { isOn = !isOn }.semantics("Show tile yields", checked = { isOn })
         assertEquals("Show tile yields, checkbox, not checked", spoken(toggle))
-        assertEquals("checked", AccessUi.press(toggle))
+        assertEquals("checked", ScreenReaderUi.press(toggle))
     }
 
     @Test
@@ -129,9 +129,9 @@ class AccessUiTest {
         val selectBox = SelectBox<String>(BaseScreen.skin).apply { setItems("Prince", "King", "Emperor") }
         selectBox.semantics("{Difficulty}:")
         assertEquals("Difficulty, dropdown, Prince", spoken(selectBox))
-        assertEquals("King", AccessUi.press(selectBox))
-        assertEquals("Prince", AccessUi.press(selectBox, backwards = true))
-        assertEquals("Emperor", AccessUi.press(selectBox, backwards = true))
+        assertEquals("King", ScreenReaderUi.press(selectBox))
+        assertEquals("Prince", ScreenReaderUi.press(selectBox, backwards = true))
+        assertEquals("Emperor", ScreenReaderUi.press(selectBox, backwards = true))
     }
 
     @Test
@@ -139,26 +139,26 @@ class AccessUiTest {
         var reported = 0f
         val slider = UncivSlider(0f, 1f, 0.25f, initial = 0.5f, sound = UncivSound.Silent,
             getTipText = UncivSlider::formatPercent) { reported = it }
-        slider.setAccessibleLabel("Music volume")
-        val controls = AccessUi.focusables(table(slider))
+        slider.setScreenReaderLabel("Music volume")
+        val controls = ScreenReaderUi.focusables(table(slider))
         assertEquals(listOf("Music volume, slider, 50%"), controls.map(::spoken))
-        assertEquals("75%", AccessUi.press(controls.single()))
+        assertEquals("75%", ScreenReaderUi.press(controls.single()))
         assertEquals(0.75f, reported, 0.001f)
-        assertEquals("50%", AccessUi.press(controls.single(), backwards = true))
+        assertEquals("50%", ScreenReaderUi.press(controls.single(), backwards = true))
     }
 
     @Test
     fun sliderWithSnapValuesReachesAllOfThem() {
         val slider = UncivSlider(100f, 1500f, 5f, initial = 750f, sound = UncivSound.Silent) {}
         slider.setSnapToValues(125f, 500f, 750f, 1000f, 1500f)
-        val control = AccessUi.focusables(table(slider)).single() as Slider
-        AccessUi.press(control)
+        val control = ScreenReaderUi.focusables(table(slider)).single() as Slider
+        ScreenReaderUi.press(control)
         assertEquals(1000f, slider.value, 0.01f)
-        AccessUi.press(control)
+        ScreenReaderUi.press(control)
         assertEquals(1500f, slider.value, 0.01f)
-        AccessUi.press(control, backwards = true)
-        AccessUi.press(control, backwards = true)
-        AccessUi.press(control, backwards = true)
+        ScreenReaderUi.press(control, backwards = true)
+        ScreenReaderUi.press(control, backwards = true)
+        ScreenReaderUi.press(control, backwards = true)
         assertEquals(500f, slider.value, 0.01f)
     }
 
@@ -166,7 +166,7 @@ class AccessUiTest {
     fun passwordsAreNeverSpoken() {
         val textField = TextField("hunter2", BaseScreen.skin).apply { isPasswordMode = true }.semantics("Password")
         assertEquals("Password, text box, blank", spoken(textField))
-        assertEquals("Password", AccessUi.textInside(table(textField)))
+        assertEquals("Password", ScreenReaderUi.textInside(table(textField)))
     }
 
     @Test
@@ -181,7 +181,7 @@ class AccessUiTest {
         val decoration = table("3".toLabel(), "Close".toTextButton()).semantics(hidden = true)
         val root = table(decoration, "Exit".toTextButton())
         assertEquals(listOf("Exit, button"), spokenControls(root))
-        assertEquals("Exit", AccessUi.textInside(root))
+        assertEquals("Exit", ScreenReaderUi.textInside(root))
     }
 
     @Test

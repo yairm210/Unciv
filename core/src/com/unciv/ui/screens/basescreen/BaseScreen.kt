@@ -19,7 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.viewport.ExtendViewport
-import com.unciv.access.AccessController
+import com.unciv.screenreader.ScreenReaderController
 import com.unciv.ui.screens.GameStartScreen
 import com.unciv.UncivGame
 import com.unciv.models.TutorialTrigger
@@ -129,7 +129,7 @@ abstract class BaseScreen : Screen {
         }
 
         stage.act()
-        AccessController.onRender(this)
+        ScreenReaderController.onRender(this)
         stage.draw()
     }
 

@@ -1,9 +1,9 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.unciv.models.translations.tr
 
 /** Kinds of controls a screen reader distinguishes. [text] is translatable. */
-enum class AccessRole(val text: String) {
+enum class ScreenReaderRole(val text: String) {
     Button("button"),
     CheckBox("checkbox"),
     Dropdown("dropdown"),
@@ -19,9 +19,9 @@ enum class AccessRole(val text: String) {
  *  @property selected Whether it's the chosen one of several alternatives, `null` if there are none
  *  @property expanded Whether the content belonging to it is shown, `null` if there is none
  */
-data class AccessNode(
+data class ScreenReaderNode(
     val label: String,
-    val role: AccessRole,
+    val role: ScreenReaderRole,
     val value: String? = null,
     val checked: Boolean? = null,
     val selected: Boolean? = null,
@@ -33,9 +33,9 @@ data class AccessNode(
     val spokenText: String get() {
         if (spokenOverride != null) return spokenOverride
         val parts = arrayListOf(label)
-        if (role == AccessRole.Button && !value.isNullOrEmpty()) parts += value
+        if (role == ScreenReaderRole.Button && !value.isNullOrEmpty()) parts += value
         parts += role.text.tr()
-        if (role != AccessRole.Button && value != null) parts += value.ifEmpty { "blank".tr() }
+        if (role != ScreenReaderRole.Button && value != null) parts += value.ifEmpty { "blank".tr() }
         parts += states
         if (!enabled) parts += "unavailable".tr()
         return parts.joinToString(", ")

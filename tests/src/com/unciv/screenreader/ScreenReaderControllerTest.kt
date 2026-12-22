@@ -1,4 +1,4 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Input.Keys
@@ -21,7 +21,7 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.UncivStage
-import com.unciv.utils.PlatformAccessibility
+import com.unciv.utils.PlatformScreenReader
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,9 +33,9 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 
 @RunWith(GdxTestRunner::class)
-class AccessControllerTest {
+class ScreenReaderControllerTest {
     /** Stands in for a real screen reader, like another platform's implementation would */
-    private class FakeScreenReader : PlatformAccessibility {
+    private class FakeScreenReader : PlatformScreenReader {
         @Volatile var isRunning = false
         val spoken = ArrayList<String>()
         override fun isScreenReaderRunning() = isRunning
@@ -43,7 +43,7 @@ class AccessControllerTest {
         fun takeSpoken() = spoken.toList().also { spoken.clear() }
     }
 
-    private class AccessibleGame(override val accessibility: PlatformAccessibility) : UncivGame()
+    private class ScreenReaderGame(override val screenReader: PlatformScreenReader) : UncivGame()
 
     private val screenReader = FakeScreenReader()
     private lateinit var screen: BaseScreen
@@ -57,7 +57,7 @@ class AccessControllerTest {
         Fonts.fontImplementation = FontDesktop()
         ImageGetter.setNewRuleset(game.ruleset)
         val settings = UncivGame.Current.settings
-        UncivGame.Current = AccessibleGame(screenReader)
+        UncivGame.Current = ScreenReaderGame(screenReader)
         UncivGame.Current.settings = settings
 
         stage = UncivStage(StretchViewport(1000f, 700f), mock(Batch::class.java))
@@ -68,7 +68,7 @@ class AccessControllerTest {
             add("Resume".toTextButton())
             add("Close".toTextButton().onClick(UncivSound.Silent) { closePresses++ })
         })
-        input = AccessController.onScreenChanged(screen)
+        input = ScreenReaderController.onScreenChanged(screen)
     }
 
     @After
@@ -83,12 +83,12 @@ class AccessControllerTest {
     private fun setScreenReader(running: Boolean) {
         screenReader.isRunning = running
         val timeout = System.currentTimeMillis() + 10_000
-        while (Access.enabled != running && System.currentTimeMillis() < timeout) {
-            AccessController.onRender(screen)
+        while (ScreenReader.enabled != running && System.currentTimeMillis() < timeout) {
+            ScreenReaderController.onRender(screen)
             Thread.sleep(20)
             (Gdx.app as HeadlessApplication).executeRunnables()
         }
-        assertEquals("The game should notice the screen reader", running, Access.enabled)
+        assertEquals("The game should notice the screen reader", running, ScreenReader.enabled)
     }
 
     private fun press(key: Int): List<String> {
@@ -99,8 +99,8 @@ class AccessControllerTest {
 
     @Test
     fun nothingHappensWithoutAScreenReader() {
-        AccessController.onRender(screen)
-        assertFalse(Access.enabled)
+        ScreenReaderController.onRender(screen)
+        assertFalse(ScreenReader.enabled)
         assertFalse("Tab must not be taken away from the game", input.keyDown(Keys.TAB))
         assertEquals(emptyList<String>(), screenReader.spoken)
     }
@@ -126,12 +126,12 @@ class AccessControllerTest {
             add("Exit".toTextButton())
         }
         popup.open()
-        AccessController.onRender(screen)
+        ScreenReaderController.onRender(screen)
         assertEquals(listOf("Do you want to exit the game? Exit"), screenReader.takeSpoken())
         assertEquals("Only the popup is reachable", listOf("Exit, button"), press(Keys.TAB))
 
         popup.close()
-        AccessController.onRender(screen)
+        ScreenReaderController.onRender(screen)
         assertEquals(listOf("Back to Main menu"), screenReader.takeSpoken())
     }
 

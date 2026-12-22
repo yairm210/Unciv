@@ -32,7 +32,7 @@ interface MusicControls {
             getTipText = UncivSlider::formatPercent,
             onChange = onChange
         )
-        volumeSlider.setAccessibleLabel(text)
+        volumeSlider.setScreenReaderLabel(text)
         add(volumeSlider).pad(5f).row()
     }
 
@@ -94,7 +94,7 @@ interface MusicControls {
             music.silenceLength = posToLength(it)
             settings.pauseBetweenTracks = music.silenceLength.toInt()
         }
-        pauseLengthSlider.setAccessibleLabel("Pause between tracks")
+        pauseLengthSlider.setScreenReaderLabel("Pause between tracks")
         add(pauseLengthSlider).pad(5f).row()
     }
 

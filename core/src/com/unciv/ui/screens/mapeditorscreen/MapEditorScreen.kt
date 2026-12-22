@@ -11,7 +11,6 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
 import com.unciv.UncivGame
-import com.unciv.access.AccessController
 import com.unciv.logic.files.MapSaver
 import com.unciv.logic.map.MapParameters
 import com.unciv.logic.map.MapShape
@@ -23,6 +22,7 @@ import com.unciv.models.metadata.GameParameters
 import com.unciv.models.metadata.GameSetupInfo
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
+import com.unciv.screenreader.ScreenReaderController
 import com.unciv.ui.components.InputDisabling
 import com.unciv.ui.components.widgets.UncivTextField
 import com.unciv.ui.components.input.KeyCharAndCode
@@ -262,7 +262,7 @@ class MapEditorScreen(map: TileMap? = null) : BaseScreen(), RecreateOnResize {
         removeUnitsWithMissingNations(ruleset)
         mapHolder = newMapHolder()
         isDirty = false
-        Gdx.input.inputProcessor = AccessController.inputFor(this) // the stage, behind the screen reader keys
+        Gdx.input.inputProcessor = ScreenReaderController.inputFor(this) // the stage, behind the screen reader keys
         tabs.selectPage(selectPage)  // must be done _after_ resetting inputProcessor!
     }
 

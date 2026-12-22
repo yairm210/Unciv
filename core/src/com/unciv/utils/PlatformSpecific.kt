@@ -34,7 +34,7 @@ interface PlatformSpecific {
     val canDownloadFromUrl: Boolean get() = true
 
     /** Connection to the screen reader, for blind players */
-    val accessibility: PlatformAccessibility get() = PlatformAccessibility.None
+    val screenReader: PlatformScreenReader get() = PlatformScreenReader.None
 
     companion object {
         private val noPlatform by lazy {

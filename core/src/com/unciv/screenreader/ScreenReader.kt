@@ -1,8 +1,8 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
-import com.unciv.utils.PlatformAccessibility
+import com.unciv.utils.PlatformScreenReader
 import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.launchOnGLThread
 
@@ -10,24 +10,24 @@ import com.unciv.utils.launchOnGLThread
  *  Screen reader support: makes Unciv playable without seeing the screen.
  *
  *  - What a control means is set by the code building it, see [ActorSemantics][com.unciv.ui.components.input.ActorSemantics].
- *  - [AccessUi] collects the controls on screen as [AccessNode]s, and [AccessController] moves between them.
- *  - Each platform passes that on to its screen reader by implementing [PlatformAccessibility].
+ *  - [ScreenReaderUi] collects the controls on screen as [ScreenReaderNode]s, and [ScreenReaderController] moves between them.
+ *  - Each platform passes that on to its screen reader by implementing [PlatformScreenReader].
  */
-object Access {
+object ScreenReader {
     private const val checkInterval = 2000L
     /** The same announcement again within this time is a double trigger. Moving the focus always speaks. */
     private const val repeatInterval = 500L
 
     /**
-     *  Whether accessibility is on: only while a screen reader is running, or when forced by setting the
-     *  environment variable `UNCIV_ACCESS` (to use the Windows voice without a screen reader).
+     *  Whether screen reader support is on: only while a screen reader is running, or when forced by setting the
+     *  environment variable `UNCIV_SCREEN_READER` (to use the Windows voice without a screen reader).
      *  While off, the game is unchanged: no speech, and Tab or Enter do what they always do.
      */
     var enabled = false
         private set
 
-    private val forced = System.getenv("UNCIV_ACCESS") != null
-    private val platform: PlatformAccessibility get() = PlatformSpecific.current.accessibility
+    private val forced = System.getenv("UNCIV_SCREEN_READER") != null
+    private val platform: PlatformScreenReader get() = PlatformSpecific.current.screenReader
 
     private var lastCheck = 0L
     private var lastText = ""
@@ -40,7 +40,7 @@ object Access {
         if (now - lastCheck < checkInterval) return
         lastCheck = now
         val platform = platform
-        if (platform === PlatformAccessibility.None) return
+        if (platform === PlatformScreenReader.None) return
         Concurrency.run("Screen reader check") {
             val running = forced || platform.isScreenReaderRunning()
             if (running == enabled) return@run
@@ -64,7 +64,7 @@ object Access {
 
     /** Tell the screen reader that the player moved to [node]
      *  @param context Is spoken before the node itself */
-    fun focus(node: AccessNode, context: String = "") =
+    fun focus(node: ScreenReaderNode, context: String = "") =
         speak(context + node.spokenText) { platform.onFocus(node, it) }
 
     private inline fun speak(text: String, output: (String) -> Unit) {
@@ -75,7 +75,7 @@ object Access {
         safely { output(spoken) }
     }
 
-    /** Run [block], logging any errors: A problem with accessibility must never crash the game. */
+    /** Run [block], logging any errors: A problem with screen reader support must never crash the game. */
     inline fun <T> safely(block: () -> T): T? = try {
         block()
     } catch (ex: Exception) {

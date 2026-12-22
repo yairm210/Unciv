@@ -1,4 +1,4 @@
-package com.unciv.access
+package com.unciv.screenreader
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -14,7 +14,7 @@ import com.unciv.utils.Log
  *  Last resort for controls that neither show text nor have a label set with [semantics][com.unciv.ui.components.input.semantics]:
  *  Guesses from what's around. When you see the log messages from here, please give that control a label instead.
  */
-internal object AccessFallback {
+internal object ScreenReaderFallback {
     private val backgroundImage = Regex("(?i)circle|whiteDot|background|border|frame|shadow")
     private val camelCaseBoundary = Regex("([a-z])([A-Z])")
 

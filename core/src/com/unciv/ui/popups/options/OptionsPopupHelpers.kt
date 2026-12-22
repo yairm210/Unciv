@@ -252,7 +252,7 @@ internal interface OptionsPopupHelpers {
         ) {
             action(it, slider.isDragging)
         }
-        slider.setAccessibleLabel(text)
+        slider.setScreenReaderLabel(text)
         val cell = add(slider).minWidth(rightWidgetMinWidth).right().pad(5f).padTop(10f)
         cell.row()
         return cell

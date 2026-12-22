@@ -295,7 +295,7 @@ class UncivSlider (
     private fun formatValue() = (getTipText ?: ::formatDefaultTip)(slider.value)
 
     /** Names this slider for screen readers, with the same text as the caption next to it */
-    fun setAccessibleLabel(label: String) {
+    fun setScreenReaderLabel(label: String) {
         slider.semantics(label)
     }
 
