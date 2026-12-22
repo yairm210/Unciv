@@ -24,12 +24,12 @@ import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.civilization.diplomacy.*
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
+import com.unciv.logic.trade.TradeOfferType
 import com.unciv.models.ruleset.MilestoneType
 import com.unciv.models.ruleset.Policy
 import com.unciv.models.ruleset.PolicyBranch
 import com.unciv.models.ruleset.nation.PersonalityValue
 import com.unciv.models.ruleset.tech.Technology
-import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
@@ -38,6 +38,7 @@ import com.unciv.ui.screens.victoryscreen.RankingType
 import com.unciv.utils.randomWeighted
 import com.unciv.view.CivView
 import com.unciv.view.GameView
+import com.unciv.view.ForeignCivView
 import com.unciv.view.MapUnitView
 import org.jetbrains.annotations.VisibleForTesting
 import yairm210.purity.annotations.Readonly
@@ -166,16 +167,15 @@ object NextTurnAutomation {
     }
 
     @Readonly
-    internal fun valueCityStateAlliance(civView: CivView, cityState: Civilization, includeQuests: Boolean = false): Int {
-        val civInfo = civView.getCiv()
-        if (!cityState.isCityState) return 0
+    internal fun valueCityStateAlliance(civView: CivView, cityStateView: ForeignCivView, includeQuests: Boolean = false): Int {
+        if (!cityStateView.isCityState) return 0
         var value = 0
 
-        val bonuses = CityStateFunctions.getCityStateBonuses(cityState.cityStateType, RelationshipLevel.Ally).toList()
-        
+        val bonuses = CityStateFunctions.getCityStateBonuses(cityStateView.getCityStateType(), RelationshipLevel.Ally).toList()
+
         // Optimized version of canProvideStat so we don't need to fetch bonuses multiple times
         @Readonly fun canProvideStat(stat: Stat) = bonuses.any { it.stats[stat] > 0 }
-        
+
         if (canProvideStat(Stat.Culture)) {
             value += civView.getPersonalityValue(PersonalityValue.Culture).toInt() - 5
         }
@@ -199,12 +199,12 @@ object NextTurnAutomation {
             value += civView.getPersonalityValue(PersonalityValue.Food).toInt() - 5
         }
 
-        if (!cityState.isAlive() || cityState.cities.isEmpty() || civView.cities().isEmpty())
+        if (cityStateView.isDefeated() || cityStateView.cities().isEmpty() || civView.cities().isEmpty())
             return value
 
         // The more we have invested into the city-state the more the alliance is worth
-        val ourInfluence = if (civInfo.knows(cityState))
-            cityState.getDiplomacyManager(civInfo)!!.getInfluence().toInt()
+        val ourInfluence = if (civView.knows(cityStateView))
+            cityStateView.getDiplomacyManagerWith(civView)!!.getInfluence().toInt()
         else 0
         value += minOf(10, ourInfluence / 10) // don't let this spiral out of control
 
@@ -213,21 +213,22 @@ object NextTurnAutomation {
             value -= 5
         }
 
-        if (cityState.allyCiv != null && cityState.allyCiv != civInfo) {
+        val allyCivView = cityStateView.getAllyCiv()
+        if (allyCivView != null && allyCivView.civID != civView.civID) {
             // easier not to compete if a third civ has this locked down
-            val thirdCivInfluence = cityState.getDiplomacyManager(cityState.allyCiv!!)!!.getInfluence().toInt()
+            val thirdCivInfluence = cityStateView.getDiplomacyManagerWith(allyCivView)!!.getInfluence().toInt()
             value -= (thirdCivInfluence - 30) / 10
         }
 
         // Bonus for luxury resources we can get from them
-        value += cityState.detailedCivResources.count {
-            it.resource.resourceType == ResourceType.Luxury
-            && it.resource !in civInfo.detailedCivResources.map { supply -> supply.resource }
-        }
+        val tradeView = civView.getTradeView(cityStateView)
+        val ourResources = civView.getCivResourcesByName().filter { it.value > 0 }.keys
+        value += tradeView.theirAvailableOffers()
+            .count { it.type == TradeOfferType.Luxury_Resource && it.name !in ourResources }
 
         if (includeQuests) {
             // Investing is better if there is an investment bonus quest active.
-            value += (cityState.questManager.getInvestmentMultiplier(civInfo) * 10).toInt() - 10
+            value += (cityStateView.getInvestmentMultiplier(civView) * 10).toInt() - 10
         }
 
         return value
@@ -244,11 +245,12 @@ object NextTurnAutomation {
 
     private fun bullyCityStates(civView: CivView) {
         val civInfo = civView.getCiv()
-        for (state in civInfo.getKnownCivs().filter { !it.isDefeated() && it.isCityState }.toList()) {
+        for (stateView in civView.getKnownCivs().filter { !it.isDefeated() && it.isCityState }.toList()) {
+            val state = stateView.getCiv()
             val diplomacyManager = state.getDiplomacyManager(civInfo)!!
             if (!diplomacyManager.isRelationshipLevelLT(RelationshipLevel.Friend)) continue
             if (diplomacyManager.diplomaticStatus != DiplomaticStatus.Peace) continue
-            if (valueCityStateAlliance(civView, state) > 0) continue
+            if (valueCityStateAlliance(civView, stateView) > 0) continue
             if (state.cityStateFunctions.getTributeWillingness(civInfo) < 0) continue
             if (state.cityStateFunctions.getTributeWillingness(civInfo, demandingWorker = true) > 0)
                 state.cityStateFunctions.tributeWorker(civInfo)
