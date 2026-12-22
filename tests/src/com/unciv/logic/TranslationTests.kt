@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.files.FileHandle
 import com.unciv.Constants
 import com.unciv.UncivGame
+import com.unciv.logic.files.UncivFiles
 import com.unciv.models.UnitActionType
 import com.unciv.ui.screens.worldscreen.unit.actions.UiUnitActionType
 import com.unciv.models.metadata.BaseRuleset
@@ -13,6 +14,7 @@ import com.unciv.models.metadata.LocaleCode
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.unique.Unique
+import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.validation.UniqueValidator
 import com.unciv.models.stats.Stat
@@ -1158,6 +1160,30 @@ class TranslationTests {
             Assert.assertEquals(original, TranslationFileReader.read(languageFile))
         } finally {
             modFolder.deleteDirectory()
+        }
+    }
+
+    @Test
+    fun `Generated base translation file does not ask for technical UniqueTarget names`() {
+        setupRuleset()
+        setupUncivGame()
+        val language = "Klingon"
+        val dataFolder = FileHandle.tempDirectory("unciv-translations-")
+        try {
+            UncivGame.Current.files = UncivFiles(Gdx.files, dataFolder.path())
+            Gdx.files.local("jsons/Tutorials.json").copyTo(dataFolder.child("jsons/Tutorials.json"))
+            val translations = Translations()
+            translations.createTranslations(language, hashMapOf("Unused" to "lo'be'lu'"), noDiacritics = true)
+
+            TranslationFileWriter.generateTranslationFiles(translations)
+
+            val lines = dataFolder.child("jsons/translations/$language.properties")
+                .readString(TranslationFileReader.charset).lines()
+            Assert.assertTrue("The writer should have added the template keys", "Civilopedia = " in lines)
+            for (target in listOf(UniqueTarget.FounderBelief, UniqueTarget.FollowerBelief, UniqueTarget.MetaModifier))
+                Assert.assertFalse("$target is not shown to players", "$target = " in lines)
+        } finally {
+            dataFolder.deleteDirectory()
         }
     }
 

@@ -38,7 +38,6 @@ import com.unciv.models.ruleset.unique.DeprecatedUniqueType
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueFlag
 import com.unciv.models.ruleset.unique.UniqueParameterType
-import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.models.ruleset.unit.UnitNameGroup
@@ -226,9 +225,6 @@ object TranslationFileWriter {
             add("\n######### ${uniqueParameterType.displayName} ###########\n")
             addAll(strings.map { "$it = " })
         }
-
-        for (uniqueTarget in UniqueTarget.entries)
-            add("$uniqueTarget = ")
     }
 
     private fun MutableList<String>.collectGameplayDataLines() {
