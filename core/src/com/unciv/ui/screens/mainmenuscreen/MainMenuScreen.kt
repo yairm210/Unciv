@@ -37,7 +37,6 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onLongPress
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.tilegroups.TileGroupMap
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ImageGetter
@@ -122,12 +121,10 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
 
     init {
         SoundPlayer.initializeForMainMenu()
-        stage.root.semantics("Main menu")
 
         val background = skinStrings.getUiBackground("MainMenuScreen/Background", tintColor = clearColor)
         backgroundStack.add(BackgroundActor(background, Align.center))
         stage.addActor(backgroundStack)
-        backgroundStack.semantics(hidden = true)
         backgroundStack.setFillParent(true)
 
         // If we were in a mod, some of the resource images for the background map we're creating
@@ -224,7 +221,6 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         civilopediaButton.onActivation { openCivilopedia() }
         civilopediaButton.keyShortcuts.add(KeyboardBinding.Civilopedia)
         civilopediaButton.addTooltip(KeyboardBinding.Civilopedia, 30f)
-        civilopediaButton.semantics("Civilopedia")
         civilopediaButton.setPosition(buttonsPosFromEdge, buttonsPosFromEdge)
         stage.addActor(civilopediaButton)
 
@@ -233,14 +229,12 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
             .surroundWithCircle(buttonsSize, color = skinStrings.skinConfig.baseColor)
             .surroundWithThinCircle(Color.WHITE)
             .onActivation { Gdx.net.openURI("https://discord.gg/bjrB4Xw") }
-            .semantics("Discord")
         rightSideButtons.add(discordButton)
 
         val githubButton = ImageGetter.getImage("OtherIcons/Github")
             .surroundWithCircle(buttonsSize, color = skinStrings.skinConfig.baseColor)
             .surroundWithThinCircle(Color.WHITE)
             .onActivation { Gdx.net.openURI(Constants.uncivRepoURL) }
-            .semantics("GitHub")
         rightSideButtons.add(githubButton)
 
         rightSideButtons.pack()

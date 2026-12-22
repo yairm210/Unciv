@@ -8,7 +8,6 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.audio.MusicController
 import com.unciv.ui.audio.MusicTrackChooserFlags
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.UncivSlider
 import com.unciv.ui.components.widgets.WrappableLabel
 import com.unciv.ui.popups.Popup
@@ -32,7 +31,6 @@ interface MusicControls {
             getTipText = UncivSlider::formatPercent,
             onChange = onChange
         )
-        volumeSlider.setScreenReaderLabel(text)
         add(volumeSlider).pad(5f).row()
     }
 
@@ -94,7 +92,6 @@ interface MusicControls {
             music.silenceLength = posToLength(it)
             settings.pauseBetweenTracks = music.silenceLength.toInt()
         }
-        pauseLengthSlider.setScreenReaderLabel("Pause between tracks")
         add(pauseLengthSlider).pad(5f).row()
     }
 
@@ -116,9 +113,9 @@ interface MusicControls {
         fun String.toImageButton(overColor: Color) = toImageButton(30f, 30f, Color.CLEAR, overColor)
         add(Table().apply {
             defaults().space(25f)
-            add("OtherIcons/Pause".toImageButton(Color.GOLD).onClick { music.pause(0.5f) }.semantics("Pause"))
-            add("OtherIcons/ForwardArrow".toImageButton(Color.LIME).onClick { music.resume(0.5f) }.semantics("Resume"))
-            add("OtherIcons/Loading".toImageButton(Color.VIOLET).onClick { music.chooseTrack(flags = MusicTrackChooserFlags.none) }.semantics("Skip"))
+            add("OtherIcons/Pause".toImageButton(Color.GOLD).onClick { music.pause(0.5f) })
+            add("OtherIcons/ForwardArrow".toImageButton(Color.LIME).onClick { music.resume(0.5f) })
+            add("OtherIcons/Loading".toImageButton(Color.VIOLET).onClick { music.chooseTrack(flags = MusicTrackChooserFlags.none) })
         }).colspan(2).center().row()
     }
 

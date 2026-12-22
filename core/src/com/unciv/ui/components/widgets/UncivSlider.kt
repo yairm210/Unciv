@@ -31,7 +31,6 @@ import com.unciv.ui.components.input.ActivationTypes
 import com.unciv.ui.components.input.clearActivationActions
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.UncivSlider.Companion.formatPercent
 import com.unciv.ui.popups.AskNumberPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -195,7 +194,6 @@ class UncivSlider (
     init {
         tipLabel.setOrigin(Align.center)
         tipContainer.touchable = Touchable.disabled
-        tipContainer.semantics(focusable = false) // the slider itself says its value
 
         stepChanged()   // Initialize tip formatting
 
@@ -206,7 +204,6 @@ class UncivSlider (
                 .apply { setAlignment(Align.center) }
                 .surroundWithCircle(plusMinusCircleSize, true, buttonCircleColorDefault)
             button.onClick(onClick)
-            button.semantics(hidden = true) // redundant, the slider itself can be operated with the keyboard
             add(button).apply {
                 if (isMinus)
                     if (vertical) padBottom(padding) else padLeft(padding)
@@ -223,12 +220,6 @@ class UncivSlider (
         row()
 
         value = initial  // set initial value late so the tooltip can work with the layout
-
-        semantics(focusable = false) // the actual slider is
-        slider.semantics(
-            value = { formatValue() },
-            adjust = { addToValue(it * stepSize, ignoreSnap = false) }
-        )
 
         // Add the listener late so the setting of the initial value is silent
         slider.addListener(object : ChangeListener() {
@@ -249,11 +240,11 @@ class UncivSlider (
     }
 
     // Helper for plus/minus button onClick, non-trivial only if setSnapToValues is used
-    private fun addToValue(delta: Float, ignoreSnap: Boolean = Gdx.input.isShiftKeyPressed()) {
+    private fun addToValue(delta: Float) {
         // un-snapping with Shift is taken from Slider source, and the loop mostly as well
         // with snap active, plus/minus buttons will go to the next snap position regardless of stepSize
         // this could be shorter if Slider.snap(), Slider.snapValues and Slider.threshold weren't protected
-        if (!snapEnabled || ignoreSnap) {
+        if (!snapEnabled || Gdx.input.isShiftKeyPressed()) {
             value += delta
             onChange?.invoke(value)
             return
@@ -292,16 +283,10 @@ class UncivSlider (
 
     private fun formatDefaultTip(value: Float) = tipFormat.format(value)
 
-    private fun formatValue() = (getTipText ?: ::formatDefaultTip)(slider.value)
-
-    /** Names this slider for screen readers, with the same text as the caption next to it */
-    fun setScreenReaderLabel(label: String) {
-        slider.semantics(label)
-    }
-
     private fun setTipText() {
         if (tipType == TipType.None) return
-        val formatted = formatValue() + if (isEditable()) " ${Fonts.pencil}" else ""
+        val formatted = (getTipText ?: ::formatDefaultTip)(slider.value) +
+            if (isEditable()) " ${Fonts.pencil}" else ""
         tipLabel.setText(formatted)
     }
 

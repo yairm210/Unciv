@@ -8,7 +8,6 @@ import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.LanguageTable
 import com.unciv.ui.components.widgets.LanguageTable.Companion.addLanguageKeyShortcuts
 import com.unciv.ui.components.widgets.LanguageTable.Companion.addLanguageTables
@@ -30,7 +29,6 @@ class LanguagePickerScreen : PickerScreen() {
     }
 
     init {
-        stage.root.semantics("Language")
         chosenLanguage = LocaleCode.getSystemLanguage()
 
         closeButton.isVisible = false

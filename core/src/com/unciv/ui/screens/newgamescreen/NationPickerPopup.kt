@@ -27,7 +27,6 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onDoubleClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.images.Portrait
@@ -126,13 +125,11 @@ internal class NationPickerPopup(
         val okButton = "OtherIcons/Checkmark".toImageButton(Color.LIME)
         okButton.onActivation { returnSelected() }
         okButton.keyShortcuts.add(KeyCharAndCode.RETURN)
-        okButton.semantics(Constants.OK)
         okButton.setPosition(innerTable.width - buttonsOffsetFromEdge, buttonsOffsetFromEdge, Align.bottomRight)
         innerTable.addActor(okButton)
 
         val switchViewButton = "OtherIcons/NationSwap".toImageButton(Color.ROYAL)
         switchViewButton.onActivation { toggleListMode() }
-        switchViewButton.semantics("Switch between icons and list")
         // No keyboard support yet - file manager conventions: Ctrl-1 Icons, Ctrl-2 List
         switchViewButton.setPosition(2 * buttonsOffsetFromEdge + buttonsCircleSize, buttonsOffsetFromEdge, Align.bottomLeft)
         innerTable.addActor(switchViewButton)

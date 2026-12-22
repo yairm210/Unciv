@@ -15,7 +15,6 @@ import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toStringSigned
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.ScalingTableWrapper
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
@@ -50,7 +49,6 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
         resourcesWrapper.defaults().space(defaultPad)
         resourcesWrapper.touchable = Touchable.enabled
 
-        turnsLabel.semantics("Turn", value = { turnsLabel.text.toString().removePrefix(Fonts.turn.toString()) })
         turnsLabel.onClick {
             if (worldScreen.selectedCiv.isLongCountDisplay()) {
                 val gameInfo = worldScreen.selectedCiv.gameInfo
@@ -62,10 +60,6 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
         resourcesWrapper.onClick {
             worldScreen.openEmpireOverview(EmpireOverviewCategories.Resources)
         }
-        resourcesWrapper.semantics("Resources", value = {
-            resourceActors.filter { it.label.hasParent() }
-                .joinToString(", ") { "${it.resource.name.tr(hideIcons = true)} ${it.label.text}" }
-        })
 
         val strategicResources = worldScreen.gameInfo.ruleset.tileResources.values
             .filter { it.resourceType == ResourceType.Strategic && !it.isCityWide }

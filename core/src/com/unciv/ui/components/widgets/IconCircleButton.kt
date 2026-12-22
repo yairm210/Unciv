@@ -2,12 +2,10 @@ package com.unciv.ui.components.widgets
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton
-import com.unciv.Constants
 import com.unciv.ui.components.UncivTooltip
 import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 
@@ -60,7 +58,6 @@ class IconCircleButton(
             val closeButton = IconCircleButton("OtherIcons/Close", iconSize, size, circleColor, overColor)
             closeButton.onActivation(action)
             closeButton.keyShortcuts.add(KeyCharAndCode.BACK)
-            closeButton.semantics(Constants.close)
             return closeButton
         }
 

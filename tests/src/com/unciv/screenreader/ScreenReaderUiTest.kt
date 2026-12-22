@@ -5,7 +5,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox
-import com.badlogic.gdx.scenes.scene2d.ui.Slider
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextField
 import com.badlogic.gdx.utils.viewport.StretchViewport
@@ -23,8 +22,6 @@ import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.AutoScrollPane
-import com.unciv.ui.components.widgets.ExpanderTab
-import com.unciv.ui.components.widgets.UncivSlider
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import org.junit.After
@@ -135,34 +132,6 @@ class ScreenReaderUiTest {
     }
 
     @Test
-    fun sliderIsOneControlWithItsFormattedValue() {
-        var reported = 0f
-        val slider = UncivSlider(0f, 1f, 0.25f, initial = 0.5f, sound = UncivSound.Silent,
-            getTipText = UncivSlider::formatPercent) { reported = it }
-        slider.setScreenReaderLabel("Music volume")
-        val controls = ScreenReaderUi.focusables(table(slider))
-        assertEquals(listOf("Music volume, slider, 50%"), controls.map(::spoken))
-        assertEquals("75%", ScreenReaderUi.press(controls.single()))
-        assertEquals(0.75f, reported, 0.001f)
-        assertEquals("50%", ScreenReaderUi.press(controls.single(), backwards = true))
-    }
-
-    @Test
-    fun sliderWithSnapValuesReachesAllOfThem() {
-        val slider = UncivSlider(100f, 1500f, 5f, initial = 750f, sound = UncivSound.Silent) {}
-        slider.setSnapToValues(125f, 500f, 750f, 1000f, 1500f)
-        val control = ScreenReaderUi.focusables(table(slider)).single() as Slider
-        ScreenReaderUi.press(control)
-        assertEquals(1000f, slider.value, 0.01f)
-        ScreenReaderUi.press(control)
-        assertEquals(1500f, slider.value, 0.01f)
-        ScreenReaderUi.press(control, backwards = true)
-        ScreenReaderUi.press(control, backwards = true)
-        ScreenReaderUi.press(control, backwards = true)
-        assertEquals(500f, slider.value, 0.01f)
-    }
-
-    @Test
     fun passwordsAreNeverSpoken() {
         val textField = TextField("hunter2", BaseScreen.skin).apply { isPasswordMode = true }.semantics("Password")
         assertEquals("Password, text box, blank", spoken(textField))
@@ -182,13 +151,6 @@ class ScreenReaderUiTest {
         val root = table(decoration, "Exit".toTextButton())
         assertEquals(listOf("Exit, button"), spokenControls(root))
         assertEquals("Exit", ScreenReaderUi.textInside(root))
-    }
-
-    @Test
-    fun expanderSaysWhetherItIsOpen() {
-        val expander = ExpanderTab("Advanced Settings", startsOutOpened = false) { it.add("Close".toTextButton()) }
-        val root = table(expander)
-        assertEquals(listOf("Advanced Settings, button, collapsed"), spokenControls(root))
     }
 
     @Test

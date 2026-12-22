@@ -16,7 +16,6 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.*
 import com.unciv.ui.components.input.onChange
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.*
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -145,7 +144,6 @@ class MapParametersTable(
             }
 
             add ("{Map Shape}:".toLabel()).left()
-            mapShapeSelectBox.semantics("Map Shape")
             add(mapShapeSelectBox).fillX().row()
         }
     }
@@ -221,7 +219,6 @@ class MapParametersTable(
             }
 
             add("{Map Generation Type}:".toLabel()).left()
-            mapTypeSelectBox.semantics("Map Generation Type")
             add(mapTypeSelectBox).fillX().row()
             add(mapTypeExample).colspan(2).grow().row()
         }
@@ -256,7 +253,6 @@ class MapParametersTable(
             addRectangularSizeTable()
 
             add("{World Size}:".toLabel()).left()
-            worldSizeSelectBox.semantics("World Size")
             add(worldSizeSelectBox).fillX().row()
             add(customWorldSizeTable).colspan(2).grow().row()
 
@@ -361,7 +357,6 @@ class MapParametersTable(
                 add(label).colspan(2).row()
             }
             add("{Resource Setting}:".toLabel()).left()
-            resourceSelectBox.semantics("Resource Setting")
             add(resourceSelectBox).fillX().row()
         }
     }
@@ -383,7 +378,6 @@ class MapParametersTable(
         }
 
         add("{Mirroring Type}:".toLabel()).left()
-        mirrorSelectBox.semantics("Mirroring Type")
         add(mirrorSelectBox).fillX().row()
     }
 
@@ -472,7 +466,6 @@ class MapParametersTable(
 
         fun addSlider(text: String, getValue:()->Float, min: Float, max: Float, step: Float, onChange: (value: Float)->Unit): UncivSlider {
             val slider = UncivSlider(min, max, step, onChange = {onChange(it); generateExampleMap()}, initial = getValue())
-            slider.setScreenReaderLabel(text)
             table.add(text.toLabel()).left()
             table.add(slider).fillX().row()
             advancedSliders[slider] = getValue

@@ -33,7 +33,6 @@ import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.ExpanderTab
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ConfirmPopup
@@ -63,7 +62,6 @@ class NewGameScreen(
     private var mapOptionsTableInitialized = false
 
     init {
-        stage.root.semantics("Start new game")
         val isPortrait = isNarrowerThan4to3()
 
         // The mods loaded here may come from the last-started game (see GameSetupInfo.fromSettings) -

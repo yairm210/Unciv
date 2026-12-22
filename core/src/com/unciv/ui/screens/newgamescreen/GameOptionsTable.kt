@@ -28,7 +28,6 @@ import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.input.onChange
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.components.widgets.ExpanderTab
 import com.unciv.ui.components.widgets.TranslatedSelectBox
@@ -354,8 +353,6 @@ class GameOptionsTable(
         }
         maxSlider.isDisabled = locked
 
-        minSlider.setScreenReaderLabel(minText)
-        maxSlider.setScreenReaderLabel(maxText)
         add(minText.toLabel()).left().expandX()
         add(minSlider).padTop(10f).row()
         add(maxText.toLabel()).left().expandX()
@@ -385,7 +382,6 @@ class GameOptionsTable(
         val slider = UncivSlider(0f, cityStatesAvailable.toFloat(), 1f, initial = gameParameters.numberOfCityStates.toFloat()) {
             gameParameters.numberOfCityStates = it.toInt()
         }
-        slider.setScreenReaderLabel("City-States")
         slider.isDisabled = locked
         add(slider).padTop(10f).row()
     }
@@ -398,7 +394,6 @@ class GameOptionsTable(
         val slider = UncivSlider(100f, 1500f, 5f, initial = gameParameters.maxTurns.toFloat()) {
             gameParameters.maxTurns = it.toInt()
         }
-        slider.setScreenReaderLabel("Max Turns")
         slider.isDisabled = locked
         val snapValues = floatArrayOf(100f,150f,200f,250f,300f,350f,400f,450f,500f,550f,600f,650f,700f,750f,800f,900f,1000f,1250f,1500f)
         slider.setSnapToValues(threshold = 125f, *snapValues, editLabel = "{Max Turns}:")
@@ -409,7 +404,6 @@ class GameOptionsTable(
         add(text.toLabel(hideIcons = true)).left()
         val selectBox = TranslatedSelectBox(values, initialState)
         selectBox.isDisabled = locked
-        selectBox.semantics(text)
         selectBox.onChange {
             val changedValue = onChange(selectBox.selected.value)
             if (changedValue != null) selectBox.setSelected(changedValue)
@@ -484,7 +478,6 @@ class GameOptionsTable(
         add(title.toLabel(hideIcons = true)).colspan(3).left().row()
 
         val selector = DurationSelector(gameParameters, param, defaultDayValue, defaultHourValue, defaultMinuteValue)
-        for (box in selector.boxes) box.semantics(title)
 
         add(selector.dayBox)
         add(selector.hourBox)
@@ -697,13 +690,11 @@ private class RandomNationPickerPopup(
 
         val okButton = "OtherIcons/Checkmark".toImageButton(Color.LIME)
         okButton.onClick { returnSelected() }
-        okButton.semantics(Constants.OK)
         okButton.setPosition(innerTable.width - buttonsOffsetFromEdge, buttonsOffsetFromEdge, Align.bottomRight)
         innerTable.addActor(okButton)
 
         val switchButton = "OtherIcons/NationSwap".toImageButton(Color.YELLOW)
         switchButton.onClick { switchAllNations() }
-        switchButton.semantics("Swap available and selected nations")
         switchButton.setPosition(innerTable.width / 2, buttonsOffsetFromEdge + 35, Align.center)
         innerTable.addActor(switchButton)
 

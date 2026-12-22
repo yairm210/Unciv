@@ -30,7 +30,6 @@ import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.UncivTextField
 import com.unciv.ui.components.widgets.WrappableLabel
 import com.unciv.ui.images.ImageGetter
@@ -126,7 +125,6 @@ class PlayerPickerTable(
                     gameParameters.players.add(player)
                     update()
                 }
-            addPlayerButton.semantics("Add player")
             playerListTable.add(addPlayerButton).pad(10f)
         }
 
@@ -234,7 +232,6 @@ class PlayerPickerTable(
                     gameParameters.players.remove(player)
                     update()
                 }
-                .semantics("Remove player")
             ).pad(5f).right()
         }
 

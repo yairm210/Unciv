@@ -19,7 +19,6 @@ import com.unciv.ui.components.InputDisabling
 import com.unciv.ui.components.extensions.addInTable
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.ScalingTableWrapper
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -36,14 +35,12 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
     /** Button, next to the minimap, to toggle the unit movement map overlay. */
     val movementsImageButton = MapOverlayToggleButton(
         "TileIcons/MapOverlayToggleMovement",
-        "Show unit movement arrows",
         getter = { UncivGame.Current.settings.showUnitMovements },
         setter = { UncivGame.Current.settings.showUnitMovements = it }
     )
     /** Button, next to the minimap, to toggle the tile yield map overlay. */
     val yieldImageButton = MapOverlayToggleButton(
         "TileIcons/MapOverlayToggleYields",
-        "Show tile yields",
         // This is a use in the UI that has little to do with the stat… These buttons have more in common with each other than they do with other uses of getStatIcon().
         getter = { UncivGame.Current.settings.showTileYields },
         setter = { UncivGame.Current.settings.showTileYields = it }
@@ -51,21 +48,18 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
     /** Button, next to the minimap, to toggle the worked tiles map overlay. */
     val populationImageButton = MapOverlayToggleButton(
         "TileIcons/MapOverlayToggleWorkedTiles",
-        "Show worked tiles",
         getter = { UncivGame.Current.settings.showWorkedTiles },
         setter = { UncivGame.Current.settings.showWorkedTiles = it }
     )
     /** Button, next to the minimap, to toggle the resource icons map overlay. */
     val resourceImageButton = MapOverlayToggleButton(
         "TileIcons/MapOverlayToggleResources",
-        "Show resources and improvements",
         getter = { UncivGame.Current.settings.showResourcesAndImprovements },
         setter = { UncivGame.Current.settings.showResourcesAndImprovements = it }
     )
     /** Button, next to the minimap, to toggle the pixel improvements map overlay. */
     val improvementsImageButton = MapOverlayToggleButton(
         "TileIcons/MapOverlayToggleImprovements",
-        "Show pixel improvements",
         getter = { UncivGame.Current.settings.showPixelImprovements },
         setter = { UncivGame.Current.settings.showPixelImprovements = it }
     )
@@ -92,7 +86,6 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
     private fun rebuild(civInfo: Civilization?) {
         this.clear()
         minimap = Minimap(mapHolder, minimapSize, civInfo)
-        minimap.semantics(hidden = true)
         val wrappedMinimap = getWrappedMinimap()
         add(getToggleIcons(wrappedMinimap.height)).bottom().padRight(5f)
 
@@ -140,7 +133,6 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
             table.add(image).expand().size(20f).pad(8f).align(alignment)
             table.touchable = Touchable.enabled
             table.onActivation(toggle)
-            table.semantics(hidden = true) // only changes what you see
         } else {
             // map is really small: use whole MinimapHolder as click area to maximize map
             table.isVisible = false
