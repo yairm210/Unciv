@@ -275,11 +275,14 @@ class CityButton(val foreignCityView: ForeignCityView, private val tileGroup: Ti
             moveButtonUp()
     }
 
+    // The moves only change y, and relative to where the wrapper is now: with World Wrap the map shifts
+    // the wrapper's x by a whole map width when the view crosses the edge, and an absolute moveTo
+    // would put it back on the old side, so the button shows up a map width away from its city.
     fun moveButtonDown() {
         if (isButtonMoved)
             return
         val moveButtonAction = Actions.sequence(
-            Actions.moveTo(tileGroup.x, tileGroup.y - height, 0.4f, Interpolation.swingOut),
+            Actions.moveBy(0f, tileGroup.y - height - parent.y, 0.4f, Interpolation.swingOut),
             Actions.run {
                 isButtonMoved = true
                 updateHiddenUnitMarkers(isViewable)
@@ -292,7 +295,7 @@ class CityButton(val foreignCityView: ForeignCityView, private val tileGroup: Ti
         if (!isButtonMoved)
             return
         val moveButtonAction = Actions.sequence(
-            Actions.moveTo(tileGroup.x, tileGroup.y, 0.4f, Interpolation.sine),
+            Actions.moveBy(0f, tileGroup.y - parent.y, 0.4f, Interpolation.sine),
             Actions.run {
                 isButtonMoved = false
                 updateHiddenUnitMarkers(isViewable)
