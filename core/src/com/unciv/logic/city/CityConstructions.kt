@@ -62,6 +62,11 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     @Transient
     lateinit var city: City
 
+    /** Unit that failed placement this turn; kept out of AI reselection and turn-end production until the next check. */
+    @Transient
+    internal var blockedUnit: String? = null
+        private set
+
     @Transient
     private var builtBuildingObjects = ArrayList<Building>()
 
@@ -377,6 +382,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     }
 
     fun constructIfEnough():Unit = timeThis("constructIfEnough") {
+        blockedUnit = null
         validateConstructionQueue()
 
         // Update InProgressConstructions for any available refunds
@@ -398,16 +404,21 @@ class CityConstructions : IsPartOfGameInfoSerialization {
                     && inProgressConstructions[constructionName]!! >= productionCost) {
                 val potentialOverflow = inProgressConstructions[constructionName]!! - productionCost
                 if (completeConstruction(construction)) {
+                    city.civ.civConstructions.builtItemsWithIncreasingCost[construction.name] += 1
                     // See the URL below for explanation for this cap
                     // https://forums.civfanatics.com/threads/hammer-overflow.419352/
                     val maxOverflow = maxOf(productionCost, city.cityStats.currentCityStats.production.roundToInt())
-                    productionOverflow = min(maxOverflow, potentialOverflow)
+                    // A stored, fully funded unit can finish before spending the previous item's overflow.
+                    productionOverflow = min(maxOverflow, productionOverflow + potentialOverflow)
                 }
                 else {
                     city.civ.addNotification("No space available to place [${construction.name}] near [${city.name}]",
                         city.location, NotificationCategory.Production, construction.name)
+                    blockedUnit = constructionName
+                    if (city.civ.isAI()) {
+                        removeCurrentConstruction()
+                    }
                 }
-                city.civ.civConstructions.builtItemsWithIncreasingCost[construction.name] += 1
             }
         }
     }
@@ -417,9 +428,12 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         validateInProgressConstructions()
 
         val currentName = currentConstructionName() // Once, this is one step
-        if (getConstruction(currentName) !is PerpetualConstruction) {
+        val construction = getConstruction(currentName)
+        if (construction !is PerpetualConstruction) {
+            // A blocked unit waiting for space already includes its original overflow.
+            if (currentName == blockedUnit) return
             if (getWorkDone(currentName) == 0) {
-                constructionBegun(getConstruction(currentName))
+                constructionBegun(construction)
             }
             addProductionPoints(cityStats.production.roundToInt() + productionOverflow)
             productionOverflow = 0
@@ -448,6 +462,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         val validatedQueue = ArrayList<String>(queueMaxSize)
 
         for (constructionName in queueSnapshot) {
+            if (city.civ.isAI() && constructionName == blockedUnit) continue
             val construction = getConstruction(constructionName)
             // First construction will be built next turn, we need to make sure it has the correct resources
             if (validatedQueue.isEmpty() && getWorkDone(constructionName) == 0) {
