@@ -271,13 +271,41 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         otherCivDiplomacyManager.setFlag(DiplomacyFlags.DiscoveredSpiesInOurCities, 30, true)
     }
 
+    companion object {
+        /** Civ V GlobalDefines ESPIONAGE_COUP_OTHER_PLAYERS_INFLUENCE_DROP */
+        const val COUP_OTHERS_INFLUENCE_DROP = 20f
+        /** Civ V CvPlayerEspionage::AttemptCoup: a failed plotter's influence becomes -10 */
+        const val COUP_FAILURE_INFLUENCE = -10f
+
+        /**
+         * Applies Civ V `CvPlayerEspionage::AttemptCoup` influence changes on a successful coup:
+         * the plotter and former ally swap influence, then every other major civ (including the former ally)
+         * with positive influence loses [COUP_OTHERS_INFLUENCE_DROP], floored at 0.
+         */
+        fun applyCoupSuccessInfluence(cityState: Civilization, plotter: Civilization) {
+            val allyCiv = cityState.allyCiv
+            val ourInfluence = cityState.getDiplomacyManager(plotter)!!.getInfluence()
+            val previousInfluence = if (allyCiv != null) cityState.getDiplomacyManager(allyCiv)!!.getInfluence() else 80f
+            cityState.getDiplomacyManager(plotter)!!.setInfluence(previousInfluence)
+            if (allyCiv != null) {
+                cityState.getDiplomacyManagerOrMeet(allyCiv).setInfluence(ourInfluence)
+            }
+            for (civ in cityState.getKnownCivs().toList()) {
+                if (civ == plotter || !civ.isMajorCiv) continue
+                cityState.getDiplomacyManager(civ)?.reduceInfluence(COUP_OTHERS_INFLUENCE_DROP)
+            }
+            cityState.cityStateFunctions.updateAllyCivForCityState()
+        }
+    }
+
     @Readonly fun canDoCoup(): Boolean = getCityOrNull() != null && getCity().civ.isCityState && isSetUp()
-            && getCity().civ.allyCiv != civInfo
+            && getCity().civ.allyCiv != null && getCity().civ.allyCiv != civInfo
 
     /**
-     * Initiates a coup if this spies civ is not the ally of the city-state.
-     * The coup will only happen at the end of the Civ's turn for save scum reasons, so a play may not reload in multiplayer.
-     * If successfull the coup will 
+     * Initiates a coup if this spy's civ is not the ally of the city-state and the city-state has an ally.
+     * The coup runs at the end of the civ's turn to prevent save-scumming in multiplayer.
+     * On success, the plotter and former ally swap influence and all other major civs with positive influence lose 20 (floored at 0).
+     * On failure, the plotter's influence is set to -10 and the spy is killed.
      */
     private fun initiateCoup() {
         if (!canDoCoup()) {
@@ -293,13 +321,11 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         val randomValue = Random(randomSeed()).nextFloat()
         if (randomValue <= successChance) {
             // Success
-            val previousInfluence = if (allyCiv != null) cityState.getDiplomacyManager(allyCiv)!!.getInfluence() else 80f
-            cityState.getDiplomacyManager(civInfo)!!.setInfluence(previousInfluence)
+            applyCoupSuccessInfluence(cityState, civInfo)
 
             civInfo.addNotification("Your spy [$name] successfully staged a coup in [${cityState.civName}]!", getCity().location,
                     NotificationCategory.Espionage, NotificationIcon.Spy, cityState.civName)
             if (allyCiv != null) {
-                cityState.getDiplomacyManagerOrMeet(allyCiv).reduceInfluence(20f)
                 allyCiv.addNotification("A spy from [${civInfo.civName}] successfully staged a coup in our former ally [${cityState.civName}]!", getCity().location,
                         NotificationCategory.Espionage, civInfo.civName,  NotificationIcon.Spy, cityState.civName)
                 allyCiv.getDiplomacyManagerOrMeet(civInfo).addModifier(DiplomaticModifiers.SpiedOnUs, -15f)
@@ -308,16 +334,13 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
                 if (civ == allyCiv || civ == civInfo) continue
                 civ.addNotification("A spy from [${civInfo.civName}] successfully staged a coup in [${cityState.civName}]!", getCity().location,
                         NotificationCategory.Espionage, civInfo.civName,  NotificationIcon.Spy, cityState.civName)
-                if (civ.isSpectator) continue
-                cityState.getDiplomacyManager(civ)!!.reduceInfluence(10f) // Guess
             }
             setAction(SpyAction.RiggingElections, 10)
-            cityState.cityStateFunctions.updateAllyCivForCityState()
 
         } else {
             // Failure
             val spy = allyCiv?.espionageManager?.getSpyAssignedToCity(getCity())
-            cityState.getDiplomacyManager(civInfo)!!.addInfluence(-20f)
+            cityState.getDiplomacyManager(civInfo)!!.setInfluence(COUP_FAILURE_INFLUENCE)
             allyCiv?.addNotification("A spy from [${civInfo.civName}] failed to stage a coup in our ally [${cityState.civName}] and was killed!", getCity().location,
                     NotificationCategory.Espionage, civInfo.civName,  NotificationIcon.Spy, cityState.civName)
             allyCiv?.getDiplomacyManagerOrMeet(civInfo)?.addModifier(DiplomaticModifiers.SpiedOnUs, -10f)
