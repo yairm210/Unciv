@@ -2448,18 +2448,18 @@
 <p>Uniques that have immediate, one-time effects. These can be added to techs to trigger when researched, to policies to trigger when adopted, to eras to trigger when reached, to buildings to trigger when built. Alternatively, you can add a TriggerCondition to them to make them into Global uniques that activate upon a specific <abbr title="The name of any event.">event</abbr>.They can also be added to units to grant them the ability to trigger this effect as an action, which can be modified with UnitActionModifier and UnitTriggerCondition conditionals.</p>
 </div>
 <details class="example">
-<summary>Gain a free [<abbr title="The name of any building.">buildingName</abbr>] [cityFilter]</summary>
+<summary>Gain a free [<abbr title="The name of any building.">buildingName</abbr>] [inCityFilter]</summary>
 <p>Free buildings CANNOT be self-removing - this leads to an endless loop of trying to add the building</p>
 <p>Example: "Gain a free [Library] [in all cities]"</p>
 <p>Applicable to: Triggerable, Global</p>
 </details>
 <details class="example">
-<summary>Remove [buildingFilter] [cityFilter]</summary>
+<summary>Remove [buildingFilter] [inCityFilter]</summary>
 <p>Example: "Remove [Culture] [in all cities]"</p>
 <p>Applicable to: Triggerable, Global</p>
 </details>
 <details class="example">
-<summary>Sell [buildingFilter] buildings [cityFilter]</summary>
+<summary>Sell [buildingFilter] buildings [inCityFilter]</summary>
 <p>Example: "Sell [Culture] buildings [in all cities]"</p>
 <p>Applicable to: Triggerable, Global</p>
 </details>
@@ -2506,7 +2506,7 @@
 <p>Applicable to: Triggerable</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] population [cityFilter]</summary>
+<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] population [inCityFilter]</summary>
 <p>Example: "[3] population [in all cities]"</p>
 <p>Applicable to: Triggerable</p>
 </details>
@@ -2616,7 +2616,7 @@
 <p>Applicable to: Triggerable</p>
 </details>
 <details class="example">
-<summary>Gain control over [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] tiles [cityFilter]</summary>
+<summary>Gain control over [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] tiles [inCityFilter]</summary>
 <p>Example: "Gain control over [3] tiles [in all cities]"</p>
 <p>Applicable to: Triggerable</p>
 </details>
@@ -2808,17 +2808,17 @@
 <p>Applicable to: Global, Terrain, Improvement</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from every <abbr title="The name of any specialist.">specialist</abbr> [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from every <abbr title="The name of any specialist.">specialist</abbr> [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] from every <abbr title="The name of any specialist.">specialist</abbr> [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] per [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] population [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] per [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] population [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] per [3] population [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -2844,12 +2844,12 @@
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] from [Farm] tiles [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles without [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles without [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] from [Farm] tiles without [Farm] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -2870,7 +2870,7 @@
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
@@ -2898,29 +2898,29 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>Nullifies [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>Nullifies [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "Nullifies [Culture] [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>Nullifies Growth [cityFilter]</summary>
+<summary>Nullifies Growth [inCityFilter]</summary>
 <p>Example: "Nullifies Growth [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] buildings [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] buildings [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% Production when constructing [Culture] buildings [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [baseUnitFilter] units [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [baseUnitFilter] units [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% Production when constructing [Melee] units [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] wonders [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] wonders [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% Production when constructing [Culture] wonders [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
@@ -3008,18 +3008,18 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% growth [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% growth [inCityFilter]</summary>
 <p>Example: "[+20]% growth [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>]% Food is carried over after population increases [cityFilter]</summary>
+<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>]% Food is carried over after population increases [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[3]% Food is carried over after population increases [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Food consumption by [populationFilter] [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Food consumption by [populationFilter] [inCityFilter]</summary>
 <p>Example: "[+20]% Food consumption by [Followers of this Religion] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -3029,7 +3029,7 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Unhappiness from [populationFilter] [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Unhappiness from [populationFilter] [inCityFilter]</summary>
 <p>Example: "[+20]% Unhappiness from [Followers of this Religion] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -3058,32 +3058,32 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
+<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
 <p>Example: "May buy [Melee] units for [3] [Culture] [in all cities] at an increasing price ([3])"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
+<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
 <p>Example: "May buy [Culture] buildings for [3] [Culture] [in all cities] at an increasing price ([3])"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Melee] units for [3] [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Culture] buildings for [3] [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [baseUnitFilter] units with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [baseUnitFilter] units with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Melee] units with [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Culture] buildings with [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -3155,35 +3155,35 @@
 <p>Applicable to: Global, Unit</p>
 </details>
 <details class="example">
-<summary>Gain a free [<abbr title="The name of any building.">buildingName</abbr>] [cityFilter]</summary>
+<summary>Gain a free [<abbr title="The name of any building.">buildingName</abbr>] [inCityFilter]</summary>
 <p>Free buildings CANNOT be self-removing - this leads to an endless loop of trying to add the building</p>
 <p>Example: "Gain a free [Library] [in all cities]"</p>
 <p>Applicable to: Triggerable, Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% maintenance cost for [buildingFilter] buildings [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% maintenance cost for [buildingFilter] buildings [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% maintenance cost for [Culture] buildings [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>Remove [buildingFilter] [cityFilter]</summary>
+<summary>Remove [buildingFilter] [inCityFilter]</summary>
 <p>Example: "Remove [Culture] [in all cities]"</p>
 <p>Applicable to: Triggerable, Global</p>
 </details>
 <details class="example">
-<summary>Sell [buildingFilter] buildings [cityFilter]</summary>
+<summary>Sell [buildingFilter] buildings [inCityFilter]</summary>
 <p>Example: "Sell [Culture] buildings [in all cities]"</p>
 <p>Applicable to: Triggerable, Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Culture cost of natural border growth [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Culture cost of natural border growth [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% Culture cost of natural border growth [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Gold cost of acquiring tiles [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Gold cost of acquiring tiles [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% Gold cost of acquiring tiles [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
@@ -3221,7 +3221,7 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Great Person generation [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Great Person generation [inCityFilter]</summary>
 <p>Example: "[+20]% Great Person generation [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -3249,7 +3249,7 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] Unit Supply per [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] population [cityFilter]</summary>
+<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] Unit Supply per [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] population [inCityFilter]</summary>
 <p>Example: "[3] Unit Supply per [3] population [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
@@ -3290,12 +3290,12 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>New [baseUnitFilter] units start with [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] XP [cityFilter]</summary>
+<summary>New [baseUnitFilter] units start with [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] XP [inCityFilter]</summary>
 <p>Example: "New [Melee] units start with [3] XP [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>All newly-trained [baseUnitFilter] units [cityFilter] receive the [<abbr title="The name of any promotion.">promotion</abbr>] <abbr title="The name of any promotion.">promotion</abbr></summary>
+<summary>All newly-trained [baseUnitFilter] units [inCityFilter] receive the [<abbr title="The name of any promotion.">promotion</abbr>] <abbr title="The name of any promotion.">promotion</abbr></summary>
 <p>Example: "All newly-trained [Melee] units [in all cities] receive the [Shock I] <abbr title="The name of any promotion.">promotion</abbr>"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -3413,7 +3413,7 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Natural religion spread [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Natural religion spread [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% Natural religion spread [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
@@ -3433,22 +3433,22 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% spy effectiveness [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% spy effectiveness [inCityFilter]</summary>
 <p>Example: "[+20]% spy effectiveness [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% enemy spy effectiveness [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% enemy spy effectiveness [inCityFilter]</summary>
 <p>Example: "[+20]% enemy spy effectiveness [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% counterintelligence effectiveness [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% counterintelligence effectiveness [inCityFilter]</summary>
 <p>Example: "[+20]% counterintelligence effectiveness [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% enemy counterintelligence effectiveness [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% enemy counterintelligence effectiveness [inCityFilter]</summary>
 <p>Example: "[+20]% enemy counterintelligence effectiveness [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
@@ -3499,12 +3499,12 @@
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>Population loss from nuclear attacks [<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [cityFilter]</summary>
+<summary>Population loss from nuclear attacks [<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [inCityFilter]</summary>
 <p>Example: "Population loss from nuclear attacks [+20]% [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
 <details class="example">
-<summary>Damage to garrison from nuclear attacks [<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [cityFilter]</summary>
+<summary>Damage to garrison from nuclear attacks [<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [inCityFilter]</summary>
 <p>Example: "Damage to garrison from nuclear attacks [+20]% [in all cities]"</p>
 <p>Applicable to: Global</p>
 </details>
@@ -3838,7 +3838,7 @@
 <p>Applicable to: FounderBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from every [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] global followers [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from every [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] global followers [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] from every [3] global followers [in all cities]"</p>
 <p>Applicable to: FounderBelief</p>
 </details>
@@ -3882,17 +3882,17 @@
 <p>Uniques for Pantheon and Follower type beliefs, that will apply to each city where the religion is the majority religion</p>
 </div>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from every <abbr title="The name of any specialist.">specialist</abbr> [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from every <abbr title="The name of any specialist.">specialist</abbr> [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] from every <abbr title="The name of any specialist.">specialist</abbr> [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] per [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] population [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] per [<abbr title="This indicates a positive whole number, larger than zero, a '+' sign is optional.">positiveAmount</abbr>] population [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] per [3] population [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -3907,12 +3907,12 @@
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] from [Farm] tiles [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles without [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] [cityFilter]</summary>
+<summary>[<abbr title="For example: `+2 Production, +3 Food`. Note that the stat names need to be capitalized!">stats</abbr>] from [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] tiles without [<abbr title="Anything that can be used either in an improvementFilter or in a terrainFilter can be used here, plus 'unimproved'">tileFilter</abbr>] [inCityFilter]</summary>
 <p>Example: "[+1 Gold, +2 Production] from [Farm] tiles without [Farm] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -3933,7 +3933,7 @@
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
@@ -3956,19 +3956,19 @@
 <p>Applicable to: FounderBelief, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] buildings [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] buildings [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% Production when constructing [Culture] buildings [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [baseUnitFilter] units [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [baseUnitFilter] units [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% Production when constructing [Melee] units [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] wonders [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Production when constructing [buildingFilter] wonders [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[+20]% Production when constructing [Culture] wonders [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
@@ -3979,53 +3979,53 @@
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% growth [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% growth [inCityFilter]</summary>
 <p>Example: "[+20]% growth [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>]% Food is carried over after population increases [cityFilter]</summary>
+<summary>[<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>]% Food is carried over after population increases [inCityFilter]</summary>
 <p>Multiple bonuses stack additively: +50% + +50% = +100%</p>
 <p>Example: "[3]% Food is carried over after population increases [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Food consumption by [populationFilter] [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Food consumption by [populationFilter] [inCityFilter]</summary>
 <p>Example: "[+20]% Food consumption by [Followers of this Religion] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Unhappiness from [populationFilter] [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Unhappiness from [populationFilter] [inCityFilter]</summary>
 <p>Example: "[+20]% Unhappiness from [Followers of this Religion] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
+<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
 <p>Example: "May buy [Melee] units for [3] [Culture] [in all cities] at an increasing price ([3])"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
+<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter] at an increasing price ([<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>])</summary>
 <p>Example: "May buy [Culture] buildings for [3] [Culture] [in all cities] at an increasing price ([3])"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [baseUnitFilter] units for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Melee] units for [3] [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [buildingFilter] buildings for [<abbr title="This indicates a non-negative whole number, larger than or equal to zero, a '+' sign is optional.">nonNegativeAmount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Culture] buildings for [3] [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [baseUnitFilter] units with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [baseUnitFilter] units with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Melee] units with [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "May buy [Culture] buildings with [Culture] [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -4058,35 +4058,35 @@
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% maintenance cost for [buildingFilter] buildings [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% maintenance cost for [buildingFilter] buildings [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% maintenance cost for [Culture] buildings [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Culture cost of natural border growth [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Culture cost of natural border growth [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% Culture cost of natural border growth [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Gold cost of acquiring tiles [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Gold cost of acquiring tiles [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% Gold cost of acquiring tiles [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Great Person generation [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Great Person generation [inCityFilter]</summary>
 <p>Example: "[+20]% Great Person generation [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>New [baseUnitFilter] units start with [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] XP [cityFilter]</summary>
+<summary>New [baseUnitFilter] units start with [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] XP [inCityFilter]</summary>
 <p>Example: "New [Melee] units start with [3] XP [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
 <details class="example">
-<summary>All newly-trained [baseUnitFilter] units [cityFilter] receive the [<abbr title="The name of any promotion.">promotion</abbr>] <abbr title="The name of any promotion.">promotion</abbr></summary>
+<summary>All newly-trained [baseUnitFilter] units [inCityFilter] receive the [<abbr title="The name of any promotion.">promotion</abbr>] <abbr title="The name of any promotion.">promotion</abbr></summary>
 <p>Example: "All newly-trained [Melee] units [in all cities] receive the [Shock I] <abbr title="The name of any promotion.">promotion</abbr>"</p>
 <p>Applicable to: Global, FollowerBelief</p>
 </details>
@@ -4107,7 +4107,7 @@
 <p>Applicable to: Global, FollowerBelief, Improvement</p>
 </details>
 <details class="example">
-<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Natural religion spread [cityFilter]</summary>
+<summary>[<abbr title="This indicates a number, usually with a + or - sign, such as `+25` (this kind of parameter is often followed by '%' which is nevertheless not part of the value).">relativeAmount</abbr>]% Natural religion spread [inCityFilter]</summary>
 <p>Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%</p>
 <p>Example: "[+20]% Natural religion spread [in all cities]"</p>
 <p>Applicable to: Global, FollowerBelief</p>
@@ -4173,7 +4173,7 @@
 </details>
 <details class="example">
 <summary>Unbuildable</summary>
-<p>Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]"; in that case it is shown and can be bought</p>
+<p>Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]"; in that case it is shown and can be bought</p>
 <p>Applicable to: Building, Unit, Improvement</p>
 </details>
 <details class="example">
@@ -4181,12 +4181,12 @@
 <p>Applicable to: Building, Unit</p>
 </details>
 <details class="example">
-<summary>Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "Can be purchased with [Culture] [in all cities]"</p>
 <p>Applicable to: Building, Unit</p>
 </details>
 <details class="example">
-<summary>Can be purchased for [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>Can be purchased for [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "Can be purchased for [3] [Culture] [in all cities]"</p>
 <p>Applicable to: Building, Unit</p>
 </details>
@@ -4450,7 +4450,7 @@
 </details>
 <details class="example">
 <summary>Unbuildable</summary>
-<p>Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]"; in that case it is shown and can be bought</p>
+<p>Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]"; in that case it is shown and can be bought</p>
 <p>Applicable to: Building, Unit, Improvement</p>
 </details>
 <details class="example">
@@ -4458,12 +4458,12 @@
 <p>Applicable to: Building, Unit</p>
 </details>
 <details class="example">
-<summary>Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "Can be purchased with [Culture] [in all cities]"</p>
 <p>Applicable to: Building, Unit</p>
 </details>
 <details class="example">
-<summary>Can be purchased for [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]</summary>
+<summary>Can be purchased for [<abbr title="This indicates a whole number, possibly with a + or - sign, such as `2`, `+13`, or `-3`.">amount</abbr>] [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]</summary>
 <p>Example: "Can be purchased for [3] [Culture] [in all cities]"</p>
 <p>Applicable to: Building, Unit</p>
 </details>
@@ -5380,7 +5380,7 @@
 </details>
 <details class="example">
 <summary>Unbuildable</summary>
-<p>Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [cityFilter]"; in that case it is shown and can be bought</p>
+<p>Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [<abbr title="This is one of the 7 major stats in the game - `Gold`, `Science`, `Production`, `Food`, `Happiness`, `Culture` and `Faith`. Note that the stat names need to be capitalized!">stat</abbr>] [inCityFilter]"; in that case it is shown and can be bought</p>
 <p>Applicable to: Building, Unit, Improvement</p>
 </details>
 <details class="example">
@@ -6546,7 +6546,7 @@
 <p>Applicable to: TriggerCondition</p>
 </details>
 <details class="example">
-<summary>&lt;upon constructing [buildingFilter] [cityFilter]&gt;</summary>
+<summary>&lt;upon constructing [buildingFilter] [inCityFilter]&gt;</summary>
 <p>Example: "&lt;upon constructing [Culture] [in all cities]&gt;"</p>
 <p>Applicable to: TriggerCondition</p>
 </details>
