@@ -913,7 +913,8 @@ object UniqueTriggerActivation {
                         "You have gained [$scienceGain] Science towards researching [$tech]"
                     )
 
-                    civInfo.addNotification(notificationText!!, LocationAction(tile?.position), NotificationCategory.General, NotificationIcon.Science)
+                    if (notificationText != null)
+                        civInfo.addNotification(notificationText, LocationAction(tile?.position), NotificationCategory.General, NotificationIcon.Science)
 
                     true
                 }

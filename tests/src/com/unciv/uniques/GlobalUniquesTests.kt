@@ -22,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @RunWith(BaseTestRunner::class)
 class GlobalUniquesTests {
@@ -730,6 +731,20 @@ class GlobalUniquesTests {
             Assert.assertEquals("Conditional `$test` should be: $expected", civInfo.gold, expected)
             civInfo.addGold(-civInfo.gold) // Reset the gold
         }
+    }
+
+    @Test
+    fun triggeredResearchPercentWithoutNotificationText() {
+        val civInfo = game.addCiv("Research [25]% of [Pottery] <upon declaring war on [Major] Civilizations>")
+        val otherCiv = game.addCiv()
+        game.addCity(civInfo, game.getTile(HexCoord.Zero))
+        val scienceGain = (civInfo.tech.costOfTech("Pottery") * 0.25f).roundToInt()
+        Assert.assertTrue(scienceGain > 0)
+
+        civInfo.diplomacyFunctions.makeCivilizationsMeet(otherCiv)
+        civInfo.getDiplomacyManager(otherCiv)!!.declareWar()
+
+        Assert.assertEquals(scienceGain, civInfo.tech.techsInProgress["Pottery"])
     }
 
     // endregion
