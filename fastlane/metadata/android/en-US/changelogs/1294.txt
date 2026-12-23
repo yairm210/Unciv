@@ -1,0 +1,37 @@
+
+
+Refactor of alert popups for view work 
+
+Generic city filter that converts all "basic" filters to "in X cities" for human readability. 
+
+Resolve  - Remove technical names of unique targets. They *might* be used somewhere, but we don't know where, so let's remove and see if anyone notices.
+
+View implementation -  NextTurnAutomation.valueCityStateAlliance - see 
+
+View implementation - UseGoldAutomation, convert what we can - see 
+
+chore: rename purchaseConstruction 'automatic' input to 'autoChooseNextConstruction' to describe what the boolean actually means
+
+View implementation - UseGoldAutomation.getPotentialProductionBuyCost - see 
+
+View implementation - Scaffold for UseGoldAutomation - see 
+
+By Qualia-Li:
+- Prevent extra free buildings after losing one of the first cities 
+- Match Civ V city-state coup precondition and influence changes 
+
+AI picks pantheon when founding without it - By ssamt
+
+Fix stale city-state friend bonuses after influence changes - By sanketpatel32
+
+fix(ai): Let idle automated workers travel to distant own-city tiles and understaffed cities - By christophermancini
+
+Fix extra ranged attack being evaded when defender withdraws - By yyh9527J (new contributor!)
+
+Keep the Victory screen reachable from the turn counter with the Long Count - By ibrahim-iqbal
+
+By YosefLm:
+- Set up web fonts inline and preserve native font overlap 
+- Use the TeaVM fixes for class lookup and read-only file attributes 
+
+chore: Fix CityTest for renamed parameter - By SomeTroglodyte
