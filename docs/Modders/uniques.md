@@ -1050,7 +1050,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Spies in [cityFilter] cities act as though they have [relativeAmount] levels for [spyAction]"
 	Temporary effective rank change ([relativeAmount] added to rank, e.g. +1) for spies doing the given action in a matching city. Does not permanently level the spy. Stacks additively, capped by maxSpyRank.
 
-	Example: "Spies in [in all cities] cities act as though they have [+20] levels for [Counter-intelligence]"
+	Example: "Spies in [Your] cities act as though they have [+20] levels for [Counter-intelligence]"
 
 	Applicable to: Global
 
@@ -2330,7 +2330,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Destroys [cityFilter] cities instead of capturing"
 	The unit will destroy [cityFilter] cities instead of capturing them, also allows non-melee units to destroy cities.Capital cities (including city states) are immune to this effect.
 
-	Example: "Destroys [in all cities] cities instead of capturing"
+	Example: "Destroys [Your] cities instead of capturing"
 
 	Applicable to: Unit
 
@@ -3811,12 +3811,12 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Conditional
 
 ??? example  "&lt;if [buildingFilter] is constructed in all [cityFilter] cities&gt;"
-	Example: "&lt;if [Culture] is constructed in all [in all cities] cities&gt;"
+	Example: "&lt;if [Culture] is constructed in all [Your] cities&gt;"
 
 	Applicable to: Conditional
 
 ??? example  "&lt;if [buildingFilter] is constructed in at least [positiveAmount] of [cityFilter] cities&gt;"
-	Example: "&lt;if [Culture] is constructed in at least [3] of [in all cities] cities&gt;"
+	Example: "&lt;if [Culture] is constructed in at least [3] of [Your] cities&gt;"
 
 	Applicable to: Conditional
 
@@ -3875,7 +3875,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Conditional
 
 ??? example  "&lt;in [cityFilter] cities&gt;"
-	Example: "&lt;in [in all cities] cities&gt;"
+	Example: "&lt;in [Your] cities&gt;"
 
 	Applicable to: Conditional
 

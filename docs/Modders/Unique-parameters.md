@@ -429,7 +429,7 @@ Allowed values:
 -   `Completed Policy branches`
     - Example: `Only available <when number of [Completed Policy branches] is more than [0]>`
 -   `[cityFilter] Cities`
-    - Example: `Only available <when number of [[All] Cities] is more than [0]>`
+    - Example: `Only available <when number of [[Your] Cities] is more than [0]>`
 -   `[mapUnitFilter] Units`
     - Example: `Only available <when number of [[Wounded] Units] is more than [0]>`
 -   `Carried [mapUnitFilter] units` - The number of units being carried by this unit
@@ -440,9 +440,9 @@ Allowed values:
 -   `[buildingFilter] Buildings by [civFilter] Civilizations`
     - Example: `Only available <when number of [[Culture] Buildings by [City-States] Civilizations] is more than [0]>`
 -   `[populationFilter] in [cityFilter] Cities`
-    - Example: `Only available <when number of [[Followers of this Religion] in [All] Cities] is more than [0]>`
+    - Example: `Only available <when number of [[Followers of this Religion] in [Your] Cities] is more than [0]>`
 -   `[cityFilter] Cities of [civFilter] Civilizations`
-    - Example: `Only available <when number of [[All] Cities of [City-States] Civilizations] is more than [0]>`
+    - Example: `Only available <when number of [[Your] Cities of [City-States] Civilizations] is more than [0]>`
 -   `Adopted [policyFilter] Policies`
     - Example: `Only available <when number of [Adopted [Oligarchy] Policies] is more than [0]>`
 -   `Adopted [policyFilter] Policies by [civFilter] Civilizations`
