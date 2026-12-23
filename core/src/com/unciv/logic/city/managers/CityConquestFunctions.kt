@@ -219,9 +219,8 @@ class CityConquestFunctions(val city: City) {
         conquerCity(conqueringCiv, oldCiv, foundingCiv)
 
         if (foundingCiv.cities.size == 1) {
-            // Resurrection!
-            val capitalCityIndicator = conqueringCiv.capitalCityIndicator(city)
-            if (capitalCityIndicator != null) city.cityConstructions.addBuilding(capitalCityIndicator)
+            // Resurrection! moveToCiv already placed foundingCiv's capital indicator; ensure it is set without duplicating.
+            if (!city.isCapital()) foundingCiv.moveCapitalTo(city, null)
             for (civ in city.civ.gameInfo.civilizations) {
                 if (civ == foundingCiv || civ == conqueringCiv) continue // don't need to notify these civs
                 when {
@@ -346,6 +345,9 @@ class CityConquestFunctions(val city: City) {
         // catch-all - should ideally not happen as we catch the individual cases with an appropriate notification
         city.espionage.removeAllPresentSpies(SpyFleeReason.Other)
 
+
+        // Strip any leftover capital indicator from the old owner before assigning newCiv's capital.
+        if (city.isCapital()) newCiv.removeCapitalIndicators(city)
 
         // Place palace for newCiv if this is the only city they have.
         if (newCiv.cities.size == 1) newCiv.moveCapitalTo(city, null)

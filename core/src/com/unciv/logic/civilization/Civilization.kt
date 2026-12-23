@@ -1234,6 +1234,14 @@ class Civilization : IsPartOfGameInfoSerialization {
 
     fun updateProximity(otherCiv: Civilization, preCalculated: Proximity? = null): Proximity = cache.updateProximity(otherCiv, preCalculated)
 
+    /** Removes all [UniqueType.IndicatesCapital] buildings from [targetCity]. */
+    internal fun removeCapitalIndicators(targetCity: City) {
+        val indicators = targetCity.cityConstructions.getBuiltBuildings().filter {
+            it.hasUnique(UniqueType.IndicatesCapital, targetCity.state)
+        }.toList()
+        for (indicator in indicators) targetCity.cityConstructions.removeBuilding(indicator)
+    }
+
     /**
      * Removes current capital then moves capital to argument city if not null
      */
@@ -1242,11 +1250,13 @@ class Civilization : IsPartOfGameInfoSerialization {
         val newCapitalIndicator = if (city == null) null else capitalCityIndicator(city)
         if (newCapitalIndicator != null) {
             // move new capital
-            city!!.cityConstructions.addBuilding(newCapitalIndicator)
+            if (!city!!.cityConstructions.isBuilt(newCapitalIndicator.name)) {
+                city.cityConstructions.addBuilding(newCapitalIndicator)
+            }
             city.isBeingRazed = false // stop razing the new capital if it was being razed
 
             // move the buildings with MovedToNewCapital unique
-            if (oldCapital != null) {
+            if (oldCapital != null && oldCapital != city) {
                 // Get the Set of the buildings to move
                 val buildingsToMove = oldCapital.cityConstructions.getBuiltBuildings().filter {
                     it.hasUnique(UniqueType.MovesToNewCapital)
@@ -1259,13 +1269,16 @@ class Civilization : IsPartOfGameInfoSerialization {
             }
         }
 
-        val oldCapitalIndicator = if (oldCapital == null) null else capitalCityIndicator(oldCapital)
-        if (oldCapitalIndicator != null) oldCapital!!.cityConstructions.removeBuilding(oldCapitalIndicator)
+        if (oldCapital != null && oldCapital != city) removeCapitalIndicators(oldCapital)
+        for (otherCity in cities) {
+            if (otherCity != city && otherCity != oldCapital) removeCapitalIndicators(otherCity)
+        }
     }
 
     /** @param oldCapital `null` when destroying, otherwise old capital */
     fun moveCapitalToNextLargest(oldCapital: City?) {
-        val availableCities = cities.filterNot { it.isCapital() }
+        val availableCities = if (oldCapital != null) cities.filter { it != oldCapital }
+            else cities.filterNot { it.isCapital() }
         if (availableCities.none()) {
             moveCapitalTo(null, oldCapital)
             return

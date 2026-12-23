@@ -130,4 +130,45 @@ class CityMovingTests {
         Assert.assertTrue(civInfo.hasResource("Salt"))
         Assert.assertEquals(civInfo.getResourceAmount("Iron"), 3)
     }
+
+    @Test
+    fun liberatingResurrectedCivDoesNotDuplicatePalaceOrUseLiberatorIndicator() {
+        val founder = testGame.addCiv()
+        val liberator = testGame.addCiv()
+        val liberatorPalace = testGame.createBuilding("Indicates the capital city").apply {
+            replaces = "Palace"
+            uniqueTo = liberator.civName
+        }
+
+        val city = testGame.addCity(founder, testGame.tileMap[0, 0])
+        testGame.addCity(enemy, testGame.tileMap[4, 0])
+        testGame.addCity(liberator, testGame.tileMap[-4, 0])
+
+        founder.diplomacyFunctions.makeCivilizationsMeet(enemy)
+        founder.diplomacyFunctions.makeCivilizationsMeet(liberator)
+        enemy.diplomacyFunctions.makeCivilizationsMeet(liberator)
+
+        city.moveToCiv(enemy)
+        Assert.assertTrue(founder.cities.isEmpty())
+
+        city.liberateCity(liberator)
+        Assert.assertEquals(1, founder.cities.size)
+        Assert.assertTrue(city.isCapital())
+        val indicators = city.cityConstructions.getBuiltBuildings().filter {
+            it.hasUnique(com.unciv.models.ruleset.unique.UniqueType.IndicatesCapital, city.state)
+        }.toList()
+        Assert.assertEquals(listOf("Palace"), indicators.map { it.name })
+        Assert.assertFalse(city.cityConstructions.isBuilt(liberatorPalace.name))
+    }
+
+    @Test
+    fun moveCapitalToWithNullOldCapitalRemovesPreviousPalace() {
+        val first = testGame.addCity(civInfo, testGame.tileMap[0, 0])
+        val second = testGame.addCity(civInfo, testGame.tileMap[3, 0])
+
+        civInfo.moveCapitalTo(second, null)
+        Assert.assertEquals(listOf(second), civInfo.cities.filter { it.isCapital() })
+        Assert.assertFalse(first.cityConstructions.isBuilt("Palace"))
+        Assert.assertTrue(second.cityConstructions.isBuilt("Palace"))
+    }
 }

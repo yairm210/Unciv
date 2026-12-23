@@ -666,6 +666,21 @@ class CityConstructions : IsPartOfGameInfoSerialization {
                     tryAddFreeBuildings: Boolean = true) {
         val buildingName = building.name
         val civ = city.civ
+        val isCapitalIndicator = building.hasUnique(UniqueType.IndicatesCapital, city.state)
+
+        // Never allow duplicate capital-indicator buildings across a civilization's cities or twice in one city.
+        if (isCapitalIndicator) {
+            val otherIndicators = builtBuildingObjects.filter {
+                it.name != buildingName && it.hasUnique(UniqueType.IndicatesCapital, city.state)
+            }
+            for (other in otherIndicators) removeBuilding(other)
+            if (isBuilt(buildingName)) {
+                for (otherCity in civ.cities) {
+                    if (otherCity != city) civ.removeCapitalIndicators(otherCity)
+                }
+                return
+            }
+        }
 
         if (building.cityHealth > 0) {
             // city built a building that increases health so add a portion of this added health that is
@@ -676,6 +691,12 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         builtBuildings.add(buildingName)
 
         updateUniques()
+
+        if (isCapitalIndicator) {
+            for (otherCity in civ.cities) {
+                if (otherCity != city) civ.removeCapitalIndicators(otherCity)
+            }
+        }
 
         /** Support for [UniqueType.CreatesOneImprovement] */
         applyCreateOneImprovement(building)
