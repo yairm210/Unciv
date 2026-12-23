@@ -2,9 +2,6 @@
 
 package com.unciv.logic.civilization
 
-import com.badlogic.gdx.utils.JsonReader
-import com.badlogic.gdx.utils.JsonWriter
-import com.unciv.json.json
 import com.unciv.models.stats.Stat
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
@@ -21,69 +18,6 @@ class FreeBuildingTests {
     @Before
     fun setup() {
         testGame.makeHexagonalMap(5)
-    }
-
-    @Test
-    fun `legacy grants retain city order when earlier cities had the building`() {
-        val civ = testGame.addCiv()
-        val cities = (0..2).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
-        val aqueduct = testGame.ruleset.buildings.getValue("Aqueduct")
-        for (city in cities.take(2)) city.cityConstructions.addBuilding(aqueduct)
-        civ.civConstructions.addFreeBuildings(aqueduct, 3)
-
-        val save = JsonReader().parse(json().toJson(civ.civConstructions))
-        save.remove("firstCitySlots")
-        civ.civConstructions = json().fromJson(CivConstructions::class.java, save.toJson(JsonWriter.OutputType.json))
-        civ.civConstructions.setTransients(civ)
-        civ.civConstructions.addFreeBuildings(aqueduct, 3)
-        cities[1].cityConstructions.removeBuilding(aqueduct)
-        civ.civConstructions.addFreeBuildings(aqueduct, 2)
-        Assert.assertTrue(cities[1].cityConstructions.isBuilt("Aqueduct"))
-    }
-
-    @Test
-    fun `a reduced allowance excludes later slots even when earlier ones are deferred`() {
-        val civ = testGame.addCiv()
-        val cities = (0..2).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
-        val aqueduct = testGame.ruleset.buildings.getValue("Aqueduct")
-        for (city in cities.drop(1)) city.cityConstructions.addBuilding(aqueduct)
-        civ.civConstructions.addFreeBuildings(aqueduct, 3)
-        cities[2].cityConstructions.removeBuilding(aqueduct)
-        civ.civConstructions.addFreeBuildings(aqueduct, 2)
-        Assert.assertFalse(cities[2].cityConstructions.isBuilt("Aqueduct"))
-        cities[1].cityConstructions.removeBuilding(aqueduct)
-        civ.civConstructions.addFreeBuildings(aqueduct, 2)
-        Assert.assertTrue(cities[1].cityConstructions.isBuilt("Aqueduct"))
-    }
-
-    @Test
-    fun `deferred grants respect a reduced allowance`() {
-        val civ = testGame.addCiv()
-        val cities = (0..2).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
-        for (city in cities.take(2)) city.cityConstructions.addBuilding("Monument")
-        civ.civConstructions.addFreeStatBuildings(Stat.Culture, 3)
-        Assert.assertTrue(cities.last().cityConstructions.isBuilt("Monument"))
-
-        civ.tech.addTechnology("Drama and Poetry")
-        civ.civConstructions.addFreeStatBuildings(Stat.Culture, 2)
-        Assert.assertEquals(1, cities.count { it.cityConstructions.isBuilt("Amphitheater") })
-    }
-
-    @Test
-    fun `a returning city keeps its deferred grant even when last in the list`() {
-        val civ = testGame.addCiv()
-        val other = testGame.addCiv()
-        testGame.addCity(other, testGame.getTile(-2, -2))
-        val cities = (0..2).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
-        cities[1].cityConstructions.addBuilding("Monument")
-        civ.civConstructions.addFreeStatBuildings(Stat.Culture, 2)
-        cities[1].moveToCiv(other)
-        cities[1].moveToCiv(civ)
-        Assert.assertSame(cities[1], civ.cities.last())
-        civ.tech.addTechnology("Drama and Poetry")
-        civ.civConstructions.addFreeStatBuildings(Stat.Culture, 2)
-        Assert.assertTrue(cities[1].cityConstructions.isBuilt("Amphitheater"))
-        Assert.assertFalse(cities[2].cityConstructions.isBuilt("Monument"))
     }
 
     @Test
@@ -105,9 +39,6 @@ class FreeBuildingTests {
         Assert.assertTrue(cities[1].cityConstructions.isBuilt("Aqueduct"))
         Assert.assertTrue(cities[1].cityConstructions.isBuilt("Monument"))
 
-        val saved = json().toJson(civ.civConstructions.clone())
-        civ.civConstructions = json().fromJson(CivConstructions::class.java, saved)
-        civ.civConstructions.setTransients(civ)
         cities[1].moveToCiv(other)
         civ.tech.addTechnology("Drama and Poetry")
         grant()

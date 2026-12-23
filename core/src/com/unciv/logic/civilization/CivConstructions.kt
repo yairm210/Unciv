@@ -47,13 +47,9 @@ class CivConstructions : IsPartOfGameInfoSerialization {
      */
     private val freeSpecificBuildingsProvided: HashMap<String, HashSet<String>> = hashMapOf()
 
-    /** First N slots include cities that already had the building or must wait for an eligible one. */
-    private val firstCitySlots = hashMapOf<String, ArrayList<String>>()
-
     fun clone(): CivConstructions {
         val toReturn = CivConstructions()
         toReturn.civInfo = civInfo
-        toReturn.firstCitySlots.putAll(firstCitySlots.mapValues { ArrayList(it.value) })
         toReturn.freeBuildings.putAll(freeBuildings.mapValues { it.value.toHashSet() })
         toReturn.freeStatBuildingsProvided.putAll(freeStatBuildingsProvided.mapValues { it.value.toHashSet() })
         toReturn.freeSpecificBuildingsProvided.putAll(freeSpecificBuildingsProvided.mapValues { it.value.toHashSet() })
@@ -119,37 +115,15 @@ class CivConstructions : IsPartOfGameInfoSerialization {
         }
     }
 
-    private inline fun forEachFirstCity(key: String, amount: Int, granted: Set<String>, grant: (City) -> Unit) {
-        if (granted.size >= amount) return
-        val slots = firstCitySlots.getOrPut(key) {
-            // Legacy saves lack slot order. Keep current city order, reserving room for lost recipients.
-            val ordered = ArrayList<String>()
-            var unfilled = amount - granted.size
-            for (city in civInfo.cities.take(amount)) {
-                if (city.id !in granted) {
-                    if (unfilled == 0) continue
-                    unfilled--
-                }
-                ordered.add(city.id)
-            }
-            ordered.addAll(granted - ordered)
-            ordered
-        }
-        for (city in civInfo.cities) {
-            if (slots.size < amount && city.id !in slots) slots.add(city.id)
-            if (slots.indexOf(city.id) !in 0 until amount || city.id in granted) continue
-            grant(city)
-            if (granted.size >= amount) break
-        }
-    }
-
     fun addFreeStatBuildings(stat: Stat, amount: Int) {
-        val granted = freeStatBuildingsProvided.getOrPut(stat.name) { hashSetOf() }
-        forEachFirstCity("stat:$stat", amount, granted) { city ->
+        val granted = freeStatBuildingsProvided[stat.name].orEmpty()
+        val remaining = amount - granted.size
+        if (remaining <= 0) return
+        for (city in civInfo.cities.filter { it.id !in granted }.take(remaining)) {
             val building = city.cityConstructions.cheapestStatBuilding(stat)
-                ?: return@forEachFirstCity
+                ?: continue
 
-            granted.add(city.id)
+            freeStatBuildingsProvided.addToMapOfSets(stat.name, city.id)
             addFreeBuilding(city.id, building.name)
             city.cityConstructions.completeConstruction(building)
         }
@@ -169,11 +143,13 @@ class CivConstructions : IsPartOfGameInfoSerialization {
 
     fun addFreeBuildings(building: Building, amount: Int) {
         val equivalentBuilding = civInfo.getEquivalentBuilding(building)
-        val granted = freeSpecificBuildingsProvided.getOrPut(equivalentBuilding.name) { hashSetOf() }
-        forEachFirstCity("building:${equivalentBuilding.name}", amount, granted) { city ->
-            if (city.cityConstructions.containsBuildingOrEquivalent(building.name)) return@forEachFirstCity
+        val granted = freeSpecificBuildingsProvided[equivalentBuilding.name].orEmpty()
+        val remaining = amount - granted.size
+        if (remaining <= 0) return
+        for (city in civInfo.cities.filter { it.id !in granted }.take(remaining)) {
+            if (city.cityConstructions.containsBuildingOrEquivalent(building.name)) continue
 
-            granted.add(city.id)
+            freeSpecificBuildingsProvided.addToMapOfSets(equivalentBuilding.name, city.id)
             addFreeBuilding(city.id, equivalentBuilding.name)
             city.cityConstructions.completeConstruction(equivalentBuilding)
         }
