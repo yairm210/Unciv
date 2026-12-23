@@ -163,7 +163,9 @@ object DeclareWar {
         if (isOffensiveWar) {
             removeDefensivePacts(diplomacyManager)
         }
-        diplomacyManager.diplomaticStatus = DiplomaticStatus.War
+        diplomacyManager.withCityStateBonusCacheUpdate {
+            diplomacyManager.diplomaticStatus = DiplomaticStatus.War
+        }
         
         val theirDiplomacy = diplomacyManager.otherCiv.getDiplomacyManager(diplomacyManager.civInfo)!!
         // if we broke our promise to not attack them
