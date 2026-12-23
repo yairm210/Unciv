@@ -87,9 +87,12 @@ class CityConquestFunctions(val city: City) {
         city.cityConstructions.freeBuildingsProvidedFromThisCity.clear()
 
         for (building in city.cityConstructions.getBuiltBuildings()) {
-            // Remove national wonders
-            if (building.type == BuildingType.NationalWonder && !building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured))
+            // Remove national wonders and any leftover capital indicators
+            if (building.hasUnique(UniqueType.IndicatesCapital, city.state)
+                || (building.type == BuildingType.NationalWonder && !building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured))) {
                 city.cityConstructions.removeBuilding(building)
+                continue
+            }
 
             // Check if we exceed MaxNumberBuildable for any buildings
             building.forEachMatchingUnique(UniqueType.MaxNumberBuildable, GameContext.EmptyState) { unique ->
@@ -345,9 +348,6 @@ class CityConquestFunctions(val city: City) {
         // catch-all - should ideally not happen as we catch the individual cases with an appropriate notification
         city.espionage.removeAllPresentSpies(SpyFleeReason.Other)
 
-
-        // Strip any leftover capital indicator from the old owner before assigning newCiv's capital.
-        if (city.isCapital()) newCiv.removeCapitalIndicators(city)
 
         // Place palace for newCiv if this is the only city they have.
         if (newCiv.cities.size == 1) newCiv.moveCapitalTo(city, null)

@@ -171,4 +171,17 @@ class CityMovingTests {
         Assert.assertFalse(first.cityConstructions.isBuilt("Palace"))
         Assert.assertTrue(second.cityConstructions.isBuilt("Palace"))
     }
+
+    @Test
+    fun addingDuplicateCapitalIndicatorThrows() {
+        val first = testGame.addCity(civInfo, testGame.tileMap[0, 0])
+        val second = testGame.addCity(civInfo, testGame.tileMap[3, 0])
+
+        Assert.assertThrows(IllegalStateException::class.java) {
+            first.cityConstructions.addBuilding("Palace")
+        }
+        Assert.assertThrows(IllegalStateException::class.java) {
+            second.cityConstructions.addBuilding("Palace")
+        }
+    }
 }

@@ -666,19 +666,11 @@ class CityConstructions : IsPartOfGameInfoSerialization {
                     tryAddFreeBuildings: Boolean = true) {
         val buildingName = building.name
         val civ = city.civ
-        val isCapitalIndicator = building.hasUnique(UniqueType.IndicatesCapital, city.state)
 
-        // Never allow duplicate capital-indicator buildings across a civilization's cities or twice in one city.
-        if (isCapitalIndicator) {
-            val otherIndicators = builtBuildingObjects.filter {
-                it.name != buildingName && it.hasUnique(UniqueType.IndicatesCapital, city.state)
-            }
-            for (other in otherIndicators) removeBuilding(other)
-            if (isBuilt(buildingName)) {
-                for (otherCity in civ.cities) {
-                    if (otherCity != city) civ.removeCapitalIndicators(otherCity)
-                }
-                return
+        if (building.hasUnique(UniqueType.IndicatesCapital, city.state)) {
+            val existingCapital = if (city.isCapital()) city else civ.cities.firstOrNull { it.isCapital() }
+            check(existingCapital == null) {
+                "Trying to add capital indicator ${building.name} to ${city.name} while ${existingCapital?.name} is already capital"
             }
         }
 
@@ -691,12 +683,6 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         builtBuildings.add(buildingName)
 
         updateUniques()
-
-        if (isCapitalIndicator) {
-            for (otherCity in civ.cities) {
-                if (otherCity != city) civ.removeCapitalIndicators(otherCity)
-            }
-        }
 
         /** Support for [UniqueType.CreatesOneImprovement] */
         applyCreateOneImprovement(building)

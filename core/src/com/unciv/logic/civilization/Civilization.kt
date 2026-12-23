@@ -1235,7 +1235,7 @@ class Civilization : IsPartOfGameInfoSerialization {
     fun updateProximity(otherCiv: Civilization, preCalculated: Proximity? = null): Proximity = cache.updateProximity(otherCiv, preCalculated)
 
     /** Removes all [UniqueType.IndicatesCapital] buildings from [targetCity]. */
-    internal fun removeCapitalIndicators(targetCity: City) {
+    private fun removeCapitalIndicators(targetCity: City) {
         val indicators = targetCity.cityConstructions.getBuiltBuildings().filter {
             it.hasUnique(UniqueType.IndicatesCapital, targetCity.state)
         }.toList()
@@ -1246,11 +1246,16 @@ class Civilization : IsPartOfGameInfoSerialization {
      * Removes current capital then moves capital to argument city if not null
      */
     fun moveCapitalTo(city: City?, oldCapital: City?) {
-        // Add new capital first so the civ doesn't get stuck in a state where it has cities but no capital
+        if (oldCapital != null && oldCapital != city) removeCapitalIndicators(oldCapital)
+        for (otherCity in cities) {
+            if (otherCity != city && otherCity != oldCapital) removeCapitalIndicators(otherCity)
+        }
+
         val newCapitalIndicator = if (city == null) null else capitalCityIndicator(city)
         if (newCapitalIndicator != null) {
             // move new capital
             if (!city!!.cityConstructions.isBuilt(newCapitalIndicator.name)) {
+                if (city.isCapital()) removeCapitalIndicators(city)
                 city.cityConstructions.addBuilding(newCapitalIndicator)
             }
             city.isBeingRazed = false // stop razing the new capital if it was being razed
@@ -1267,11 +1272,6 @@ class Civilization : IsPartOfGameInfoSerialization {
                 // Add the buildings to new capital
                 for (building in buildingsToMove) city.cityConstructions.addBuilding(building)
             }
-        }
-
-        if (oldCapital != null && oldCapital != city) removeCapitalIndicators(oldCapital)
-        for (otherCity in cities) {
-            if (otherCity != city && otherCity != oldCapital) removeCapitalIndicators(otherCity)
         }
     }
 
