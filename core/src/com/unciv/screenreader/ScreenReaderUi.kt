@@ -33,7 +33,6 @@ import com.unciv.ui.screens.basescreen.BaseScreen
 object ScreenReaderUi {
     private val numberOnly = Regex("[+\\-±]?[\\p{Nd}.,/() ]+")
 
-    /** The part of the screen that takes input: the topmost popup, or the whole screen. */
     fun activeRoot(screen: BaseScreen): Group = screen.activePopup ?: screen.stage.root
 
     /** A screen's name is the label of its root actor */
@@ -46,9 +45,6 @@ object ScreenReaderUi {
 
     private fun String.trLabel() = tr(hideIcons = true, hideStats = true).trimEnd(':')
 
-    //region Finding controls
-
-    /** Every control under [root] the player can move to, in layout order */
     fun focusableActors(root: Group): List<Actor> {
         val result = ArrayList<Actor>()
         for (child in root.children) collect(child, result)
@@ -100,9 +96,6 @@ object ScreenReaderUi {
     private fun isJustPicture(actor: Actor) =
         !hasActivation(actor) && !hasLabel(actor) && actor is Button && actor !is CheckBox && textInside(actor).isEmpty()
 
-    //endregion
-    //region Describing controls
-
     fun describe(actor: Actor): ScreenReaderNode {
         val semantics = actor.semanticsOrNull
         val label = semantics?.label?.trLabel()
@@ -144,7 +137,6 @@ object ScreenReaderUi {
         else -> false
     }
 
-    /** All the text shown inside [root], in reading order */
     fun textInside(root: Actor): String {
         val parts = LinkedHashSet<String>()
         var picture: Image? = null
@@ -178,11 +170,7 @@ object ScreenReaderUi {
         return parts.joinToString(", ")
     }
 
-    //endregion
-    //region Operating controls
-
-    /** Press [actor] as if it were clicked, or change its value.
-     *  @param backwards For dropdowns and sliders: go to the previous value instead of the next
+    /** @param backwards For dropdowns and sliders: go to the previous value instead of the next
      *  @return What to say afterwards, `null` for buttons: only the caller can know what they changed */
     fun press(actor: Actor, backwards: Boolean = false): String? {
         if (isDisabled(actor)) return "unavailable".tr()
@@ -211,7 +199,6 @@ object ScreenReaderUi {
         if (count > 0) selectBox.selectedIndex = (selectBox.selectedIndex + direction).mod(count) // fires a ChangeEvent
     }
 
-    /** Simulates a mouse click in the middle of [actor] */
     private fun click(actor: Actor) {
         val stage = actor.stage ?: return
         val center = actor.localToStageCoordinates(Vector2(actor.width / 2, actor.height / 2))
@@ -230,6 +217,4 @@ object ScreenReaderUi {
         val position = actor.localToAscendantCoordinates(scrollPane.actor, Vector2())
         scrollPane.scrollTo(position.x, position.y, actor.width, actor.height)
     }
-
-    //endregion
 }

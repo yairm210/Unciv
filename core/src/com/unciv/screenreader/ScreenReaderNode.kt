@@ -2,7 +2,6 @@ package com.unciv.screenreader
 
 import com.unciv.models.translations.tr
 
-/** Kinds of controls a screen reader distinguishes. [text] is translatable. */
 enum class ScreenReaderRole(val text: String) {
     Button("button"),
     CheckBox("checkbox"),

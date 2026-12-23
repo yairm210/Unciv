@@ -44,7 +44,6 @@ class ActorSemantics internal constructor() {
     var spokenText: (() -> String)? = null
 }
 
-/** The semantics of this Actor if any were set */
 internal val Actor.semanticsOrNull: ActorSemantics?
     get() = ActorAttachments.getOrNull(this)?.semantics
 

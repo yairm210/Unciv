@@ -26,7 +26,6 @@ import kotlin.math.abs
  */
 object ScreenReaderController {
     private var screen: BaseScreen? = null
-    /** The popup or screen the player was last told about */
     private var announcedRoot: Group? = null
 
     private const val screenTitleDuration = 1000L
@@ -38,8 +37,6 @@ object ScreenReaderController {
     private var focusIndex = 0
     private var focusCount = 0
 
-    /** To be called whenever the screen changes.
-     *  @return The input processor to use, see [inputFor] */
     fun onScreenChanged(newScreen: BaseScreen): InputProcessor {
         screen = newScreen
         announcedRoot = newScreen.stage.root
@@ -49,10 +46,8 @@ object ScreenReaderController {
         return inputFor(newScreen)
     }
 
-    /** The screen's normal input with the screen reader keys in front */
     fun inputFor(screen: BaseScreen): InputProcessor = InputMultiplexer(keys, screen.stage)
 
-    /** To be called every frame: notices when a screen reader is started, or a popup opens or closes. */
     fun onRender(screen: BaseScreen) {
         if (screen !== this.screen) return // e.g. rendered once more for a screenshot
         ScreenReader.checkScreenReader(::welcome)
@@ -85,8 +80,6 @@ object ScreenReaderController {
         val textField = screen.stage.keyboardFocus as? TextField ?: return
         ScreenReader.say(ScreenReaderUi.describe(textField).spokenText + ". " + ScreenReaderUi.typingHint(), interrupt = false)
     }
-
-    //region Keys
 
     private val keys = object : InputAdapter() {
         override fun keyDown(keycode: Int): Boolean {
@@ -142,9 +135,6 @@ object ScreenReaderController {
         }
     }
 
-    //endregion
-    //region Focus
-
     private fun clearFocus() {
         focus = null
         focusLabel = null
@@ -191,6 +181,4 @@ object ScreenReaderController {
         ScreenReaderUi.scrollIntoView(control)
         ScreenReader.focus(node, context)
     }
-
-    //endregion
 }

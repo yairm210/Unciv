@@ -34,7 +34,6 @@ internal object ScreenReaderFallback {
         return (actor as? Group)?.children?.firstNotNullOfOrNull { pictureName(it) }
     }
 
-    /** The text right before [actor] in its table, like "Difficulty:" before a dropdown */
     fun captionBefore(actor: Actor): String? {
         val siblings = actor.parent?.children ?: return null
         val label = siblings.getOrNull(siblings.indexOf(actor, true) - 1) as? Label ?: return null

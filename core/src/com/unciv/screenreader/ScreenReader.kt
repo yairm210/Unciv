@@ -62,8 +62,7 @@ object ScreenReader {
         cleanAndSend(text) { getPlatform().say(it, interrupt) }
     }
 
-    /** Tell the screen reader that the player moved to [node]
-     *  @param context Is spoken before the node itself */
+    /** @param context Is spoken before the node itself */
     fun focus(node: ScreenReaderNode, context: String = "") =
         cleanAndSend(context + node.spokenText) { getPlatform().onFocus(node, it) }
 

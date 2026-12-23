@@ -24,6 +24,5 @@ interface PlatformScreenReader {
     /** The player moved the focus to [node]. [spokenText] is its description as text, possibly with some context. */
     fun onFocus(node: ScreenReaderNode, spokenText: String) = say(spokenText, true)
 
-    /** For platforms without screen reader support */
     object None : PlatformScreenReader
 }

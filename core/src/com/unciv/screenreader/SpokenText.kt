@@ -39,7 +39,6 @@ object SpokenText {
         Fonts.happiness to "Happiness",
         Fonts.faith to "Faith",
     )
-    /** Symbols that only decorate, or separate the text around them */
     private val separators = setOf('•', '|', Fonts.rightArrow)
     private val decorations = setOf(
         Fonts.sortUpArrow, Fonts.sortDownArrow, Fonts.status, Fonts.star, Fonts.clock, Fonts.pencil, '[', ']'
@@ -47,7 +46,6 @@ object SpokenText {
 
     fun removeMarkup(text: String) = colorMarkup.replace(text, "").trim()
 
-    /** Whether there is anything to say about [text], as opposed to only icons or punctuation */
     fun hasWords(text: String) = restoreDiacritics(text).any { it.isLetterOrDigit() }
 
     /** Languages using [DiacriticSupport] are displayed using a fake alphabet, a speech engine needs the real one.
