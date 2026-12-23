@@ -10,7 +10,6 @@ import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.models.stats.Stat
 import com.unciv.utils.addToMapOfSets
-import com.unciv.utils.contains
 import com.unciv.utils.yieldAllNotNull
 import yairm210.purity.annotations.Readonly
 
@@ -117,8 +116,10 @@ class CivConstructions : IsPartOfGameInfoSerialization {
     }
 
     fun addFreeStatBuildings(stat: Stat, amount: Int) {
-        for (city in civInfo.cities.take(amount)) {
-            if (freeStatBuildingsProvided.contains(stat.name, city.id)) continue
+        val granted = freeStatBuildingsProvided[stat.name].orEmpty()
+        val remaining = amount - granted.size
+        if (remaining <= 0) return
+        for (city in civInfo.cities.filter { it.id !in granted }.take(remaining)) {
             val building = city.cityConstructions.cheapestStatBuilding(stat)
                 ?: continue
 
@@ -142,9 +143,11 @@ class CivConstructions : IsPartOfGameInfoSerialization {
 
     fun addFreeBuildings(building: Building, amount: Int) {
         val equivalentBuilding = civInfo.getEquivalentBuilding(building)
-        for (city in civInfo.cities.take(amount)) {
-            if (freeSpecificBuildingsProvided.contains(equivalentBuilding.name, city.id)
-                || city.cityConstructions.containsBuildingOrEquivalent(building.name)) continue
+        val granted = freeSpecificBuildingsProvided[equivalentBuilding.name].orEmpty()
+        val remaining = amount - granted.size
+        if (remaining <= 0) return
+        for (city in civInfo.cities.filter { it.id !in granted }.take(remaining)) {
+            if (city.cityConstructions.containsBuildingOrEquivalent(building.name)) continue
 
             freeSpecificBuildingsProvided.addToMapOfSets(equivalentBuilding.name, city.id)
             addFreeBuilding(city.id, equivalentBuilding.name)
