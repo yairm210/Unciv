@@ -6,6 +6,7 @@ import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.PlayerType
 import com.unciv.logic.civilization.diplomacy.RelationshipLevel
 import com.unciv.logic.map.tile.RoadStatus
+import com.unciv.logic.map.tile.TileStatFunctions
 import com.unciv.models.ruleset.Policy
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.tile.TileImprovement
@@ -302,6 +303,19 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
 
         for ((key, value) in getGlobalStatsFromUniques())
             statMap[key] = value.happiness + (statMap[key] ?: 0f)
+
+        var naturalWonderBorderHappiness = 0f
+        for (tile in civInfo.gameInfo.tileMap.naturalWonderTiles) {
+            if (tile.getOwner() != civInfo) continue
+            val borderHappiness = tile.getNaturalWonder().inBorderHappiness
+            if (borderHappiness == 0) continue
+            val bonusPercent = tile.stats
+                .getTilePercentageStats(civInfo, tile.getCity())[TileStatFunctions.TilePercentageCategory.Terrain]!!
+                .happiness
+            naturalWonderBorderHappiness += borderHappiness * bonusPercent.toPercent()
+        }
+        if (naturalWonderBorderHappiness != 0f)
+            statMap["Natural Wonders"] = (statMap["Natural Wonders"] ?: 0f) + naturalWonderBorderHappiness
 
         return statMap
     }

@@ -19,6 +19,7 @@ import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.utils.addToMapOfSets
 import com.unciv.utils.contains
+import yairm210.purity.annotations.Cache
 import yairm210.purity.annotations.Readonly
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
@@ -102,8 +103,20 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
     @delegate:Transient
     val maxLongitude: Int by lazy { if (values.isEmpty()) 0 else values.maxOf { abs(it.longitude) } }
 
+    @Transient
+    @Cache
+    private var cachedNaturalWonderTiles: List<Tile>? = null
+
+    @get:Readonly
+    val naturalWonderTiles: List<Tile>
+        get() = cachedNaturalWonderTiles ?: tileList.filter { it.isNaturalWonder() }.also { cachedNaturalWonderTiles = it }
+
+    internal fun invalidateNaturalWonderCache() {
+        cachedNaturalWonderTiles = null
+    }
+
     @delegate:Transient
-    val naturalWonders: Set<String> by lazy { tileList.asSequence().filter { it.isNaturalWonder() }.map { it.naturalWonder!! }.toSet() }
+    val naturalWonders: Set<String> by lazy { naturalWonderTiles.mapNotNull { it.naturalWonder }.toSet() }
 
     @delegate:Transient
     val resources: Set<String> by lazy { tileList.asSequence().mapNotNull { it.resource }.toSet() }

@@ -22,6 +22,9 @@ class Terrain : RulesetStatsObject() {
     /** For terrain features - indicates the stats of this terrain override those of all previous layers */
     var overrideStats = false
 
+    /** Empire-wide happiness granted to the owner of a natural wonder tile */
+    var inBorderHappiness = 0
+
     /** If true, nothing can be built here - not even resource improvements */
     var unbuildable = false
 
@@ -85,6 +88,10 @@ class Terrain : RulesetStatsObject() {
 
         if (type == TerrainType.NaturalWonder) {
             textList += FormattedLine("Natural Wonder", header=3, color="#3A0")
+            if (inBorderHappiness != 0) {
+                val sign = if (inBorderHappiness > 0) "+" else ""
+                textList += FormattedLine("[$sign$inBorderHappiness Happiness] when inside your borders")
+            }
         }
 
         val stats = cloneStats()

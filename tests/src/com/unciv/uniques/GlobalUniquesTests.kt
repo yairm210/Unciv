@@ -968,6 +968,29 @@ class GlobalUniquesTests {
     }
 
     @Test
+    fun fountainOfYouthGrantsInBorderHappinessOutsideCityRangeAndTransfersOwner() {
+        game.makeHexagonalMap(6)
+        val wonderTile = placeNaturalWonder(HexCoord(4, 0), "Fountain of Youth")
+        val owner = game.addCiv()
+        val spain = game.addCiv("[+100]% Yield from every [Natural Wonder]")
+        val ownerCity = game.addCity(owner, game.getTile(HexCoord.Zero))
+        val spainCity = game.addCity(spain, game.getTile(HexCoord(5, 0)))
+
+        // Simulate a Citadel capturing the Fountain of Youth 4 tiles away (outside ownerCity.tilesInRange)
+        ownerCity.expansion.takeOwnership(wonderTile)
+        Assert.assertFalse(wonderTile in ownerCity.tilesInRange)
+        Assert.assertEquals(0f, ownerCity.cityStats.happinessList["Tile yields"] ?: 0f, 0f)
+        // +1 from discovering the Natural Wonder + 10 from owning Fountain of Youth inside borders
+        Assert.assertEquals(11f, owner.stats.getHappinessBreakdown()["Natural Wonders"] ?: 0f, 0f)
+
+        // Transferring ownership to Spain removes the +10 from the previous owner (keeping +1 discovery)
+        // and grants Spain +20 via its Natural Wonder yield unique (+1 discovery = 21)
+        spainCity.expansion.takeOwnership(wonderTile)
+        Assert.assertEquals(1f, owner.stats.getHappinessBreakdown()["Natural Wonders"] ?: 0f, 0f)
+        Assert.assertEquals(21f, spain.stats.getHappinessBreakdown()["Natural Wonders"] ?: 0f, 0f)
+    }
+
+    @Test
     fun normalSightDoesNotDiscoverWondersOutsideViewableTiles() {
         val civ = setupRevealMapCiv(discoveryGoldUnique, uponDiscoveringWonderGoldUnique)
         val wonderTile = placeNaturalWonder(HexCoord(0, 4), "Mount Fuji")

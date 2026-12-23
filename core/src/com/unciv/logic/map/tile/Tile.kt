@@ -54,6 +54,10 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
     private var exploredBy = HashSet<String>(0)
 
     var naturalWonder: String? = null
+        set(value) {
+            field = value
+            if (::tileMap.isInitialized) tileMap.invalidateNaturalWonderCache()
+        }
     var resource: String? = null
         private set
     var resourceAmount: Int = 0
