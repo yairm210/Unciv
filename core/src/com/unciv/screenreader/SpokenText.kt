@@ -39,6 +39,7 @@ object SpokenText {
         Fonts.happiness to "Happiness",
         Fonts.faith to "Faith",
     )
+    /** Symbols that only decorate, or separate the text around them */
     private val separators = setOf('•', '|', Fonts.rightArrow)
     private val decorations = setOf(
         Fonts.sortUpArrow, Fonts.sortDownArrow, Fonts.status, Fonts.star, Fonts.clock, Fonts.pencil, '[', ']'

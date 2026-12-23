@@ -31,7 +31,7 @@ object ScreenReader {
 
     private var lastCheckMillis = 0L
     private var lastText = ""
-    private var lastTimeMillis = 0L
+    private var lastSpokenMillis = 0L
 
     /** Screen readers can be started or stopped any time. Cheap enough to be called every frame.
      *  @param onEnabled Called on the GL thread after [enabled] changed to `true` */
@@ -56,9 +56,9 @@ object ScreenReader {
      *  @param interrupt Stop whatever is being said, otherwise wait for it to finish */
     fun say(text: String, interrupt: Boolean = true) {
         val now = System.currentTimeMillis()
-        if (text == lastText && now - lastTimeMillis < repeatInterval) return
+        if (text == lastText && now - lastSpokenMillis < repeatInterval) return
         lastText = text
-        lastTimeMillis = now
+        lastSpokenMillis = now
         cleanAndSend(text) { getPlatform().say(it, interrupt) }
     }
 
