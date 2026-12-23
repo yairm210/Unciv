@@ -122,11 +122,17 @@ object Battle {
             if (attacker.isDefeated()) return interceptDamage
         } else interceptDamage = DamageDealt.None
 
-        if (hasWithdrawnFromMelee(attacker, defender, attackedTile)) return DamageDealt.None
+        val extraRangedAttackDamage = tryExtraRangedAttack(attacker, defender, attackedTile)
+
+        // The extra ranged attack happens before combat starts, so it lands even if the defender
+        // withdraws before the melee attack. A defender killed by it cannot withdraw.
+        if (!defender.isDefeated() && hasWithdrawnFromMelee(attacker, defender, attackedTile)) {
+            if (extraRangedAttackDamage != DamageDealt.None)
+                postBattleNotifications(attacker, defender, attackedTile, attacker.getTile(), extraRangedAttackDamage)
+            return extraRangedAttackDamage
+        }
 
         val isAlreadyDefeatedCity = defender is CityCombatant && defender.isDefeated()
-
-        val extraRangedAttackDamage = tryExtraRangedAttack(attacker, defender, attackedTile)
 
         triggerCombatUniques(attacker, defender, attackedTile)
 

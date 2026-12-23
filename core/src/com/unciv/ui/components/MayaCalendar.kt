@@ -93,7 +93,8 @@ object MayaCalendar {
     }
 
     // User interface to explain changed year display
-    fun openPopup(previousScreen: BaseScreen, civInfo: Civilization, year: Int) {
+    /** @param openVictoryScreen When given, the popup also offers a "Victory status" button that calls it */
+    fun openPopup(previousScreen: BaseScreen, civInfo: Civilization, year: Int, openVictoryScreen: (() -> Unit)? = null) {
         Popup(previousScreen).apply {
             name = "MayaCalendar"
             addGoodSizedLabel("The Mayan Long Count", Constants.headingFontSize).apply {
@@ -106,7 +107,10 @@ object MayaCalendar {
             val mayaYear = MayaYear(year)
             addGoodSizedLabel(mayaYear.toString(), 42).row()
             addGoodSizedLabel("[${mayaYear.baktuns}] b'ak'tun, [${mayaYear.katuns}] k'atun, [${mayaYear.tuns}] tun").padBottom(10f).row()
+            if (openVictoryScreen != null)
+                addOKButton("Victory status", action = openVictoryScreen)
             addCloseButton()
+            if (openVictoryScreen != null) equalizeLastTwoButtonWidths()
         }.open(true)
     }
 }

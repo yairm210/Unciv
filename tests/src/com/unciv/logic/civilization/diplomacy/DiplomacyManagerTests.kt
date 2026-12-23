@@ -180,6 +180,107 @@ class DiplomacyManagerTests {
     }
 
     @Test
+    fun `gold gift updates city state friend bonuses immediately`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, cityState)
+        val diplomacy = cityState.getDiplomacyManager(a)!!
+        diplomacy.setInfluence(20f)
+        a.cache.updateCivResources()
+        val friendBonusUniqueMap = cityState.cityStateType.friendBonusUniqueMap
+        assertFalse(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+
+        // when
+        a.addGold(250)
+        cityState.cityStateFunctions.receiveGoldGift(a, 250)
+
+        // then
+        assertTrue(diplomacy.isRelationshipLevelEQ(RelationshipLevel.Friend))
+        assertTrue(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+    }
+
+    @Test
+    fun `gold tribute updates city state friend bonuses immediately`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, cityState)
+        val diplomacy = cityState.getDiplomacyManager(a)!!
+        diplomacy.setInfluence(40f)
+        a.cache.updateCivResources()
+        val friendBonusUniqueMap = cityState.cityStateType.friendBonusUniqueMap
+        assertTrue(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+
+        // when
+        cityState.cityStateFunctions.tributeGold(a)
+
+        // then
+        assertEquals(25f, diplomacy.getInfluence())
+        assertFalse(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+    }
+
+    @Test
+    fun `city state joining ally war updates friend bonuses immediately`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, b)
+        meet(a, cityState)
+        meet(b, cityState)
+        cityState.getDiplomacyManager(b)!!.setInfluence(70f)
+        cityState.getDiplomacyManager(a)!!.setInfluence(40f)
+        a.cache.updateCivResources()
+        val friendBonusUniqueMap = cityState.cityStateType.friendBonusUniqueMap
+        assertTrue(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+
+        // when
+        a.getDiplomacyManager(b)!!.declareWar()
+
+        // then
+        assertTrue(cityState.isAtWarWith(a))
+        assertFalse(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+    }
+
+    @Test
+    fun `spy coup influence loss updates city state friend bonuses immediately`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, cityState)
+        val diplomacy = cityState.getDiplomacyManager(a)!!
+        diplomacy.setInfluence(35f)
+        a.cache.updateCivResources()
+        val friendBonusUniqueMap = cityState.cityStateType.friendBonusUniqueMap
+        assertTrue(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+
+        // when
+        diplomacy.reduceInfluence(10f)
+
+        // then
+        assertEquals(25f, diplomacy.getInfluence())
+        assertFalse(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+    }
+
+    @Test
+    fun `declaring war for protected city state updates friend bonuses immediately`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, b)
+        meet(a, cityState)
+        meet(b, cityState)
+        cityState.cityStateFunctions.addProtectorCiv(a)
+        val diplomacy = cityState.getDiplomacyManager(a)!!
+        diplomacy.setInfluence(10f)
+        a.cache.updateCivResources()
+        val friendBonusUniqueMap = cityState.cityStateType.friendBonusUniqueMap
+        assertFalse(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+
+        // when
+        a.getDiplomacyManager(b)!!.declareWarForCityState(cityState, WarType.ProtectedCityStateWar)
+
+        // then
+        assertEquals(40f, diplomacy.getInfluence())
+        assertTrue(a.cache.cityStateBonusUniqueMaps.contains(friendBonusUniqueMap))
+    }
+
+    @Test
     fun `should make city state allied when over threshold and no other civ are allied`() {
         // given
         val cityState = addCiv(cityStateType = "Militaristic")

@@ -3,7 +3,6 @@ package com.unciv.logic.civilization
 import com.unciv.Constants
 import com.unciv.logic.IsPartOfGameInfoSerialization
 import com.unciv.logic.battle.BattleUnitCapture
-import com.unciv.logic.civilization.diplomacy.DeclareWarReason
 import com.unciv.logic.civilization.diplomacy.Demand
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
@@ -277,9 +276,7 @@ enum class AlertType : IsPartOfGameInfoSerialization {
             val actions = mutableMapOf<String, () -> Unit>()
             if (!civ.isAtWarWith(bullyOrAttacker)) {
                 actions["THIS MEANS WAR!"] = {
-                    diploManager.sideWithCityState()
-                    diploManager.declareWar(DeclareWarReason(warType, cityState))
-                    cityState.getDiplomacyManager(civ)!!.influence += 20f
+                    diploManager.declareWarForCityState(cityState, warType)
                 }
             }
             actions["You'll pay for this!"] = { diploManager.sideWithCityState() }
