@@ -17,6 +17,7 @@ import com.unciv.models.translations.tr
  *  @property tables Enables looking _only_ for Table instances from the hit actor up. Passed to [Stage.setDebugTableUnderMouse].
  *  @property all Enables recursion of the debug flag to children. Passed to [Stage.setDebugAll].
  *  @property overlay Enables the info overlay [StageMouseOverDebug]. Independent of the other flags.
+ *  @property visibleOnly When the overlay is active, hides Groups/Tables that have no drawable and no name.
  *  @see Stage.drawDebug
  */
 enum class SceneDebugMode(
@@ -25,11 +26,13 @@ enum class SceneDebugMode(
     val parent: Boolean,
     val tables: Boolean,
     val all: Boolean,
-    val overlay: Boolean
+    val overlay: Boolean,
+    val visibleOnly: Boolean = false
 ) {
     None("Off", false, false, false, false, false),
     Tables("Tables", true, false, true, false, true),
     All("All actors", true, false, false, true, true),
+    VisibleActors("Visible actors", true, false, false, false, true, true),
     ;
 
     val active get() = basic || overlay

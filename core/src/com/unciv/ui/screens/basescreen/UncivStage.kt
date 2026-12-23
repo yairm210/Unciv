@@ -63,7 +63,7 @@ class UncivStage(viewport: Viewport, batch: Batch = BaseScreen.batch) : Stage(vi
 
     fun setSceneDebugMode() {
         isDebugAll = enableSceneDebug.all
-        setDebugUnderMouse(enableSceneDebug.active)
+        setDebugUnderMouse(enableSceneDebug.active && !enableSceneDebug.visibleOnly)
         setDebugParentUnderMouse(enableSceneDebug.parent)
         setDebugTableUnderMouse(enableSceneDebug.tables)
         mouseOverDebug = enableSceneDebug.overlay
