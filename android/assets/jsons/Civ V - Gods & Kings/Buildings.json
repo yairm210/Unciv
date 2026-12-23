@@ -715,7 +715,7 @@
         "cost": 160,
         "maintenance": 1,
         "hurryCostModifier": 10,
-        "uniques": ["Only available <when espionage is enabled>", "[-25]% enemy spy effectiveness [in this city]"],
+        "uniques": ["Only available <when espionage is enabled>", "[-25]% enemy spy effectiveness [in this city]", "Destroyed when the city is captured"],
         "requiredTech": "Banking"
     },
 	// will be introduced in BNW expansion pack
@@ -949,7 +949,7 @@
         "cost": 300,
         "maintenance": 1,
         "hurryCostModifier": 10,
-        "uniques": ["Only available <when espionage is enabled>", "[-25]% enemy spy effectiveness [in this city]"],
+        "uniques": ["Only available <when espionage is enabled>", "[-25]% enemy spy effectiveness [in this city]", "Destroyed when the city is captured"],
         "requiredBuilding": "Constabulary",
         "requiredTech": "Electricity"
     },

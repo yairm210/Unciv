@@ -1,6 +1,7 @@
 package com.unciv.logic.city.managers
 
 import com.unciv.Constants
+import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.GUI
 import com.unciv.logic.battle.Battle
@@ -78,6 +79,16 @@ class CityConquestFunctions(val city: City) {
         city.unitToPromotions = HashMap<String, UnitPromotions>()
     }
 
+    @Readonly
+    private fun isDestroyedOnMoveToCiv(building: Building): Boolean {
+        if (building.type == BuildingType.Wonder) return false
+        if (building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured)) return false
+        if (building.hasUnique(UniqueType.IndicatesCapital, city.state)) return false
+        if (building.hasUnique(UniqueType.MovesToNewCapital, city.state)) return false
+        return building.type == BuildingType.NationalWonder
+            || building.hasUnique(UniqueType.DestroyedWhenCityCaptured)
+    }
+
     private fun removeBuildingsOnMoveToCiv() {
         // Remove all buildings provided for free to this city
         // At this point, the city has *not* yet moved to the new civ
@@ -87,9 +98,11 @@ class CityConquestFunctions(val city: City) {
         city.cityConstructions.freeBuildingsProvidedFromThisCity.clear()
 
         for (building in city.cityConstructions.getBuiltBuildings()) {
-            // Remove national wonders
-            if (building.type == BuildingType.NationalWonder && !building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured))
+            // Remove national wonders and NeverCapture buildings on any city transfer
+            if (isDestroyedOnMoveToCiv(building)) {
                 city.cityConstructions.removeBuilding(building)
+                continue
+            }
 
             // Check if we exceed MaxNumberBuildable for any buildings
             building.forEachMatchingUnique(UniqueType.MaxNumberBuildable, GameContext.EmptyState) { unique ->
