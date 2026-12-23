@@ -159,12 +159,12 @@ class CivConstructions : IsPartOfGameInfoSerialization {
         val autoGrantedBuildings = civInfo.gameInfo.ruleset.buildings.values
             .filter { it.hasUnique(UniqueType.GainBuildingWhereBuildable) }
 
-        // "Gain a free [buildingName] [cityFilter]"
+        // "Gain a free [buildingName] [inCityFilter]"
         val freeBuildingsFromCiv = civInfo.getMatchingUniques(UniqueType.GainFreeBuildings, GameContext.IgnoreConditionals)
         for (city in civInfo.cities) {
             val freeBuildingsFromCity = city.getLocalMatchingUniques(UniqueType.GainFreeBuildings, GameContext.IgnoreConditionals)
             val freeBuildingUniques = (freeBuildingsFromCiv + freeBuildingsFromCity)
-                .filter { city.matchesFilter(it.params[1]) && it.conditionalsApply(city.state)
+                .filter { city.matchesInFilter(it.params[1]) && it.conditionalsApply(city.state)
                     && !it.hasTriggerConditional() }
             
             // When adding a building, the list of applicable free buildings can change! Hence, toList()

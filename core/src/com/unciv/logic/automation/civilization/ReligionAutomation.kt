@@ -259,7 +259,7 @@ object ReligionAutomation {
                     ) bonusYield += unique.stats.sum() //resource pantheons are good, as we want to work the tile anyways
                 }
                 UniqueType.StatsFromTilesWithout -> {
-                    if (city.matchesFilter(unique.params[3]) &&
+                    if (city.matchesInFilter(unique.params[3]) &&
                         tile.matchesFilter(unique.params[1]) &&
                         !tile.matchesFilter(unique.params[2])
                     ) bonusYield += unique.stats.sum()
@@ -313,7 +313,7 @@ object ReligionAutomation {
                 UniqueType.StatPercentFromReligionFollowers ->
                     min(unique.params[0].toFloat() * city.population.population, unique.params[2].toFloat())
                 UniqueType.StatsPerCity ->
-                    if (city.matchesFilter(unique.params[1]))
+                    if (city.matchesInFilter(unique.params[1]))
                         unique.stats.sum() * 1f //free yields
                     else 0f
                 else -> 0f

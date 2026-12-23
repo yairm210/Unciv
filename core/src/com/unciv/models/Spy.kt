@@ -220,11 +220,11 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         val defendingSpy = city.civ.espionageManager.getSpyAssignedToCity(city)
         var catchPercent = 0
         city.forEachMatchingUnique(UniqueType.CounterIntelligenceEffectiveness, city.state, includeCivUniques = true) { unique ->
-            if (city.matchesFilter(unique.params[1]))
+            if (city.matchesInFilter(unique.params[1]))
                 catchPercent += unique.params[0].toInt()
         }
         civInfo.forEachMatchingUnique(UniqueType.EnemyCounterEffectiveness) { unique ->
-            if (city.matchesFilter(unique.params[1], civInfo))
+            if (city.matchesInFilter(unique.params[1], civInfo))
                 catchPercent += unique.params[0].toInt()
         }
 
@@ -497,10 +497,10 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         }
         var totalEfficiency = 1.0
         totalEfficiency *= (100.0 + friendlyUniques
-            .filter { city == null || city.matchesFilter(it.params[1], civInfo) }
+            .filter { city == null || city.matchesInFilter(it.params[1], civInfo) }
             .sumOf { it.params[0].toInt() }) / 100
         totalEfficiency *= (100.0 + enemyUniques
-            .filter { city != null && city.matchesFilter(it.params[1]) }
+            .filter { city != null && city.matchesInFilter(it.params[1]) }
             .sumOf { it.params[0].toInt() }) / 100
         return totalEfficiency.coerceAtLeast(0.0)
     }

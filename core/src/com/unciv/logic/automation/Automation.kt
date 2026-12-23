@@ -98,7 +98,7 @@ object Automation {
 
             var specHappiness = 0f
             city.forEachMatchingUnique(UniqueType.UnhappinessFromPopulationTypePercentageChange, city.state) { unique: Unique ->
-                if (unique.params[1] == "Specialists" && city.matchesFilter(unique.params[2]))
+                if (unique.params[1] == "Specialists" && city.matchesInFilter(unique.params[2]))
                     specHappiness -= unique.params[0].toFloat() / 100f
             }
             specialistHappinessBonus = specHappiness

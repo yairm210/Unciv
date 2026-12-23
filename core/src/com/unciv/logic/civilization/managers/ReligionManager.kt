@@ -547,7 +547,7 @@ class ReligionManager : IsPartOfGameInfoSerialization {
     fun numberOfFollowersFollowingThisReligion(cityFilter: String): Int {
         if (religion == null) return 0
         return civInfo.gameInfo.getCities()
-            .filter { it.matchesFilter(cityFilter, civInfo) }
+            .filter { it.matchesInFilter(cityFilter, civInfo) }
             .sumOf { it.religion.getFollowersOf(religion!!.name) }
     }
 

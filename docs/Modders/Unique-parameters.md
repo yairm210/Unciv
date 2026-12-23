@@ -122,38 +122,57 @@ Allowed values:
     - Provides that stat directly (e.g. +1 Culture)
     - Provides a percentage bonus for that stat (e.g. +10% Production)
     - Provides that stat as a bonus for resources (e.g. +1 Food from every Wheat)
-    - Provides that stat per some amount of population (e.g. +1 Science for every 2 population [cityFilter])
+    - Provides that stat per some amount of population (e.g. +1 Science for every 2 population [inCityFilter])
 - Any combination of the above (will match only if all match). The format is `{filter1} {filter2}` up to any number of filters. For example `[{Ancient era} {Food}]` buildings.
 
 ## cityFilter
 
-cityFilters allow us to choose the range of cities affected by this unique:
+cityFilters allow us to choose the range of cities affected by this unique. These are short-form filters that support combining with `{filter1} {filter2}` (AND) and `non-[filter]` (NOT) syntax:
+
+- `All`, `all` - Generally applies to all cities owned by the relevant civ
+- `Your`
+- `Coastal`
+- `Capital`
+- `Non-occupied` - all cities that are not puppets and don't have extra unhappiness from being recently conquered
+- `Garrisoned`
+- `Enemy`
+- `Foreign`
+- `Annexed`
+- `Puppeted`
+- `Resisting`
+- `Razing`
+- `Holy`
+- [civFilter]
+
+You can check this in-game using the console with the `city checkfilter <filter>` command
+
+## inCityFilter
+
+inCityFilters are the "in X" forms of city filters. They do NOT support combining (AND/NOT) syntax. Used for uniques that read more naturally with the "in" prefix:
 
 - `in this city`
-- `in all cities`, `All`, `all` - Generally applies to all cities owned by the relevant civ
-- `in your cities`, `Your`
-- `in all coastal cities`, `Coastal`
-- `in capital`, `Capital`
-- `in all non-occupied cities`, `Non-occupied` - all cities that are not puppets and don't have extra unhappiness from being recently conquered
+- `in all cities`
+- `in your cities`
+- `in all coastal cities`
+- `in capital`
+- `in all non-occupied cities` - all cities that are not puppets and don't have extra unhappiness from being recently conquered
 - `in all cities with a world wonder`
 - `in all cities connected to capital`
-- `in all cities with a garrison`, `Garrisoned`
+- `in all cities with a garrison`
 - `in non-enemy foreign cities` - In all cities owned by civs other than you that you are not at war with
-- `in enemy cities`, `Enemy`
-- `in foreign cities`, `Foreign`
-- `in annexed cities`, `Annexed`
-- `in puppeted cities`, `Puppeted`
-- `in resisting cities`, `Resisting`
-- `in cities being razed`, `Razing`
-- `in holy cities`, `Holy`
+- `in enemy cities`
+- `in foreign cities`
+- `in annexed cities`
+- `in puppeted cities`
+- `in resisting cities`
+- `in cities being razed`
+- `in holy cities`
 - `in City-State cities`
 - `in cities following this religion` - Should only be used in pantheon/follower uniques for religions
 - `in cities following our religion`
 - `in all cities in which the majority religion is a major religion`
 - `in all cities in which the majority religion is an enhanced religion`
-- [civFilter]
-
-You can check this in-game using the console with the `city checkfilter <filter>` command
+- `in [cityFilter] cities` - allows embedding a cityFilter (which supports AND/NOT) inside an inCityFilter
 
 ## eraFilter
 
@@ -409,7 +428,7 @@ Allowed values:
 -   `Completed Policy branches`
     - Example: `Only available <when number of [Completed Policy branches] is more than [0]>`
 -   `[cityFilter] Cities`
-    - Example: `Only available <when number of [[in all cities] Cities] is more than [0]>`
+    - Example: `Only available <when number of [[All] Cities] is more than [0]>`
 -   `[mapUnitFilter] Units`
     - Example: `Only available <when number of [[Wounded] Units] is more than [0]>`
 -   `Carried [mapUnitFilter] units` - The number of units being carried by this unit
@@ -420,9 +439,9 @@ Allowed values:
 -   `[buildingFilter] Buildings by [civFilter] Civilizations`
     - Example: `Only available <when number of [[Culture] Buildings by [City-States] Civilizations] is more than [0]>`
 -   `[populationFilter] in [cityFilter] Cities`
-    - Example: `Only available <when number of [[Followers of this Religion] in [in all cities] Cities] is more than [0]>`
+    - Example: `Only available <when number of [[Followers of this Religion] in [All] Cities] is more than [0]>`
 -   `[cityFilter] Cities of [civFilter] Civilizations`
-    - Example: `Only available <when number of [[in all cities] Cities of [City-States] Civilizations] is more than [0]>`
+    - Example: `Only available <when number of [[All] Cities of [City-States] Civilizations] is more than [0]>`
 -   `Adopted [policyFilter] Policies`
     - Example: `Only available <when number of [Adopted [Oligarchy] Policies] is more than [0]>`
 -   `Adopted [policyFilter] Policies by [civFilter] Civilizations`
