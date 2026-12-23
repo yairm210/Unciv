@@ -62,11 +62,12 @@ class UncivStage(viewport: Viewport, batch: Batch = BaseScreen.batch) : Stage(vi
     }
 
     fun setSceneDebugMode() {
-        isDebugAll = enableSceneDebug.all
-        setDebugUnderMouse(enableSceneDebug.active && !enableSceneDebug.visibleOnly)
-        setDebugParentUnderMouse(enableSceneDebug.parent)
-        setDebugTableUnderMouse(enableSceneDebug.tables)
-        mouseOverDebug = enableSceneDebug.overlay
+        val mode = enableSceneDebug
+        isDebugAll = mode == SceneDebugMode.All
+        setDebugUnderMouse(mode == SceneDebugMode.Tables || mode == SceneDebugMode.All)
+        setDebugParentUnderMouse(false)
+        setDebugTableUnderMouse(mode == SceneDebugMode.Tables)
+        mouseOverDebug = mode.active
     }
 
     override fun dispose() {

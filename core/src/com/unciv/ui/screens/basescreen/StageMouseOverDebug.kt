@@ -92,7 +92,7 @@ internal class StageMouseOverDebug {
         label.draw(batch, overlayAlpha)
         batch.end()
 
-        if (BaseScreen.enableSceneDebug.visibleOnly && actor != null)
+        if (BaseScreen.enableSceneDebug == SceneDebugMode.VisibleActors && actor != null)
             drawDebugOutline(stage, actor)
 
         stage.drawAxes()
@@ -120,7 +120,7 @@ internal class StageMouseOverDebug {
 
         // Show up to maxChainDepth levels, from the most significant ancestor down to the actor.
         // In visibleOnly mode, skip unnamed Groups/Tables that have no drawable.
-        val visibleOnly = BaseScreen.enableSceneDebug.visibleOnly
+        val visibleOnly = BaseScreen.enableSceneDebug == SceneDebugMode.VisibleActors
         val end = minOf(chain.size - 1, maxChainDepth - 1)
         var first = true
         for (i in end downTo 0) {
@@ -154,7 +154,7 @@ internal class StageMouseOverDebug {
     /** In visibleOnly mode, find the topmost drawable-bearing actor at the cursor instead of the topmost hit actor. */
     private fun debugHit(stage: Stage, x: Float, y: Float, touchable: Boolean): Actor? {
         val hitActor = stage.hit(x, y, touchable) ?: return null
-        if (!BaseScreen.enableSceneDebug.visibleOnly) return hitActor
+        if (BaseScreen.enableSceneDebug != SceneDebugMode.VisibleActors) return hitActor
         if (hasDrawable(hitActor)) return hitActor
 
         // Hit actor is a non-drawable container (e.g. a transparent Group whose children
