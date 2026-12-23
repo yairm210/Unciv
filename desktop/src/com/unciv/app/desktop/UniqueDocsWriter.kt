@@ -1,5 +1,7 @@
 package com.unciv.app.desktop
 
+import com.badlogic.gdx.utils.JsonWriter
+import com.unciv.json.json
 import com.unciv.logic.map.mapunit.MapUnitCache
 import com.unciv.models.ruleset.unique.Countables
 import com.unciv.models.ruleset.unique.UniqueFlag
@@ -19,6 +21,10 @@ class UniqueDocsWriter {
         /** Where the Countables documentation is to inserted,
          *  relative to the current (assets) directory (not incluenced by `--data-dir=`). */
         private const val countablesFileName = "../../docs/Modders/Unique-parameters.md"
+
+        /** Where the Uniques JSON schema is to be overwritten,
+         *  relative to the current (assets) directory (not incluenced by `--data-dir=`). */
+        private const val schemaFileName = "../../docs/Modders/schemas/refs/Uniques.schema.json"
         /** Where in the documentation file the Countables are to be inserted, start marker. */
         private const val countablesBeginMarker = "[//]: # (Countables automatically generated BEGIN)"
         /** Where in the documentation file the Countables are to be inserted, end marker. An empty line will always be inserted above it. */
@@ -75,6 +81,7 @@ class UniqueDocsWriter {
     fun write() {
         writeUniqueTypes()
         writeCountables()
+        writeSchema()
     }
 
     private fun writeUniqueTypes() {
@@ -198,6 +205,41 @@ class UniqueDocsWriter {
             file.writeText(newContent.toString(), Charsets.UTF_8)
         } catch (ex: Throwable) {
             Log.error("Can't write $countablesFileName", ex)
+            return
+        }
+    }
+
+    private fun writeSchema() {
+        val file = File(schemaFileName)
+        val oldContent = try {
+            file.readText(Charsets.UTF_8)
+        } catch (ex: Throwable) {
+            Log.error("Can't read $schemaFileName", ex)
+            return
+        }
+
+        // Generate examples from non-deprecated UniqueTypes
+        val examples = UniqueType.entries.asSequence()
+            .filter { it.getDeprecationAnnotation() == null }
+            .map { uniqueType ->
+                val paramExamples = uniqueType.parameterTypeMap.map { it.first().docExample }.toTypedArray()
+                uniqueType.text.fillPlaceholders(*paramExamples)
+            }
+            .toList()
+
+        // Parse the schema as a JsonValue tree, replace the examples array, and serialize back
+        val schema = com.badlogic.gdx.utils.JsonReader().parse(oldContent)
+        val items = schema.get("items")
+        items.remove("examples")
+        val examplesArray = com.badlogic.gdx.utils.JsonValue(com.badlogic.gdx.utils.JsonValue.ValueType.array)
+        for (example in examples)
+            examplesArray.addChild(com.badlogic.gdx.utils.JsonValue(example))
+        items.addChild("examples", examplesArray)
+
+        try {
+            file.writeText(json().prettyPrint(schema.toJson(JsonWriter.OutputType.json)), Charsets.UTF_8)
+        } catch (ex: Throwable) {
+            Log.error("Can't write $schemaFileName", ex)
             return
         }
     }
