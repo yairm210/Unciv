@@ -36,17 +36,21 @@ data class ScreenReaderNode(
         if (role == ScreenReaderRole.Button && !value.isNullOrEmpty()) parts += value
         parts += role.text.tr()
         if (role != ScreenReaderRole.Button && value != null) parts += value.ifEmpty { "blank".tr() }
-        parts += states
+        parts += getStates()
         if (!enabled) parts += "unavailable".tr()
         return parts.joinToString(", ")
     }
 
     /** What to say after the player changed it: only the part that can change */
-    val spokenState: String get() = (listOfNotNull(value) + states).joinToString(", ")
+    val spokenState: String get() = (listOfNotNull(value) + getStates()).joinToString(", ")
 
-    private val states: List<String> get() = listOfNotNull(
-        checked?.let { if (it) "checked" else "not checked" },
-        selected?.let { if (it) "selected" else null },
-        expanded?.let { if (it) "expanded" else "collapsed" }
-    ).map { it.tr() }
+    private fun getStates(): List<String> {
+        val states = ArrayList<String>()
+        if (checked == true) states += "checked".tr()
+        if (checked == false) states += "not checked".tr()
+        if (selected == true) states += "selected".tr()
+        if (expanded == true) states += "expanded".tr()
+        if (expanded == false) states += "collapsed".tr()
+        return states
+    }
 }

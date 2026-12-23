@@ -58,7 +58,7 @@ class ScreenReaderUiTest {
         this@ScreenReaderUiTest.stage.addActor(this)
     }
     private fun spoken(actor: Actor) = SpokenText.clean(ScreenReaderUi.describe(actor).spokenText)
-    private fun spokenControls(root: Group) = ScreenReaderUi.focusables(root).map(::spoken)
+    private fun spokenControls(root: Group) = ScreenReaderUi.focusableActors(root).map(::spoken)
 
     @Test
     fun textIsTheLabelByDefault() {

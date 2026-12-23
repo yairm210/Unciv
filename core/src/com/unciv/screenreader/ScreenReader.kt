@@ -27,19 +27,19 @@ object ScreenReader {
         private set
 
     private val forced = System.getenv("UNCIV_SCREEN_READER") != null
-    private val platform: PlatformScreenReader get() = PlatformSpecific.current.screenReader
+    private fun getPlatform(): PlatformScreenReader = PlatformSpecific.current.screenReader
 
-    private var lastCheck = 0L
+    private var lastCheckMillis = 0L
     private var lastText = ""
-    private var lastTime = 0L
+    private var lastTimeMillis = 0L
 
     /** Screen readers can be started or stopped any time. Cheap enough to be called every frame.
      *  @param onEnabled Called on the GL thread after [enabled] changed to `true` */
     fun checkScreenReader(onEnabled: () -> Unit) {
         val now = System.currentTimeMillis()
-        if (now - lastCheck < checkInterval) return
-        lastCheck = now
-        val platform = platform
+        if (now - lastCheckMillis < checkInterval) return
+        lastCheckMillis = now
+        val platform = getPlatform()
         if (platform === PlatformScreenReader.None) return
         Concurrency.run("Screen reader check") {
             val running = forced || platform.isScreenReaderRunning()
@@ -56,30 +56,22 @@ object ScreenReader {
      *  @param interrupt Stop whatever is being said, otherwise wait for it to finish */
     fun say(text: String, interrupt: Boolean = true) {
         val now = System.currentTimeMillis()
-        if (text == lastText && now - lastTime < repeatInterval) return
+        if (text == lastText && now - lastTimeMillis < repeatInterval) return
         lastText = text
-        lastTime = now
-        speak(text) { platform.announce(it, interrupt) }
+        lastTimeMillis = now
+        cleanAndSend(text) { getPlatform().say(it, interrupt) }
     }
 
     /** Tell the screen reader that the player moved to [node]
      *  @param context Is spoken before the node itself */
     fun focus(node: ScreenReaderNode, context: String = "") =
-        speak(context + node.spokenText) { platform.onFocus(node, it) }
+        cleanAndSend(context + node.spokenText) { getPlatform().onFocus(node, it) }
 
-    private inline fun speak(text: String, output: (String) -> Unit) {
+    private inline fun cleanAndSend(text: String, send: (String) -> Unit) {
         if (!enabled) return
         val spoken = SpokenText.clean(text)
         if (spoken.isEmpty()) return
         Log.debug("Screen reader: %s", spoken)
-        safely { output(spoken) }
-    }
-
-    /** Run [block], logging any errors: A problem with screen reader support must never crash the game. */
-    inline fun <T> safely(block: () -> T): T? = try {
-        block()
-    } catch (ex: Exception) {
-        Log.error("Error in screen reader support", ex)
-        null
+        send(spoken)
     }
 }

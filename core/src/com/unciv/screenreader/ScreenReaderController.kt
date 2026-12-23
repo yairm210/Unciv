@@ -45,7 +45,7 @@ object ScreenReaderController {
         announcedRoot = newScreen.stage.root
         screenChangeTime = System.currentTimeMillis()
         clearFocus()
-        if (ScreenReader.enabled) ScreenReader.safely { ScreenReader.say(ScreenReaderUi.screenTitle(newScreen)) }
+        if (ScreenReader.enabled) ScreenReader.say(ScreenReaderUi.screenTitle(newScreen))
         return inputFor(newScreen)
     }
 
@@ -56,19 +56,17 @@ object ScreenReaderController {
     fun onRender(screen: BaseScreen) {
         if (screen !== this.screen) return // e.g. rendered once more for a screenshot
         ScreenReader.checkScreenReader(::welcome)
-        if (ScreenReader.enabled) ScreenReader.safely { announcePopupChange(screen) }
+        if (ScreenReader.enabled) announcePopupChange(screen)
     }
 
     private fun welcome() {
         val screen = screen ?: return
         announcedRoot = screen.stage.root
-        ScreenReader.safely {
-            ScreenReader.say(listOf(
-                "Screen reader support is on".tr(),
-                "Press Tab to go through the controls, Enter to use one, and Alt+R to read everything".tr(),
-                ScreenReaderUi.screenTitle(screen)
-            ).joinToString(". "))
-        }
+        ScreenReader.say(listOf(
+            "Screen reader support is on".tr(),
+            "Press Tab to go through the controls, Enter to use one, and Alt+R to read everything".tr(),
+            ScreenReaderUi.screenTitle(screen)
+        ).joinToString(". "))
     }
 
     private fun announcePopupChange(screen: BaseScreen) {
@@ -94,7 +92,7 @@ object ScreenReaderController {
         override fun keyDown(keycode: Int): Boolean {
             if (!ScreenReader.enabled) return false
             val screen = screen ?: return false
-            return ScreenReader.safely { handleKey(screen, keycode) } ?: false
+            return handleKey(screen, keycode)
         }
     }
 
@@ -134,7 +132,8 @@ object ScreenReaderController {
     private fun whatChanged(before: ScreenReaderNode, oldRoot: Group): String {
         val screen = screen ?: return ""
         if (ScreenReaderUi.activeRoot(screen) !== oldRoot) return ""
-        val after = ScreenReaderUi.describe(getFocus(oldRoot) ?: return "")
+        val control = getFocus(oldRoot) ?: return ""
+        val after = ScreenReaderUi.describe(control)
         focusLabel = after.label
         return when {
             after.label != before.label -> after.spokenText
@@ -155,21 +154,29 @@ object ScreenReaderController {
     private fun getFocus(activeRoot: Group): Actor? {
         focus?.takeIf { it.stage != null && it.isDescendantOf(activeRoot) }?.let { return it }
         val label = focusLabel ?: return null
-        val controls = ScreenReaderUi.focusables(activeRoot)
-        focus = if (controls.size == focusCount) controls.getOrNull(focusIndex)
-            else controls.withIndex().filter { ScreenReaderUi.describe(it.value).label == label }
-                .minByOrNull { abs(it.index - focusIndex) }?.value
+        focus = findReplacement(ScreenReaderUi.focusableActors(activeRoot), label)
         return focus
     }
 
+    private fun findReplacement(controls: List<Actor>, label: String): Actor? {
+        if (controls.size == focusCount) return controls.getOrNull(focusIndex)
+        val indexesWithSameLabel = controls.indices.filter { ScreenReaderUi.describe(controls[it]).label == label }
+        val closestIndex = indexesWithSameLabel.minByOrNull { abs(it - focusIndex) } ?: return null
+        return controls[closestIndex]
+    }
+
     private fun moveFocus(activeRoot: Group, step: Int) {
-        val controls = ScreenReaderUi.focusables(activeRoot)
+        val controls = ScreenReaderUi.focusableActors(activeRoot)
         if (controls.isEmpty()) {
             ScreenReader.say("No controls here".tr())
             return
         }
         val current = controls.indexOf(getFocus(activeRoot))
-        val target = if (current < 0) (if (step > 0) 0 else controls.lastIndex) else current + step
+        val target = when {
+            current >= 0 -> current + step
+            step > 0 -> 0
+            else -> controls.lastIndex
+        }
         val context = when {
             target < 0 -> "Bottom".tr() + ". "
             target > controls.lastIndex -> "Top".tr() + ". "

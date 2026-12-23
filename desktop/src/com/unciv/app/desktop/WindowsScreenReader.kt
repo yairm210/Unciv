@@ -53,7 +53,7 @@ internal class WindowsScreenReader : PlatformScreenReader {
 
     override fun isScreenReaderRunning() = nvda?.nvdaController_testIfRunning() == 0
 
-    override fun announce(text: String, interrupt: Boolean) {
+    override fun say(text: String, interrupt: Boolean) {
         announcements.trySend(Announcement(text, interrupt))
         if (isStarted) return
         isStarted = true

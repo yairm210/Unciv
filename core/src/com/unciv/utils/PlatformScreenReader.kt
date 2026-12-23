@@ -6,7 +6,7 @@ import com.unciv.screenreader.ScreenReaderNode
  *  How a platform talks to its screen reader. Reached through [PlatformSpecific.screenReader].
  *
  *  There are two kinds of screen reader API, and this serves both:
- *  - Ones that take text and speak it, like NVDA's controller client or a plain text to speech voice, only need [announce].
+ *  - Ones that take text and speak it, like NVDA's controller client or a plain text to speech voice, only need [say].
  *  - Ones where the app describes its widgets and the screen reader decides what to say, like AT-SPI (Orca) or TalkBack,
  *    override [onFocus] to pass on the role, value and state of the [ScreenReaderNode] instead of a finished sentence.
  *
@@ -19,10 +19,10 @@ interface PlatformScreenReader {
 
     /** Speak [text], which is already translated.
      *  @param interrupt Stop whatever is being said, otherwise wait for it to finish */
-    fun announce(text: String, interrupt: Boolean) {}
+    fun say(text: String, interrupt: Boolean) {}
 
     /** The player moved the focus to [node]. [spokenText] is its description as text, possibly with some context. */
-    fun onFocus(node: ScreenReaderNode, spokenText: String) = announce(spokenText, true)
+    fun onFocus(node: ScreenReaderNode, spokenText: String) = say(spokenText, true)
 
     /** For platforms without screen reader support */
     object None : PlatformScreenReader

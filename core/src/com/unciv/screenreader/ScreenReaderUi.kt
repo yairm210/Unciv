@@ -49,37 +49,37 @@ object ScreenReaderUi {
     //region Finding controls
 
     /** Every control under [root] the player can move to, in layout order */
-    fun focusables(root: Group): List<Actor> {
+    fun focusableActors(root: Group): List<Actor> {
         val result = ArrayList<Actor>()
         for (child in root.children) collect(child, result)
         return result
     }
 
-    private fun collect(actor: Actor, into: MutableList<Actor>) {
+    private fun collect(actor: Actor, focusableActors: MutableList<Actor>) {
         if (!isShown(actor)) return
         val focusable = actor.semanticsOrNull?.focusable
         if (focusable == true || focusable == null && isControl(actor)) {
-            into += actor
+            focusableActors += actor
             return
         }
 
-        val firstInside = into.size
-        if (actor is Group) for (child in actor.children) collect(child, into)
+        val firstDescendantIndex = focusableActors.size
+        if (actor is Group) for (child in actor.children) collect(child, focusableActors)
         if (focusable == false || !isClickable(actor)) return
 
-        val inside = into.subList(firstInside, into.size)
+        val focusableDescendants = focusableActors.subList(firstDescendantIndex, focusableActors.size)
         when {
             // The shell and the picture of a round button are both clickable
-            inside.size == 1 && isJustPicture(inside[0]) -> inside[0] = actor
-            inside.isNotEmpty() -> {
+            focusableDescendants.size == 1 && isJustPicture(focusableDescendants[0]) -> focusableDescendants[0] = actor
+            focusableDescendants.isNotEmpty() -> {
                 // A clickable row with its own text, and one or two buttons inside: list the row, then its buttons.
                 // Otherwise it's only a container.
                 val ownText = textInside(actor)
-                if (inside.size <= 2 && ownText.isNotEmpty() && ownText != inside.joinToString(", ") { textInside(it) })
-                    into.add(firstInside, actor)
+                if (focusableDescendants.size <= 2 && ownText.isNotEmpty() && ownText != focusableDescendants.joinToString(", ") { textInside(it) })
+                    focusableActors.add(firstDescendantIndex, actor)
             }
             // A clickable background without anything to say is of no use
-            hasLabel(actor) || textInside(actor).isNotEmpty() || ScreenReaderFallback.pictureName(actor) != null -> into += actor
+            hasLabel(actor) || textInside(actor).isNotEmpty() || ScreenReaderFallback.pictureName(actor) != null -> focusableActors += actor
         }
     }
 

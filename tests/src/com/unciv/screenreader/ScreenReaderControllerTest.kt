@@ -39,7 +39,7 @@ class ScreenReaderControllerTest {
         @Volatile var isRunning = false
         val spoken = ArrayList<String>()
         override fun isScreenReaderRunning() = isRunning
-        override fun announce(text: String, interrupt: Boolean) { spoken += text }
+        override fun say(text: String, interrupt: Boolean) { spoken += text }
         fun takeSpoken() = spoken.toList().also { spoken.clear() }
     }
 

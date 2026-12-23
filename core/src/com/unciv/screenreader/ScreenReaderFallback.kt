@@ -16,7 +16,6 @@ import com.unciv.utils.Log
  */
 internal object ScreenReaderFallback {
     private val backgroundImage = Regex("(?i)circle|whiteDot|background|border|frame|shadow")
-    private val camelCaseBoundary = Regex("([a-z])([A-Z])")
 
     fun label(actor: Actor): String? {
         val guess = pictureName(actor) ?: return null
@@ -44,12 +43,13 @@ internal object ScreenReaderFallback {
         return caption
     }
 
-    /** "SaveGameScreen" becomes "Save game" */
+    /** "SaveGameScreen" becomes "Save game", capitalized like the game's own texts so that its translation is found */
     fun screenTitle(screen: BaseScreen): String {
         val words = splitWords(screen.javaClass.simpleName.removeSuffix("Screen"))
         return (words.take(1) + words.drop(1).lowercase()).tr(hideIcons = true, hideStats = true)
     }
 
+    private val camelCaseBoundary = Regex("([a-z])([A-Z])")
     private fun splitWords(name: String) = camelCaseBoundary.replace(name, "$1 $2")
 
     private fun com.badlogic.gdx.utils.SnapshotArray<Actor>.getOrNull(index: Int) =
