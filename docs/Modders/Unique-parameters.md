@@ -94,6 +94,7 @@ Allowed values:
 - Any unique the unit has - also includes uniques not caught by the [baseUnitFilter](#baseunitfilter), for example promotions
 - Any promotion name, or an exact unique a promotion has
 - `Wounded`
+- `Fortified`
 - `Embarked`
 - `City-State`
 - `Barbarians`, `Barbarian`
