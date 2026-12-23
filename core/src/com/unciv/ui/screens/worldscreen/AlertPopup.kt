@@ -5,15 +5,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.Constants
 import com.unciv.UncivGame
-import com.unciv.logic.battle.BattleUnitCapture
-import com.unciv.logic.city.City
 import com.unciv.logic.civilization.AlertType
 import com.unciv.logic.civilization.Civilization
-import com.unciv.logic.civilization.CivilopediaAction
-import com.unciv.logic.civilization.DiplomacyAction
-import com.unciv.logic.civilization.LocationAction
-import com.unciv.logic.civilization.NotificationCategory
-import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.civilization.diplomacy.*
 import com.unciv.logic.map.HexCoord
@@ -27,6 +20,7 @@ import com.unciv.ui.components.extensions.disable
 import com.unciv.ui.components.extensions.pad
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toTextButton
+import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
@@ -63,7 +57,7 @@ class AlertPopup(
     private val worldScreen: WorldScreen,
     private val popupAlert: PopupAlert
 ): Popup(worldScreen) {
-    
+
     companion object {
         private const val SEPARATOR_LINE_TO_TEXT_PADDING = 25f
         private val LIGHTER_RED_COLOR = Color(1f, 1/3f, 1/3f, 1f)
@@ -81,90 +75,118 @@ class AlertPopup(
     @Readonly private fun getCity(cityId: String) = gameInfo.getCities().first { it.id == cityId }
     //endregion
 
-    // This redirects all addCloseButton uses with only text and no action to accept the space key
-    private fun addCloseButton(text: String = Constants.close) =
-        addCloseButton(text, KeyboardBinding.NextTurnAlternate, null)
-
     init {
         var shouldOpen = true
 
         // This makes the buttons fill up available width. See comments in #9559.
-        // To implement a middle ground, I would either simply replace growX() with minWidth(240f) or so,
-        // or replace the Popup.equalizeLastTwoButtonWidths() function with something intelligent not
-        // limited to two buttons.
         bottomTable.defaults().growX()
 
+        // Add content (text, images, music) based on alert type
         when (popupAlert.type) {
             // Cities
-            AlertType.CityConquered -> addCityConquered()
-            AlertType.CityTraded -> addCityTraded()
-            AlertType.DiplomaticMarriage -> addDiplomaticMarriage()
+            AlertType.CityConquered -> addCityConqueredContent()
+            AlertType.CityTraded -> addCityTradedContent()
+            AlertType.DiplomaticMarriage -> addDiplomaticMarriageContent()
             // Demands and diplomacy
-            AlertType.FirstContact -> addFirstContact()
-            AlertType.WarDeclaration -> shouldOpen = addWarDeclaration()
-            AlertType.BorderConflict -> shouldOpen = addBorderConflict()
-            AlertType.TilesStolen -> shouldOpen = addTilesStolen()
-            AlertType.Denounced -> shouldOpen = addDenouncement()
-            
+            AlertType.FirstContact -> addFirstContactContent()
+            AlertType.WarDeclaration -> shouldOpen = addWarDeclarationContent()
+            AlertType.BorderConflict -> shouldOpen = addBorderConflictContent()
+            AlertType.TilesStolen -> shouldOpen = addTilesStolenContent()
+            AlertType.Denounced -> shouldOpen = addDenouncementContent()
+
             // demands
-            AlertType.DemandToStopSettlingCitiesNear -> shouldOpen = addDemand(Demand.DoNotSettleNearUs)
-            AlertType.CitySettledNearOtherCivDespiteOurPromise -> shouldOpen = addDemandViolationNoticed(Demand.DoNotSettleNearUs)
-            AlertType.DemandToStopSpreadingReligion -> shouldOpen = addDemand(Demand.DoNotSpreadReligion)
-            AlertType.ReligionSpreadDespiteOurPromise -> shouldOpen = addDemandViolationNoticed(Demand.DoNotSpreadReligion)
-            AlertType.DemandToStopSpyingOnUs -> shouldOpen = addDemand(Demand.DontSpyOnUs)
-            AlertType.SpyingOnUsDespiteOurPromise -> shouldOpen = addDemand(Demand.DontSpyOnUs)
-            AlertType.DemandToNotAttackUs -> shouldOpen = addDemand(Demand.DoNotAttackUs)
-            AlertType.AttackedUsDespitePromise -> shouldOpen = addDemandViolationNoticed(Demand.DoNotAttackUs)
-            AlertType.AcceptingDemand -> shouldOpen = addAcceptingDemand()
-            AlertType.RejectingDemand -> shouldOpen = addRejectingDemand()
-            
-            AlertType.DeclarationOfFriendship -> shouldOpen = addDeclarationOfFriendship()
-            AlertType.BulliedProtectedMinor, AlertType.AttackedProtectedMinor, AlertType.AttackedAllyMinor -> 
-                shouldOpen = addBulliedOrAttackedProtectedOrAlliedMinor()
-            AlertType.Defeated -> addDefeated()
+            AlertType.DemandToStopSettlingCitiesNear -> shouldOpen = addDemandContent(Demand.DoNotSettleNearUs)
+            AlertType.CitySettledNearOtherCivDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotSettleNearUs)
+            AlertType.DemandToStopSpreadingReligion -> shouldOpen = addDemandContent(Demand.DoNotSpreadReligion)
+            AlertType.ReligionSpreadDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotSpreadReligion)
+            AlertType.DemandToStopSpyingOnUs -> shouldOpen = addDemandContent(Demand.DontSpyOnUs)
+            AlertType.SpyingOnUsDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DontSpyOnUs)
+            AlertType.DemandToNotAttackUs -> shouldOpen = addDemandContent(Demand.DoNotAttackUs)
+            AlertType.AttackedUsDespitePromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotAttackUs)
+            AlertType.AcceptingDemand -> shouldOpen = addAcceptingDemandContent()
+            AlertType.RejectingDemand -> shouldOpen = addRejectingDemandContent()
+
+            AlertType.DeclarationOfFriendship -> shouldOpen = addDeclarationOfFriendshipContent()
+            AlertType.BulliedProtectedMinor, AlertType.AttackedProtectedMinor, AlertType.AttackedAllyMinor ->
+                shouldOpen = addBulliedOrAttackedProtectedOrAlliedMinorContent()
+            AlertType.Defeated -> addDefeatedContent()
             // We did stuff
-            AlertType.WonderBuilt -> addWonderBuilt()
-            AlertType.TechResearched -> addTechResearched()
-            AlertType.GoldenAge -> addGoldenAge()
-            AlertType.StartIntro -> addStartIntro()
-            AlertType.RecapturedCivilian -> shouldOpen = addRecapturedCivilian()
-            AlertType.GameHasBeenWon -> addGameHasBeenWon()
-            AlertType.Event -> shouldOpen = addEvent()
+            AlertType.WonderBuilt -> addWonderBuiltContent()
+            AlertType.TechResearched -> addTechResearchedContent()
+            AlertType.GoldenAge -> addGoldenAgeContent()
+            AlertType.StartIntro -> addStartIntroContent()
+            AlertType.RecapturedCivilian -> shouldOpen = addRecapturedCivilianContent()
+            AlertType.GameHasBeenWon -> addGameHasBeenWonContent()
+            AlertType.Event -> shouldOpen = addEventContent()
         }
-        if (shouldOpen) open()
-        else viewingCiv.popupAlerts.remove(popupAlert)
+
+        if (shouldOpen) {
+            if (popupAlert.type.noActionRequired) {
+                clickBehindToClose = true
+                keyShortcuts.add(KeyCharAndCode.BACK) { close() }
+            }
+            // Add buttons from getButtonActions() — defaults to getActions, with UI-specific overrides
+            val buttonActions = getButtonActions()
+            for ((text, action) in buttonActions) {
+                addActionButton(text, action)
+            }
+                
+            if (buttonActions.size == 2)
+                equalizeLastTwoButtonWidths()
+            open()
+        } else {
+            viewingCiv.popupAlerts.remove(popupAlert)
+        }
     }
 
-    //region AlertType handlers
+    /** Returns the button actions for this alert. Defaults to [AlertType.getActions], with UI-specific overrides. */
+    private fun getButtonActions(): Map<String, () -> Unit> {
+        val actions = popupAlert.type.getActions(popupAlert, viewingCiv).toMutableMap()
+        if (popupAlert.type == AlertType.GameHasBeenWon) {
+            // Insert "Victory status" before "Close" so it reads naturally
+            actions.remove("Victory status")
+            val closeAction = actions.remove(Constants.close)
+            actions["Victory status"] = { worldScreen.game.pushScreen { VictoryScreen(worldScreen) } }
+            if (closeAction != null) actions[Constants.close] = closeAction
+        }
+        return actions
+    }
 
-    private fun addBorderConflict(): Boolean {
+    private fun addActionButton(text: String, action: () -> Unit) {
+        val button = text.toTextButton()
+        button.onActivation {
+            action()
+            close()
+        }
+        bottomTable.add(button).row()
+    }
+
+    //region AlertType content handlers
+
+    private fun addBorderConflictContent(): Boolean {
         val civInfo = getCiv(popupAlert.value)
         if (civInfo.isDefeated()) return false
         addLeaderName(civInfo)
         addGoodSizedLabel("Remove your troops in our border immediately!")
-        addCloseButton("Sorry.", KeyboardBinding.Confirm)
-        addCloseButton("Never!", KeyboardBinding.Cancel)
         return true
     }
-    
-    private fun addTilesStolen(): Boolean {
+
+    private fun addTilesStolenContent(): Boolean {
         val civInfo = getCiv(popupAlert.value)
         if (civInfo.isDefeated()) return false
         addLeaderName(civInfo)
         addGoodSizedLabel("Those lands were not yours to take. This has not gone unnoticed.")
-        addCloseButton()
         return true
     }
 
-    private fun addBulliedOrAttackedProtectedOrAlliedMinor(): Boolean {
+    private fun addBulliedOrAttackedProtectedOrAlliedMinorContent(): Boolean {
         val involvedCivs = popupAlert.value.split('@')
         val bullyOrAttacker = getCiv(involvedCivs[0])
         if (bullyOrAttacker.isDefeated()) return false
         val cityState = getCiv(involvedCivs[1])
-        val player = viewingCiv
         addLeaderName(bullyOrAttacker)
 
-        val isAtLeastNeutral = bullyOrAttacker.getDiplomacyManager(player)!!.isRelationshipLevelGE(RelationshipLevel.Neutral)
+        val isAtLeastNeutral = bullyOrAttacker.getDiplomacyManager(viewingCiv)!!.isRelationshipLevelGE(RelationshipLevel.Neutral)
         val text = when {
             popupAlert.type == AlertType.BulliedProtectedMinor && isAtLeastNeutral ->  // Nice message
                 "I've been informed that my armies have taken tribute from [${cityState.civName}], a city-state under your protection.\nI assure you, this was quite unintentional, and I hope that this does not serve to drive us apart."
@@ -176,29 +198,10 @@ class AlertPopup(
                 "I thought you might like to know that I've launched an invasion of one of your little pet states.\nThe lands of [${cityState.civName}] will make a fine addition to my own."
         }
         addGoodSizedLabel(text).row()
-        
-        if (!player.isAtWarWith(bullyOrAttacker)) {
-            addCloseButton("THIS MEANS WAR!", KeyboardBinding.Confirm) {
-            player.getDiplomacyManager(bullyOrAttacker)!!.sideWithCityState()
-            val warReason = if (popupAlert.type == AlertType.AttackedAllyMinor) WarType.AlliedCityStateWar else WarType.ProtectedCityStateWar
-            player.getDiplomacyManager(bullyOrAttacker)!!.declareWar(DeclareWarReason(warReason, cityState))
-            cityState.getDiplomacyManager(player)!!.influence += 20f // You went to war for us!!
-        }.row()}
-
-        addCloseButton("You'll pay for this!", KeyboardBinding.Confirm) {
-            player.getDiplomacyManager(bullyOrAttacker)!!.sideWithCityState()
-        }.row()
-
-        addCloseButton("Very well.", KeyboardBinding.Cancel) {
-            player.addNotification("You have broken your Pledge to Protect [${cityState.civName}]!",
-                cityState.cityStateFunctions.getNotificationActions(), NotificationCategory.Diplomacy, cityState.civName)
-            cityState.cityStateFunctions.removeProtectorCiv(player, forced = true)
-        }.row()
-        
         return true
     }
 
-    private fun addCityConquered() {
+    private fun addCityConqueredContent() {
         val city = getCity(popupAlert.value)
         addQuestionAboutTheCity(city.name)
         val conqueringCiv = gameInfo.getCurrentPlayerCivilization()
@@ -206,73 +209,69 @@ class AlertPopup(
         if (city.foundingCivObject != null
                 && city.civ != city.foundingCivObject // can't liberate if the city actually belongs to those guys
                 && conqueringCiv != city.foundingCivObject) { // or belongs originally to us
-            addLiberateOption(city, conqueringCiv)
+            addGoodSizedLabel("Liberating a city returns it to its original owner, giving you a massive relationship boost with them!").row()
             addSeparator()
         }
 
         if (conqueringCiv.isOneCityChallenger()) {
-            addDestroyOption {
-                city.puppetCity(conqueringCiv)
-                city.destroyCity()
-            }
+            addGoodSizedLabel("Destroying the city instantly razes the city to the ground.").row()
         } else {
             val mayAnnex = !conqueringCiv.hasUnique(UniqueType.MayNotAnnexCities)
-            addAnnexOption(city, mayAnnex = mayAnnex) {
-                city.puppetCity(conqueringCiv)
+            if (mayAnnex) {
+                addGoodSizedLabel("Annexed cities become part of your regular empire.").row()
+                addGoodSizedLabel("Their citizens generate 2x the unhappiness, unless you build a courthouse.").row()
             }
             addSeparator()
-
-            addPuppetOption(mayAnnex = mayAnnex) {
-                city.puppetCity(conqueringCiv)
-            }
+            addGoodSizedLabel("Puppeted cities do not increase your tech or policy cost.").row()
+            addGoodSizedLabel("You have no control over the the production of puppeted cities.").row()
+            addGoodSizedLabel("Puppeted cities also generate 25% less Science and Culture.").row()
+            if (mayAnnex) addGoodSizedLabel("A puppeted city can be annexed at any time.").row()
             addSeparator()
-
-            addRazeOption(city, mayAnnex = mayAnnex, conqueringCiv)
+            if (city.canBeDestroyed(justCaptured = true)) {
+                if (mayAnnex) {
+                    addGoodSizedLabel("Razing the city annexes it, and starts burning the city to the ground.").row()
+                } else {
+                    addGoodSizedLabel("Razing the city puppets it, and starts burning the city to the ground.").row()
+                }
+                addGoodSizedLabel("The population will gradually dwindle until the city is destroyed.").row()
+            } else {
+                addGoodSizedLabel("Original capitals and holy cities cannot be razed.").row()
+            }
         }
     }
 
-    private fun addDemandViolationNoticed(demand: Demand): Boolean {
+    private fun addDemandViolationNoticedContent(demand: Demand): Boolean {
         val otherciv = getCiv(popupAlert.value)
         if (otherciv.isDefeated()) return false
         addLeaderName(otherciv)
         addGoodSizedLabel(demand.violationNoticedText).row()
-        addCloseButton("Very well.")
         return true
     }
 
-    private fun addCityTraded() {
+    private fun addCityTradedContent() {
         val city = getCity(popupAlert.value)
         addQuestionAboutTheCity(city.name)
         val conqueringCiv = gameInfo.getCurrentPlayerCivilization()
 
         if (!conqueringCiv.isAtWarWith(city.foundingCivObject!!)) {
-            addLiberateOption(city, conqueringCiv)
+            addGoodSizedLabel("Liberating a city returns it to its original owner, giving you a massive relationship boost with them!").row()
             addSeparator()
         }
-        addCloseButton("Keep it").row()
     }
 
-    private fun addDeclarationOfFriendship(): Boolean {
+    private fun addDeclarationOfFriendshipContent(): Boolean {
         val otherciv = getCiv(popupAlert.value)
         if (otherciv.isDefeated() || otherciv.getDiplomacyManager(viewingCiv)!!.diplomaticStatus == DiplomaticStatus.War) return false
-        val playerDiploManager = viewingCiv.getDiplomacyManager(otherciv)!!
         addLeaderName(otherciv)
         addTopicHeader("DECLARATION OF FRIENDSHIP", LIGHTER_GREEN_COLOR)
         addGoodSizedLabel(
                 if (otherciv.nation.declaringFriendship.isNotEmpty()) otherciv.nation.declaringFriendship else "My friend, shall we declare our friendship to the world?"
         ).row()
-        addCloseButton("Declare Friendship ([${viewingCiv.gameInfo.speed.dealDuration}] turns)", KeyboardBinding.Confirm) {
-            playerDiploManager.signDeclarationOfFriendship()
-        }.row()
-        addCloseButton("We are not interested.", KeyboardBinding.Cancel) {
-            playerDiploManager.otherCivDiplomacy().setFlag(DiplomacyFlags.DeclinedDeclarationOfFriendship, 20)
-        }.row()
-        val music = UncivGame.Current.musicController
         music.playVoice("${otherciv.nation.name}.declaringFriendship")
         return true
     }
 
-    private fun addDenouncement(): Boolean {
+    private fun addDenouncementContent(): Boolean {
         val denouncer = getCiv(popupAlert.value)
         if (denouncer.isDefeated())
             return false
@@ -287,44 +286,26 @@ class AlertPopup(
             denouncer.nation.hateDenouncing.ifEmpty { "You are a scourge upon this earth. I denounce you!" }
         }
         addGoodSizedLabel(leaderMessage).row()
-        val diplomacy = viewingCiv.getDiplomacyManager(denouncer)!!
-        if (diplomacy.canDeclareWar()) {
-            addCloseButton("THIS MEANS WAR! (Declare war)") {
-                diplomacy.declareWar()
-            }.row()
-        }
-        addCloseButton("Very well.", KeyboardBinding.Cancel).row()
         return true
     }
-    
-    private fun addDefeated() {
+
+    private fun addDefeatedContent() {
         val civInfo = getCiv(popupAlert.value)
         addLeaderName(civInfo)
         addGoodSizedLabel(civInfo.nation.defeated).row()
-        addCloseButton("Farewell.")
         music.chooseTrack(civInfo.civName, MusicMood.Defeat, EnumSet.of(MusicTrackChooserFlags.SuffixMustMatch))
         music.playVoice("${civInfo.civName}.defeated")
     }
 
-    private fun addDemand(demand: Demand): Boolean {
+    private fun addDemandContent(demand: Demand): Boolean {
         val otherciv = getCiv(popupAlert.value)
         if (otherciv.isDefeated()) return false
-        
-        val playerDiploManager = viewingCiv.getDiplomacyManager(otherciv)!!
         addLeaderName(otherciv)
         addGoodSizedLabel(demand.demandText).row()
-        addCloseButton(demand.acceptDemandText, KeyboardBinding.Confirm) {
-            playerDiploManager.agreeToDemand(demand)
-        }.row()
-        addCloseButton(demand.refuseDemandText, KeyboardBinding.Cancel) {
-            playerDiploManager.refuseDemand(demand)
-            if (demand == Demand.DoNotAttackUs)
-                viewingCiv.getDiplomacyManager(otherciv)!!.declareWar()
-        }
         return true
     }
 
-    private fun addAcceptingDemand(): Boolean {
+    private fun addAcceptingDemandContent(): Boolean {
         val otherCiv = getCiv(popupAlert.value)
         if (otherCiv.isDefeated())
             return false
@@ -335,11 +316,10 @@ class AlertPopup(
         }
         addGoodSizedLabel(leaderMessage).row()
         music.playVoice("${otherCiv.civName}.acceptingDemand")
-        addCloseButton("Very well.", KeyboardBinding.Cancel)
         return true
     }
-    
-    private fun addRejectingDemand(): Boolean {
+
+    private fun addRejectingDemandContent(): Boolean {
         val otherCiv = getCiv(popupAlert.value)
         if (otherCiv.isDefeated())
             return false
@@ -358,35 +338,34 @@ class AlertPopup(
             }
         }
         addGoodSizedLabel(leaderMessage).row()
-        addCloseButton("You'll pay for this!")
-        addCloseButton("Very well.", KeyboardBinding.Cancel)
-        equalizeLastTwoButtonWidths()
         return true
     }
 
-    private fun addDiplomaticMarriage() {
+    private fun addDiplomaticMarriageContent() {
         val city = getCity(popupAlert.value)
-        addGoodSizedLabel(city.name.tr() + ": " + "What would you like to do with the city?".tr(), Constants.headingFontSize) // Add name because there might be several cities
+        addGoodSizedLabel(city.name.tr() + ": " + "What would you like to do with the city?".tr(), Constants.headingFontSize)
             .padBottom(20f).row()
         val marryingCiv = gameInfo.getCurrentPlayerCivilization()
 
         if (marryingCiv.isOneCityChallenger()) {
-            addDestroyOption {
-                city.destroyCity(overrideSafeties = true)
-            }
+            addGoodSizedLabel("Destroying the city instantly razes the city to the ground.").row()
         } else {
             val mayAnnex = !marryingCiv.hasUnique(UniqueType.MayNotAnnexCities)
-            addAnnexOption(city, mayAnnex) {}
-            addSeparator()
-
-            addPuppetOption(mayAnnex) {
-                city.isPuppet = true
-                city.cityStats.update()
+            if (mayAnnex) {
+                addGoodSizedLabel("Annexed cities become part of your regular empire.").row()
+                addGoodSizedLabel("Their citizens generate 2x the unhappiness, unless you build a courthouse.").row()
+            } else {
+                addGoodSizedLabel("Your civilization may not annex this city.").row()
             }
+            addSeparator()
+            addGoodSizedLabel("Puppeted cities do not increase your tech or policy cost.").row()
+            addGoodSizedLabel("You have no control over the the production of puppeted cities.").row()
+            addGoodSizedLabel("Puppeted cities also generate 25% less Science and Culture.").row()
+            if (mayAnnex) addGoodSizedLabel("A puppeted city can be annexed at any time.").row()
         }
     }
 
-    private fun addFirstContact() {
+    private fun addFirstContactContent() {
         val civInfo = getCiv(popupAlert.value)
         val nation = civInfo.nation
         addLeaderName(civInfo)
@@ -394,37 +373,31 @@ class AlertPopup(
         music.playVoice("${civInfo.civName}.introduction")
         if (civInfo.isCityState) {
             addGoodSizedLabel("We have encountered the City-State of [${nation.name}]!").row()
-            addCloseButton("Excellent!")
         } else {
             addGoodSizedLabel(nation.introduction).row()
-            addCloseButton("A pleasure to meet you.")
         }
     }
 
-    private fun addGameHasBeenWon() {
+    private fun addGameHasBeenWonContent() {
         val victoryData = gameInfo.victoryData!!
         addGoodSizedLabel("[${victoryData.winningCivObject.civName}] has won a [${victoryData.victoryType}] Victory!").row()
-        addButton("Victory status") { close(); worldScreen.game.pushScreen { VictoryScreen(worldScreen) } }.row()
-        addCloseButton()
     }
 
-    private fun addGoldenAge() {
+    private fun addGoldenAgeContent() {
         addGoodSizedLabel("GOLDEN AGE")
         addSeparator().padBottom(SEPARATOR_LINE_TO_TEXT_PADDING)
         addGoodSizedLabel("Your citizens have been happy with your rule for so long that the empire enters a Golden Age!").row()
-        addCloseButton()
         music.chooseTrack(viewingCiv.civName, MusicMood.Golden, MusicTrackChooserFlags.setSpecific)
     }
 
     /** @return false to skip opening this Popup, as we're running in the initialization phase before the Popup is open */
-    private fun addRecapturedCivilian(): Boolean {
+    private fun addRecapturedCivilianContent(): Boolean {
         val position = HexCoord.fromString(popupAlert.value)
         val tile = gameInfo.tileMap[position]
         val capturedUnit = tile.civilianUnit  // This has got to be it
             ?: return false // the unit disappeared somehow? maybe a modded action?
         val originalOwner = capturedUnit.originalOwningCiv!!
         if (originalOwner.isDefeated()) return false
-        val captor = viewingCiv
 
         addGoodSizedLabel("Return [${capturedUnit.name}] to [${originalOwner.civName}]?")
         addSeparator().padBottom(SEPARATOR_LINE_TO_TEXT_PADDING)
@@ -432,46 +405,14 @@ class AlertPopup(
 
         bottomTable.defaults().pad(0f, 30f) // Small buttons, plenty of pad so we don't fat-finger it
 
-        addCloseButton(Constants.yes, KeyboardBinding.Confirm) {
-            // Return it to original owner
-            val unitName = capturedUnit.baseUnit.name
-            capturedUnit.destroy()
-            val closestCity = originalOwner.cities.minByOrNull { it.getCenterTile().aerialDistanceTo(tile) }
-
-            if (closestCity != null) {
-                // Attempt to place the unit near their nearest city
-                originalOwner.units.placeUnitNearTile(closestCity.location.toHexCoord(), unitName)
-            }
-
-            if (originalOwner.isCityState) {
-                originalOwner.getDiplomacyManagerOrMeet(captor).addInfluence(45f)
-            } else if (originalOwner.isMajorCiv) {
-                // No extra bonus from doing it several times
-                originalOwner.getDiplomacyManagerOrMeet(captor)
-                    .setModifier(DiplomaticModifiers.ReturnedCapturedUnits, 20f)
-            }
-            val notificationSequence = sequence {
-                yield(LocationAction(tile.position))
-                if (closestCity != null)
-                    yield(LocationAction(closestCity.location))
-                yield(DiplomacyAction(captor))
-                yield(CivilopediaAction("Tutorial/Barbarians"))
-            }
-            originalOwner.addNotification("Your captured [${unitName}] has been returned by [${captor.civName}]", notificationSequence, NotificationCategory.Diplomacy, NotificationIcon.Trade, unitName, captor.civName)
-        }
-        addCloseButton(Constants.no, KeyboardBinding.Cancel) {
-            // Take it for ourselves
-            BattleUnitCapture.captureOrConvertToWorker(capturedUnit, captor)
-        }
         return true
     }
 
-    private fun addStartIntro() {
+    private fun addStartIntroContent() {
         val civInfo = viewingCiv
         addLeaderName(civInfo)
         addGoodSizedLabel(civInfo.nation.startIntroPart1).row()
         addGoodSizedLabel(civInfo.nation.startIntroPart2).row()
-        addCloseButton("Let's begin!")
 
         // Since there's introduction text, play the startIntroPart1 voice hook with the nation's theme.
         val music = UncivGame.Current.musicController
@@ -479,7 +420,7 @@ class AlertPopup(
         music.playVoice("${civInfo.nation.name}.startIntroPart1")
     }
 
-    private fun addTechResearched() {
+    private fun addTechResearchedContent() {
         val tech = gameInfo.ruleset.technologies[popupAlert.value]!!
         addGoodSizedLabel(tech.name)
         addSeparator().padBottom(SEPARATOR_LINE_TO_TEXT_PADDING)
@@ -489,11 +430,10 @@ class AlertPopup(
         val descriptionScroll = ScrollPane(tech.getDescription(viewingCiv).toLabel().apply { wrap = true })
         centerTable.add(descriptionScroll).width(stageWidth / 3).maxHeight(stageHeight / 2)
         add(centerTable).row()
-        addCloseButton()
         music.chooseTrack(tech.name, MusicMood.Researched, MusicTrackChooserFlags.setSpecific)
     }
 
-    private fun addWarDeclaration(): Boolean {
+    private fun addWarDeclarationContent(): Boolean {
         val civInfo = getCiv(popupAlert.value)
         // technically they already declared war, but if they're dead it'll be strange that they talk to us
         if (civInfo.isDefeated()) return false
@@ -502,20 +442,12 @@ class AlertPopup(
         val leaderMessage = civInfo.nation.declaringWar
         if (leaderMessage.isNotEmpty())
             addGoodSizedLabel(leaderMessage).row()
-        addCloseButton("You'll pay for this!")
-        addCloseButton("Very well.")
-        equalizeLastTwoButtonWidths()
         music.chooseTrack(civInfo.civName, MusicMood.War, MusicTrackChooserFlags.setSpecific)
         music.playVoice("${civInfo.civName}.declaringWar")
         return true
     }
 
-    private fun addTopicHeader(text: String, color: Color) {
-        addGoodSizedLabel(text, color=color, size=Constants.smallerHeadingFontSize)
-            .padBottom(20f).row()
-    }
-
-    private fun addWonderBuilt() {
+    private fun addWonderBuiltContent() {
         val wonder = gameInfo.ruleset.buildings[popupAlert.value]!!
         addGoodSizedLabel(wonder.name)
         addSeparator().padBottom(10f)
@@ -547,8 +479,30 @@ class AlertPopup(
             .width(centerTableColumnWidth)
             .pad(10f)
         add(centerTable).row()
-        addCloseButton()
         music.chooseTrack(wonder.name, MusicMood.Wonder, MusicTrackChooserFlags.setSpecific)
+    }
+
+    /** Returns if event was triggered correctly */
+    private fun addEventContent(): Boolean {
+        // The event string is in the format "eventName" + (Constants.stringSplitCharacter + "unitId=1234")?
+        // We explicitly specify that this is a unitId, to enable us to add other context info in the future - for example city id
+        val splitString = popupAlert.value.split(Constants.stringSplitCharacter)
+        val eventName = splitString[0]
+        var unit: MapUnit? = null
+        for (i in 1 until splitString.size) {
+            if (splitString[i].startsWith("unitId=")){
+                val unitId = splitString[i].substringAfter("unitId=").toInt()
+                unit = viewingCiv.units.getUnitById(unitId)
+            }
+        }
+
+
+        val event = gameInfo.ruleset.events[eventName] ?: return false
+        val render = RenderEvent(event, worldScreen, unit) { close() }
+        if (!render.isValid) return false
+        add(render).pad(0f).row()
+        getScrollPane()?.fadeScrollBars = false
+        return true
     }
 
     //endregion
@@ -564,113 +518,9 @@ class AlertPopup(
             Constants.headingFontSize, hideIcons = true).padBottom(20f).row()
     }
 
-    private fun addDestroyOption(destroyAction: () -> Unit) {
-        val button = "Destroy".toTextButton()
-        button.onActivation {
-            destroyAction()
-            close()
-        }
-        button.keyShortcuts.add('d')
-        add(button).row()
-        addGoodSizedLabel("Destroying the city instantly razes the city to the ground.").row()
-    }
-
-    private fun addAnnexOption(city: City, mayAnnex: Boolean, annexAction: () -> Unit) {
-        val button = "Annex".toTextButton()
-        button.apply {
-            if (!mayAnnex) disable() else {
-                button.onActivation {
-                    annexAction()
-                    city.annexCity()
-                    close()
-                }
-                button.keyShortcuts.add('a')
-            }
-        }
-        add(button).row()
-        if (mayAnnex) {
-            addGoodSizedLabel("Annexed cities become part of your regular empire.").row()
-            addGoodSizedLabel("Their citizens generate 2x the unhappiness, unless you build a courthouse.").row()
-        } else {
-            addGoodSizedLabel("Your civilization may not annex this city.").row()
-        }
-
-    }
-
-    private fun addPuppetOption(mayAnnex: Boolean, puppetAction: () -> Unit) {
-        val button = "Puppet".toTextButton()
-        button.onActivation {
-            puppetAction()
-            close()
-        }
-        button.keyShortcuts.add('p')
-        add(button).row()
-        addGoodSizedLabel("Puppeted cities do not increase your tech or policy cost.").row()
-        addGoodSizedLabel("You have no control over the the production of puppeted cities.").row()
-        addGoodSizedLabel("Puppeted cities also generate 25% less Science and Culture.").row()
-        if (mayAnnex) addGoodSizedLabel("A puppeted city can be annexed at any time.").row()
-    }
-
-    private fun addLiberateOption(city: City, conqueringCiv: Civilization) {
-        val button = "Liberate (city returns to [originalOwner])".fillPlaceholders(city.foundingCivObject!!.civName).toTextButton()
-        button.onActivation {
-            city.liberateCity(conqueringCiv)
-            close()
-        }
-        button.keyShortcuts.add('l')
-        add(button).row()
-        addGoodSizedLabel("Liberating a city returns it to its original owner, giving you a massive relationship boost with them!")
-    }
-
-    private fun addRazeOption(city: City, mayAnnex: Boolean, conqueringCiv: Civilization) {
-        val canRaze = city.canBeDestroyed(justCaptured = true)
-        val button = "Raze".toTextButton()
-        button.apply {
-            if (!canRaze) disable()
-            else {
-                onActivation {
-                    city.puppetCity(conqueringCiv)
-                    if (mayAnnex) { city.annexCity() }
-                    city.isBeingRazed = true
-                    close()
-                }
-                keyShortcuts.add('r')
-            }
-        }
-        add(button).row()
-        if (canRaze) {
-            if (mayAnnex) {
-                addGoodSizedLabel("Razing the city annexes it, and starts burning the city to the ground.").row()
-            } else {
-                addGoodSizedLabel("Razing the city puppets it, and starts burning the city to the ground.").row()
-            }
-            addGoodSizedLabel("The population will gradually dwindle until the city is destroyed.").row()
-        } else {
-            addGoodSizedLabel("Original capitals and holy cities cannot be razed.").row()
-        }
-    }
-
-    /** Returns if event was triggered correctly */
-    private fun addEvent(): Boolean {
-        // The event string is in the format "eventName" + (Constants.stringSplitCharacter + "unitId=1234")?
-        // We explicitly specify that this is a unitId, to enable us to add other context info in the future - for example city id
-        val splitString = popupAlert.value.split(Constants.stringSplitCharacter)
-        val eventName = splitString[0]
-        var unit: MapUnit? = null
-        for (i in 1 until splitString.size) {
-            if (splitString[i].startsWith("unitId=")){
-                val unitId = splitString[i].substringAfter("unitId=").toInt()
-                unit = viewingCiv.units.getUnitById(unitId)
-            }
-        }
-        
-        
-        val event = gameInfo.ruleset.events[eventName] ?: return false
-        val render = RenderEvent(event, worldScreen, unit) { close() }
-        if (!render.isValid) return false
-        add(render).pad(0f).row()
-        getScrollPane()?.fadeScrollBars = false
-        return true
+    private fun addTopicHeader(text: String, color: Color) {
+        addGoodSizedLabel(text, color=color, size=Constants.smallerHeadingFontSize)
+            .padBottom(20f).row()
     }
 
     //endregion
