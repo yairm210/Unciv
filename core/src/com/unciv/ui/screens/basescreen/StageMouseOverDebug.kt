@@ -7,10 +7,14 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
-import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Stage
+import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Label
+import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
 import com.badlogic.gdx.utils.Align
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.fonts.Fonts
@@ -36,7 +40,7 @@ internal class StageMouseOverDebug {
     private val mouseCoords = Vector2()
     private lateinit var shapeRenderer: ShapeRenderer
     private val axisColor = Color.RED.cpy().apply { a = overlayAlpha }
-    private val sb = StringBuilder(160)
+    private val sb = StringBuilder(320)
 
     companion object {
         private const val padding = 3f
@@ -46,8 +50,8 @@ internal class StageMouseOverDebug {
         private const val axisTickLength = 6f
         private const val axisTickWidth = 1.5f
 
-        private const val maxChildScan = 10
         private const val maxTextLength = 20
+        private const val maxChainDepth = 4
     }
 
     init {
@@ -100,44 +104,71 @@ internal class StageMouseOverDebug {
     private fun addActorLabel(actor: Actor?) {
         if (actor == null) return
 
-        // For this actor, see if it has a descriptive name
-        val actorBuilder = getActorDescriptiveName(actor)
-        var parentBuilder: AddToStringBuilderFactory? = null
-        var childBuilder: AddToStringBuilderFactory? = null
-
-        // If there's no descriptive name for this actor, look for parent or children
-        if (actorBuilder == null) {
-            // Try to get a descriptive name from parent
-            if (actor.parent != null)
-                parentBuilder = getActorDescriptiveName(actor.parent)
-
-            // If that failed, try to get a descriptive name from first few children
-            if (parentBuilder == null && actor is Group)
-                childBuilder = actor.children.asSequence()
-                    .take(maxChildScan)
-                    .map { getActorDescriptiveName(it) }
-                    .firstOrNull { it != null }
+        // Build the hierarchy chain from the actor up to the stage root
+        val chain = ArrayList<Actor>(8)
+        var current: Actor? = actor
+        while (current != null) {
+            chain.add(current)
+            current = current.parent
         }
 
-        // assemble name parts with fallback to plain class names for parent and actor
-        if (parentBuilder != null) {
-            parentBuilder(sb)
-            sb.append('.')
-        } else if (actor.parent != null) {
-            sb.append((actor.parent)::class.java.simpleName)
-            sb.append('.')
+        // Show up to maxChainDepth levels, from the most significant ancestor down to the actor
+        val end = minOf(chain.size - 1, maxChainDepth - 1)
+        for (i in end downTo 0) {
+            if (i < end) sb.append(" > ")
+            val a = chain[i]
+            val nameBuilder = getActorDescriptiveName(a)
+            if (nameBuilder != null) nameBuilder(sb)
+            else sb.append(a::class.java.simpleName)
         }
 
-        if (actorBuilder != null)
-            actorBuilder(sb)
-        else
-            sb.append(actor::class.java.simpleName)
+        addActorAttributes(actor)
+    }
 
-        if (childBuilder != null) {
-            sb.append('(')
-            childBuilder(sb)
-            sb.append(')')
+    private fun addActorAttributes(actor: Actor) {
+        sb.append('\n')
+        sb.append("color: ")
+        appendColor(actor.color)
+        sb.append("  size: ")
+        sb.append(actor.width.toInt())
+        sb.append('x')
+        sb.append(actor.height.toInt())
+
+        // Show drawable/texture name for Image actors
+        if (actor is Image) {
+            val name = findDrawableName(actor.drawable)
+            if (name != null) {
+                sb.append('\n')
+                sb.append("image: ")
+                sb.append(name)
+            }
         }
+
+        // Show background name for Table actors
+        if (actor is Table) {
+            val name = findDrawableName(actor.background)
+            if (name != null) {
+                sb.append('\n')
+                sb.append("background: ")
+                sb.append(name)
+            }
+        }
+    }
+
+    private fun appendColor(color: Color) {
+        sb.append((color.r * 255).toInt())
+        sb.append(' ')
+        sb.append((color.g * 255).toInt())
+        sb.append(' ')
+        sb.append((color.b * 255).toInt())
+        sb.append(' ')
+        sb.append((color.a * 255).toInt())
+    }
+
+    private fun findDrawableName(drawable: Drawable?): String? = when (drawable) {
+        is TextureRegionDrawable -> ImageGetter.findTextureRegionName(drawable)
+        is NinePatchDrawable -> ImageGetter.findNinePatchName(drawable)
+        else -> null
     }
 
     private fun getActorDescriptiveName(actor: Actor): AddToStringBuilderFactory? {
