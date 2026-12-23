@@ -562,6 +562,11 @@ class City : IsPartOfGameInfoSerialization, INamed {
     /** Implements [UniqueParameterType.CityFilter][com.unciv.models.ruleset.unique.UniqueParameterType.CityFilter] */
     @Readonly
     fun matchesFilter(filter: String, viewingCiv: Civilization? = civ, multiFilter: Boolean = true): Boolean {
+        // "in [cityFilter] cities" wrapper — strip and delegate to the inner cityFilter
+        if (filter.startsWith("in [") && filter.endsWith("] cities")) {
+            val inner = filter.removeSurrounding("in [", "] cities")
+            return matchesFilter(inner, viewingCiv, true)
+        }
         return if (multiFilter)
             MultiFilter.multiFilter(filter, { matchesSingleFilter(it, viewingCiv) })
         else matchesSingleFilter(filter, viewingCiv)
