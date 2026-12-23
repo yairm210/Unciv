@@ -908,13 +908,11 @@ object UniqueTriggerActivation {
                         notification.fillPlaceholders(scienceGain.tr())
                     else notification
 
-                    val notificationText = getNotificationText(
-                        filledNotification, triggerNotificationText,
-                        "You have gained [$scienceGain] Science towards researching [$tech]"
-                    )
+                    val effectText = "You have gained [$scienceGain] Science towards researching [$tech]"
+                    val notificationText = getNotificationText(filledNotification, triggerNotificationText, effectText)
+                        ?: effectText
 
-                    if (notificationText != null)
-                        civInfo.addNotification(notificationText, LocationAction(tile?.position), NotificationCategory.General, NotificationIcon.Science)
+                    civInfo.addNotification(notificationText, LocationAction(tile?.position), NotificationCategory.General, NotificationIcon.Science)
 
                     true
                 }

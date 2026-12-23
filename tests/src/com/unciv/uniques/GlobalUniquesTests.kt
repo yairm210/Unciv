@@ -735,7 +735,7 @@ class GlobalUniquesTests {
 
     @Test
     fun triggeredResearchPercentWithoutNotificationText() {
-        val civInfo = game.addCiv("Research [25]% of [Pottery] <upon declaring war on [Major] Civilizations>")
+        val civInfo = game.addCiv("Research [25]% of [Pottery] <upon declaring war on [Major] Civilizations>", isPlayer = true)
         val otherCiv = game.addCiv()
         game.addCity(civInfo, game.getTile(HexCoord.Zero))
         val scienceGain = (civInfo.tech.costOfTech("Pottery") * 0.25f).roundToInt()
@@ -745,6 +745,9 @@ class GlobalUniquesTests {
         civInfo.getDiplomacyManager(otherCiv)!!.declareWar()
 
         Assert.assertEquals(scienceGain, civInfo.tech.techsInProgress["Pottery"])
+        Assert.assertEquals(1, civInfo.notifications.count {
+            it.text == "You have gained [$scienceGain] Science towards researching [Pottery]"
+        })
     }
 
     // endregion
