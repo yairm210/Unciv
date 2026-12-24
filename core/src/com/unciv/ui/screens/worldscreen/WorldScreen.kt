@@ -485,6 +485,7 @@ class WorldScreen(
 
     private fun showPendingDecision() {
         if (!hasOpenPopups() && !autoPlay.isAutoPlaying() && isPlayersTurn) {
+            val popupAlerts = selectedGameView.civView.getPopupAlerts()
             when {
                 viewingCiv.shouldShowDiplomaticVotingResults() ->
                     game.pushScreen { DiplomaticVoteResultScreen(gameInfo.diplomaticVictoryVotesCast, viewingCiv) }
@@ -492,7 +493,7 @@ class WorldScreen(
                     game.pushScreen { VictoryScreen(this) }
                 hasPendingFreeGreatPerson() && !deferFreeGreatPersonPicker ->
                     openGreatPersonPicker()
-                viewingCiv.popupAlerts.any() -> AlertPopup(this, viewingCiv.popupAlerts.first())
+                popupAlerts.any() -> AlertPopup(this, popupAlerts.first())
                 !hasPendingTradeRequests() -> deferTradeRequests = false
                 !deferTradeRequests -> {
                     // The player may have spent resources or accepted another offer while reviewing the map.

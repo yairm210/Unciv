@@ -7,8 +7,8 @@ import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.civilization.AlertType
 import com.unciv.logic.civilization.Civilization
-import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.civilization.diplomacy.*
+import com.unciv.view.PopupAlertView
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.unique.UniqueType
@@ -40,10 +40,10 @@ import kotlin.text.ifEmpty
  *
  * (In rare cases, it chooses not to: Mods making a RecapturedCivilian not find the unit as it was illegal and removed after the actual capture)
  *
- * Called in [WorldScreen].update, which pulls them from viewingCiv.popupAlerts.
+ * Called in [WorldScreen].update, which pulls them from [CivView.getPopupAlerts].
  *
  * @param worldScreen The parent screen
- * @param popupAlert The [PopupAlert] entry to present
+ * @param popupAlertView The [PopupAlertView] entry to present
  *
  * @see AlertType
  *
@@ -55,7 +55,7 @@ import kotlin.text.ifEmpty
  */
 class AlertPopup(
     private val worldScreen: WorldScreen,
-    private val popupAlert: PopupAlert
+    private val popupAlertView: PopupAlertView
 ): Popup(worldScreen) {
 
     companion object {
@@ -68,7 +68,7 @@ class AlertPopup(
     //region convenience getters
     private val music get() = UncivGame.Current.musicController
     private val gameInfo get() = worldScreen.gameInfo
-    private val viewingCiv get() = worldScreen.selectedGameView.civView.getCiv()
+    private val civView get() = worldScreen.selectedGameView.civView
     private val stageWidth get() = worldScreen.stage.width
     private val stageHeight get() = worldScreen.stage.height
     @Readonly private fun getCiv(civName: String) = gameInfo.getCivilization(civName)
@@ -82,7 +82,7 @@ class AlertPopup(
         bottomTable.defaults().growX()
 
         // Add content (text, images, music) based on alert type
-        when (popupAlert.type) {
+        when (popupAlertView.type) {
             // Cities
             AlertType.CityConquered -> addCityConqueredContent()
             AlertType.CityTraded -> addCityTradedContent()
@@ -121,7 +121,7 @@ class AlertPopup(
         }
 
         if (shouldOpen) {
-            if (popupAlert.type.noActionRequired) {
+            if (popupAlertView.noActionRequired) {
                 clickBehindToClose = true
                 keyShortcuts.add(KeyCharAndCode.BACK) { close() }
             }
@@ -135,14 +135,16 @@ class AlertPopup(
                 equalizeLastTwoButtonWidths()
             open()
         } else {
-            viewingCiv.popupAlerts.remove(popupAlert)
+            removeAlert()
         }
     }
 
-    /** Returns the button actions for this alert. Defaults to [AlertType.getActions], with UI-specific overrides. */
+    /** Returns the button actions for this alert. Defaults to [CivView.activateAlertAction], with UI-specific overrides. */
     private fun getButtonActions(): Map<String, () -> Unit> {
-        val actions = popupAlert.type.getActions(popupAlert, viewingCiv).toMutableMap()
-        if (popupAlert.type == AlertType.GameHasBeenWon) {
+        val actions = mutableMapOf<String, () -> Unit>()
+        for (actionName in popupAlertView.actionNames)
+            actions[actionName] = { civView.activateAlertAction(popupAlertView.name, actionName) }
+        if (popupAlertView.type == AlertType.GameHasBeenWon) {
             // Insert "Victory status" before "Close" so it reads naturally
             actions.remove("Victory status")
             val closeAction = actions.remove(Constants.close)
@@ -164,7 +166,7 @@ class AlertPopup(
     //region AlertType content handlers
 
     private fun addBorderConflictContent(): Boolean {
-        val civInfo = getCiv(popupAlert.value)
+        val civInfo = getCiv(popupAlertView.value)
         if (civInfo.isDefeated()) return false
         addLeaderName(civInfo)
         addGoodSizedLabel("Remove your troops in our border immediately!")
@@ -172,7 +174,7 @@ class AlertPopup(
     }
 
     private fun addTilesStolenContent(): Boolean {
-        val civInfo = getCiv(popupAlert.value)
+        val civInfo = getCiv(popupAlertView.value)
         if (civInfo.isDefeated()) return false
         addLeaderName(civInfo)
         addGoodSizedLabel("Those lands were not yours to take. This has not gone unnoticed.")
@@ -180,17 +182,17 @@ class AlertPopup(
     }
 
     private fun addBulliedOrAttackedProtectedOrAlliedMinorContent(): Boolean {
-        val involvedCivs = popupAlert.value.split('@')
+        val involvedCivs = popupAlertView.value.split('@')
         val bullyOrAttacker = getCiv(involvedCivs[0])
         if (bullyOrAttacker.isDefeated()) return false
         val cityState = getCiv(involvedCivs[1])
         addLeaderName(bullyOrAttacker)
 
-        val isAtLeastNeutral = bullyOrAttacker.getDiplomacyManager(viewingCiv)!!.isRelationshipLevelGE(RelationshipLevel.Neutral)
+        val isAtLeastNeutral = bullyOrAttacker.getDiplomacyManager(civView.getCiv())!!.isRelationshipLevelGE(RelationshipLevel.Neutral)
         val text = when {
-            popupAlert.type == AlertType.BulliedProtectedMinor && isAtLeastNeutral ->  // Nice message
+            popupAlertView.type == AlertType.BulliedProtectedMinor && isAtLeastNeutral ->  // Nice message
                 "I've been informed that my armies have taken tribute from [${cityState.civName}], a city-state under your protection.\nI assure you, this was quite unintentional, and I hope that this does not serve to drive us apart."
-            popupAlert.type == AlertType.BulliedProtectedMinor ->  // Nasty message
+            popupAlertView.type == AlertType.BulliedProtectedMinor ->  // Nasty message
                 "We asked [${cityState.civName}] for a tribute recently and they gave in.\nYou promised to protect them from such things, but we both know you cannot back that up."
             isAtLeastNeutral ->  // Nice message
                 "It's come to my attention that I may have attacked [${cityState.civName}].\nWhile it was not my goal to be at odds with your empire, this was deemed a necessary course of action."
@@ -202,7 +204,7 @@ class AlertPopup(
     }
 
     private fun addCityConqueredContent() {
-        val city = getCity(popupAlert.value)
+        val city = getCity(popupAlertView.value)
         addQuestionAboutTheCity(city.name)
         val conqueringCiv = gameInfo.getCurrentPlayerCivilization()
 
@@ -241,7 +243,7 @@ class AlertPopup(
     }
 
     private fun addDemandViolationNoticedContent(demand: Demand): Boolean {
-        val otherciv = getCiv(popupAlert.value)
+        val otherciv = getCiv(popupAlertView.value)
         if (otherciv.isDefeated()) return false
         addLeaderName(otherciv)
         addGoodSizedLabel(demand.violationNoticedText).row()
@@ -249,7 +251,7 @@ class AlertPopup(
     }
 
     private fun addCityTradedContent() {
-        val city = getCity(popupAlert.value)
+        val city = getCity(popupAlertView.value)
         addQuestionAboutTheCity(city.name)
         val conqueringCiv = gameInfo.getCurrentPlayerCivilization()
 
@@ -260,8 +262,8 @@ class AlertPopup(
     }
 
     private fun addDeclarationOfFriendshipContent(): Boolean {
-        val otherciv = getCiv(popupAlert.value)
-        if (otherciv.isDefeated() || otherciv.getDiplomacyManager(viewingCiv)!!.diplomaticStatus == DiplomaticStatus.War) return false
+        val otherciv = getCiv(popupAlertView.value)
+        if (otherciv.isDefeated() || otherciv.getDiplomacyManager(civView.getCiv())!!.diplomaticStatus == DiplomaticStatus.War) return false
         addLeaderName(otherciv)
         addTopicHeader("DECLARATION OF FRIENDSHIP", LIGHTER_GREEN_COLOR)
         addGoodSizedLabel(
@@ -272,13 +274,13 @@ class AlertPopup(
     }
 
     private fun addDenouncementContent(): Boolean {
-        val denouncer = getCiv(popupAlert.value)
+        val denouncer = getCiv(popupAlertView.value)
         if (denouncer.isDefeated())
             return false
         addLeaderName(denouncer)
         addTopicHeader("DENOUNCEMENT", LIGHTER_ORANGE_COLOR)
         // normal message unless we are enemies
-        val leaderMessage = if (denouncer.getDiplomacyManager(viewingCiv)!!.isRelationshipLevelGE(RelationshipLevel.Competitor)) {
+        val leaderMessage = if (denouncer.getDiplomacyManager(civView.getCiv())!!.isRelationshipLevelGE(RelationshipLevel.Competitor)) {
             music.playVoice("${denouncer.nation.name}.neutralDenouncing")
             denouncer.nation.neutralDenouncing.ifEmpty { "You have violated our bond of trust. This is intolerable!" }
         } else {
@@ -290,7 +292,7 @@ class AlertPopup(
     }
 
     private fun addDefeatedContent() {
-        val civInfo = getCiv(popupAlert.value)
+        val civInfo = getCiv(popupAlertView.value)
         addLeaderName(civInfo)
         addGoodSizedLabel(civInfo.nation.defeated).row()
         music.chooseTrack(civInfo.civName, MusicMood.Defeat, EnumSet.of(MusicTrackChooserFlags.SuffixMustMatch))
@@ -298,7 +300,7 @@ class AlertPopup(
     }
 
     private fun addDemandContent(demand: Demand): Boolean {
-        val otherciv = getCiv(popupAlert.value)
+        val otherciv = getCiv(popupAlertView.value)
         if (otherciv.isDefeated()) return false
         addLeaderName(otherciv)
         addGoodSizedLabel(demand.demandText).row()
@@ -306,7 +308,7 @@ class AlertPopup(
     }
 
     private fun addAcceptingDemandContent(): Boolean {
-        val otherCiv = getCiv(popupAlert.value)
+        val otherCiv = getCiv(popupAlertView.value)
         if (otherCiv.isDefeated())
             return false
         addLeaderName(otherCiv)
@@ -320,12 +322,12 @@ class AlertPopup(
     }
 
     private fun addRejectingDemandContent(): Boolean {
-        val otherCiv = getCiv(popupAlert.value)
+        val otherCiv = getCiv(popupAlertView.value)
         if (otherCiv.isDefeated())
             return false
         addLeaderName(otherCiv)
         addTopicHeader("REJECTING DEMAND", LIGHTER_ORANGE_COLOR)
-        val theirDiplomacy = otherCiv.getDiplomacyManager(viewingCiv)!!
+        val theirDiplomacy = otherCiv.getDiplomacyManager(civView.getCiv())!!
         val leaderMessage = if (theirDiplomacy.isRelationshipLevelGE(RelationshipLevel.Competitor)) {
             music.playVoice("${otherCiv.nation.name}.neutralRejectingDemand")
             otherCiv.nation.neutralRejectingDemand.ifEmpty {
@@ -342,7 +344,7 @@ class AlertPopup(
     }
 
     private fun addDiplomaticMarriageContent() {
-        val city = getCity(popupAlert.value)
+        val city = getCity(popupAlertView.value)
         addGoodSizedLabel(city.name.tr() + ": " + "What would you like to do with the city?".tr(), Constants.headingFontSize)
             .padBottom(20f).row()
         val marryingCiv = gameInfo.getCurrentPlayerCivilization()
@@ -366,7 +368,7 @@ class AlertPopup(
     }
 
     private fun addFirstContactContent() {
-        val civInfo = getCiv(popupAlert.value)
+        val civInfo = getCiv(popupAlertView.value)
         val nation = civInfo.nation
         addLeaderName(civInfo)
         music.chooseTrack(civInfo.civName, MusicMood.themeOrPeace, MusicTrackChooserFlags.setSpecific)
@@ -387,12 +389,12 @@ class AlertPopup(
         addGoodSizedLabel("GOLDEN AGE")
         addSeparator().padBottom(SEPARATOR_LINE_TO_TEXT_PADDING)
         addGoodSizedLabel("Your citizens have been happy with your rule for so long that the empire enters a Golden Age!").row()
-        music.chooseTrack(viewingCiv.civName, MusicMood.Golden, MusicTrackChooserFlags.setSpecific)
+        music.chooseTrack(civView.civName, MusicMood.Golden, MusicTrackChooserFlags.setSpecific)
     }
 
     /** @return false to skip opening this Popup, as we're running in the initialization phase before the Popup is open */
     private fun addRecapturedCivilianContent(): Boolean {
-        val position = HexCoord.fromString(popupAlert.value)
+        val position = HexCoord.fromString(popupAlertView.value)
         val tile = gameInfo.tileMap[position]
         val capturedUnit = tile.civilianUnit  // This has got to be it
             ?: return false // the unit disappeared somehow? maybe a modded action?
@@ -409,7 +411,7 @@ class AlertPopup(
     }
 
     private fun addStartIntroContent() {
-        val civInfo = viewingCiv
+        val civInfo = civView.getCiv()
         addLeaderName(civInfo)
         addGoodSizedLabel(civInfo.nation.startIntroPart1).row()
         addGoodSizedLabel(civInfo.nation.startIntroPart2).row()
@@ -421,20 +423,20 @@ class AlertPopup(
     }
 
     private fun addTechResearchedContent() {
-        val tech = gameInfo.ruleset.technologies[popupAlert.value]!!
+        val tech = gameInfo.ruleset.technologies[popupAlertView.value]!!
         addGoodSizedLabel(tech.name)
         addSeparator().padBottom(SEPARATOR_LINE_TO_TEXT_PADDING)
         val centerTable = Table()
         centerTable.add(tech.quote.toLabel().apply { wrap = true }).width(stageWidth / 3)
         centerTable.add(ImageGetter.getTechIconPortrait(tech.name, 100f)).pad(20f)
-        val descriptionScroll = ScrollPane(tech.getDescription(viewingCiv).toLabel().apply { wrap = true })
+        val descriptionScroll = ScrollPane(tech.getDescription(civView.getCiv()).toLabel().apply { wrap = true })
         centerTable.add(descriptionScroll).width(stageWidth / 3).maxHeight(stageHeight / 2)
         add(centerTable).row()
         music.chooseTrack(tech.name, MusicMood.Researched, MusicTrackChooserFlags.setSpecific)
     }
 
     private fun addWarDeclarationContent(): Boolean {
-        val civInfo = getCiv(popupAlert.value)
+        val civInfo = getCiv(popupAlertView.value)
         // technically they already declared war, but if they're dead it'll be strange that they talk to us
         if (civInfo.isDefeated()) return false
         addLeaderName(civInfo)
@@ -448,7 +450,7 @@ class AlertPopup(
     }
 
     private fun addWonderBuiltContent() {
-        val wonder = gameInfo.ruleset.buildings[popupAlert.value]!!
+        val wonder = gameInfo.ruleset.buildings[popupAlertView.value]!!
         addGoodSizedLabel(wonder.name)
         addSeparator().padBottom(10f)
         if(ImageGetter.wonderImageExists(wonder.name)) {    // Wonder Graphic exists
@@ -486,13 +488,13 @@ class AlertPopup(
     private fun addEventContent(): Boolean {
         // The event string is in the format "eventName" + (Constants.stringSplitCharacter + "unitId=1234")?
         // We explicitly specify that this is a unitId, to enable us to add other context info in the future - for example city id
-        val splitString = popupAlert.value.split(Constants.stringSplitCharacter)
+        val splitString = popupAlertView.value.split(Constants.stringSplitCharacter)
         val eventName = splitString[0]
         var unit: MapUnit? = null
         for (i in 1 until splitString.size) {
             if (splitString[i].startsWith("unitId=")){
                 val unitId = splitString[i].substringAfter("unitId=").toInt()
-                unit = viewingCiv.units.getUnitById(unitId)
+                unit = civView.getCiv().units.getUnitById(unitId)
             }
         }
 
@@ -525,8 +527,13 @@ class AlertPopup(
 
     //endregion
 
+    /** Removes the underlying raw alert matching this view's type name from the civ's alert list. */
+    private fun removeAlert() {
+        civView.dismissAlert(popupAlertView.name)
+    }
+
     override fun close() {
-        viewingCiv.popupAlerts.remove(popupAlert)
+        removeAlert()
         worldScreen.shouldUpdate = true
         super.close()
     }
