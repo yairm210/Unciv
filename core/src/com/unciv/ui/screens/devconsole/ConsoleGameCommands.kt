@@ -54,7 +54,7 @@ internal class ConsoleGameCommands : ConsoleCommandNode {
         for (civ in game.civilizations)
             civ.diplomacy.remove(Constants.spectator)
         // Saving and reloading clears up the rest
-        UncivGame.Current.files.autosaves.autoSave(console.gameInfo)
+        UncivGame.Current.files.autosaves.autoSaveForDevConsole(console.gameInfo)
         console.screen.shouldUpdate = false
         UncivGame.Current.removeScreensOfType(WorldScreen::class)
         val newGame = UncivGame.Current.files.autosaves.loadLatestAutosave()

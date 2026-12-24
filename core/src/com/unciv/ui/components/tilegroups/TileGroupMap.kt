@@ -123,6 +123,7 @@ class TileGroupMap<T: TileGroup>(
         // TileGroups themselves provide click detection; not TileLayer subclasses so plain Group
         val tileGroupLayer      = object: Group(){
             init {
+                name = "TileGroupLayer"
                 isTransform = false
                 touchable = Touchable.childrenOnly
                 children.ensureCapacity(numberOfTilegroups)

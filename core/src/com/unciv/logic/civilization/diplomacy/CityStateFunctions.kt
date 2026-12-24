@@ -118,18 +118,25 @@ class CityStateFunctions(val civInfo: Civilization) {
 
     /** Gain a random great person from the city state */
     fun giveGreatPersonToPatron(receivingCiv: Civilization) {
+        val csCapital = civInfo.getCapital() ?: return
+        val navalCities = receivingCiv.cities.filter { it.isNaval() }
 
-        // Great Prophets can't be gotten from CS
+        // Great Prophets can't be gotten from CS; water Great People (e.g. Great Admiral) require a coastal city
         val giftableUnits = civInfo.gameInfo.ruleset.units.values.filter { it.isGreatPerson
-                && !it.hasUnique(UniqueType.MayFoundReligion, GameContext.IgnoreConditionals) }
+                && !it.hasUnique(UniqueType.MayFoundReligion, GameContext.IgnoreConditionals)
+                && (!it.isWaterUnit || navalCities.isNotEmpty()) }
         if (giftableUnits.isEmpty()) // For badly defined mods that don't have great people but do have the policy that makes city states grant them
             return
         val rng = civInfo.getDiplomacyManager(receivingCiv)!!.state.stateBasedRandom("CityStateFunctions.giveGreatPersonToPatron")
         val giftedUnit = giftableUnits.random(rng)
-        val city = NextTurnAutomation.getForeignCityNearCapital(civInfo.getCapital(), receivingCiv)?.city ?: return
+        val city = if (giftedUnit.isWaterUnit) {
+            navalCities.minByOrNull { it.getCenterTile().aerialDistanceTo(csCapital.getCenterTile()) } ?: return
+        } else {
+            NextTurnAutomation.getForeignCityNearCapital(csCapital, receivingCiv)?.city ?: return
+        }
         val placedUnit = receivingCiv.units.placeUnitNearTile(city.location.toHexCoord(), giftedUnit)
             ?: return
-        val locations = LocationAction(placedUnit.getTile().position, civInfo.getCapital()!!.location.toHexCoord())
+        val locations = LocationAction(placedUnit.getTile().position, csCapital.location.toHexCoord())
         receivingCiv.addNotification( "[${civInfo.civName}] gave us a [${giftedUnit.name}] as a gift!", locations,
             NotificationCategory.Units, civInfo.civName, giftedUnit.name)
     }
@@ -164,9 +171,12 @@ class CityStateFunctions(val civInfo: Civilization) {
                 } }
                 .toList().randomOrNull(rng)
 
-        val militaryUnit = giftableUniqueUnit() // If the receiving civ has discovered the required tech and not the obsolete tech for our unique, always give them the unique
-            ?: randomGiftableUnit() // Otherwise pick at random
-            ?: return  // That filter _can_ result in no candidates, if so, quit silently
+        // As in Civ V (CvMinorCivAI::DoSpawnUnit), only the ally gets the unique unit; friends get an ordinary one.
+        // If the ally has discovered the required tech and not the obsolete tech for our unique, always give them the unique
+        val isAlly = civInfo.allyCiv == receivingCiv
+        val uniqueUnit = if (isAlly) giftableUniqueUnit() else null
+        // Otherwise pick at random. That filter _can_ result in no candidates, if so, quit silently
+        val militaryUnit = uniqueUnit ?: randomGiftableUnit() ?: return
 
         // placing the unit may fail - in that case stay quiet
         val placedUnit = receivingCiv.units.placeUnitNearTile(city.location.toHexCoord(), militaryUnit.name) ?: return
@@ -309,6 +319,16 @@ class CityStateFunctions(val civInfo: Civilization) {
             newAlly.cache.updateCivResources()
             newAlly.forEachMatchingUnique(UniqueType.CityStateCanBeBoughtForGold) { unique ->
                 newAlly.getDiplomacyManager(civInfo)!!.setFlag(DiplomacyFlags.MarriageCooldown, unique.params[0].toInt())
+            }
+
+            // End any leftover war with another city-state allied to the same patron
+            for (fellowAlly in civInfo.gameInfo.civilizations) {
+                if (fellowAlly == civInfo || !fellowAlly.isCityState || !fellowAlly.isAlive()) continue
+                if (fellowAlly.allyCiv == newAlly && !fellowAlly.isAtWarWith(newAlly) && civInfo.isAtWarWith(fellowAlly)) {
+                    val fellowDiplo = civInfo.getDiplomacyManager(fellowAlly) ?: continue
+                    fellowDiplo.makePeace()
+                    fellowDiplo.addPeaceTreaty()
+                }
             }
 
             // Join the wars of our new ally - loop through all civs they are at war with

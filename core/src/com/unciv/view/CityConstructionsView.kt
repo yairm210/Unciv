@@ -54,8 +54,8 @@ class CityConstructionsView(private val cityConstructions: CityConstructions, ga
         cityConstructions.isConstructionPurchaseBlockedByUnit(construction)
 
     // Actions
-    fun purchaseConstruction(construction: INonPerpetualConstruction, queuePosition: Int, stat: Stat, tileView: TileView?): Boolean =
-        cityConstructions.purchaseConstruction(construction, queuePosition, automatic = false, stat, tileView?.unwrap())
+    fun purchaseConstruction(construction: INonPerpetualConstruction, queuePosition: Int, autoChooseNextConstruction: Boolean, stat: Stat, tileView: TileView?): Boolean =
+        cityConstructions.purchaseConstruction(construction, queuePosition, autoChooseNextConstruction, stat, tileView?.unwrap())
 }
 
 // Helpers built on top of the view API, rather than being part of it

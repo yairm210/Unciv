@@ -30,6 +30,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import com.badlogic.gdx.utils.Array as GdxArray
+import java.text.Normalizer
+
+/** Strips combining diacritical marks so searches like "Orome" match "Oromë", "Eowyn" match "Éowyn", etc. */
+private fun String.removeDiacritics(): String =
+    Normalizer.normalize(this, Normalizer.Form.NFD)
+        .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
 
 class CivilopediaSearchPopup(
     private val pediaScreen: CivilopediaScreen,
@@ -74,12 +80,14 @@ class CivilopediaSearchPopup(
         searchButton.disable()
         Gdx.input.setOnscreenKeyboardVisible(false)  // UncivTextField's FocusListener will give it back when needed
 
+        val normalizedText = text.removeDiacritics()
+
         @Suppress("LiftReturnOrAssignment")
-        if (text.isEmpty()) {
+        if (normalizedText.isEmpty()) {
             checkLine = { true }
-        } else if (".*" in text || '\\' in text || '|' in text) {
+        } else if (".*" in normalizedText || '\\' in normalizedText || '|' in normalizedText) {
             try {
-                val regex = Regex(text, RegexOption.IGNORE_CASE)
+                val regex = Regex(normalizedText, RegexOption.IGNORE_CASE)
                 checkLine = { regex.containsMatchIn(it) }
             } catch (ex: Exception) {
                 ToastPopup("Invalid regular expression", pediaScreen, 4000)
@@ -87,7 +95,7 @@ class CivilopediaSearchPopup(
                 return
             }
         } else {
-            val words = text.split(' ').toSet()
+            val words = normalizedText.split(' ').toSet()
             checkLine = { line -> words.all { line.contains(it, ignoreCase = true) } }
         }
 
@@ -116,6 +124,8 @@ class CivilopediaSearchPopup(
         val gameInfo = UncivGame.getGameInfoOrNull()
         for (category in CivilopediaCategories.entries) {
             if (!isActive) break
+            if (category == CivilopediaCategories.Personality)
+                continue  // Personalities are not searchable because they contain the same text over and over again
             if (!ruleset.modOptions.isBaseRuleset && category == CivilopediaCategories.Tutorial)
                 continue  // Search tutorials only when the mod filter is a base ruleset
             for (entry in category.getCategoryIterator(ruleset, gameInfo)) {
@@ -142,7 +152,7 @@ class CivilopediaSearchPopup(
         }
         for (line in scope) {
             if (!isActive) break
-            val lineText = line.text.tr(hideIcons = true)
+            val lineText = line.text.tr(hideIcons = true).removeDiacritics()
             if (!checkLine(lineText)) continue
             addResult(entry)
             break

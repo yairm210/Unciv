@@ -9,6 +9,15 @@ import java.nio.file.Files
 
 class WebFontTest {
     @Test
+    fun `font setup finishes inline before atlas loading and runs once`() {
+        val calls = mutableListOf<String>()
+        val awaitSetup = WebFont().startFontSetup { calls.add("font") }
+        calls.add("atlas")
+        awaitSetup()
+        assertEquals(listOf("font", "atlas"), calls)
+    }
+
+    @Test
     fun `mod font discovery uses file handles and supports ttf and otf`() = runBlocking {
         val root = Files.createTempDirectory("unciv-web-mod-fonts-").toFile()
         try {

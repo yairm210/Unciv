@@ -400,7 +400,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         }
 
         building.forEachMatchingUnique(UniqueType.CarryOverFood, cityState) { unique ->
-            if (city.matchesFilter(unique.params[1]) && unique.params[0].toInt() != 0) {
+            if (city.matchesInFilter(unique.params[1]) && unique.params[0].toInt() != 0) {
                 val foodGain = cityStats.currentCityStats.food + buildingStats.food
                 val relativeAmount = unique.params[0].toFloat() / 100f
                 stats[Stat.Food] += foodGain * relativeAmount // Essentialy gives us the food per turn this unique saves us

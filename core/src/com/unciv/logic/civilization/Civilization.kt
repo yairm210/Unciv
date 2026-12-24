@@ -675,6 +675,7 @@ class Civilization : IsPartOfGameInfoSerialization {
         yieldAll(policies.policyUniques.getAllUniques())
         yieldAll(tech.techUniques.getAllUniques())
         yieldAll(getEra().uniqueMap.getAllUniques())
+        yieldAll(cache.cityStateBonusUniqueMaps.asSequence().flatMap { it.getAllUniques() })
         yieldAll(gameInfo.getGlobalUniques().uniqueMap.getAllUniques())
         yieldAll(gameInfo.internationalProjects.values.filter { it.isConstructed() }.flatMap { it.projectUniqueMap.getAllUniques() })
     }.toList().asSequence() // Then convert back to a Sequence to check conditionals when triggering rather than before triggering
@@ -702,6 +703,7 @@ class Civilization : IsPartOfGameInfoSerialization {
         yieldAll(policies.policyUniques.getAllUniques())
         yieldAll(tech.techUniques.getAllUniques())
         yieldAll(getEra().uniqueMap.getAllUniques())
+        yieldAll(cache.cityStateBonusUniqueMaps.asSequence().flatMap { it.getAllUniques() })
         yieldAll(gameInfo.getGlobalUniques().uniqueMap.getAllUniques())
     }.toList().asSequence() // Then convert back to a Sequence to check conditionals when triggering rather than before triggering
         .filter { it.getModifiers(trigger).any(triggerFilter) && it.conditionalsApply(gameContext) }
@@ -740,6 +742,7 @@ class Civilization : IsPartOfGameInfoSerialization {
         policies.policyUniques.forEachUnique(uniqueFilter, listOp)
         tech.techUniques.forEachUnique(uniqueFilter, listOp)
         getEra().uniqueMap.forEachUnique(uniqueFilter, listOp)
+        cache.cityStateBonusUniqueMaps.forEach { it.forEachUnique(uniqueFilter, listOp) }
         gameInfo.getGlobalUniques().uniqueMap.forEachUnique(uniqueFilter, listOp)
         gameInfo.internationalProjects.values.filter { it.isConstructed() }.forEach { it.projectUniqueMap.forEachUnique(uniqueFilter, listOp) }
         // now its safe to do the op, which might mutate the lists

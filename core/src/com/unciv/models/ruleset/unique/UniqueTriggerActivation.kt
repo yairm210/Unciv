@@ -91,7 +91,7 @@ object UniqueTriggerActivation {
         }
         @Readonly fun getApplicableCities(cityFilter: String) =
             if (cityFilter == "in this city") sequenceOf(relevantCity).filterNotNull()
-            else civInfo.cities.asSequence().filter { it.matchesFilter(cityFilter) }
+            else civInfo.cities.asSequence().filter { it.matchesInFilter(cityFilter) }
 
         val timingConditional = unique.getModifiers(UniqueType.ConditionalTimedUnique).firstOrNull()
         if (timingConditional != null) {

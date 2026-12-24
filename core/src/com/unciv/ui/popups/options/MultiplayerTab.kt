@@ -111,7 +111,7 @@ internal class MultiplayerTab(
             // we can't trim on 'fixTextFieldUrlOnType' for reasons
             val uri = URI(multiplayerServerTextField.text.trimEnd('/'))
             if (uri.scheme != "http" && uri.scheme != "https") {
-                throw Error("URL must start with http:// or https://")
+                throw Error("URL must start with http:// or https://".tr())
             }
 
                 // URL has stricter validation than URI
@@ -177,7 +177,7 @@ internal class MultiplayerTab(
 
             val password = mpSettings.getCurrentServerPassword()
             if (password != null) {
-                authStatusLabel.setText("Validating your authentication status...")
+                authStatusLabel.setText("Validating your authentication status...".tr())
                 Concurrency.run {
                     val userId = mpSettings.getUserId()
                     val authStatus = mpServer.fileStorage()

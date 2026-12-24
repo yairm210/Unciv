@@ -23,6 +23,12 @@ class WebFont : FontImplementation {
 
     private data class RegisteredFont(val familyName: String, val face: JSObject)
 
+    override fun startFontSetup(setup: () -> Unit): () -> Unit {
+        // A blocking join would prevent the browser from running the queued setup.
+        setup()
+        return {}
+    }
+
     override fun setFontFamily(fontFamilyData: FontFamilyData, size: Int) {
         require(size > 0) { "Font size must be positive" }
         val path = fontFamilyData.filePath

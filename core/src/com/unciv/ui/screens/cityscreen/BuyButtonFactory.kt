@@ -171,7 +171,7 @@ class BuyButtonFactory(val cityScreen: CityScreen) {
 
         val inputProcessor = InputDisabling.disableInput()
         Concurrency.run {
-            val purchased = cityView.constructions.purchaseConstruction(construction, cityScreen.selectedQueueEntry, stat, tile)
+            val purchased = cityView.constructions.purchaseConstruction(construction, cityScreen.selectedQueueEntry, autoChooseNextConstruction = false, stat, tile)
             Concurrency.runOnGLThread {
                 InputDisabling.setInputProcessor(inputProcessor)
                 if (!purchased) {

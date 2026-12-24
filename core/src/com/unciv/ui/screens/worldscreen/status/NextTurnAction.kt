@@ -6,6 +6,7 @@ import com.unciv.view.currentConstructionName
 import com.unciv.view.dueUnitsCount
 import com.badlogic.gdx.graphics.Color
 import com.unciv.Constants
+import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.BeliefType
 import com.unciv.ui.components.extensions.disable
@@ -52,6 +53,16 @@ enum class NextTurnAction(protected val text: String, val color: Color) {
             else text
         override fun isChoice(worldScreen: WorldScreen) =
             !worldScreen.isPlayersTurn
+    },
+    ReviewTrade("Trade request", Color.GOLD) {
+        override val icon get() = NotificationIcon.Trade
+        // The button caches its action, so it must be ready even before the popup is dismissed.
+        override fun isChoice(worldScreen: WorldScreen) = worldScreen.hasPendingTradeRequests()
+        override fun action(worldScreen: WorldScreen) {
+            // Let the normal popup queue revalidate the offers before showing them.
+            worldScreen.deferTradeRequests = false
+            worldScreen.shouldUpdate = true
+        }
     },
     PickGreatPerson("Choose a free great person", Color.GOLD) {
         override val icon = "OtherIcons/Personality"
