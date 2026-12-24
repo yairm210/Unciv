@@ -29,6 +29,8 @@ open class ForeignCityView(protected open val city: City,
     @Readonly fun getViewingCiv(): Civilization = viewer
     /** The owning civ of this city, as visible from [viewer]'s perspective. For the viewing player's full CivView, use [CityView.viewingCiv]. */
     @Readonly open fun owningCiv(): ForeignCivView = gameView.getForeignCivView(city.civ)
+    /** The civ that originally founded this city, or `null` if it has none (e.g. diplomatic-marriage cities), as visible from [viewer]'s perspective. */
+    @Readonly fun getFoundingCiv(): ForeignCivView? = city.foundingCivObject?.let { gameView.getForeignCivView(it) }
     /** Get from a foreign view to an inner view */
     @Readonly fun tryGetCityView(): CityView? {
         val canSeeCityData = viewer.isSpectator // not posing, actual spectator

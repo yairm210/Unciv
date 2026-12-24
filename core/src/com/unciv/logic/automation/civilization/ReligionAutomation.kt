@@ -1,6 +1,7 @@
 package com.unciv.logic.automation.civilization
 
 import com.unciv.Constants
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.managers.ReligionState
@@ -84,7 +85,7 @@ object ReligionAutomation {
                 .filter { (it.getStatBuyCost(city, Stat.Faith) ?: return@filter false) <= civInfo.religionManager.storedFaith }
                 .minByOrNull { it.getStatBuyCost(city, Stat.Faith)!! }
                 ?: continue
-            city.cityConstructions.purchaseConstruction(buildingToBePurchased, -1, true, Stat.Faith)
+            city.cityConstructions.purchaseConstruction(buildingToBePurchased, -1, autoChooseNextConstruction = true, Stat.Faith)
             return
         }
     }
@@ -131,7 +132,7 @@ object ReligionAutomation {
             else -> validCitiesToBuy.first()
         }
 
-        cityToBuyMissionary.cityConstructions.purchaseConstruction(missionaryConstruction, -1, true, Stat.Faith)
+        cityToBuyMissionary.cityConstructions.purchaseConstruction(missionaryConstruction, -1, autoChooseNextConstruction = true, Stat.Faith)
         return
     }
 
@@ -146,7 +147,7 @@ object ReligionAutomation {
             .filter { (greatProphetUnit.getStatBuyCost(it, Stat.Faith) ?: return@filter false) <= civInfo.religionManager.storedFaith }
             .minByOrNull { greatProphetUnit.getStatBuyCost(it, Stat.Faith)!! }
             ?: return
-        cityToBuyGreatProphet.cityConstructions.purchaseConstruction(greatProphetUnit, -1, true, Stat.Faith)
+        cityToBuyGreatProphet.cityConstructions.purchaseConstruction(greatProphetUnit, -1, autoChooseNextConstruction = true, Stat.Faith)
     }
 
     private fun buyInquisitorNear(civInfo: Civilization, city: City) {
@@ -177,7 +178,7 @@ object ReligionAutomation {
         val cityToBuy = validCitiesToBuy
             .minByOrNull { it.getCenterTile().aerialDistanceTo(city.getCenterTile()) } ?: return
 
-        cityToBuy.cityConstructions.purchaseConstruction(inquisitorConstruction, -1, true, Stat.Faith)
+        cityToBuy.cityConstructions.purchaseConstruction(inquisitorConstruction, -1, autoChooseNextConstruction = true, Stat.Faith)
     }
 
     private fun buyGreatPerson(civInfo: Civilization) {
@@ -200,7 +201,7 @@ object ReligionAutomation {
 
         val cityToBuy = validCitiesToBuy.first()
 
-        cityToBuy.cityConstructions.purchaseConstruction(greatPersonConstruction, -1, true, Stat.Faith)
+        cityToBuy.cityConstructions.purchaseConstruction(greatPersonConstruction, -1, autoChooseNextConstruction = true, Stat.Faith)
     }
 
     // endregion
@@ -258,7 +259,7 @@ object ReligionAutomation {
                     ) bonusYield += unique.stats.sum() //resource pantheons are good, as we want to work the tile anyways
                 }
                 UniqueType.StatsFromTilesWithout -> {
-                    if (city.matchesFilter(unique.params[3]) &&
+                    if (city.matchesInFilter(unique.params[3]) &&
                         tile.matchesFilter(unique.params[1]) &&
                         !tile.matchesFilter(unique.params[2])
                     ) bonusYield += unique.stats.sum()
@@ -294,7 +295,7 @@ object ReligionAutomation {
                     when {
                         ruleSet.buildings.containsKey(unique.params[1]) -> {
                             unique.stats.sum() *
-                                if (ruleSet.buildings[unique.params[1]]!!.isNationalWonder) 0.25f //there's at most 1 copy of each of these in our empire, and the AI is slow at getting it
+                                if (ruleSet.buildings[unique.params[1]]!!.type == BuildingType.NationalWonder) 0.25f //there's at most 1 copy of each of these in our empire, and the AI is slow at getting it
                                 else 1f // Yields from regular buildings won't need the upfront purchase cost as is the case with religion buildings, but they may have weird requirements (gardens etc.)
 
                         }
@@ -312,7 +313,7 @@ object ReligionAutomation {
                 UniqueType.StatPercentFromReligionFollowers ->
                     min(unique.params[0].toFloat() * city.population.population, unique.params[2].toFloat())
                 UniqueType.StatsPerCity ->
-                    if (city.matchesFilter(unique.params[1]))
+                    if (city.matchesInFilter(unique.params[1]))
                         unique.stats.sum() * 1f //free yields
                     else 0f
                 else -> 0f
@@ -449,9 +450,8 @@ object ReligionAutomation {
             ?: availableReligions.randomOrNull(rng)
             ?: return // Wait what? How did we pass the checking when using a great prophet but not this?
 
-        civInfo.religionManager.foundReligion(chosenReligion, chosenReligion)
-
         val chosenBeliefs = chooseBeliefs(civInfo, civInfo.religionManager.getBeliefsToChooseAtFounding()).toList()
+        civInfo.religionManager.foundReligion(chosenReligion, chosenReligion)
         civInfo.religionManager.chooseBeliefs(chosenBeliefs)
     }
 

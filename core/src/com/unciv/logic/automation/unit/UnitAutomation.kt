@@ -5,37 +5,23 @@ import com.unciv.view.isAirUnit
 import com.unciv.view.isCivilian
 import com.unciv.view.isNuclearWeapon
 import com.unciv.view.TileView
+import com.unciv.view.hasUnexploredNeighbor
 import com.unciv.logic.automation.civilization.ThreatManager
 import com.unciv.logic.automation.civilization.AutomationCache
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.automation.Automation
-import com.unciv.logic.battle.Battle
-import com.unciv.logic.battle.BattleDamage
-import com.unciv.logic.battle.CityCombatant
-import com.unciv.logic.battle.ICombatant
-import com.unciv.logic.battle.MapUnitCombatant
-import com.unciv.logic.battle.TargetHelper
-import com.unciv.logic.city.City
-import com.unciv.logic.civilization.Civilization
-import com.unciv.logic.civilization.MapUnitAction
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
 import com.unciv.logic.map.mapunit.UpgradeAvailability
-import com.unciv.logic.map.tile.Tile
 import com.unciv.models.UnitActionType
-import com.unciv.models.UpgradeUnitAction
-import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
-import com.unciv.models.ruleset.unit.BaseUnit
-import com.unciv.logic.map.mapunit.actions.UnitActionsPillage
-import com.unciv.logic.map.mapunit.actions.UnitActionsUpgrade
 import kotlin.math.ceil
-import com.unciv.view.GameView
 import com.unciv.view.ForeignCityView
 import com.unciv.view.isAtWar
 import com.unciv.view.stateBasedRandom
+import com.unciv.view.shortDisplayName
 import com.unciv.view.MapUnitView
 import com.unciv.view.ForeignCivView
 import com.unciv.view.CityView
@@ -54,11 +40,10 @@ object UnitAutomation {
 
 
     fun automateUnitMoves(unitView: MapUnitView, cache: AutomationCache = AutomationCache()):Unit = timeThis("automateUnitMoves") {
-        val unit = unitView.getUnit()
-        check(!unit.civ.isBarbarian) { "Barbarians is not allowed here." }
+        check(!unitView.civ().isBarbarian()) { "Barbarians is not allowed here." }
 
         // Might die next turn - move!
-        if (unit.getDamageFromTerrain() > 0 && tryHealUnit(unitView, cache)) return
+        if (unitView.getDamageFromTerrain(unitView.getTile()) > 0 && tryHealUnit(unitView, cache)) return
 
 
         if (unitView.isCivilian()) {
@@ -67,7 +52,7 @@ object UnitAutomation {
         }
 
         val isHumanAndNotAutoplaying =
-            unit.civ.isHuman() && GUI.getWorldScreenIfActive()?.autoPlay?.isAutoPlaying() != true
+            unitView.civ().isHuman() && GUI.getWorldScreenIfActive()?.autoPlay?.isAutoPlaying() != true
         // AI promotes units via NextTurnAutomation.automateUnits
         if (isHumanAndNotAutoplaying) NextTurnAutomation.applyPromotions(unitView)
         // AI upgrades units via UseGoldAutomation in NextTurnAutomation
@@ -77,7 +62,7 @@ object UnitAutomation {
         if ((unitView.hasUnique(UniqueType.BuildImprovements) || unitView.hasUnique(UniqueType.FoundCity) || 
                     unitView.hasUnique(UniqueType.FoundPuppetCity) ||
                     unitView.hasUnique(UniqueType.ReligiousUnit) || unitView.hasUnique(UniqueType.CreateWaterImprovements))
-            && !unit.civ.isAtWar()){
+            && !unitView.civ().isAtWar()){
             CivilianUnitAutomation.automateCivilianUnit(unitView, getDangerousTiles(unitView), cache)
             return
         }
@@ -88,7 +73,7 @@ object UnitAutomation {
         }
 
         if (unitView.isAirUnit()) {
-            if (unit.canIntercept())
+            if (unitView.canIntercept())
                 return AirUnitAutomation.automateFighter(unitView, cache)
 
             if (unitView.hasUnique(UniqueType.SelfDestructs))
@@ -143,42 +128,70 @@ object UnitAutomation {
             wander(unitView, stayInTerritory = true)
     }
 
-    /** Number of tiles within [radius] of a tile on an unbounded hex map, including the tile itself */
-    @Readonly private fun tilesInHexRadius(radius: Int) = 1 + 3 * radius * (radius + 1)
+    @Readonly
+    private fun canRevealThrough(fromTile: TileView, candidate: TileView, canSeeOverObstacles: Boolean): Boolean =
+        (candidate == fromTile || canSeeOverObstacles || candidate.tileHeight <= fromTile.tileHeight)
+            && candidate.hasUnexploredNeighbor()
 
     @Readonly
-    private fun isGoodTileToExplore(unitView: MapUnitView, cache: AutomationCache, tile: TileView, unitVisibilityRange: Int): Boolean {
+    private fun isGoodTileToExplore(
+        unitView: MapUnitView,
+        cache: AutomationCache,
+        tile: TileView,
+        unitVisibilityRange: Int,
+        canSeeOverObstacles: Boolean
+    ): Boolean {
         val civ = unitView.civ()
         // These should be ordered by increasing computational cost
-        return tile.getOwner()?.isCityState != true
+        return tile != unitView.getTile()
+                && tile.getOwner()?.isCityState != true
                 && (!civ.isCityState || tile.getExploredTilesAtDistance(1).any { it.getOwner() == civ }) // Don't want city-states exploring far outside their borders
                 && unitView.getDamageFromTerrain(tile) <= 0    // Don't take unnecessary damage
-                // Some tile in range is unexplored. Since we can't know what tiles exist that we don't know about, this is a guess.
-                //   On map edges this will be wrong... Units may "hug edges". In practice this is not a big deal. 
-                && tile.getExploredTilesInDistance(unitVisibilityRange).count() < tilesInHexRadius(unitVisibilityRange)
+                && (!tile.isExplored() || (unitVisibilityRange > 0 && tile.getExploredTilesInDistance(unitVisibilityRange - 1).any { canRevealThrough(tile, it, canSeeOverObstacles) }))
                 && ThreatManager.getDistanceToClosestEnemyUnit(civ, cache, tile, 3) > 3 // don't walk in range of enemy units
                 && unitView.canMoveTo(tile) // expensive, evaluate last
                 && unitView.canReach(tile) // expensive, evaluate last
     }
 
     internal fun tryExplore(unitView: MapUnitView, cache: AutomationCache): Boolean = timeThis("tryExplore") {
-        if (tryGoToRuin(unitView) && (!unitView.hasMovement() || unitView.isDestroyed())) return true
-
         val unitVisibilityRange = unitView.getVisibilityRange()
+        val canSeeOverObstacles = unitView.hasUnique(UniqueType.CanSeeOverObstacles)
+        var moved = false
+        while (unitView.hasMovement() && !unitView.isDestroyed()) {
+            val previousTile = unitView.getTile()
+            if (!tryExploreStep(unitView, cache, unitVisibilityRange, canSeeOverObstacles)) break
+            if (unitView.getTile() == previousTile) break
+            moved = true
+        }
+        return moved
+    }
+
+    private fun tryExploreStep(
+        unitView: MapUnitView,
+        cache: AutomationCache,
+        unitVisibilityRange: Int,
+        canSeeOverObstacles: Boolean
+    ): Boolean {
+        if (tryGoToRuin(unitView)) return true
+
         val explorableTilesThisTurn =
-                unitView.getDistanceToTiles().keys.filter { isGoodTileToExplore(unitView, cache, it, unitVisibilityRange) }
+                unitView.getDistanceToTiles().keys.filter { isGoodTileToExplore(unitView, cache, it, unitVisibilityRange, canSeeOverObstacles) }
         if (explorableTilesThisTurn.any()) {
             // Assign each tile a score for "explore value"
             // This could be more elaborate: for example add a malus for distant tiles such as to move not too far away from capital (barb control)
             // or bonus according to tile yields (likely candidates for city locations), but this comes at a cost of performance
             val bestTile = explorableTilesThisTurn
-                .maxBy { it.tileHeight + it.estimateUnexploredTilesAtDistance(unitVisibilityRange) }
+                .maxBy { tile ->
+                    val exploreScore = if (!tile.isExplored()) tile.estimateUnexploredTilesAtDistance(unitVisibilityRange)
+                        else tile.getExploredTilesInDistance(unitVisibilityRange - 1).count { canRevealThrough(tile, it, canSeeOverObstacles) }
+                    tile.tileHeight + exploreScore
+                }
             return unitView.tryHeadTowards(bestTile)
         }
 
         // Nothing immediate, lets look further. Number increases exponentially with distance - at 10 this took a looong time
         for (tile in unitView.getTile().getExploredTilesInDistance(5))
-            if (isGoodTileToExplore(unitView, cache, tile, unitVisibilityRange))
+            if (isGoodTileToExplore(unitView, cache, tile, unitVisibilityRange, canSeeOverObstacles))
                 return unitView.tryHeadTowards(tile)
         return false
     }
@@ -203,8 +216,8 @@ object UnitAutomation {
         // If everything around this unit is visible, we can stop.
         // Calculations below are quite expensive especially in the late game.
         val unitTile = unitView.getTile()
-        val tilesInRange = unitTile.getExploredTilesInDistance(5).toList()
-        if (tilesInRange.size == tilesInHexRadius(5) && tilesInRange.all { it.isVisible() }) return false
+        if (unitTile.getExploredTilesInDistance(4).none { it.hasUnexploredNeighbor() }
+            && unitTile.getExploredTilesInDistance(5).all { it.isVisible() }) return false
 
         val rng = unitView.stateBasedRandom("UnitAutomation.tryFogBust")
         val reachableTilesThisTurn =
@@ -480,24 +493,23 @@ object UnitAutomation {
      *  Limited by [CLOSE_ENEMY_TURNS_AWAY_LIMIT] and [CLOSE_ENEMY_TILES_AWAY_LIMIT].
      *  Tiles attack from which would result in instant death of the [unit] are ignored. */
     private fun tryAdvanceTowardsCloseEnemy(unitView: MapUnitView): Boolean {
-        val unit = unitView.getUnit()
         // this can be sped up if we check each layer separately
-        val tileLimit = if (unit.baseUnit.isWaterUnit) CLOSE_ENEMY_TILES_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TILES_AWAY_LIMIT
-        val turnLimit = if (unit.baseUnit.isWaterUnit) CLOSE_ENEMY_TURNS_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TURNS_AWAY_LIMIT
-        val unitDistanceToTiles = unit.movement.getMovementToTilesAtPosition(
-                unit.getTile().position,
-                unit.getMaxMovement() * turnLimit
+        val tileLimit = if (unitView.getBaseUnit().isWaterUnit) CLOSE_ENEMY_TILES_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TILES_AWAY_LIMIT
+        val turnLimit = if (unitView.getBaseUnit().isWaterUnit) CLOSE_ENEMY_TURNS_AWAY_LIMIT_NAVAL else CLOSE_ENEMY_TURNS_AWAY_LIMIT
+        val closeEnemy = unitView.getAttackableEnemies(
+            startingTile = unitView.getTile(),
+            movementBudget = unitView.getMaxMovement() * turnLimit,
+            tileRadius = tileLimit
         )
-        val closeEnemy = TargetHelper.getAttackableEnemies(unit, unitDistanceToTiles, tilesToCheck = unit.getTile().getTilesInDistance(tileLimit).toList())
-            .filterNot { unitView.getBaseUnit().isRanged() && it.tileToAttack.isCityCenter() && it.tileToAttack.getCity()!!.health == 1 } // occurs fairly often probably because AI dumb
-            .filter { unit.getDamageFromTerrain(it.tileToAttackFrom) <= 0 }  // Don't attack from a mountain or near enemy citadels
+            .filterNot { unitView.getBaseUnit().isRanged() && it.getTileToAttack().isCityCenter() && it.getTileToAttack().getCity()!!.getHealth() == 1 } // occurs fairly often probably because AI dumb
+            .filter { unitView.getDamageFromTerrain(it.getTileToAttackFrom()) <= 0 }  // Don't attack from a mountain or near enemy citadels
             .filter {
             // Ignore units that would 1-shot you if you attacked
-            BattleDamage.calculateDamageToAttacker(MapUnitCombatant(unit), Battle.getMapCombatantOfTile(it.tileToAttack)!!) < unitView.unitHealth }
-            .minByOrNull { it.tileToAttack.aerialDistanceTo(unit.getTile()) }
+            unitView.asCombatant().calculateDamageToAttacker(it.getCombatant()!!) < unitView.unitHealth }
+            .minByOrNull { it.getTileToAttack().aerialDistanceTo(unitView.getTile()) }
 
         if (closeEnemy != null) {
-            unit.movement.headTowards(closeEnemy.tileToAttackFrom)
+            unitView.tryHeadTowards(closeEnemy.getTileToAttackFrom())
             return true
         }
         return false
@@ -613,22 +625,21 @@ object UnitAutomation {
     }
 
     private fun tryTakeBackCapturedCity(unitView: MapUnitView): Boolean {
-        val unit = unitView.getUnit()
-        var capturedCities = unit.civ.getKnownCivs() // This is a Sequence
-                .flatMap { it.cities.asSequence() }
+        var capturedCities = unitView.civ().getKnownCivs().asSequence()
+                .flatMap { it.cities().asSequence() }
                 .filter {
-                    unit.civ.isAtWarWith(it.civ) &&
-                            unit.civ == it.foundingCivObject &&
+                    unitView.civ().isAtWarWith(it.owningCiv()) &&
+                            unitView.civ() == it.getFoundingCiv() &&
                             it.isInResistance() &&
-                            it.health < it.getMaxHealth()
+                            it.getHealth() < it.getMaxHealth()
                 } //Most likely just been captured
 
 
         if (unitView.getBaseUnit().isRanged()) // ranged units don't harm capturable cities, waste of a turn
-            capturedCities = capturedCities.filterNot { it.health == 1 }
+            capturedCities = capturedCities.filterNot { it.getHealth() == 1 }
 
         val closestReachableCapturedCity = capturedCities
-                .map { unitView.getTile().getTileMap().getTile(it.getCenterTile()) } // Temporary bridge until this function uses views
+                .map { it.getCenterTile() }
                 .sortedBy { it.aerialDistanceTo(unitView.getTile()) }
                 .firstOrNull { unitView.canReach(it) }
 
@@ -682,12 +693,11 @@ object UnitAutomation {
     /** This is what a unit with the 'explore' action does.
     It also explores, but also has other functions, like healing if necessary. */
     fun automatedExplore(unitView: MapUnitView, cache: AutomationCache = AutomationCache()) {
-        val unit = unitView.getUnit()
-        if (tryGoToRuin(unitView) && (!unitView.hasMovement() || unit.isDestroyed)) return
+        if (tryGoToRuin(unitView) && (!unitView.hasMovement() || unitView.isDestroyed())) return
         if (unitView.unitHealth < 80 && tryHealUnit(unitView, cache)) return
         if (tryExplore(unitView, cache)) return
-        unit.civ.addNotification("${unit.shortDisplayName()} finished exploring.", MapUnitAction(unit), NotificationCategory.Units, unit.name, "OtherIcons/Sleep")
-        unit.action = null
+        unitView.tryAddNotification("${unitView.shortDisplayName()} finished exploring.", NotificationCategory.Units, unitView.name, "OtherIcons/Sleep")
+        unitView.tryResetAction()
     }
 
 

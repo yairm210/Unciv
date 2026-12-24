@@ -241,7 +241,7 @@ enum class Countables(
             return civilizations.asSequence()
                 .filter { it.isAlive() && it.matchesFilter(civFilter, gameContext) }
                 .sumOf { civ ->
-                    civ.cities.count { city -> city.matchesFilter(cityFilter) }
+                    civ.cities.count { city -> city.matchesFilter(cityFilter, gameContext.civInfo ?: civ) }
                 }
         }
         override fun getErrorSeverity(parameterText: String, ruleset: Ruleset): UniqueType.UniqueParameterErrorSeverity? {

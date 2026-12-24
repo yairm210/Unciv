@@ -2,6 +2,7 @@ package com.unciv.view
 
 import com.unciv.logic.civilization.Civilization
 import com.unciv.models.ImmutableColor
+import com.unciv.models.ruleset.nation.CityStateType
 import com.unciv.ui.screens.victoryscreen.RankingType
 import com.unciv.models.ruleset.nation.Nation
 import com.unciv.models.ruleset.tech.Era
@@ -16,7 +17,7 @@ open class ForeignCivView(protected open val civ: Civilization, viewer: Civiliza
     val civID: String get() = civ.civID
     val gold: Int get() = civ.gold
     val isCityState: Boolean get() = civ.isCityState
-    val ruleset = civ.gameInfo.ruleset
+    val ruleset get() = civ.gameInfo.ruleset
 
     // Navigation
     // TEMP - should be removed once migration ends
@@ -46,4 +47,10 @@ open class ForeignCivView(protected open val civ: Civilization, viewer: Civiliza
     @Readonly fun getGoldPerTurn(): Int = civ.stats.statsForNextTurn.gold.toInt()
     @Readonly fun getPerTurnResourcesWithOriginsForTrade(): ResourceSupplyList = civ.getPerTurnResourcesWithOriginsForTrade()
     @Readonly fun getResearchAgreementCost(other: ForeignCivView): Int = civ.diplomacyFunctions.getResearchAgreementCost(other.civ)
+
+    @Readonly fun getCityStateType(): CityStateType = civ.cityStateType
+    @Readonly fun getAllyCiv(): ForeignCivView? = civ.allyCiv?.let { gameView.getForeignCivView(it) }
+    /** Returns the influence multiplier from an Investment quest this city-state has assigned to [civView].
+     *  TODO: Replace with proper Quest API calls once a QuestView exists. */
+    @Readonly fun getInvestmentMultiplier(civView: CivView): Float = civ.questManager.getInvestmentMultiplier(civView.getCiv())
 }

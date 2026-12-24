@@ -363,14 +363,15 @@ object DiplomacyTurnManager {
         val variance = listOf(-1, 0, 1).random(rng)
 
         val provideMilitaryUnitUniques = CityStateFunctions
-            .getCityStateBonuses(otherCiv.cityStateType, relationshipIgnoreAfraid(), UniqueType.CityStateMilitaryUnits)
+            .getMilitaryUnitBonuses(otherCiv.cityStateType, relationshipIgnoreAfraid())
             .filter { it.conditionalsApply(civInfo.state) }.toList()
         if (provideMilitaryUnitUniques.isEmpty()) removeFlag(DiplomacyFlags.ProvideMilitaryUnit)
 
         for (unique in provideMilitaryUnitUniques) {
             // Reset the countdown if it has ended, or if we have longer to go than the current maximum (can happen when going from friend to ally)
-            if (!hasFlag(DiplomacyFlags.ProvideMilitaryUnit) || getFlag(DiplomacyFlags.ProvideMilitaryUnit) > unique.params[0].toInt()) {
-                setFlag(DiplomacyFlags.ProvideMilitaryUnit, unique.params[0].toInt() + variance)
+            val turns = CityStateFunctions.giftedUnitTurns(unique)
+            if (!hasFlag(DiplomacyFlags.ProvideMilitaryUnit) || getFlag(DiplomacyFlags.ProvideMilitaryUnit) > turns) {
+                setFlag(DiplomacyFlags.ProvideMilitaryUnit, turns + variance)
             }
         }
     }

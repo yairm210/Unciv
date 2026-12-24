@@ -8,19 +8,19 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
     Uniques that have immediate, one-time effects. These can be added to techs to trigger when researched, to policies to trigger when adopted, to eras to trigger when reached, to buildings to trigger when built. Alternatively, you can add a TriggerCondition to them to make them into Global uniques that activate upon a specific event.They can also be added to units to grant them the ability to trigger this effect as an action, which can be modified with UnitActionModifier and UnitTriggerCondition conditionals.
 
-??? example  "Gain a free [buildingName] [cityFilter]"
+??? example  "Gain a free [buildingName] [inCityFilter]"
 	Free buildings CANNOT be self-removing - this leads to an endless loop of trying to add the building
 
 	Example: "Gain a free [Library] [in all cities]"
 
 	Applicable to: Triggerable, Global
 
-??? example  "Remove [buildingFilter] [cityFilter]"
+??? example  "Remove [buildingFilter] [inCityFilter]"
 	Example: "Remove [Culture] [in all cities]"
 
 	Applicable to: Triggerable, Global
 
-??? example  "Sell [buildingFilter] buildings [cityFilter]"
+??? example  "Sell [buildingFilter] buildings [inCityFilter]"
 	Example: "Sell [Culture] buildings [in all cities]"
 
 	Applicable to: Triggerable, Global
@@ -64,7 +64,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Free Great Person"
 	Applicable to: Triggerable
 
-??? example  "[amount] population [cityFilter]"
+??? example  "[amount] population [inCityFilter]"
 	Example: "[3] population [in all cities]"
 
 	Applicable to: Triggerable
@@ -174,7 +174,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Triggerable
 
-??? example  "Gain control over [positiveAmount] tiles [cityFilter]"
+??? example  "Gain control over [positiveAmount] tiles [inCityFilter]"
 	Example: "Gain control over [3] tiles [in all cities]"
 
 	Applicable to: Triggerable
@@ -387,17 +387,17 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, Terrain, Improvement
 
-??? example  "[stats] [cityFilter]"
+??? example  "[stats] [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] from every specialist [cityFilter]"
+??? example  "[stats] from every specialist [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] from every specialist [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] per [positiveAmount] population [cityFilter]"
+??? example  "[stats] per [positiveAmount] population [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] per [3] population [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -424,12 +424,12 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] from [tileFilter] tiles [cityFilter]"
+??? example  "[stats] from [tileFilter] tiles [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] from [Farm] tiles [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] from [tileFilter] tiles without [tileFilter] [cityFilter]"
+??? example  "[stats] from [tileFilter] tiles without [tileFilter] [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] from [Farm] tiles without [Farm] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -451,7 +451,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% [stat] [cityFilter]"
+??? example  "[relativeAmount]% [stat] [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% [Culture] [in all cities]"
@@ -482,31 +482,31 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "Nullifies [stat] [cityFilter]"
+??? example  "Nullifies [stat] [inCityFilter]"
 	Example: "Nullifies [Culture] [in all cities]"
 
 	Applicable to: Global
 
-??? example  "Nullifies Growth [cityFilter]"
+??? example  "Nullifies Growth [inCityFilter]"
 	Example: "Nullifies Growth [in all cities]"
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% Production when constructing [buildingFilter] buildings [cityFilter]"
+??? example  "[relativeAmount]% Production when constructing [buildingFilter] buildings [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% Production when constructing [Culture] buildings [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Production when constructing [baseUnitFilter] units [cityFilter]"
+??? example  "[relativeAmount]% Production when constructing [baseUnitFilter] units [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% Production when constructing [Melee] units [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Production when constructing [buildingFilter] wonders [cityFilter]"
+??? example  "[relativeAmount]% Production when constructing [buildingFilter] wonders [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% Production when constructing [Culture] wonders [in all cities]"
@@ -592,19 +592,19 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% growth [cityFilter]"
+??? example  "[relativeAmount]% growth [inCityFilter]"
 	Example: "[+20]% growth [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[amount]% Food is carried over after population increases [cityFilter]"
+??? example  "[amount]% Food is carried over after population increases [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[3]% Food is carried over after population increases [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Food consumption by [populationFilter] [cityFilter]"
+??? example  "[relativeAmount]% Food consumption by [populationFilter] [inCityFilter]"
 	Example: "[+20]% Food consumption by [Followers of this Religion] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -614,7 +614,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% Unhappiness from [populationFilter] [cityFilter]"
+??? example  "[relativeAmount]% Unhappiness from [populationFilter] [inCityFilter]"
 	Example: "[+20]% Unhappiness from [Followers of this Religion] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -642,32 +642,32 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Enables construction of Spaceship parts"
 	Applicable to: Global
 
-??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [cityFilter] at an increasing price ([amount])"
+??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [inCityFilter] at an increasing price ([amount])"
 	Example: "May buy [Melee] units for [3] [Culture] [in all cities] at an increasing price ([3])"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [cityFilter] at an increasing price ([amount])"
+??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [inCityFilter] at an increasing price ([amount])"
 	Example: "May buy [Culture] buildings for [3] [Culture] [in all cities] at an increasing price ([3])"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [cityFilter]"
+??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [inCityFilter]"
 	Example: "May buy [Melee] units for [3] [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [cityFilter]"
+??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [inCityFilter]"
 	Example: "May buy [Culture] buildings for [3] [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [baseUnitFilter] units with [stat] [cityFilter]"
+??? example  "May buy [baseUnitFilter] units with [stat] [inCityFilter]"
 	Example: "May buy [Melee] units with [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [buildingFilter] buildings with [stat] [cityFilter]"
+??? example  "May buy [buildingFilter] buildings with [stat] [inCityFilter]"
 	Example: "May buy [Culture] buildings with [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -741,38 +741,38 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, Unit
 
-??? example  "Gain a free [buildingName] [cityFilter]"
+??? example  "Gain a free [buildingName] [inCityFilter]"
 	Free buildings CANNOT be self-removing - this leads to an endless loop of trying to add the building
 
 	Example: "Gain a free [Library] [in all cities]"
 
 	Applicable to: Triggerable, Global
 
-??? example  "[relativeAmount]% maintenance cost for [buildingFilter] buildings [cityFilter]"
+??? example  "[relativeAmount]% maintenance cost for [buildingFilter] buildings [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% maintenance cost for [Culture] buildings [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "Remove [buildingFilter] [cityFilter]"
+??? example  "Remove [buildingFilter] [inCityFilter]"
 	Example: "Remove [Culture] [in all cities]"
 
 	Applicable to: Triggerable, Global
 
-??? example  "Sell [buildingFilter] buildings [cityFilter]"
+??? example  "Sell [buildingFilter] buildings [inCityFilter]"
 	Example: "Sell [Culture] buildings [in all cities]"
 
 	Applicable to: Triggerable, Global
 
-??? example  "[relativeAmount]% Culture cost of natural border growth [cityFilter]"
+??? example  "[relativeAmount]% Culture cost of natural border growth [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% Culture cost of natural border growth [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Gold cost of acquiring tiles [cityFilter]"
+??? example  "[relativeAmount]% Gold cost of acquiring tiles [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% Gold cost of acquiring tiles [in all cities]"
@@ -813,7 +813,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% Great Person generation [cityFilter]"
+??? example  "[relativeAmount]% Great Person generation [inCityFilter]"
 	Example: "[+20]% Great Person generation [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -839,7 +839,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "[amount] Unit Supply per [positiveAmount] population [cityFilter]"
+??? example  "[amount] Unit Supply per [positiveAmount] population [inCityFilter]"
 	Example: "[3] Unit Supply per [3] population [in all cities]"
 
 	Applicable to: Global
@@ -881,12 +881,12 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "New [baseUnitFilter] units start with [amount] XP [cityFilter]"
+??? example  "New [baseUnitFilter] units start with [amount] XP [inCityFilter]"
 	Example: "New [Melee] units start with [3] XP [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "All newly-trained [baseUnitFilter] units [cityFilter] receive the [promotion] promotion"
+??? example  "All newly-trained [baseUnitFilter] units [inCityFilter] receive the [promotion] promotion"
 	Example: "All newly-trained [Melee] units [in all cities] receive the [Shock I] promotion"
 
 	Applicable to: Global, FollowerBelief
@@ -1002,7 +1002,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% Natural religion spread [cityFilter]"
+??? example  "[relativeAmount]% Natural religion spread [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% Natural religion spread [in all cities]"
@@ -1022,22 +1022,22 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% spy effectiveness [cityFilter]"
+??? example  "[relativeAmount]% spy effectiveness [inCityFilter]"
 	Example: "[+20]% spy effectiveness [in all cities]"
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% enemy spy effectiveness [cityFilter]"
+??? example  "[relativeAmount]% enemy spy effectiveness [inCityFilter]"
 	Example: "[+20]% enemy spy effectiveness [in all cities]"
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% counterintelligence effectiveness [cityFilter]"
+??? example  "[relativeAmount]% counterintelligence effectiveness [inCityFilter]"
 	Example: "[+20]% counterintelligence effectiveness [in all cities]"
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% enemy counterintelligence effectiveness [cityFilter]"
+??? example  "[relativeAmount]% enemy counterintelligence effectiveness [inCityFilter]"
 	Example: "[+20]% enemy counterintelligence effectiveness [in all cities]"
 
 	Applicable to: Global
@@ -1050,7 +1050,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Spies in [cityFilter] cities act as though they have [relativeAmount] levels for [spyAction]"
 	Temporary effective rank change ([relativeAmount] added to rank, e.g. +1) for spies doing the given action in a matching city. Does not permanently level the spy. Stacks additively, capped by maxSpyRank.
 
-	Example: "Spies in [in all cities] cities act as though they have [+20] levels for [Counter-intelligence]"
+	Example: "Spies in [Your] cities act as though they have [+20] levels for [Counter-intelligence]"
 
 	Applicable to: Global
 
@@ -1084,12 +1084,12 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "Population loss from nuclear attacks [relativeAmount]% [cityFilter]"
+??? example  "Population loss from nuclear attacks [relativeAmount]% [inCityFilter]"
 	Example: "Population loss from nuclear attacks [+20]% [in all cities]"
 
 	Applicable to: Global
 
-??? example  "Damage to garrison from nuclear attacks [relativeAmount]% [cityFilter]"
+??? example  "Damage to garrison from nuclear attacks [relativeAmount]% [inCityFilter]"
 	Example: "Damage to garrison from nuclear attacks [+20]% [in all cities]"
 
 	Applicable to: Global
@@ -1434,7 +1434,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: FounderBelief
 
-??? example  "[stats] from every [positiveAmount] global followers [cityFilter]"
+??? example  "[stats] from every [positiveAmount] global followers [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] from every [3] global followers [in all cities]"
 
 	Applicable to: FounderBelief
@@ -1484,17 +1484,17 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
     Uniques for Pantheon and Follower type beliefs, that will apply to each city where the religion is the majority religion
 
-??? example  "[stats] [cityFilter]"
+??? example  "[stats] [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] from every specialist [cityFilter]"
+??? example  "[stats] from every specialist [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] from every specialist [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] per [positiveAmount] population [cityFilter]"
+??? example  "[stats] per [positiveAmount] population [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] per [3] population [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -1509,12 +1509,12 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] from [tileFilter] tiles [cityFilter]"
+??? example  "[stats] from [tileFilter] tiles [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] from [Farm] tiles [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[stats] from [tileFilter] tiles without [tileFilter] [cityFilter]"
+??? example  "[stats] from [tileFilter] tiles without [tileFilter] [inCityFilter]"
 	Example: "[+1 Gold, +2 Production] from [Farm] tiles without [Farm] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -1536,7 +1536,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% [stat] [cityFilter]"
+??? example  "[relativeAmount]% [stat] [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% [Culture] [in all cities]"
@@ -1562,21 +1562,21 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: FounderBelief, FollowerBelief
 
-??? example  "[relativeAmount]% Production when constructing [buildingFilter] buildings [cityFilter]"
+??? example  "[relativeAmount]% Production when constructing [buildingFilter] buildings [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% Production when constructing [Culture] buildings [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Production when constructing [baseUnitFilter] units [cityFilter]"
+??? example  "[relativeAmount]% Production when constructing [baseUnitFilter] units [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% Production when constructing [Melee] units [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Production when constructing [buildingFilter] wonders [cityFilter]"
+??? example  "[relativeAmount]% Production when constructing [buildingFilter] wonders [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[+20]% Production when constructing [Culture] wonders [in all cities]"
@@ -1588,54 +1588,54 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% growth [cityFilter]"
+??? example  "[relativeAmount]% growth [inCityFilter]"
 	Example: "[+20]% growth [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[amount]% Food is carried over after population increases [cityFilter]"
+??? example  "[amount]% Food is carried over after population increases [inCityFilter]"
 	Multiple bonuses stack additively: +50% + +50% = +100%
 
 	Example: "[3]% Food is carried over after population increases [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Food consumption by [populationFilter] [cityFilter]"
+??? example  "[relativeAmount]% Food consumption by [populationFilter] [inCityFilter]"
 	Example: "[+20]% Food consumption by [Followers of this Religion] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Unhappiness from [populationFilter] [cityFilter]"
+??? example  "[relativeAmount]% Unhappiness from [populationFilter] [inCityFilter]"
 	Example: "[+20]% Unhappiness from [Followers of this Religion] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [cityFilter] at an increasing price ([amount])"
+??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [inCityFilter] at an increasing price ([amount])"
 	Example: "May buy [Melee] units for [3] [Culture] [in all cities] at an increasing price ([3])"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [cityFilter] at an increasing price ([amount])"
+??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [inCityFilter] at an increasing price ([amount])"
 	Example: "May buy [Culture] buildings for [3] [Culture] [in all cities] at an increasing price ([3])"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [cityFilter]"
+??? example  "May buy [baseUnitFilter] units for [nonNegativeAmount] [stat] [inCityFilter]"
 	Example: "May buy [Melee] units for [3] [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [cityFilter]"
+??? example  "May buy [buildingFilter] buildings for [nonNegativeAmount] [stat] [inCityFilter]"
 	Example: "May buy [Culture] buildings for [3] [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [baseUnitFilter] units with [stat] [cityFilter]"
+??? example  "May buy [baseUnitFilter] units with [stat] [inCityFilter]"
 	Example: "May buy [Melee] units with [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "May buy [buildingFilter] buildings with [stat] [cityFilter]"
+??? example  "May buy [buildingFilter] buildings with [stat] [inCityFilter]"
 	Example: "May buy [Culture] buildings with [Culture] [in all cities]"
 
 	Applicable to: Global, FollowerBelief
@@ -1671,38 +1671,38 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% maintenance cost for [buildingFilter] buildings [cityFilter]"
+??? example  "[relativeAmount]% maintenance cost for [buildingFilter] buildings [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% maintenance cost for [Culture] buildings [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Culture cost of natural border growth [cityFilter]"
+??? example  "[relativeAmount]% Culture cost of natural border growth [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% Culture cost of natural border growth [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Gold cost of acquiring tiles [cityFilter]"
+??? example  "[relativeAmount]% Gold cost of acquiring tiles [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% Gold cost of acquiring tiles [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "[relativeAmount]% Great Person generation [cityFilter]"
+??? example  "[relativeAmount]% Great Person generation [inCityFilter]"
 	Example: "[+20]% Great Person generation [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "New [baseUnitFilter] units start with [amount] XP [cityFilter]"
+??? example  "New [baseUnitFilter] units start with [amount] XP [inCityFilter]"
 	Example: "New [Melee] units start with [3] XP [in all cities]"
 
 	Applicable to: Global, FollowerBelief
 
-??? example  "All newly-trained [baseUnitFilter] units [cityFilter] receive the [promotion] promotion"
+??? example  "All newly-trained [baseUnitFilter] units [inCityFilter] receive the [promotion] promotion"
 	Example: "All newly-trained [Melee] units [in all cities] receive the [Shock I] promotion"
 
 	Applicable to: Global, FollowerBelief
@@ -1724,7 +1724,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, FollowerBelief, Improvement
 
-??? example  "[relativeAmount]% Natural religion spread [cityFilter]"
+??? example  "[relativeAmount]% Natural religion spread [inCityFilter]"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
 	Example: "[+20]% Natural religion spread [in all cities]"
@@ -1799,19 +1799,19 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Building, Unit, Improvement
 
 ??? example  "Unbuildable"
-	Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [stat] [cityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [stat] [cityFilter]"; in that case it is shown and can be bought
+	Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [stat] [inCityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [stat] [inCityFilter]"; in that case it is shown and can be bought
 
 	Applicable to: Building, Unit, Improvement
 
 ??? example  "Cannot be purchased"
 	Applicable to: Building, Unit
 
-??? example  "Can be purchased with [stat] [cityFilter]"
+??? example  "Can be purchased with [stat] [inCityFilter]"
 	Example: "Can be purchased with [Culture] [in all cities]"
 
 	Applicable to: Building, Unit
 
-??? example  "Can be purchased for [amount] [stat] [cityFilter]"
+??? example  "Can be purchased for [amount] [stat] [inCityFilter]"
 	Example: "Can be purchased for [3] [Culture] [in all cities]"
 
 	Applicable to: Building, Unit
@@ -2067,19 +2067,19 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Building, Unit, Improvement
 
 ??? example  "Unbuildable"
-	Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [stat] [cityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [stat] [cityFilter]"; in that case it is shown and can be bought
+	Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [stat] [inCityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [stat] [inCityFilter]"; in that case it is shown and can be bought
 
 	Applicable to: Building, Unit, Improvement
 
 ??? example  "Cannot be purchased"
 	Applicable to: Building, Unit
 
-??? example  "Can be purchased with [stat] [cityFilter]"
+??? example  "Can be purchased with [stat] [inCityFilter]"
 	Example: "Can be purchased with [Culture] [in all cities]"
 
 	Applicable to: Building, Unit
 
-??? example  "Can be purchased for [amount] [stat] [cityFilter]"
+??? example  "Can be purchased for [amount] [stat] [inCityFilter]"
 	Example: "Can be purchased for [3] [Culture] [in all cities]"
 
 	Applicable to: Building, Unit
@@ -2330,7 +2330,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Destroys [cityFilter] cities instead of capturing"
 	The unit will destroy [cityFilter] cities instead of capturing them, also allows non-melee units to destroy cities.Capital cities (including city states) are immune to this effect.
 
-	Example: "Destroys [in all cities] cities instead of capturing"
+	Example: "Destroys [Your] cities instead of capturing"
 
 	Applicable to: Unit
 
@@ -3015,7 +3015,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Building, Unit, Improvement
 
 ??? example  "Unbuildable"
-	Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [stat] [cityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [stat] [cityFilter]"; in that case it is shown and can be bought
+	Blocks from being built and from the default Gold purchase, possibly by conditional. It is then hidden from the menu, unless a unique allows buying it, such as "Can be purchased with [stat] [inCityFilter]" on the object or a civ's "May buy [buildingFilter] buildings with [stat] [inCityFilter]"; in that case it is shown and can be bought
 
 	Applicable to: Building, Unit, Improvement
 
@@ -3426,8 +3426,8 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Nation, Tech, Policy, FounderBelief, FollowerBelief, Building, Unit, UnitType, Promotion, Terrain, Improvement, Resource, Ruins, Speed, Difficulty, EventChoice
 
 ## CityState uniques
-??? example  "Provides military units every ≈[positiveAmount] turns"
-	Example: "Provides military units every ≈[3] turns"
+??? example  "Provides [baseUnitFilter] units every ≈[positiveAmount] turns"
+	Example: "Provides [Melee] units every ≈[3] turns"
 
 	Applicable to: CityState
 
@@ -3818,12 +3818,12 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Conditional
 
 ??? example  "&lt;if [buildingFilter] is constructed in all [cityFilter] cities&gt;"
-	Example: "&lt;if [Culture] is constructed in all [in all cities] cities&gt;"
+	Example: "&lt;if [Culture] is constructed in all [Your] cities&gt;"
 
 	Applicable to: Conditional
 
 ??? example  "&lt;if [buildingFilter] is constructed in at least [positiveAmount] of [cityFilter] cities&gt;"
-	Example: "&lt;if [Culture] is constructed in at least [3] of [in all cities] cities&gt;"
+	Example: "&lt;if [Culture] is constructed in at least [3] of [Your] cities&gt;"
 
 	Applicable to: Conditional
 
@@ -3844,6 +3844,14 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 ??? example  "&lt;without [resource]&gt;"
 	Example: "&lt;without [Iron]&gt;"
+
+	Applicable to: Conditional
+
+??? example  "&lt;if our contribution is the highest&gt;"
+	Applicable to: Conditional
+
+??? example  "&lt;if contribution is above [countable]%&gt;"
+	Example: "&lt;if contribution is above [1000]%&gt;"
 
 	Applicable to: Conditional
 
@@ -3874,7 +3882,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Conditional
 
 ??? example  "&lt;in [cityFilter] cities&gt;"
-	Example: "&lt;in [in all cities] cities&gt;"
+	Example: "&lt;in [Your] cities&gt;"
 
 	Applicable to: Conditional
 
@@ -4189,7 +4197,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: TriggerCondition
 
-??? example  "&lt;upon constructing [buildingFilter] [cityFilter]&gt;"
+??? example  "&lt;upon constructing [buildingFilter] [inCityFilter]&gt;"
 	Example: "&lt;upon constructing [Culture] [in all cities]&gt;"
 
 	Applicable to: TriggerCondition

@@ -28,7 +28,7 @@ class TileMapView(private val tileMap: TileMap,
 
     @Readonly private fun Tile.toViewIfExplored(): TileView? {
         if (viewer != null && !isExplored(viewer)) return null
-        return TileView(this, this@TileMapView, viewer, spectatorMode)
+        return getTile(this)
     }
 
     /** Returns the [TileView] at [position], or `null` if it isn't explored by [viewer]. */

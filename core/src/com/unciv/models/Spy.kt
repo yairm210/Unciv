@@ -202,12 +202,12 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
 
 
     /**
-     * With the defult spy leveling:
-     * 100 units change one step in results, there are 4 such steps, and the default random spans 300 units and excludes the best result (undetected success).
-     * Thus the return value translates into (return / 3) percent chance to get the very best result, reducing the chance to get the worst result (kill) by the same amount.
-     * The same modifier from defending counter-intelligence spies goes linearly in the opposite direction.
-     * With the range of this function being hardcoded to 30..90 (and 0 for no defensive spy present), ranks cannot guarantee either best or worst outcome.
-     * Or - chance range of best result is 0% (rank 1 vs rank 3 defender) to 30% (rank 3 vs no defender), range of worst is 53% to 3%, respectively.
+     * Resolves a completed tech steal using Civ V's `CvPlayerEspionage::ProcessSpy` roll:
+     * a random 0..299 roll, plus `(counterspyEffectiveRank - 1) * spyRankSkillPercentBonus` if a counterspy
+     * is stationed in the city, scaled by `(100 + catchPercent) / 100`.
+     *
+     * - With a counterspy: `< 100` detected (unidentified), `< 200` identified, `>= 200` killed (no tech stolen).
+     * - Without a counterspy: `< 100` undetected, `< 200` detected (unidentified), `>= 200` identified (never killed).
      */
     private fun stealTech() {
         val city = getCity()
@@ -217,51 +217,52 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         val stolenTech = espionageManager.getTechsToSteal(getCity().civ)
             .randomOrNull(Random(randomSeed)) // Could be improved to for example steal the most expensive tech or the tech that has the least progress as of yet
 
-        // Lower is better
-        var spyResult = Random(randomSeed).nextInt(300)
-        // Add our spies experience
-        spyResult -= getSkillModifierPercent()
-        // Subtract the experience of the counter intelligence spies
         val defendingSpy = city.civ.espionageManager.getSpyAssignedToCity(city)
-        val defendingModifierUniques = if (defendingSpy == null) emptySequence()
-        else city.getMatchingUniques(UniqueType.CounterIntelligenceEffectiveness, city.state, includeCivUniques = true)
-        var defendingModifier = defendingModifierUniques
-            .filter { city.matchesFilter(it.params[1]) }
-            .sumOf { it.params[0].toInt() }
-        defendingModifier += civInfo.getMatchingUniques(UniqueType.EnemyCounterEffectiveness)
-            .filter { city.matchesFilter(it.params[1], civInfo) }
-            .sumOf { it.params[0].toInt() }
-        val defendingEffectiveness = (defendingSpy?.getSkillModifierPercent() ?: 0)  * (defendingModifier / 100.0 + 1)
-        spyResult += defendingEffectiveness.toInt()
+        var catchPercent = 0
+        city.forEachMatchingUnique(UniqueType.CounterIntelligenceEffectiveness, city.state, includeCivUniques = true) { unique ->
+            if (city.matchesInFilter(unique.params[1]))
+                catchPercent += unique.params[0].toInt()
+        }
+        civInfo.forEachMatchingUnique(UniqueType.EnemyCounterEffectiveness) { unique ->
+            if (city.matchesInFilter(unique.params[1], civInfo))
+                catchPercent += unique.params[0].toInt()
+        }
+
+        val rankBonus = civInfo.gameInfo.ruleset.modOptions.constants.spyRankSkillPercentBonus
+        var roll = Random(randomSeed).nextInt(300)
+        if (defendingSpy != null)
+            roll += (defendingSpy.getEffectiveRank() - 1) * rankBonus
+        roll = roll * (100 + catchPercent) / 100
+
+        val killed = defendingSpy != null && roll >= 200
+        val identified = if (defendingSpy != null) roll >= 100 else roll >= 200
+        val detected = defendingSpy != null || roll >= 100
 
         val detectionString = when {
-            spyResult >= 200 -> { // The spy was killed in the attempt (should be able to happen even if there's nothing to steal?)
-                if (defendingSpy == null) "A spy from [${civInfo.civName}] was found and killed trying to steal Technology in [$city]!"
-                else "A spy from [${civInfo.civName}] was found and killed by [${defendingSpy.name}] trying to steal Technology in [$city]!"
-            }
+            killed -> "A spy from [${civInfo.civName}] was found and killed by [${defendingSpy.name}] trying to steal Technology in [$city]!"
             stolenTech == null -> null // Nothing to steal
-            spyResult < 0 -> null // Not detected
-            spyResult < 100 -> "An unidentified spy stole the Technology [$stolenTech] from [$city]!"
+            !detected -> null
+            !identified -> "An unidentified spy stole the Technology [$stolenTech] from [$city]!"
             else -> "A spy from [${civInfo.civName}] stole the Technology [$stolenTech] from [$city]!"
         }
         if (detectionString != null)
             // Not using Spy.addNotification, shouldn't open the espionage screen
             otherCiv.addNotification(detectionString, city.location, NotificationCategory.Espionage, NotificationIcon.Spy)
-        if (spyResult < 200 && stolenTech != null) {
+
+        if (!killed && stolenTech != null) {
             civInfo.tech.addTechnology(stolenTech)
             addNotification("Your spy [$name] stole the Technology [$stolenTech] from [$city]!")
             levelUpSpy()
         }
 
-        if (spyResult >= 200) {
+        if (killed) {
             addNotification("Your spy [$name] was killed trying to steal Technology in [$city]!")
-            defendingSpy?.levelUpSpy()
+            defendingSpy.levelUpSpy()
             killSpy()
-            // if they kill your spy they should know that you are spying on them and able to demande to not be speid on.
-            demandToNotBeSpiedOn(otherCiv)
         } else startStealingTech()  // reset progress
 
-        if (spyResult >= 100) demandToNotBeSpiedOn(otherCiv)
+        // Identified or killed: the victim knows who spied on them
+        if (identified) demandToNotBeSpiedOn(otherCiv)
     }
     
     private fun demandToNotBeSpiedOn(otherCiv: Civilization) {
@@ -270,13 +271,41 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         otherCivDiplomacyManager.setFlag(DiplomacyFlags.DiscoveredSpiesInOurCities, 30, true)
     }
 
+    companion object {
+        /** Civ V GlobalDefines ESPIONAGE_COUP_OTHER_PLAYERS_INFLUENCE_DROP */
+        const val COUP_OTHERS_INFLUENCE_DROP = 20f
+        /** Civ V CvPlayerEspionage::AttemptCoup: a failed plotter's influence becomes -10 */
+        const val COUP_FAILURE_INFLUENCE = -10f
+
+        /**
+         * Applies Civ V `CvPlayerEspionage::AttemptCoup` influence changes on a successful coup:
+         * the plotter and former ally swap influence, then every other major civ (including the former ally)
+         * with positive influence loses [COUP_OTHERS_INFLUENCE_DROP], floored at 0.
+         */
+        fun applyCoupSuccessInfluence(cityState: Civilization, plotter: Civilization) {
+            val allyCiv = cityState.allyCiv
+            val ourInfluence = cityState.getDiplomacyManager(plotter)!!.getInfluence()
+            val previousInfluence = if (allyCiv != null) cityState.getDiplomacyManager(allyCiv)!!.getInfluence() else 80f
+            cityState.getDiplomacyManager(plotter)!!.setInfluence(previousInfluence)
+            if (allyCiv != null) {
+                cityState.getDiplomacyManagerOrMeet(allyCiv).setInfluence(ourInfluence)
+            }
+            for (civ in cityState.getKnownCivs().toList()) {
+                if (civ == plotter || !civ.isMajorCiv) continue
+                cityState.getDiplomacyManager(civ)?.reduceInfluence(COUP_OTHERS_INFLUENCE_DROP)
+            }
+            cityState.cityStateFunctions.updateAllyCivForCityState()
+        }
+    }
+
     @Readonly fun canDoCoup(): Boolean = getCityOrNull() != null && getCity().civ.isCityState && isSetUp()
-            && getCity().civ.allyCiv != civInfo
+            && getCity().civ.allyCiv != null && getCity().civ.allyCiv != civInfo
 
     /**
-     * Initiates a coup if this spies civ is not the ally of the city-state.
-     * The coup will only happen at the end of the Civ's turn for save scum reasons, so a play may not reload in multiplayer.
-     * If successfull the coup will 
+     * Initiates a coup if this spy's civ is not the ally of the city-state and the city-state has an ally.
+     * The coup runs at the end of the civ's turn to prevent save-scumming in multiplayer.
+     * On success, the plotter and former ally swap influence and all other major civs with positive influence lose 20 (floored at 0).
+     * On failure, the plotter's influence is set to -10 and the spy is killed.
      */
     private fun initiateCoup() {
         if (!canDoCoup()) {
@@ -292,13 +321,11 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         val randomValue = Random(randomSeed()).nextFloat()
         if (randomValue <= successChance) {
             // Success
-            val previousInfluence = if (allyCiv != null) cityState.getDiplomacyManager(allyCiv)!!.getInfluence() else 80f
-            cityState.getDiplomacyManager(civInfo)!!.setInfluence(previousInfluence)
+            applyCoupSuccessInfluence(cityState, civInfo)
 
             civInfo.addNotification("Your spy [$name] successfully staged a coup in [${cityState.civName}]!", getCity().location,
                     NotificationCategory.Espionage, NotificationIcon.Spy, cityState.civName)
             if (allyCiv != null) {
-                cityState.getDiplomacyManagerOrMeet(allyCiv).reduceInfluence(20f)
                 allyCiv.addNotification("A spy from [${civInfo.civName}] successfully staged a coup in our former ally [${cityState.civName}]!", getCity().location,
                         NotificationCategory.Espionage, civInfo.civName,  NotificationIcon.Spy, cityState.civName)
                 allyCiv.getDiplomacyManagerOrMeet(civInfo).addModifier(DiplomaticModifiers.SpiedOnUs, -15f)
@@ -307,16 +334,13 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
                 if (civ == allyCiv || civ == civInfo) continue
                 civ.addNotification("A spy from [${civInfo.civName}] successfully staged a coup in [${cityState.civName}]!", getCity().location,
                         NotificationCategory.Espionage, civInfo.civName,  NotificationIcon.Spy, cityState.civName)
-                if (civ.isSpectator) continue
-                cityState.getDiplomacyManager(civ)!!.reduceInfluence(10f) // Guess
             }
             setAction(SpyAction.RiggingElections, 10)
-            cityState.cityStateFunctions.updateAllyCivForCityState()
 
         } else {
             // Failure
             val spy = allyCiv?.espionageManager?.getSpyAssignedToCity(getCity())
-            cityState.getDiplomacyManager(civInfo)!!.addInfluence(-20f)
+            cityState.getDiplomacyManager(civInfo)!!.setInfluence(COUP_FAILURE_INFLUENCE)
             allyCiv?.addNotification("A spy from [${civInfo.civName}] failed to stage a coup in our ally [${cityState.civName}] and was killed!", getCity().location,
                     NotificationCategory.Espionage, civInfo.civName,  NotificationIcon.Spy, cityState.civName)
             allyCiv?.getDiplomacyManagerOrMeet(civInfo)?.addModifier(DiplomaticModifiers.SpiedOnUs, -10f)
@@ -473,10 +497,10 @@ class Spy private constructor() : IsPartOfGameInfoSerialization {
         }
         var totalEfficiency = 1.0
         totalEfficiency *= (100.0 + friendlyUniques
-            .filter { city == null || city.matchesFilter(it.params[1], civInfo) }
+            .filter { city == null || city.matchesInFilter(it.params[1], civInfo) }
             .sumOf { it.params[0].toInt() }) / 100
         totalEfficiency *= (100.0 + enemyUniques
-            .filter { city != null && city.matchesFilter(it.params[1]) }
+            .filter { city != null && city.matchesInFilter(it.params[1]) }
             .sumOf { it.params[0].toInt() }) / 100
         return totalEfficiency.coerceAtLeast(0.0)
     }

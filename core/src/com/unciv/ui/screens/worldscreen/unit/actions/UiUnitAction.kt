@@ -102,9 +102,8 @@ class UiUnitAction(
 
 /** Entry point for the UI to get [UiUnitAction]s */
 object UiUnitActions {
-    @Suppress("DEPRECATION") // Bridge to logic until the view exposes unit actions
     fun getUnitActions(unit: MapUnitView): Sequence<UiUnitAction> {
-        return unit.getActions().asSequence().map { UiUnitAction(unit, it) } + UiOnlyUnitActions.getUnitActions(unit.getUnit())
+        return unit.getActions().asSequence().map { UiUnitAction(unit, it) } + UiOnlyUnitActions.getUnitActions(unit)
     }
 
     /** Gets the preferred "page" to display a [UiUnitAction] of type [uiUnitActionType] on, possibly dynamic depending on the state or situation [unit] is in.

@@ -16,6 +16,7 @@ import com.unciv.logic.map.BFS
 import com.unciv.logic.map.MapPathing
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.nation.PersonalityValue
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
@@ -176,7 +177,7 @@ object MotivationToAttackAutomation {
                 modifiers.add(Pair("About to win", 15f))
             if (construction is BaseUnit && construction.hasUnique(UniqueType.AddInCapital))
                 modifiers.add(Pair("About to win", 15f))
-            wonderCount += city.cityConstructions.getBuiltBuildings().count { it.isWonder }
+            wonderCount += city.cityConstructions.getBuiltBuildings().count { it.type == BuildingType.Wonder }
         }
 
         // The more wonders they have, the more beneficial it is to conquer them

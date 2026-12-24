@@ -37,7 +37,7 @@ class DiplomacyFunctions(val civInfo: Civilization) {
         // The ally is updated on the city-state's next turn: a new ally declares war on its enemies,
         // which needs both sides to have met already.
         if (civInfo.isCityState && otherCiv.isMajorCiv && !warOnContact)
-            civInfo.getDiplomacyManager(otherCiv)!!.run { influence = getCityStateInfluenceRestingPoint() }
+            civInfo.getDiplomacyManager(otherCiv)!!.run { setInfluenceWithoutSideEffects(getCityStateInfluenceRestingPoint()) }
 
         if (!otherCiv.isSpectator)
             otherCiv.popupAlerts.add(PopupAlert(AlertType.FirstContact, civInfo.civID))
@@ -241,6 +241,10 @@ class DiplomacyFunctions(val civInfo: Civilization) {
             return true
         // Players can always pass through city-state tiles
         if (!civInfo.isAIOrAutoPlaying() && otherCiv.isCityState) return true
+        // AI majors can pass through the tiles of city-states that consider them friends, as in Civ V
+        if (otherCiv.isCityState && !civInfo.isCityState
+            && otherCiv.getDiplomacyManager(civInfo)?.isConsideredFriendlyTerritory() == true)
+            return true
         return false
     }
 }

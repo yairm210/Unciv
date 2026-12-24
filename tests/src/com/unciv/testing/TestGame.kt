@@ -283,7 +283,7 @@ class TestGame(vararg addGlobalUniques: String, forUITesting: Boolean = false) {
 
     fun createWonder(vararg uniques: String): Building {
         val createdBuilding = createBuilding(*uniques)
-        createdBuilding.isWonder = true
+        createdBuilding.buildingType = Building.BuildingType.Wonder.text
         return createdBuilding
     }
 

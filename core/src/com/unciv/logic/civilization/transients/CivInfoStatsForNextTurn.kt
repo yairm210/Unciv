@@ -173,7 +173,7 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
 
         civInfo.forEachMatchingUnique(UniqueType.UnitSupplyPerPop) { unique ->
             val applicablePopulation = civInfo.cities
-                .filter { it.matchesFilter(unique.params[2]) }
+                .filter { it.matchesInFilter(unique.params[2]) }
                 .sumOf { it.population.population / unique.params[1].toInt() }
             totalSupply += unique.params[0].toDouble() * applicablePopulation
         }

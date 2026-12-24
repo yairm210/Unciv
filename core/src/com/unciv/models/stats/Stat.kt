@@ -5,6 +5,7 @@ import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.models.UncivSound
 import com.unciv.ui.components.extensions.colorFromHex
 import com.unciv.ui.components.fonts.Fonts
+import com.unciv.utils.EnumLookup
 import yairm210.purity.annotations.Immutable
 import yairm210.purity.annotations.Pure
 
@@ -24,12 +25,9 @@ enum class Stat(
     ;
     val isCityWide by lazy { this !in statsWithCivWideField }
 
-    companion object {
+    companion object : EnumLookup<Stat>(entries) {
         @Immutable val statsUsableToBuy = setOf(Gold, Food, Science, Culture, Faith)
-        @Immutable private val valuesAsMap = entries.associateBy { it.name }
-        @Pure fun safeValueOf(name: String) = valuesAsMap[name]
-        @Pure fun isStat(name: String) = name in valuesAsMap
-        @Pure fun names() = valuesAsMap.keys
+        @Pure fun isStat(name: String) = isValid(name)
         val fontChars = entries.map { it.character }.toSet()
         val statsWithCivWideField = setOf(Gold, Science, Culture, Faith, Happiness)
     }

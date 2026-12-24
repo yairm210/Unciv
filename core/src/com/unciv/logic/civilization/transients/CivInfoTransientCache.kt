@@ -117,20 +117,20 @@ class CivInfoTransientCache(val civInfo: Civilization) {
         // Well, because it gets REALLY LARGE so it's a lot of memory space,
         // and we never actually iterate on the explored tiles (only check contains()),
         // so there's no fear of concurrency problems.
-        civInfo.viewableTiles.asSequence().forEach { tile ->
+        for (tile in civInfo.viewableTiles) {
             tile.setExplored(civInfo, true, explorerPosition)
         }
 
 
-        val viewedCivs = HashMap<Civilization, Tile>()
-        for (tile in civInfo.viewableTiles) {
-            val tileOwner = tile.getOwner()
-            if (tileOwner != null) viewedCivs[tileOwner] = tile
-            val unitOwner = tile.getFirstUnit()?.civ
-            if (unitOwner != null) viewedCivs[unitOwner] = tile
-        }
-
         if (!civInfo.isBarbarian) {
+            val viewedCivs = HashMap<Civilization, Tile>()
+            for (tile in civInfo.viewableTiles) {
+                val tileOwner = tile.getOwner()
+                if (tileOwner != null) viewedCivs[tileOwner] = tile
+                val unitOwner = tile.getFirstUnit()?.civ
+                if (unitOwner != null) viewedCivs[unitOwner] = tile
+            }
+
             for (entry in viewedCivs) {
                 val metCiv = entry.key
                 if (metCiv == civInfo || metCiv.isBarbarian || civInfo.diplomacy.containsKey(metCiv.civID)) continue
@@ -199,8 +199,14 @@ class CivInfoTransientCache(val civInfo: Civilization) {
             return
         }
 
-        val newViewableTiles = HashSet<Tile>(ourTilesAndNeighboringTiles)
-        newViewableTiles.addAll(civInfo.units.getCivUnits().flatMap { unit -> unit.viewableTiles.asSequence().filter { it.getOwner() != civInfo } })
+        val expectedCapacity = maxOf(ourTilesAndNeighboringTiles.size, civInfo.viewableTiles.size) * 4 / 3 + 32
+        val newViewableTiles = HashSet<Tile>(expectedCapacity)
+        newViewableTiles.addAll(ourTilesAndNeighboringTiles)
+        for (unit in civInfo.units.getCivUnits()) {
+            for (tile in unit.viewableTiles) {
+                if (tile.getOwner() != civInfo) newViewableTiles.add(tile)
+            }
+        }
 
         for (otherCiv in civInfo.getKnownCivs()) {
             if (otherCiv.allyCiv == civInfo || otherCiv == civInfo.allyCiv) {

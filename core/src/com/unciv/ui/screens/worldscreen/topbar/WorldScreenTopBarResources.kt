@@ -52,7 +52,10 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
         turnsLabel.onClick {
             if (worldScreen.selectedCiv.isLongCountDisplay()) {
                 val gameInfo = worldScreen.selectedCiv.gameInfo
-                MayaCalendar.openPopup(worldScreen, worldScreen.selectedCiv, gameInfo.getYear())
+                // The turn label normally opens the Victory screen, so keep a way there from the popup
+                MayaCalendar.openPopup(worldScreen, worldScreen.selectedCiv, gameInfo.getYear()) {
+                    worldScreen.game.pushScreen { VictoryScreen(worldScreen) }
+                }
             } else {
                 worldScreen.game.pushScreen { VictoryScreen(worldScreen) }
             }

@@ -5,6 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.PerpetualConstruction
 import com.unciv.ui.components.input.KeyboardBinding
@@ -43,7 +44,7 @@ class CityScreenConstructionMenu(
     /** Check whether an "All cities" menu makes sense: `true` if there's more than one city, it's not a Wonder, and any city's queue matches [predicate]. */
     @Readonly private fun allCitiesEntryValid(predicate: (CityView) -> Boolean) =
         cityView.viewingCiv().cities().size > 1 &&
-        (construction as? Building)?.isAnyWonder() != true &&
+        (construction !is Building || construction.type == BuildingType.Building) &&
         candidateCities().any(predicate)
     private fun forAllCities(action: (CityView) -> Unit) =
         candidateCities().forEach(action)

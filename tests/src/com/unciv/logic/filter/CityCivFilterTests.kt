@@ -3,6 +3,7 @@ package com.unciv.logic.filter
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.HexCoord
+import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.testing.BaseTestRunner
@@ -44,7 +45,10 @@ class CityCivFilterTests {
             "Puppeted", 1,
             "Coastal", 1,
             "Your", 2,
-            "{Your} {Capital}", 1
+            "{Your} {Capital}", 1,
+            // Generic "in [cityFilter] cities" wrapper over a MultiFilter not-expression.
+            // city2 is the only puppet, so non-puppeted = city + city3 = 2.
+            "in [non-[Puppeted]] cities", 2
         )
     }
     
@@ -52,12 +56,12 @@ class CityCivFilterTests {
     @Test
     fun testFollowingOurReligionNeedsAReligion() {
         val conditional = Unique("[+1 Culture] <in cities following our religion>")
-        Assert.assertFalse(city.matchesFilter("in cities following our religion", civ))
+        Assert.assertFalse(city.matchesInFilter("in cities following our religion", civ))
         Assert.assertFalse(conditional.conditionalsApply(city.state))
 
         val religion = game.addReligion(civ)
         city.religion.addPressure(religion.name, 1000)
-        Assert.assertTrue(city.matchesFilter("in cities following our religion", civ))
+        Assert.assertTrue(city.matchesInFilter("in cities following our religion", civ))
         Assert.assertTrue(conditional.conditionalsApply(city.state))
     }
 
@@ -68,7 +72,7 @@ class CityCivFilterTests {
         val testCultureWithOtherBuilding = game.createBuilding("[+1 Culture] <in cities with a [hasFilter]>")
         val testFilterWithOtherBuilding = game.createBuilding("hasFilter <in cities with a [${testCultureBuilding.name}]>") // Note: This does not work with normal building filters. Only names and tags
         val testWonder = game.createBuilding()
-        testWonder.isWonder = true
+        testWonder.buildingType = Building.BuildingType.Wonder.text
         val buildingsToTest = listOf(testCultureBuilding, testFilterBuilding, testCultureWithOtherBuilding, testFilterWithOtherBuilding, testWonder)
         runTestParcours("", { filter: String ->
             buildingsToTest.count { it.matchesFilter(filter, city.state) }

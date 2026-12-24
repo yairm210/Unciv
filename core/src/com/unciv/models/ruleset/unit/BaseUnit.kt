@@ -406,13 +406,13 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
         var XP = 0
 
         cityConstructions.city.forEachMatchingUnique(UniqueType.UnitStartingExperience) { unique ->
-            if (unit.matchesFilter(unique.params[0]) && cityConstructions.city.matchesFilter(unique.params[2]))
+            if (unit.matchesFilter(unique.params[0]) && cityConstructions.city.matchesInFilter(unique.params[2]))
                 XP += unique.params[1].toInt()
         }
         unit.promotions.XP = XP
 
         cityConstructions.city.forEachMatchingUnique(UniqueType.UnitStartingPromotions) { unique ->
-            if (!cityConstructions.city.matchesFilter(unique.params[1])) return@forEachMatchingUnique
+            if (!cityConstructions.city.matchesInFilter(unique.params[1])) return@forEachMatchingUnique
             val filter = unique.params[0]
             val promotion = unique.params.last()
 

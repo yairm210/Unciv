@@ -86,7 +86,7 @@ class GameStarter private constructor(
             tileMap = mapGen.generateMap(gameSetupInfo.mapParameters, gameSetupInfo.gameParameters, gameInfo)
             tileMap.mapParameters = gameSetupInfo.mapParameters
             // Now forget them for a moment! MapGen can silently fail to place some city states, so then we'll use the old fallback method to place those.
-            gameInfo.civilizations.clear()
+            gameInfo.clearCivilizations()
         }
 
         runAndMeasure("addCivilizations") {
@@ -374,6 +374,14 @@ class GameStarter private constructor(
             else if (!civ.cityStateFunctions.initCityState(ruleset, newGameParameters.startingEra, usedMajorCivs, rng))
                 continue
             gameInfo.civilizations.add(civ)
+        }
+        if (newGameParameters.allowDuplicateCivs) {
+            val civsByName = gameInfo.civilizations.groupBy { it.civName }
+            for ((_, civList) in civsByName) {
+                if (civList.size > 1) for ((i, civ) in civList.withIndex()) {
+                    civ.civID += i
+                }
+            }
         }
     }
 

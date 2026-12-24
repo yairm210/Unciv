@@ -3,9 +3,17 @@ package com.unciv.ui.components.fonts
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.g2d.BitmapFont
+import com.unciv.utils.Concurrency
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.runBlocking
 
 interface FontImplementation {
+    /** Start font setup alongside atlas loading. Call the returned function before building the skin. */
+    fun startFontSetup(setup: () -> Unit): () -> Unit {
+        val job = Concurrency.run { setup() }
+        return { runBlocking { job.join() } }
+    }
+
     fun setFontFamily(fontFamilyData: FontFamilyData, size: Int)
     fun getFontSize(): Int
 

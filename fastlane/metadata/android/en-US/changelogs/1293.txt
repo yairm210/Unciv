@@ -1,0 +1,16 @@
+International projects - By O-spin
+
+By christophermancini:
+- fix AI exploration at map edges 
+- CPU performance improvement 
+
+By Kilo-cy:
+- Let players defer incoming trade requests until they use Next Turn
+- Resize top bar when the selected civilization changes
+
+Trigger triggerable uniques from city-state friend/ally bonuses - By sanketpatel32
+
+Minor LLM changes - By Qualia-Li
+
+By SomeTroglodyte:
+- AI buys more tiles if it has tons of gold
