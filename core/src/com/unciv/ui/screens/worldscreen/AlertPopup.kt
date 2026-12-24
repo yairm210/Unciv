@@ -318,8 +318,6 @@ class AlertPopup(
         }.row()
         addCloseButton(demand.refuseDemandText, KeyboardBinding.Cancel) {
             playerDiploManager.refuseDemand(demand)
-            if (demand == Demand.DoNotAttackUs)
-                viewingCiv.getDiplomacyManager(otherciv)!!.declareWar()
         }
         return true
     }

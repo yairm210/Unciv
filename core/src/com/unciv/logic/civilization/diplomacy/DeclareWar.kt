@@ -26,10 +26,12 @@ object DeclareWar {
     internal fun declareWar(diplomacyManager: DiplomacyManager, declareWarReason: DeclareWarReason) {
         val civInfo = diplomacyManager.civInfo
         val otherCiv = diplomacyManager.otherCiv
-        if (civInfo == otherCiv) return
+        check(civInfo != otherCiv) { "Civilization ${civInfo.civID} cannot declare war on itself" }
         val otherCivDiplomacy = diplomacyManager.otherCivDiplomacy()
-        if (diplomacyManager.diplomaticStatus == DiplomaticStatus.War
-            || otherCivDiplomacy.diplomaticStatus == DiplomaticStatus.War) return
+        check(diplomacyManager.diplomaticStatus != DiplomaticStatus.War
+            && otherCivDiplomacy.diplomaticStatus != DiplomaticStatus.War) {
+            "Civilization ${civInfo.civID} is already at war with ${otherCiv.civID}"
+        }
 
         if (otherCiv.isCityState && declareWarReason.warType == WarType.DirectWar)
             handleCityStateDirectAttack(diplomacyManager)
