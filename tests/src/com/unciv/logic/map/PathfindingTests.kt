@@ -755,6 +755,38 @@ class PathfindingTests(private val pathfindingAlgorithm: PathfindingAlgorithm) {
         assertEquals(path1[0], path2[0])
     }
 
+    @Test
+    fun getShortestPath_humanPlayer_otherUnitMovesOffTarget_canReachInOneTurn() =
+        otherUnitMovesOffTarget_canReachInOneTurn(isPlayer = true)
+
+    @Test
+    fun getShortestPath_aiPlayer_otherUnitMovesOffTarget_canReachInOneTurn() {
+        // Classic pathfinding still caches the shortest path for AI units while other units move
+        assumeThat(pathfindingAlgorithm, equalTo(AStarPathfinding))
+        otherUnitMovesOffTarget_canReachInOneTurn(isPlayer = false)
+    }
+
+    private fun otherUnitMovesOffTarget_canReachInOneTurn(isPlayer: Boolean) {
+        // #15630: a cached path stayed blocked after the unit standing on the target moved away
+        val civ = testGame.addCiv(isPlayer = isPlayer)
+        for (tile in testGame.tileMap.values)
+            tile.setExplored(civ, true)
+        val baseUnit = testGame.createBaseUnit()
+        baseUnit.movement = 2
+        val unit = testGame.addUnit(baseUnit.name, civ, originTile)
+        // Entering the hill uses all movement, so the unit can only get there by ending its turn on it
+        val target = testGame.setTileTerrain(HexCoord(0, 1), "Hill")
+        val blocker = testGame.addUnit(baseUnit.name, civ, target)
+
+        unit.movement.getShortestPath(target) // path while the target is occupied
+
+        blocker.movement.moveToTile(testGame.getTile(HexCoord(0, 2)))
+
+        val path = unit.movement.getShortestPath(target)
+        assertEquals(path.toString(), listOf(target), path)
+        assertTrue(unit.movement.canReachInCurrentTurn(target))
+    }
+
     private fun verticalWall(x: Int, apply: (Tile)->Unit) {
         for (tile in testGame.tileMap.tileList) {
             if (tile.position.x == x)

@@ -7,6 +7,7 @@ import com.unciv.logic.IsPartOfGameInfoSerialization
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapgenerator.MapLandmassGenerator
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.logic.map.pathingmap.UnitPositionLog
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.metadata.Player
 import com.unciv.models.ruleset.Ruleset
@@ -91,6 +92,9 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
 
     @Transient
     var tileMatrix = ArrayList<ArrayList<Tile?>>() // this works several times faster than a hashmap, the performance difference is really astounding
+
+    /** Where units were recently put or removed, so cached pathing can tell that other units moved nearby */
+    @Transient val unitPositionLog = UnitPositionLog()
 
     @Transient var leftX = 0
     @Transient var bottomY = 0
