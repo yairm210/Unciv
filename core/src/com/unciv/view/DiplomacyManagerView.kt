@@ -16,4 +16,5 @@ class DiplomacyManagerView(private val diplomacyManager: DiplomacyManager, viewe
     @Readonly fun hasModifier(modifier: DiplomaticModifiers): Boolean = diplomacyManager.hasModifier(modifier)
     @Readonly fun getFlag(flag: DiplomacyFlags): Int = diplomacyManager.getFlag(flag)
     @Readonly fun relationshipLevel(): RelationshipLevel = diplomacyManager.relationshipLevel()
+    @Readonly fun getInfluence(): Float = diplomacyManager.getInfluence()
 }

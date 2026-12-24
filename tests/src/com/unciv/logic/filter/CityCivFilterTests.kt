@@ -45,7 +45,10 @@ class CityCivFilterTests {
             "Puppeted", 1,
             "Coastal", 1,
             "Your", 2,
-            "{Your} {Capital}", 1
+            "{Your} {Capital}", 1,
+            // Generic "in [cityFilter] cities" wrapper over a MultiFilter not-expression.
+            // city2 is the only puppet, so non-puppeted = city + city3 = 2.
+            "in [non-[Puppeted]] cities", 2
         )
     }
     
@@ -53,12 +56,12 @@ class CityCivFilterTests {
     @Test
     fun testFollowingOurReligionNeedsAReligion() {
         val conditional = Unique("[+1 Culture] <in cities following our religion>")
-        Assert.assertFalse(city.matchesFilter("in cities following our religion", civ))
+        Assert.assertFalse(city.matchesInFilter("in cities following our religion", civ))
         Assert.assertFalse(conditional.conditionalsApply(city.state))
 
         val religion = game.addReligion(civ)
         city.religion.addPressure(religion.name, 1000)
-        Assert.assertTrue(city.matchesFilter("in cities following our religion", civ))
+        Assert.assertTrue(city.matchesInFilter("in cities following our religion", civ))
         Assert.assertTrue(conditional.conditionalsApply(city.state))
     }
 

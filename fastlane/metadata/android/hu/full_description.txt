@@ -2,7 +2,7 @@ A valaha volt leghíresebb civilizációépítő játék nyílt forráskódú ú
 
 Építsd fel civilizációdat, kutass technológiákat, fejleszd városaidat és győzd le az ellenfeleidet!
 
-Kérésed van vagy egy hibát találtál? Esetleg szeretnél segíteni a fejlesztésben? Az alkalmazás teendőlistája itt találod: https://github.com/yairm210/Unciv/issues
+Kérésed van vagy egy hibát találtál? Esetleg szeretnél segíteni a fejlesztésben? Az alkalmazás teendőlistáját itt találod: https://github.com/yairm210/Unciv/issues
 
 Kérdésed van vagy el szeretnél mondani valamit? Csatlakozz hozzánk a Discordon: https://discord.gg/bjrB4Xw ;)
 

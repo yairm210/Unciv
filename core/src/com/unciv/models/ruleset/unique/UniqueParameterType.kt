@@ -101,19 +101,21 @@ enum class UniqueParameterType(
         override fun isKnownValue(parameterText: String, ruleset: Ruleset) = when {
             parameterText in staticKnownValues -> true
             MapUnitFilter.isKnownValue(parameterText, ruleset) -> true
-            else -> CityFilter.isKnownValue(parameterText, ruleset)
+            CityFilter.isKnownValue(parameterText, ruleset) -> true
+            else -> InCityFilter.isKnownValue(parameterText, ruleset)
         }
 
         override fun getKnownValuesForAutocomplete(ruleset: Ruleset): Set<String> =
             staticKnownValues +
                     MapUnitFilter.getKnownValuesForAutocomplete(ruleset) +
-                    CityFilter.getKnownValuesForAutocomplete(ruleset)
+                    CityFilter.getKnownValuesForAutocomplete(ruleset) +
+                    InCityFilter.getKnownValuesForAutocomplete(ruleset)
     },
 
 
     /** Implemented by [MapUnit.matchesFilter][com.unciv.logic.map.mapunit.MapUnit.matchesFilter] */
     MapUnitFilter("mapUnitFilter", Constants.wounded, null, "Map Unit Filters") {
-        override val staticKnownValues = setOf(Constants.wounded, Constants.barbarians, "Barbarian",
+        override val staticKnownValues = setOf(Constants.wounded, Constants.fortified, Constants.barbarians, "Barbarian",
             "City-State", Constants.embarked, "Non-City", "other")
 
         override fun getErrorSeverity(parameterText: String, ruleset: Ruleset) = getErrorSeverityForFilter(parameterText, ruleset)
@@ -248,34 +250,72 @@ enum class UniqueParameterType(
             staticKnownValues + ruleset.nations.keys
     },
 
-    /** Implemented by [City.matchesFilter][com.unciv.logic.city.City.matchesFilter] */
-    CityFilter("cityFilter", "in all cities", null, "City filters") {
+    /** Implemented by [City.matchesFilter][com.unciv.logic.city.City.matchesFilter].
+     *  Short-form city filter. Supports MultiFilter syntax (AND `{a} {b}`, NOT `non-[x]`). */
+    CityFilter("cityFilter", "Your", null, "City filters") {
+        override val staticKnownValues = setOf(
+            "Your",
+            "Coastal",
+            "Capital",
+            "Non-occupied",
+            "Garrisoned",
+            "Enemy",
+            "Foreign",
+            "Annexed",
+            "Puppeted",
+            "Resisting",
+            "Razing",
+            "Holy",
+        ) + Constants.all
+
+        // MultiFilter combinations (AND/NOT) are validated via getErrorSeverityForFilter.
+        // Also accept "in X" forms (InCityFilter values) for backward compatibility with
+        // existing JSONs that use them inside `in [cityFilter] cities` conditionals.
+        override fun isKnownValue(parameterText: String, ruleset: Ruleset) =
+            parameterText in staticKnownValues || parameterText in InCityFilter.staticKnownValues
+
+        override fun getErrorSeverity(parameterText: String, ruleset: Ruleset) = getErrorSeverityForFilter(parameterText, ruleset)
+    },
+
+    /** Implemented by [City.matchesFilter][com.unciv.logic.city.City.matchesFilter].
+     *  Does NOT support MultiFilter — only single "in X" values and the `in [cityFilter] cities` wrapper. */
+    InCityFilter("inCityFilter", "in all cities", null, "In City Filters",
+        UniqueType.UniqueParameterErrorSeverity.PossibleFilteringUnique) {
         override val staticKnownValues = setOf(
             "in this city",
             "in all cities",
-            "in your cities", "Your",
-            "in all coastal cities", "Coastal",
-            "in capital", "Capital",
-            "in all non-occupied cities", "Non-occupied",
+            "in your cities",
+            "in all coastal cities",
+            "in capital",
+            "in all non-occupied cities",
             "in all cities with a world wonder",
             "in all cities connected to capital",
-            "in all cities with a garrison", "Garrisoned",
+            "in all cities with a garrison",
             "in all cities in which the majority religion is a major religion",
             "in all cities in which the majority religion is an enhanced religion",
             "in non-enemy foreign cities",
-            "in enemy cities", "Enemy",
-            "in foreign cities", "Foreign",
-            "in annexed cities", "Annexed",
-            "in puppeted cities", "Puppeted",
-            "in resisting cities", "Resisting",
-            "in cities being razed", "Razing",
-            "in holy cities", "Holy",
+            "in enemy cities",
+            "in foreign cities",
+            "in annexed cities",
+            "in puppeted cities",
+            "in resisting cities",
+            "in cities being razed",
+            "in holy cities",
             "in City-State cities",
             "in cities following this religion",
             "in cities following our religion",
         ) + Constants.all
 
-        override fun getErrorSeverity(parameterText: String, ruleset: Ruleset) = getErrorSeverityForFilter(parameterText, ruleset)
+        // "in [cityFilter] cities" wrapper — accept iff the inner cityFilter is known.
+        // Mirrors the runtime wrapper in City.matchesFilter.
+        override fun isKnownValue(parameterText: String, ruleset: Ruleset): Boolean {
+            if (parameterText in staticKnownValues) return true
+            if (parameterText.startsWith("in [") && parameterText.endsWith("] cities")) {
+                val inner = parameterText.removeSurrounding("in [", "] cities")
+                return MultiFilter.multiFilter(inner, { it in CityFilter.staticKnownValues }, true)
+            }
+            return false
+        }
     },
 
     /** Used by [BuildingFilter] and e.g. [UniqueType.ConditionalCityWithBuilding] */
@@ -285,7 +325,7 @@ enum class UniqueParameterType(
 
     /** Implemented by [Building.matchesFilter][com.unciv.models.ruleset.Building.matchesFilter] */
     BuildingFilter("buildingFilter", "Culture") {
-        override val staticKnownValues = setOf("Building", "Buildings", "Wonder", "Wonders", "National Wonder", "National", "World Wonder", "World") +
+        override val staticKnownValues = setOf("Building", "Buildings", "Wonder", "Wonders", "National Wonder", "National", "World Wonder", "World", "International Project") +
             Stat.names() + Constants.all
 
         override fun getErrorSeverity(parameterText: String, ruleset: Ruleset) = getErrorSeverityForFilter(parameterText, ruleset)
@@ -777,7 +817,7 @@ enum class UniqueParameterType(
             Number, StatName,
             UnitName, ImprovementName, Resource, Technology, Promotion,
             BuildingFilter, UnitTypeFilter, Stats,
-            ImprovementFilter, CityFilter, TileFilter, Unknown
+            ImprovementFilter, CityFilter, InCityFilter, TileFilter, Unknown
         )
         @Readonly
         fun guessTypeForTranslationWriter(parameterName: String, ruleset: Ruleset): UniqueParameterType {

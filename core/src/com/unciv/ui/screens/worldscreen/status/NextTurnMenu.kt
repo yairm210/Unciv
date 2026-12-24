@@ -20,8 +20,12 @@ class NextTurnMenu(
 
     override fun createContentTable(): Table {
         val table = super.createContentTable()!!
-        table.add(getButton("Next Turn", KeyboardBinding.NextTurnMenuNextTurn) {
-            worldScreen.nextTurn()
+        val reviewTrade = NextTurnAction.ReviewTrade
+        val hasTrade = reviewTrade.isChoice(worldScreen)
+        val text = if (hasTrade) reviewTrade.getText(worldScreen) else "Next Turn"
+        table.add(getButton(text, KeyboardBinding.NextTurnMenuNextTurn) {
+            if (hasTrade) reviewTrade.action(worldScreen)
+            else worldScreen.nextTurn()
         }).row()
         if (NextTurnAction.MoveAutomatedUnits.isChoice(worldScreen))
             table.add(getButton("Move automated units", KeyboardBinding.NextTurnMenuMoveAutomatedUnits) {

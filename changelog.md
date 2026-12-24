@@ -1,3 +1,40 @@
+## 5.0.9
+
+AI automated workers travel to distant own-city tiles and understaffed cities - By christophermancini
+
+AI picks pantheon when founding without it - By ssamt
+
+Fix stale city-state friend bonuses after influence changes - By sanketpatel32
+
+Fix extra ranged attack being evaded when defender withdraws - By yyh9527J (new contributor!)
+
+Keep the Victory screen reachable from the turn counter with the Long Count - By ibrahim-iqbal
+
+Modding: Generic city filter that converts all "basic" filters to "in X cities"
+
+LLM fixes - By Qualia-Li
+
+Web version fixes - By YosefLm
+
+## 5.0.8
+
+International projects - By O-spin
+
+By christophermancini:
+- fix AI exploration at map edges 
+- CPU performance improvement 
+
+By Kilo-cy:
+- Let players defer incoming trade requests until they use Next Turn
+- Resize top bar when the selected civilization changes
+
+Trigger triggerable uniques from city-state friend/ally bonuses - By sanketpatel32
+
+Minor LLM changes - By Qualia-Li
+
+By SomeTroglodyte:
+- AI buys more tiles if it has tons of gold 
+
 ## 5.0.7
 
 Besiege promotion only applies combat bonus when attacking a city - By FoxFLANG (new contributor!)

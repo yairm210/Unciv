@@ -30,6 +30,6 @@ There's no need to create an interface if there is only one implementation of th
 
 Trailing spaces are indent characters represented as `..` at the start of line. Android Studio always defaults to create similar indents as previous lines. Thus on attempts to create a blank line (in a code block), it produces trailing space character. Unchecking `Remove trailing spaces on [..]` is necessary for translation part of project but these characters creates annoying code merges.
 
-Settings > Editor > General > Appearence > Check `Show whitespaces` and remove the `..` characters.
+Settings > Editor > General > Appearance > Check `Show whitespaces` and remove the `..` characters.
 ![image](../assets/show_whitespace.png)
 ![gif](../assets/trailing_space.gif)
