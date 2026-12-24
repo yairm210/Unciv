@@ -5,6 +5,8 @@ import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
 import com.unciv.logic.civilization.Civilization
 import com.unciv.ui.popups.ConfirmPopup
+import com.unciv.ui.popups.Popup
+import com.unciv.ui.screens.savescreens.SaveGameScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.utils.Concurrency
 
@@ -46,20 +48,34 @@ internal class ConsoleGameCommands : ConsoleCommandNode {
     private fun GameInfo.getSpectatorOrNull() = civilizations.firstOrNull { it.nation.isSpectator }
 
     private fun doRemoveSpectator(console: DevConsolePopup, existingSpectator: Civilization) {
+        val app = UncivGame.Current
         val game = console.gameInfo
-        if (game.currentPlayerCiv == existingSpectator)
-            game.currentPlayer = ""
-        game.civilizations.remove(existingSpectator)
-        // dunno why a spectator makes it into everybody's diplomacy maps
-        for (civ in game.civilizations)
+        fun stillPlaying() = UncivGame.Current === app && app.gameInfo === game &&
+            app.getWorldScreenIfActive() === console.screen
+        if (!stillPlaying()) return
+
+        // Keep the live game intact if the save fails or the player navigates away.
+        val snapshot = game.clone()
+        if (game.currentPlayerCiv == existingSpectator) snapshot.currentPlayer = ""
+        snapshot.civilizations.removeAll { it.civName == existingSpectator.civName }
+        for (civ in snapshot.civilizations)
             civ.diplomacy.remove(Constants.spectator)
-        // Saving and reloading clears up the rest
-        UncivGame.Current.files.autosaves.autoSaveForDevConsole(console.gameInfo)
-        console.screen.shouldUpdate = false
-        UncivGame.Current.removeScreensOfType(WorldScreen::class)
-        val newGame = UncivGame.Current.files.autosaves.loadLatestAutosave()
+
+        val autosaves = app.files.autosaves
+        val save = autosaves.saveAndReloadForDevConsole(snapshot)
+        val saving = Popup(console.screen).apply {
+            addGoodSizedLabel(SaveGameScreen.savingText)
+            open(true)
+        }
         Concurrency.runOnGLThread {
-            UncivGame.Current.loadGame(newGame, callFromLoadScreen = true)
+            val newGame = try {
+                save.await()
+            } finally {
+                saving.close()
+            }
+            if (!stillPlaying() || autosaves.autoSaveJob !== save) return@runOnGLThread
+            app.removeScreensOfType(WorldScreen::class)
+            app.loadGame(newGame, callFromLoadScreen = true)
         }
     }
 }
