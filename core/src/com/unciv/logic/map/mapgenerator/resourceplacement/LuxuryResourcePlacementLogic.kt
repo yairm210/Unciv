@@ -293,9 +293,9 @@ object LuxuryResourcePlacementLogic {
                 targetForThisLuxury,
                 worldTiles,
                 0.25f,
-                true,
-                4,
-                2
+                respectImpacts = true,
+                baseImpact = ruleset.modOptions.constants.randomLuxuryExclusionRadius.coerceAtLeast(0),
+                randomImpact = ruleset.modOptions.constants.randomLuxuryExtraRadius.coerceAtLeast(0)
             )
         }
     }
@@ -336,9 +336,9 @@ object LuxuryResourcePlacementLogic {
                 regionTargetNumber,
                 sortedCandidates,
                 0.4f,
-                true,
-                4,
-                2
+                respectImpacts = true,
+                baseImpact = ruleset.modOptions.constants.regionalLuxuryExclusionRadius.coerceAtLeast(0),
+                randomImpact = ruleset.modOptions.constants.regionalLuxuryExtraRadius.coerceAtLeast(0)
             )
         }
     }
