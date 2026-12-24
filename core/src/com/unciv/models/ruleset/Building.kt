@@ -419,7 +419,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 yield(RejectionReasonType.RequiresTech.toInstance("$requiredTech not researched!"))
 
         // All Wonders
-        if(type != BuildingType.Building) {
+        if(type != BuildingType.Building && type != BuildingType.InternationalProject) {
             if (civ.cities.any { it != cityConstructions.city && it.cityConstructions.isBeingConstructedOrEnqueued(name) })
                 yield(RejectionReasonType.WonderBeingBuiltElsewhere.toInstance())
 
