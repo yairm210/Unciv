@@ -66,7 +66,6 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
     lateinit var musicController: MusicController
     lateinit var onlineMultiplayer: Multiplayer
     lateinit var files: UncivFiles
-    @Readonly fun isFilesInitialized() = ::files.isInitialized
 
     var isTutorialTaskCollapsed = false
 
