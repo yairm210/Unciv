@@ -1389,6 +1389,8 @@ public class TextureArraySpriteBatch implements Batch {
 
     public void setupMatrices() {
         combinedMatrix.set(projectionMatrix).mul(transformMatrix);
+        // Uniforms affect the currently bound program, which nested rendering may have replaced.
+        getShader().bind();
 
         if (customShader != null) {
             customShader.setUniformMatrix("u_projTrans", combinedMatrix);
