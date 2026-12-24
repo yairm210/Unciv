@@ -19,6 +19,7 @@ import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.clearActivationActions
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 
@@ -119,6 +120,7 @@ class ExpanderTab(
         header.add(headerIcon).size(arrowSize).align(Align.center)
         header.touchable= Touchable.enabled
         header.onActivation { toggle() }
+        header.semantics(expanded = { isOpen })
         header.keyShortcuts.add(toggleKey)  // Using the onActivation parameter adds a tooltip, which often does not look too good
         if (expanderWidth != 0f)
             defaults().minWidth(expanderWidth)
@@ -211,8 +213,10 @@ class ExpanderTab(
     fun toggleOnIconOnly() {
         check(toggleHitArea == null) { "You can only call Expander.toggleOnIconOnly once" }
         header.clearActivationActions(ActivationTypes.Tap)
+        header.semantics(focusable = false)
         toggleHitArea = ClickableCircle(header.height).apply {
             onActivation { toggle() }
+            semantics(title, expanded = { isOpen })
         }
         header.addActor(toggleHitArea)
         positionToggleHitArea()

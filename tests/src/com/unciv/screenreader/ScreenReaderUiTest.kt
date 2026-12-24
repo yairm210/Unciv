@@ -5,6 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox
+import com.badlogic.gdx.scenes.scene2d.ui.Slider
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextField
 import com.badlogic.gdx.utils.viewport.StretchViewport
@@ -22,6 +23,8 @@ import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.AutoScrollPane
+import com.unciv.ui.components.widgets.ExpanderTab
+import com.unciv.ui.components.widgets.UncivSlider
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import org.junit.After
@@ -126,9 +129,49 @@ class ScreenReaderUiTest {
         val selectBox = SelectBox<String>(BaseScreen.skin).apply { setItems("Prince", "King", "Emperor") }
         selectBox.semantics("{Difficulty}:")
         assertEquals("Difficulty, dropdown, Prince", spoken(selectBox))
+        assertEquals("Difficulty Prince", ScreenReaderUi.textInside(table(selectBox)))
         assertEquals("King", ScreenReaderUi.press(selectBox))
         assertEquals("Prince", ScreenReaderUi.press(selectBox, backwards = true))
         assertEquals("Emperor", ScreenReaderUi.press(selectBox, backwards = true))
+    }
+
+    @Test
+    fun sliderIsOneControlWithItsFormattedValue() {
+        var reported = 0f
+        val slider = UncivSlider(0f, 1f, 0.25f, initial = 0.5f, sound = UncivSound.Silent,
+            getTipText = UncivSlider::formatPercent) { reported = it }
+        slider.setScreenReaderLabel("Music volume")
+        val controls = ScreenReaderUi.focusableActors(table(slider))
+        assertEquals(listOf("Music volume, slider, 50%"), controls.map(::spoken))
+        assertEquals("75%", ScreenReaderUi.press(controls.single()))
+        assertEquals(0.75f, reported, 0.001f)
+        assertEquals("50%", ScreenReaderUi.press(controls.single(), backwards = true))
+        assertEquals("Music volume 50%", ScreenReaderUi.textInside(table(slider)))
+    }
+
+    @Test
+    fun sliderWithSnapValuesReachesAllOfThem() {
+        val slider = UncivSlider(100f, 1500f, 5f, initial = 750f, sound = UncivSound.Silent) {}
+        slider.setSnapToValues(125f, 500f, 750f, 1000f, 1500f)
+        val control = ScreenReaderUi.focusableActors(table(slider)).single() as Slider
+        ScreenReaderUi.press(control)
+        assertEquals(1000f, slider.value, 0.01f)
+        ScreenReaderUi.press(control)
+        assertEquals(1500f, slider.value, 0.01f)
+        ScreenReaderUi.press(control, backwards = true)
+        ScreenReaderUi.press(control, backwards = true)
+        ScreenReaderUi.press(control, backwards = true)
+        assertEquals(500f, slider.value, 0.01f)
+    }
+
+    @Test
+    fun editableSliderAlsoListsItsNumber() {
+        val slider = UncivSlider(100f, 1500f, 5f, initial = 750f, sound = UncivSound.Silent) {}
+        slider.setSnapToValues(125f, 500f, 750f, 1000f, 1500f, editLabel = "{Max Turns}:")
+        slider.setScreenReaderLabel("Max Turns")
+        val root = table(slider)
+        assertEquals(setOf("Max Turns, slider, 750", "Max Turns, 750, button"), spokenControls(root).toSet())
+        assertEquals("Max Turns 750", ScreenReaderUi.textInside(root))
     }
 
     @Test
@@ -151,6 +194,15 @@ class ScreenReaderUiTest {
         val root = table(decoration, "Exit".toTextButton())
         assertEquals(listOf("Exit, button"), spokenControls(root))
         assertEquals("Exit", ScreenReaderUi.textInside(root))
+    }
+
+    @Test
+    fun expanderSaysWhetherItIsOpen() {
+        val expander = ExpanderTab("Advanced Settings", startsOutOpened = false) { it.add("Close".toTextButton()) }
+        val root = table(expander)
+        assertEquals(listOf("Advanced Settings, button, collapsed"), spokenControls(root))
+        expander.isOpen = true
+        assertEquals("Advanced Settings, button, expanded", spokenControls(root).first())
     }
 
     @Test
