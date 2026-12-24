@@ -88,4 +88,19 @@ class InternationalProjectTest {
 
         assertEquals(civ1GoldAfterCompletion, civ1.gold)
     }
+
+    @Test
+    fun `test removal of missing international projects during backward compatibility normalisation`() {
+        val obsoleteProject = InternationalProject("Removed Old Project")
+        testGame.gameInfo.internationalProjects["Removed Old Project"] = obsoleteProject
+
+        assertTrue(testGame.gameInfo.internationalProjects.containsKey("Removed Old Project"))
+
+        com.unciv.logic.BackwardCompatibility.run {
+            testGame.gameInfo.removeMissingModReferences()
+        }
+
+        assertFalse(testGame.gameInfo.internationalProjects.containsKey("Removed Old Project"))
+    }
 }
+
