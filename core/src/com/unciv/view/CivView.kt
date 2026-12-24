@@ -57,6 +57,7 @@ class CivView(civ: Civilization,
 
     @Readonly fun getCivResourcesByName(): HashMap<String, Int> = civ.getCivResourcesByName()
     @Readonly fun isSpectator(): Boolean = civ.isSpectator
+    @Readonly fun isOneCityChallenger(): Boolean = civ.isOneCityChallenger()
     /** `true` when this civ is a human player defeated in a singleplayer game - the map is fully revealed for them to watch the game play out. */
     @Readonly fun isMapRevealed(): Boolean = !civ.gameInfo.gameParameters.isOnlineMultiplayer && civ.isCurrentPlayer() && civ.isDefeated()
     @Readonly fun hasExplored(tileView: TileView): Boolean = civ.hasExplored(tileView.unwrap())
