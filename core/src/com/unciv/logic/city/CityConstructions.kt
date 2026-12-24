@@ -122,6 +122,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         toReturn.currentConstructionIsUserSet = currentConstructionIsUserSet
         toReturn.constructionQueue = ArrayList(constructionQueue)
         toReturn.productionOverflow = productionOverflow
+        toReturn.blockedUnit = blockedUnit
         toReturn.freeBuildingsProvidedFromThisCity.putAll(freeBuildingsProvidedFromThisCity.mapValues { it.value.toHashSet() })
         return toReturn
     }
