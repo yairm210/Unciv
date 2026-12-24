@@ -81,10 +81,9 @@ class CityConquestFunctions(val city: City) {
 
     @Readonly
     private fun isDestroyedOnMoveToCiv(building: Building): Boolean {
+        if (building.hasUnique(UniqueType.IndicatesCapital, city.state)) return true
         if (building.type == BuildingType.Wonder) return false
         if (building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured)) return false
-        if (building.hasUnique(UniqueType.IndicatesCapital, city.state)) return false
-        if (building.hasUnique(UniqueType.MovesToNewCapital, city.state)) return false
         return building.type == BuildingType.NationalWonder
             || building.hasUnique(UniqueType.DestroyedWhenCityCaptured)
     }
