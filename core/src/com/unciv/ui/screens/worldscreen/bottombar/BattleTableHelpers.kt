@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.worldscreen.bottombar
 
+import com.unciv.screenreader.ScreenReader
 import com.unciv.view.isAirUnit
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Interpolation
@@ -152,6 +153,8 @@ object BattleTableHelpers {
         // This ensures that we schedule the animation to happen AFTER the worldscreen.update(),
         //    where the spriteGroup of the attacker is created on the tile it moves to
         Concurrency.runOnGLThread { battleAnimation(attacker, damageToAttacker, defender, damageToDefender) }
+        sayDamage(defender, damageToDefender)
+        sayDamage(attacker, damageToAttacker)
     }
 
     private fun WorldScreen.battleAnimation(
@@ -225,6 +228,14 @@ object BattleTableHelpers {
         target.stage.addActor(container)
 
         container.addAction(DamageLabelAnimation(container))
+    }
+
+    /** For players who can't see the numbers of the animation */
+    private fun sayDamage(combatant: CombatantView, damage: Int) {
+        if (damage == 0) return
+        val name = combatant.getCombatantName()
+        val text = if (combatant.isDefeated()) "[$name] was defeated" else "[$name] lost [$damage] health"
+        ScreenReader.say(text.tr(hideIcons = true), interrupt = false)
     }
 
     fun getHealthBar(maxHealth: Int, currentHealth: Int, maxRemainingHealth: Int, minRemainingHealth: Int, forDefender: Boolean = false): Table {

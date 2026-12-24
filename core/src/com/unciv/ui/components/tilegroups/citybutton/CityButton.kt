@@ -59,7 +59,9 @@ class CityButton(val foreignCityView: ForeignCityView, private val tileGroup: Ti
     private lateinit var cityTable: CityTable
 
     private val listOfHiddenUnitMarkers: MutableList<Actor> = mutableListOf()
-    private var isButtonMoved = false
+    /** Whether the next click opens the city */
+    var isButtonMoved = false
+        private set
     private var isViewable = true
 
     val viewingPlayer = foreignCityView.getViewingCiv()

@@ -34,6 +34,12 @@ class TileMapView(private val tileMap: TileMap,
     /** Returns the [TileView] at [position], or `null` if it isn't explored by [viewer]. */
     @Readonly fun getTile(position: HexCoord): TileView? = tileMap[position].toViewIfExplored()
 
+    /** Returns the neighbor of [tile] in the direction of [clockPosition], explored or not, or `null` at the edge of the map. */
+    @Readonly fun getClockPositionNeighbor(tile: TileView, clockPosition: Int): TileView? {
+        val neighbor = tileMap.getClockPositionNeighborTile(tile.unwrap(), clockPosition) ?: return null
+        return getTile(neighbor)
+    }
+
     /** Position of [position] normalized to the map's non-wrapped bounds, for world-wrap rendering. */
     @Readonly fun getUnwrappedPosition(position: HexCoord): HexCoord = tileMap.getUnwrappedPosition(position)
 

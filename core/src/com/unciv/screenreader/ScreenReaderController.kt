@@ -12,6 +12,7 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.isAltKeyPressed
 import com.unciv.ui.components.extensions.isShiftKeyPressed
 import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.worldscreen.WorldScreen
 import kotlin.math.abs
 
 /**
@@ -22,10 +23,18 @@ import kotlin.math.abs
  *  - Enter: press it, or go to the next value of a dropdown or slider (Shift+Enter: the previous value)
  *  - Alt+R: read the whole screen or popup
  *
+ *  On the world map also:
+ *  - Arrows: move the [MapCursor] and read the tile
+ *  - Enter, unless Tab moved to a control since: click that tile, and again to do what was read
+ *  - Alt+N: read the notifications
+ *  - Alt+S: read the top bar: turn, gold, science...
+ *
  *  Screen changes and popups are announced as they happen.
  */
 object ScreenReaderController {
     private var screen: BaseScreen? = null
+    /** Only on the world screen */
+    private var mapCursor: MapCursor? = null
     private var announcedRoot: Group? = null
 
     private const val screenTitleDuration = 1000L
@@ -39,6 +48,7 @@ object ScreenReaderController {
 
     fun onScreenChanged(newScreen: BaseScreen): InputProcessor {
         screen = newScreen
+        mapCursor = if (newScreen is WorldScreen) MapCursor(newScreen) else null
         announcedRoot = newScreen.stage.root
         screenChangeTime = System.currentTimeMillis()
         clearFocus()
@@ -51,7 +61,9 @@ object ScreenReaderController {
     fun onRender(screen: BaseScreen) {
         if (screen !== this.screen) return // e.g. rendered once more for a screenshot
         ScreenReader.checkScreenReader(::welcome)
-        if (ScreenReader.enabled) announcePopupChange(screen)
+        if (!ScreenReader.enabled) return
+        announcePopupChange(screen)
+        mapCursor?.announceChanges()
     }
 
     private fun welcome() {
@@ -94,6 +106,9 @@ object ScreenReaderController {
         if (isTyping && keycode != Keys.TAB) return false
 
         val activeRoot = ScreenReaderUi.activeRoot(screen)
+        val isPopupOpen = activeRoot !== screen.stage.root
+        if (screen is WorldScreen && !isPopupOpen && handleMapKey(screen, keycode)) return true
+
         when (keycode) {
             Keys.TAB -> {
                 if (isTyping) screen.stage.keyboardFocus = null
@@ -119,6 +134,36 @@ object ScreenReaderController {
             else -> return false
         }
         return true
+    }
+
+    /** @return Whether the key was used here */
+    private fun handleMapKey(worldScreen: WorldScreen, keycode: Int): Boolean {
+        val mapCursor = mapCursor ?: return false
+        val isAltPressed = Gdx.input.isAltKeyPressed()
+        when (keycode) {
+            Keys.UP, Keys.DOWN, Keys.LEFT, Keys.RIGHT -> {
+                clearFocus()
+                mapCursor.move(keycode)
+                return true
+            }
+            Keys.ENTER, Keys.NUMPAD_ENTER -> {
+                if (focus != null) return false
+                mapCursor.press()
+                return true
+            }
+            Keys.N -> {
+                if (!isAltPressed) return false
+                val notifications = ScreenReaderUi.textInside(worldScreen.notificationsScroll)
+                ScreenReader.say(notifications.ifEmpty { "No notifications".tr() })
+                return true
+            }
+            Keys.S -> {
+                if (!isAltPressed) return false
+                ScreenReader.say(ScreenReaderUi.textInside(worldScreen.topBar))
+                return true
+            }
+            else -> return false
+        }
     }
 
     /** What pressing a button did to that button. Empty if nothing, or if it led to another screen or popup, which gets announced. */

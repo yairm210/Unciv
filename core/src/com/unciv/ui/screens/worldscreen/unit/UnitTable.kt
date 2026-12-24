@@ -17,6 +17,7 @@ import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onClick
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.images.padTopDescent
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
@@ -117,6 +118,7 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
                 unitIconNameGroup.add(unitIconHolder)
                 unitIconNameGroup.add(unitNameLabel).padTopDescent()
                 unitIconHolder.touchable = Touchable.enabled
+                unitIconHolder.semantics(focusable = false) // only a shortcut to the Civilopedia
                 unitNameLabel.touchable = Touchable.enabled
                 add(unitIconNameGroup)
                 add(nextIdleUnitButton)

@@ -8,6 +8,7 @@ enum class ScreenReaderRole(val text: String) {
     Dropdown("dropdown"),
     Slider("slider"),
     TextField("text box"),
+    MapTile("tile"),
 }
 
 /**

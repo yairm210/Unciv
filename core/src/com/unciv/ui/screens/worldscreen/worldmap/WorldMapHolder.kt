@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.worldscreen.worldmap
 
+import com.unciv.ui.components.input.semantics
 import com.unciv.view.hasMovement
 import com.unciv.view.isAirUnit
 import com.unciv.view.isCivilian
@@ -558,6 +559,7 @@ class WorldMapHolder(
                 worldScreen.shouldUpdate = true
                 removeUnitActionOverlay()
             }
+            clickableCircle.semantics("Select [${unitView.displayName()}]")
             unitIconGroup.addActor(clickableCircle)
             table.add(unitIconGroup)
         }

@@ -1,5 +1,8 @@
 package com.unciv.ui.screens.worldscreen.worldmap
 
+import com.unciv.Constants
+import com.unciv.ui.components.fonts.Fonts
+import com.unciv.ui.components.input.semantics
 import com.unciv.view.hasMovement
 import com.unciv.view.isPreparingParadrop
 import com.badlogic.gdx.graphics.Color
@@ -58,6 +61,9 @@ class MoveHereOverlayButtonData(
             moveHereButton.addActor(numberCircle)
         }
 
+        val turnsText = "${unitToTurnsToDestination.values.max()}${Fonts.turn}"
+        moveHereButton.semantics("Move here", value = { turnsText })
+
         val firstUnit = unitToTurnsToDestination.keys.first()
         val unitIcon = if (unitToTurnsToDestination.size == 1) UnitIconGroup(firstUnit, smallerCircleSizes)
         else unitToTurnsToDestination.size.tr().toLabel(fontColor = firstUnit.civ().getInnerColor()).apply { setAlignment(
@@ -104,6 +110,7 @@ class SwapWithOverlayButtonData(val unitView: MapUnitView, val tileView: TileVie
             worldMapHolder.swapMoveUnitToTargetTile(unitView, tileView)
         }
         swapWithButton.keyShortcuts.add(KeyCharAndCode.TAB)
+        swapWithButton.semantics("Swap units")
 
         return swapWithButton
     }
@@ -131,6 +138,7 @@ class ConnectRoadOverlayButtonData(val unitView: MapUnitView, val tileView: Tile
             connectRoadToTargetTile(worldMapHolder, unitView, tileView)
         }
         connectRoadButton.keyShortcuts.add(KeyboardBinding.ConnectRoad)
+        connectRoadButton.semantics("Connect road")
 
         return connectRoadButton
     }
@@ -201,6 +209,7 @@ class MoveSpyOverlayButtonData(val spyView: SpyView, val cityView: ForeignCityVi
         }
         spyActionButton.keyShortcuts.add(KeyCharAndCode.TAB)
         spyActionButton.keyShortcuts.add(KeyCharAndCode.RETURN)
+        spyActionButton.semantics(if (cityView != null) "Move" else Constants.cancel)
 
         return spyActionButton
     }
