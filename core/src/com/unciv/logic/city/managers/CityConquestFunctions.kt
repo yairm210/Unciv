@@ -87,9 +87,12 @@ class CityConquestFunctions(val city: City) {
         city.cityConstructions.freeBuildingsProvidedFromThisCity.clear()
 
         for (building in city.cityConstructions.getBuiltBuildings()) {
-            // Remove national wonders
-            if (building.type == BuildingType.NationalWonder && !building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured))
+            // Remove national wonders and any leftover capital indicators
+            if (building.hasUnique(UniqueType.IndicatesCapital, city.state)
+                || (building.type == BuildingType.NationalWonder && !building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured))) {
                 city.cityConstructions.removeBuilding(building)
+                continue
+            }
 
             // Check if we exceed MaxNumberBuildable for any buildings
             building.forEachMatchingUnique(UniqueType.MaxNumberBuildable, GameContext.EmptyState) { unique ->
@@ -219,9 +222,8 @@ class CityConquestFunctions(val city: City) {
         conquerCity(conqueringCiv, oldCiv, foundingCiv)
 
         if (foundingCiv.cities.size == 1) {
-            // Resurrection!
-            val capitalCityIndicator = conqueringCiv.capitalCityIndicator(city)
-            if (capitalCityIndicator != null) city.cityConstructions.addBuilding(capitalCityIndicator)
+            // Resurrection! moveToCiv already placed foundingCiv's capital indicator; ensure it is set without duplicating.
+            if (!city.isCapital()) foundingCiv.moveCapitalTo(city, null)
             for (civ in city.civ.gameInfo.civilizations) {
                 if (civ == foundingCiv || civ == conqueringCiv) continue // don't need to notify these civs
                 when {
