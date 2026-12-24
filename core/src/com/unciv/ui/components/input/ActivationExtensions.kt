@@ -45,6 +45,7 @@ fun Actor.onActivation(
 
 /** Assigns an activation [handler][action] to your Widget, which reacts to clicks and a [key stroke][binding].
  *  A tooltip is attached automatically, if there is a keyboard and the [binding] has a mapping.
+ *  The binding's label also names Widgets without text for [screen readers][ActorSemantics.defaultLabel].
  *  A [sound] will be played (concurrently) on activation unless you specify [UncivSound.Silent].
  *  @return `this` to allow chaining
  */
@@ -52,6 +53,7 @@ fun Actor.onActivation(sound: UncivSound = UncivSound.Click, binding: KeyboardBi
     onActivation(ActivationTypes.Tap, sound, action = action)
     keyShortcuts.add(binding)
     addTooltip(binding)
+    ActorAttachments.get(this).getOrCreateSemantics().defaultLabel = binding.label
     return this
 }
 

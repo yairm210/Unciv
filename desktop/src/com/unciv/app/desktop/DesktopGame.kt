@@ -2,8 +2,11 @@ package com.unciv.app.desktop
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration
+import com.badlogic.gdx.utils.Os
+import com.badlogic.gdx.utils.SharedLibraryLoader
 import com.sun.jna.platform.win32.Kernel32Util
 import com.unciv.UncivGame
+import com.unciv.utils.PlatformScreenReader
 import java.lang.management.GarbageCollectorMXBean
 import java.lang.management.ManagementFactory
 
@@ -13,6 +16,9 @@ class DesktopGame(config: Lwjgl3ApplicationConfiguration, override var customDat
 
     private var discordUpdater = DiscordUpdater()
     private val windowListener = UncivWindowListener()
+
+    override val screenReader: PlatformScreenReader =
+        if (SharedLibraryLoader.os == Os.Windows) WindowsScreenReader() else PlatformScreenReader.None
 
     init {
         config.setWindowListener(windowListener)

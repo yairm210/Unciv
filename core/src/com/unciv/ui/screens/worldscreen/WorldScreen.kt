@@ -8,6 +8,7 @@ import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
+import com.unciv.screenreader.ScreenReaderController
 import com.unciv.view.GameView
 import com.unciv.view.MapUnitView
 import com.unciv.view.getCapital
@@ -803,7 +804,7 @@ class WorldScreen(
             update()
             showTutorialsOnNextTurn()
             if (Gdx.input.inputProcessor == null) // Update may have replaced the worldscreen with a GreatPersonPickerScreen etc, so the input would already be set
-                Gdx.input.inputProcessor = stage
+                Gdx.input.inputProcessor = ScreenReaderController.inputFor(this) // the stage, behind the screen reader keys
         }
 
         super.render(delta)
