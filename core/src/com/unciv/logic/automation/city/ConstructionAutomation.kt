@@ -60,7 +60,9 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     }
 
     private val buildableBuildings = hashMapOf<String, Boolean>()
-    private val buildableUnits = hashMapOf<String, Boolean>()
+    private val buildableUnits = hashMapOf<String, Boolean>().apply {
+        cityConstructions.blockedUnit?.let { put(it, false) }
+    }
     private val buildings = city.getRuleset().buildings.values.asSequence()
         .filterNot { (civInfo.isHuman() && it.name in city.disabledConstructions) || shouldAvoidConstruction(it) }
 
