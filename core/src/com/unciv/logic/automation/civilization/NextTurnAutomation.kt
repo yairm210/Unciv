@@ -18,10 +18,9 @@ import com.unciv.logic.battle.*
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.AlertType
 import com.unciv.logic.civilization.Civilization
-import com.unciv.logic.civilization.NotificationCategory
-import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.civilization.diplomacy.*
+import com.unciv.view.PopupAlertView
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.logic.trade.TradeOfferType
@@ -127,43 +126,35 @@ object NextTurnAutomation {
     }
     
     private fun respondToPopupAlerts(civView: CivView) {
-        val civInfo = civView.getCiv()
-        for (popupAlert in civInfo.popupAlerts.toList()) { // toList because this can trigger other things that give alerts, like Golden Age
-            respondToDemandAlert(civView, popupAlert)
-            if (popupAlert.type == AlertType.DeclarationOfFriendship)
-                respondToDeclarationOfFriendship(civView, popupAlert)
-        }
-        civInfo.popupAlerts.clear() // AIs don't care about popups.
-    }
-
-    private fun respondToDemandAlert(civView: CivView, popupAlert: PopupAlert) {
-        val civInfo = civView.getCiv()
-        for (demand in Demand.entries) {
-            if (popupAlert.type != demand.demandAlert) continue
-            val demandingCiv = civInfo.gameInfo.getCivilization(popupAlert.value)
-            if (demandingCiv.isDefeated()) return
-            val diploManager = civInfo.getDiplomacyManager(demandingCiv)!!
-            if (Automation.threatAssessment(civView, GameView(civInfo.gameInfo, civInfo).getForeignCivView(demandingCiv)) >= ThreatLevel.High
-                || diploManager.isRelationshipLevelGE(RelationshipLevel.Ally))
-                diploManager.agreeToDemand(demand)
-            else diploManager.refuseDemand(demand)
-            return
+        for (alertView in civView.getPopupAlerts().toList()) {
+            val demand = Demand.entries.firstOrNull { it.demandAlert == alertView.type }
+            when {
+                demand != null -> respondToDemandAlert(civView, alertView, demand)
+                alertView.type == AlertType.DeclarationOfFriendship -> respondToDeclarationOfFriendship(civView, alertView)
+                alertView.noActionRequired -> civView.dismissAlert(alertView.name)
+                else -> civView.activateAlertAction(alertView.name, alertView.actionNames.last())
+            }
         }
     }
 
-    private fun respondToDeclarationOfFriendship(civView: CivView, popupAlert: PopupAlert) {
-        val civInfo = civView.getCiv()
-        val requestingCiv = civInfo.gameInfo.getCivilization(popupAlert.value)
-        if (requestingCiv.isDefeated()) return
-        val diploManager = civInfo.getDiplomacyManager(requestingCiv)!!
-        if (civInfo.diplomacyFunctions.canSignDeclarationOfFriendshipWith(requestingCiv)
-            && DiplomacyAutomation.wantsToSignDeclarationOfFrienship(civView, requestingCiv)) {
-            diploManager.signDeclarationOfFriendship()
-            requestingCiv.addNotification("We have signed a Declaration of Friendship with [${civView.civName}]!", NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civView.civName)
-        } else {
-            diploManager.otherCivDiplomacy().setFlag(DiplomacyFlags.DeclinedDeclarationOfFriendship, 10)
-            requestingCiv.addNotification("[${civView.civName}] has denied our Declaration of Friendship!", NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civView.civName)
-        }
+    private fun respondToDemandAlert(civView: CivView, alertView: PopupAlertView, demand: Demand) {
+        val demandingCivView = civView.gameView.getForeignCivView(alertView.value) ?: return
+        if (demandingCivView.isDefeated()) return
+        val diploView = demandingCivView.getDiplomacyManagerWith(civView)!!
+        val shouldAccept = Automation.threatAssessment(civView, demandingCivView) >= ThreatLevel.High
+            || diploView.isRelationshipLevelGE(RelationshipLevel.Ally)
+        val actionName = if (shouldAccept) demand.acceptDemandText else demand.refuseDemandText
+        civView.activateAlertAction(alertView.name, actionName)
+    }
+
+    private fun respondToDeclarationOfFriendship(civView: CivView, alertView: PopupAlertView) {
+        val requestingCivView = civView.gameView.getForeignCivView(alertView.value) ?: return
+        if (requestingCivView.isDefeated()) return
+        val requestingCiv = requestingCivView.getCiv()
+        val shouldAccept = civView.getCiv().diplomacyFunctions.canSignDeclarationOfFriendshipWith(requestingCiv)
+            && DiplomacyAutomation.wantsToSignDeclarationOfFrienship(civView, requestingCiv)
+        val actionName = if (shouldAccept) alertView.actionNames.first() else alertView.actionNames.last()
+        civView.activateAlertAction(alertView.name, actionName)
     }
 
     @Readonly
