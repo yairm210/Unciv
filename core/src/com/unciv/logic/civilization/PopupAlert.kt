@@ -7,6 +7,8 @@ import com.unciv.logic.civilization.diplomacy.Demand
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
 import com.unciv.logic.civilization.diplomacy.WarType
+import com.unciv.logic.civilization.NotificationCategory
+import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.HexCoord
 import com.unciv.models.ruleset.unique.UniqueType
 
@@ -147,9 +149,15 @@ enum class AlertType : IsPartOfGameInfoSerialization {
             val otherCiv = civ.gameInfo.getCivilization(popupAlert.value)
             val diploManager = civ.getDiplomacyManager(otherCiv)!!
             return mapOf(
-                "Declare Friendship ([${civ.gameInfo.speed.dealDuration}] turns)" to { diploManager.signDeclarationOfFriendship() },
+                "Declare Friendship ([${civ.gameInfo.speed.dealDuration}] turns)" to {
+                    diploManager.signDeclarationOfFriendship()
+                    otherCiv.addNotification("We have signed a Declaration of Friendship with [${civ.civName}]!",
+                        NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civ.civName)
+                },
                 "We are not interested." to {
                     diploManager.otherCivDiplomacy().setFlag(DiplomacyFlags.DeclinedDeclarationOfFriendship, 20)
+                    otherCiv.addNotification("[${civ.civName}] has denied our Declaration of Friendship!",
+                        NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civ.civName)
                 }
             )
         }
