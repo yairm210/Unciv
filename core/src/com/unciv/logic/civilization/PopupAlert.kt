@@ -271,7 +271,6 @@ enum class AlertType : IsPartOfGameInfoSerialization {
                 demand.acceptDemandText to { diploManager.agreeToDemand(demand) },
                 demand.refuseDemandText to {
                     diploManager.refuseDemand(demand)
-                    if (demand == Demand.DoNotAttackUs) diploManager.declareWar()
                 }
             )
         }

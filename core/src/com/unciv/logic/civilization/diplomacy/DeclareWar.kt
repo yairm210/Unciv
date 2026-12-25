@@ -26,7 +26,12 @@ object DeclareWar {
     internal fun declareWar(diplomacyManager: DiplomacyManager, declareWarReason: DeclareWarReason) {
         val civInfo = diplomacyManager.civInfo
         val otherCiv = diplomacyManager.otherCiv
+        check(civInfo != otherCiv) { "Civilization ${civInfo.civID} cannot declare war on itself" }
         val otherCivDiplomacy = diplomacyManager.otherCivDiplomacy()
+        check(diplomacyManager.diplomaticStatus != DiplomaticStatus.War
+            && otherCivDiplomacy.diplomaticStatus != DiplomaticStatus.War) {
+            "Civilization ${civInfo.civID} is already at war with ${otherCiv.civID}"
+        }
 
         if (otherCiv.isCityState && declareWarReason.warType == WarType.DirectWar)
             handleCityStateDirectAttack(diplomacyManager)
@@ -359,7 +364,7 @@ object DeclareWar {
     private fun callInCityStateAllies(diplomacyManager: DiplomacyManager) {
         val civAtWarWith = diplomacyManager.otherCiv
         for (thirdCiv in diplomacyManager.civInfo.getKnownCivs()
-            .filter { it.isCityState && it.allyCiv == diplomacyManager.civInfo }.toList()) {
+            .filter { it.isCityState && it.allyCiv == diplomacyManager.civInfo && it != civAtWarWith }.toList()) {
 
             if (thirdCiv.isAtWarWith(civAtWarWith)) continue
             if (!thirdCiv.knows(civAtWarWith))
