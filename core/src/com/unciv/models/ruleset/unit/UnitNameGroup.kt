@@ -8,6 +8,7 @@ import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.translations.tr
 import com.unciv.ui.objectdescriptions.uniquesToCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import yairm210.purity.annotations.Readonly
 import java.net.URLEncoder
@@ -69,6 +70,5 @@ class UnitNameGroup : RulesetObject() {
         return lines
     }
 
-    override fun getSortGroup(ruleset: Ruleset) = getUnits(ruleset).firstOrNull()?.getSortGroup(ruleset) ?: 100
-    override fun getSubCategory(ruleset: Ruleset): String? = getUnits(ruleset).firstOrNull()?.name ?: "Other"
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.forUnitNameGroup(ruleset, this)
 }

@@ -24,6 +24,7 @@ import com.unciv.ui.components.extensions.getNeedMoreAmountString
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.ui.objectdescriptions.BaseUnitDescriptions
 import com.unciv.ui.objectdescriptions.BaseUnitDescriptions.getBaseUnitCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.utils.yieldIfNotNull
 import yairm210.purity.annotations.Cache
@@ -102,8 +103,7 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
 
     override fun getCivilopediaTextLines(ruleset: Ruleset): List<FormattedLine> = getBaseUnitCivilopediaTextLines(ruleset)
 
-    override fun getSortGroup(ruleset: Ruleset): Int = ruleset.technologies[requiredTech]?.era(ruleset)?.eraNumber ?: 100
-    override fun getSubCategory(ruleset: Ruleset): String? = ruleset.technologies[requiredTech]?.era(ruleset)?.name ?: "Other"
+    override fun getSubCategory(ruleset: Ruleset): CivilopediaSubCategory = CivilopediaSubCategory.byConstructionEra(ruleset, this)
 
     @Readonly
     override fun isUnavailableBySettings(gameInfo: GameInfo) =

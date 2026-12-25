@@ -16,6 +16,7 @@ import com.unciv.ui.components.extensions.getNeedMoreAmountString
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.ui.objectdescriptions.BuildingDescriptions
 import com.unciv.ui.objectdescriptions.BuildingDescriptions.getBuildingCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import com.unciv.utils.EnumLookup
 import yairm210.purity.annotations.Cache
 import yairm210.purity.annotations.LocalState
@@ -95,8 +96,9 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     @Readonly fun getDescription(city: City, showAdditionalInfo: Boolean) = BuildingDescriptions.getDescription(this, city, showAdditionalInfo)
     override fun getCivilopediaTextLines(ruleset: Ruleset) = getBuildingCivilopediaTextLines(ruleset)
 
-    override fun getSortGroup(ruleset: Ruleset): Int = ruleset.technologies[requiredTech]?.era(ruleset)?.eraNumber ?: 100
-    override fun getSubCategory(ruleset: Ruleset): String? = ruleset.technologies[requiredTech]?.era(ruleset)?.name ?: "Other"
+    override fun getSubCategory(ruleset: Ruleset): CivilopediaSubCategory =
+        if (type == BuildingType.InternationalProject) CivilopediaSubCategory.internationalProject
+        else CivilopediaSubCategory.byConstructionEra(ruleset, this)
 
     override fun isUnavailableBySettings(gameInfo: GameInfo): Boolean {
         if (super<INonPerpetualConstruction>.isUnavailableBySettings(gameInfo)) return true

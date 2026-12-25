@@ -7,6 +7,7 @@ import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.translations.tr
 import com.unciv.ui.objectdescriptions.FormattedLineListBuilder.Companion.buildCivilopediaText
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import yairm210.purity.annotations.Pure
 import yairm210.purity.annotations.Readonly
 
@@ -69,11 +70,7 @@ open class Policy : RulesetObject() {
     }
 
     override fun makeLink() = "Policy/$name"
-    override fun getSortGroup(ruleset: Ruleset) =
-        (ruleset.eras[branch.era]?.eraNumber ?: 0) * 10000 +
-                ruleset.policyBranches.keys.indexOf(branch.name) * 100 +
-                policyBranchType.ordinal
-    override fun getSubCategory(ruleset: Ruleset): String? = branch.name
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byPolicyBranch(ruleset, this)
 
     override fun getCivilopediaTextLines(ruleset: Ruleset) = buildCivilopediaText {
         if (this@Policy is PolicyBranch) {
