@@ -150,6 +150,14 @@ class ScreenReaderUiTest {
     }
 
     @Test
+    fun captionIsNotRepeatedBeforeItsControl() {
+        val slider = UncivSlider(0f, 1f, 0.25f, initial = 0.5f, sound = UncivSound.Silent,
+            getTipText = UncivSlider::formatPercent) {}
+        slider.setScreenReaderLabel("Music volume")
+        assertEquals("Music volume 50%", ScreenReaderUi.textInside(table("Music volume".toLabel(), slider)))
+    }
+
+    @Test
     fun sliderWithSnapValuesReachesAllOfThem() {
         val slider = UncivSlider(100f, 1500f, 5f, initial = 750f, sound = UncivSound.Silent) {}
         slider.setSnapToValues(125f, 500f, 750f, 1000f, 1500f)
