@@ -123,7 +123,7 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
         foodStored -= foodNeededToGrow
         var percentOfFoodCarriedOver = 0
         city.forEachMatchingUnique(UniqueType.CarryOverFood) {
-            if (city.matchesFilter(it.params[1]))
+            if (city.matchesInFilter(it.params[1]))
                 percentOfFoodCarriedOver += it.params[0].toInt()
         }
         percentOfFoodCarriedOver = percentOfFoodCarriedOver.coerceAtMost(95)  // Try to avoid runaway food gain in mods, just in case

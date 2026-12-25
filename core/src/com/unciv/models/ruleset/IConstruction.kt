@@ -62,18 +62,18 @@ interface INonPerpetualConstruction : IConstruction, INamed, IHasUniques {
         val gameContext = city?.state ?: GameContext.EmptyState
         if (stat == Stat.Production || stat == Stat.Happiness) return PurchaseReason.Invalid
         if (hasUnique(UniqueType.CannotBePurchased, gameContext)) return PurchaseReason.Unpurchasable
-        // Can be purchased with [Stat] [cityFilter]
+        // Can be purchased with [Stat] [inCityFilter]
         if (getMatchingUniques(UniqueType.CanBePurchasedWithStat, GameContext.IgnoreConditionals)
             .any {
                 it.params[0] == stat.name &&
-                    (city == null || (it.conditionalsApply(gameContext) && city.matchesFilter(it.params[1])))
+                    (city == null || (it.conditionalsApply(gameContext) && city.matchesInFilter(it.params[1])))
             }
         ) return PurchaseReason.UniqueAllowed
-        // Can be purchased for [amount] [Stat] [cityFilter]
+        // Can be purchased for [amount] [Stat] [inCityFilter]
         if (getMatchingUniques(UniqueType.CanBePurchasedForAmountStat, GameContext.IgnoreConditionals)
             .any {
                 it.params[1] == stat.name &&
-                    (city == null || (it.conditionalsApply(gameContext) && city.matchesFilter(it.params[2])))
+                    (city == null || (it.conditionalsApply(gameContext) && city.matchesInFilter(it.params[2])))
             }
         ) return PurchaseReason.UniqueAllowed
         if (stat == Stat.Gold && !hasUnique(UniqueType.Unbuildable, gameContext)) return PurchaseReason.Allowed
@@ -109,17 +109,17 @@ interface INonPerpetualConstruction : IConstruction, INamed, IHasUniques {
     fun getBaseBuyCost(city: City, stat: Stat): Float? {
         val conditionalState = city.state
 
-        // Can be purchased for [amount] [Stat] [cityFilter]
+        // Can be purchased for [amount] [Stat] [inCityFilter]
         val lowestCostUnique = getMatchingUniques(UniqueType.CanBePurchasedForAmountStat, conditionalState)
-            .filter { it.params[1] == stat.name && city.matchesFilter(it.params[2]) }
+            .filter { it.params[1] == stat.name && city.matchesInFilter(it.params[2]) }
             .minByOrNull { it.params[0].toInt() }
         if (lowestCostUnique != null) return lowestCostUnique.params[0].toInt() * city.civ.gameInfo.speed.statCostModifiers[stat]!!
 
         if (stat == Stat.Gold) return getBaseGoldCost(city.civ, city).toFloat()
 
-        // Can be purchased with [Stat] [cityFilter]
+        // Can be purchased with [Stat] [inCityFilter]
         if (getMatchingUniques(UniqueType.CanBePurchasedWithStat, conditionalState)
-            .any { it.params[0] == stat.name && city.matchesFilter(it.params[1]) }
+            .any { it.params[0] == stat.name && city.matchesInFilter(it.params[1]) }
         ) return city.civ.getEra().baseUnitBuyCost * city.civ.gameInfo.speed.statCostModifiers[stat]!!
         return null
     }

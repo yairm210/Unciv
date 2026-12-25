@@ -709,6 +709,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
         return when (filter) {
             "other" -> state.unit != this
             Constants.wounded, "wounded units" -> health < 100
+            Constants.fortified -> isFortified()
             Constants.barbarians, "Barbarian" -> civ.isBarbarian
             "City-State" -> civ.isCityState
             Constants.embarked -> isEmbarked()

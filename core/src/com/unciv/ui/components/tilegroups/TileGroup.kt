@@ -73,6 +73,7 @@ open class TileGroup(
 
     init {
         this.setSize(groupSize, groupSize)
+        this.name = "Tile(${tileView.position().x},${tileView.position().y})"
         this.isTransform = false // Cannot be a NonTransformGroup as this causes font-rendered terrain to be upside-down
         // Layers are registered into TileMapLayer containers in TileGroupMap; they are not
         // scene-graph children of this Group (only this Group itself lives in tileGroupLayer).

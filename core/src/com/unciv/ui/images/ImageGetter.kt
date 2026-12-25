@@ -256,6 +256,14 @@ object ImageGetter {
     fun imageExists(fileName: String) = textureRegionDrawables.containsKey(fileName)
     fun ninePatchImageExists(fileName: String) = ninePatchDrawables.containsKey(fileName)
 
+    /** Debug-only: finds the filename for a given [TextureRegionDrawable] by reference. */
+    fun findTextureRegionName(drawable: TextureRegionDrawable): String? =
+        textureRegionDrawables.entries.firstOrNull { it.value === drawable }?.key
+
+    /** Debug-only: finds the filename for a given [NinePatchDrawable] by reference. */
+    fun findNinePatchName(drawable: NinePatchDrawable): String? =
+        ninePatchDrawables.entries.firstOrNull { it.value === drawable }?.key
+
     @Readonly @Suppress("purity") // only mutates the freshly-created Image it returns
     fun getStatIcon(statName: String, size: Float = 20f): Image = getImage("StatIcons/$statName")
             .apply { setSize(size, size) }

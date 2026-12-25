@@ -154,7 +154,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         val freeBuildings = city.civ.civConstructions.getFreeBuildingNames(city)
 
         val buildingMaintenanceUniques = city.getMatchingUniques(UniqueType.BuildingMaintenance)
-            .filter { city.matchesFilter(it.params[2]) }.toList()
+            .filter { city.matchesInFilter(it.params[2]) }.toList()
 
         for (building in getBuiltBuildings().filterNot { it.name in freeBuildings }) {
             var maintenanceForThisBuilding = building.maintenance.toFloat()
@@ -741,7 +741,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         }
 
         city.forEachTriggeredUnique(UniqueType.TriggerUponConstructingBuildingCityFilter, stateForConditionals,
-                { building.matchesFilter(it.params[0], stateForConditionals) && city.matchesFilter(it.params[1]) }) { unique ->
+                { building.matchesFilter(it.params[0], stateForConditionals) && city.matchesInFilter(it.params[1]) }) { unique ->
             UniqueTriggerActivation.triggerUnique(unique, city, triggerNotificationText = triggerNotificationText)
         }
     }
@@ -857,7 +857,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
                         construction is BaseUnit && construction.matchesFilter(it.params[0], conditionalState) ||
                         construction is Building && construction.matchesFilter(it.params[0], conditionalState)
                     )
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                     && it.params[2] == stat.name
                 }
             ) {

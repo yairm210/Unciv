@@ -3,6 +3,7 @@ package com.unciv.view
 import com.unciv.Constants
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.civilization.managers.ReligionState
 import com.unciv.logic.civilization.managers.VictoryManager
 import com.unciv.logic.map.tile.ImprovementBuildingProblem
@@ -56,6 +57,7 @@ class CivView(civ: Civilization,
 
     @Readonly fun getCivResourcesByName(): HashMap<String, Int> = civ.getCivResourcesByName()
     @Readonly fun isSpectator(): Boolean = civ.isSpectator
+    @Readonly fun isOneCityChallenger(): Boolean = civ.isOneCityChallenger()
     /** `true` when this civ is a human player defeated in a singleplayer game - the map is fully revealed for them to watch the game play out. */
     @Readonly fun isMapRevealed(): Boolean = !civ.gameInfo.gameParameters.isOnlineMultiplayer && civ.isCurrentPlayer() && civ.isDefeated()
     @Readonly fun hasExplored(tileView: TileView): Boolean = civ.hasExplored(tileView.unwrap())
@@ -104,6 +106,31 @@ class CivView(civ: Civilization,
     /** [getAvailableVictories] minus the ones the ruleset hides from the victory screen */
     @Readonly fun getVictoriesShownInVictoryScreen(): List<Victory> = civ.victoryManager.getVictoriesShownInVictoryScreen()
     @Readonly fun mayVoteForDiplomaticVictory(): Boolean = civ.mayVoteForDiplomaticVictory()
+
+    // Alerts
+    /** Returns all current popup alerts as [PopupAlertView]s. */
+    @Readonly fun getPopupAlerts(): List<PopupAlertView> = civ.popupAlerts.map { PopupAlertView(it, civ) }
+    /** Returns a [PopupAlertView] for the first popup alert whose type name matches [alertName], or `null` if none exists. */
+    @Readonly fun getPopupAlert(alertName: String): PopupAlertView? =
+        civ.popupAlerts.firstOrNull { it.type.name == alertName }?.let { PopupAlertView(it, civ) }
+    /** Activates the action named [actionName] on the first popup alert whose type name matches [alertName], then removes the alert.
+     * @return `true` if the alert was found and the action activated, `false` otherwise. */
+    fun activateAlertAction(alertName: String, actionName: String): Boolean {
+        val alert = civ.popupAlerts.firstOrNull { it.type.name == alertName } ?: return false
+        val action = alert.type.getActions(alert, civ)[actionName] ?: return false
+        action()
+        civ.popupAlerts.remove(alert)
+        return true
+    }
+    /** Removes the first popup alert whose type name matches [alertName] without activating any action.
+     * Only allowed for alerts where [AlertType.noActionRequired] is `true`.
+     * @return `true` if the alert was found and removed, `false` otherwise. */
+    fun dismissAlert(alertName: String): Boolean {
+        val alert = civ.popupAlerts.firstOrNull { it.type.name == alertName } ?: return false
+        if (!alert.type.noActionRequired) return false
+        civ.popupAlerts.remove(alert)
+        return true
+    }
 
     // Units
     @Readonly fun hasMovedAutomatedUnitsThisTurn(): Boolean = civ.hasMovedAutomatedUnits

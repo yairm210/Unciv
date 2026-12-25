@@ -559,30 +559,38 @@ class City : IsPartOfGameInfoSerialization, INamed {
         }
     }
 
-    /** Implements [UniqueParameterType.CityFilter][com.unciv.models.ruleset.unique.UniqueParameterType.CityFilter] */
+    /** Implements [UniqueParameterType.CityFilter] — basic city filter. Supports MultiFilter (AND `{a} {b}`, NOT `non-[x]`). */
     @Readonly
     fun matchesFilter(filter: String, viewingCiv: Civilization? = civ, multiFilter: Boolean = true): Boolean {
+        // "in [cityFilter] cities" wrapper — strip and delegate to the inner cityFilter
+        if (filter.startsWith("in [") && filter.endsWith("] cities")) {
+            val inner = filter.removeSurrounding("in [", "] cities")
+            return matchesFilter(inner, viewingCiv, true)
+        }
         return if (multiFilter)
             MultiFilter.multiFilter(filter, { matchesSingleFilter(it, viewingCiv) })
         else matchesSingleFilter(filter, viewingCiv)
     }
 
+    /** Implements [UniqueParameterType.InCityFilter] — "in X" city filter. Does NOT support MultiFilter. */
     @Readonly
-    private fun matchesSingleFilter(filter: String, viewingCiv: Civilization? = civ): Boolean {
+    fun matchesInFilter(filter: String, viewingCiv: Civilization? = civ): Boolean {
+        // "in [cityFilter] cities" wrapper — strip and delegate to the inner cityFilter (which IS a multifilter)
+        if (filter.startsWith("in [") && filter.endsWith("] cities")) {
+            val inner = filter.removeSurrounding("in [", "] cities")
+            return matchesFilter(inner, viewingCiv, true)
+        }
         return when (filter) {
             "in this city" -> true // Filtered by the way uniques are found
             "in all cities" -> true
-            // more performant than "in Constants.all" - see https://medium.com/@yairm210/kotlin-when-string-optimization-e15c6eea2734
-            Constants.lowercaseAll -> true
-            Constants.uppercaseAll -> true
-            "in your cities", "Your" -> viewingCiv == civ
-            "in all coastal cities", "Coastal" -> isCoastal()
-            "in capital", "Capital" -> isCapital()
-            "in all non-occupied cities", "Non-occupied" -> !cityStats.hasExtraAnnexUnhappiness() || isPuppet
+            "in your cities" -> viewingCiv == civ
+            "in all coastal cities" -> isCoastal()
+            "in capital" -> isCapital()
+            "in all non-occupied cities" -> !cityStats.hasExtraAnnexUnhappiness() || isPuppet
             "in all cities with a world wonder" -> cityConstructions.getBuiltBuildings()
                 .any { it.type == BuildingType.Wonder }
             "in all cities connected to capital" -> isConnectedToCapital()
-            "in all cities with a garrison", "Garrisoned" -> isGarrisoned()
+            "in all cities with a garrison" -> isGarrisoned()
             "in all cities in which the majority religion is a major religion" ->
                 religion.getMajorityReligionName() != null
                 && religion.getMajorityReligion()!!.isMajorReligion()
@@ -592,19 +600,42 @@ class City : IsPartOfGameInfoSerialization, INamed {
             "in non-enemy foreign cities" ->
                 viewingCiv != null && viewingCiv != civ
                 && !civ.isAtWarWith(viewingCiv)
-            "in enemy cities", "Enemy" -> civ.isAtWarWith(viewingCiv ?: civ)
-            "in foreign cities", "Foreign" -> viewingCiv != null && viewingCiv != civ
-            "in annexed cities", "Annexed" -> foundingCivObject != civ && !isPuppet
-            "in puppeted cities", "Puppeted" -> isPuppet
-            "in resisting cities", "Resisting" -> isInResistance()
-            "in cities being razed", "Razing" -> isBeingRazed
-            "in holy cities", "Holy" -> isHolyCity()
+            "in enemy cities" -> civ.isAtWarWith(viewingCiv ?: civ)
+            "in foreign cities" -> viewingCiv != null && viewingCiv != civ
+            "in annexed cities" -> foundingCivObject != civ && !isPuppet
+            "in puppeted cities" -> isPuppet
+            "in resisting cities" -> isInResistance()
+            "in cities being razed" -> isBeingRazed
+            "in holy cities" -> isHolyCity()
             "in City-State cities" -> civ.isCityState
             // This is only used in communication to the user indicating that only in cities with this
             // religion a unique is active. However, since religion uniques only come from the city itself,
             // this will always be true when checked.
             "in cities following this religion" -> true
             "in cities following our religion" -> religion.getMajorityReligion().let { it != null && it == viewingCiv?.religionManager?.religion }
+            else -> false
+        }
+    }
+
+    @Readonly
+    // Contains a subset of what we can check with inCityFilter - this is a naming problem, we would ideally support them all.
+    private fun matchesSingleFilter(filter: String, viewingCiv: Civilization? = civ): Boolean {
+        return when (filter) {
+            // more performant than "in Constants.all" - see https://medium.com/@yairm210/kotlin-when-string-optimization-e15c6eea2734
+            Constants.lowercaseAll -> true
+            Constants.uppercaseAll -> true
+            "Your" -> viewingCiv == civ
+            "Coastal" -> isCoastal()
+            "Capital" -> isCapital()
+            "Non-occupied" -> !cityStats.hasExtraAnnexUnhappiness() || isPuppet
+            "Garrisoned" -> isGarrisoned()
+            "Enemy" -> civ.isAtWarWith(viewingCiv ?: civ)
+            "Foreign" -> viewingCiv != null && viewingCiv != civ
+            "Annexed" -> foundingCivObject != civ && !isPuppet
+            "Puppeted" -> isPuppet
+            "Resisting" -> isInResistance()
+            "Razing" -> isBeingRazed
+            "Holy" -> isHolyCity()
             else -> civ.matchesFilter(filter, state, false)
         }
     }

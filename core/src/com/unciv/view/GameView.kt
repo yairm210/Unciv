@@ -1,6 +1,7 @@
 package com.unciv.view
 
 import com.unciv.logic.GameInfo
+import com.unciv.logic.VictoryData
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.diplomacy.DiplomacyManager
@@ -28,11 +29,14 @@ class GameView(gameInfo: GameInfo, override val viewer: Civilization, spectatorM
     @Readonly fun getMapUnitView(unit: MapUnit): MapUnitView = MapUnitView(unit, viewer, spectatorMode, this)
     @Readonly fun getForeignCivView(civ: Civilization): ForeignCivView =
         foreignCivViews.getOrPut(civ) { ForeignCivView(civ, viewer, spectatorMode, this) }
+    @Readonly fun getForeignCivView(civID: String): ForeignCivView? =
+        wrapped.getCivilizationOrNull(civID)?.let { getForeignCivView(it) }
     @Readonly fun getDiplomacyManagerView(diplomacyManager: DiplomacyManager): DiplomacyManagerView = DiplomacyManagerView(diplomacyManager, viewer, spectatorMode, this)
     @Readonly fun getSpyView(spy: Spy): SpyView = SpyView(spy, viewer, spectatorMode, this)
 
     // Data retrieval
     @Readonly fun getTurn(): Int = wrapped.turns
+    @Readonly fun getVictoryData(): VictoryData? = wrapped.victoryData
     @Readonly fun getTile(tile: Tile): TileView = tileMapView.getTile(tile)
     /** Resolves the same tile from this game's viewing perspective, e.g. after a spectator toggles fog of war. */
     @Readonly fun getTile(tileView: TileView): TileView = tileMapView.getTile(tileView.unwrap())
