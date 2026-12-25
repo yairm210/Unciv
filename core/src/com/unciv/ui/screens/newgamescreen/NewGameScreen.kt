@@ -22,6 +22,7 @@ import com.unciv.models.metadata.Player
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.tr
+import com.unciv.screenreader.ScreenReaderController
 import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.addSeparatorVertical
 import com.unciv.ui.components.extensions.disable
@@ -138,7 +139,7 @@ class NewGameScreen(
                     errorPopup.addGoodSizedLabel(errorMessage).row()
                     errorPopup.addCloseButton()
                     errorPopup.open()
-                    Gdx.input.inputProcessor = stage
+                    Gdx.input.inputProcessor = ScreenReaderController.inputFor(this@NewGameScreen)
                 }
                 return@run
             }
@@ -155,7 +156,7 @@ class NewGameScreen(
                             startGameAvoidANRs()
                         }
                     )
-                    Gdx.input.inputProcessor = stage
+                    Gdx.input.inputProcessor = ScreenReaderController.inputFor(this@NewGameScreen)
                 }
                 return@run
             }
@@ -362,7 +363,7 @@ class NewGameScreen(
                     }
                     addCloseButton()
                 }
-                Gdx.input.inputProcessor = stage
+                Gdx.input.inputProcessor = ScreenReaderController.inputFor(this@NewGameScreen)
                 rightSideButton.enable()
                 rightSideButton.setText("Start game!".tr())
             }
@@ -380,7 +381,7 @@ class NewGameScreen(
                     rightSideButton.enable()
                     rightSideButton.setText("Start game!".tr())
                 }
-                Gdx.input.inputProcessor = stage
+                Gdx.input.inputProcessor = ScreenReaderController.inputFor(this@NewGameScreen)
                 return@coroutineScope
             } catch (ex: Exception) {
                 Log.error("Error while creating game", ex)
@@ -389,7 +390,7 @@ class NewGameScreen(
                     rightSideButton.enable()
                     rightSideButton.setText("Start game!".tr())
                 }
-                Gdx.input.inputProcessor = stage
+                Gdx.input.inputProcessor = ScreenReaderController.inputFor(this@NewGameScreen)
                 return@coroutineScope
             }
         }

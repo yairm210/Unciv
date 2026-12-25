@@ -9,6 +9,7 @@ import com.unciv.logic.UncivShowableException
 import com.unciv.logic.files.MapSaver
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.tr
+import com.unciv.screenreader.ScreenReaderController
 import com.unciv.ui.components.extensions.isEnabled
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.input.KeyCharAndCode
@@ -139,7 +140,7 @@ class MapEditorLoadTab(
                     needPopup = false
                     popup?.close()
                     Log.error("Error displaying map \"$mapFile\"", ex)
-                    Gdx.input.inputProcessor = editorScreen.stage
+                    Gdx.input.inputProcessor = ScreenReaderController.inputFor(editorScreen)
                     ToastPopup("Error loading map!", editorScreen)
                 }
             }
