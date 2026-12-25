@@ -27,6 +27,7 @@ import com.unciv.ui.components.extensions.scrollTo
 import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.images.IconTextButton
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -568,6 +569,7 @@ open class TabbedPager(
             }
             keyShortcuts.add(shortcutKey)
             addTooltip(shortcutKey, if (iconSize > 0f) iconSize else 18f)
+            semantics(selected = { pages.getOrNull(activePage) === page })
             pack()
             if (height + 2 * headerPadding > headerHeight) {
                 headerHeight = height + 2 * headerPadding

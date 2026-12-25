@@ -8,6 +8,9 @@ import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
+import com.unciv.models.translations.tr
+import com.unciv.screenreader.ScreenReaderController
+import com.unciv.ui.components.input.semantics
 import com.unciv.view.GameView
 import com.unciv.view.MapUnitView
 import com.unciv.view.getCapital
@@ -200,6 +203,8 @@ class WorldScreen(
         notificationsScroll.width = stage.width / 2
 
         minimapWrapper.x = stage.width - minimapWrapper.width
+
+        stage.root.semantics(spokenText = { "${selectedCiv.civName.tr(hideIcons = true)}. {Turn} ${gameInfo.turns.tr()}".tr() })
 
         // This is the most memory-intensive operation we have currently, most OutOfMemory errors will occur here
         mapHolder.addTiles()
@@ -804,7 +809,7 @@ class WorldScreen(
             update()
             showTutorialsOnNextTurn()
             if (Gdx.input.inputProcessor == null) // Update may have replaced the worldscreen with a GreatPersonPickerScreen etc, so the input would already be set
-                Gdx.input.inputProcessor = stage
+                Gdx.input.inputProcessor = ScreenReaderController.inputFor(this) // the stage, behind the screen reader keys
         }
 
         super.render(delta)
