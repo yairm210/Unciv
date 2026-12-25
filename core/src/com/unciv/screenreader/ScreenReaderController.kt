@@ -12,6 +12,7 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.isAltKeyPressed
 import com.unciv.ui.components.extensions.isShiftKeyPressed
 import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.mainmenuscreen.MainMenuScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import kotlin.math.abs
 
@@ -33,8 +34,10 @@ import kotlin.math.abs
  */
 object ScreenReaderController {
     private var screen: BaseScreen? = null
+    /** Kept while other screens are open, so the player doesn't lose their place */
+    private var worldCursor: MapCursor? = null
     /** Only on the world screen */
-    private var mapCursor: MapCursor? = null
+    private val mapCursor get() = worldCursor?.takeIf { it.worldScreen === screen }
     private var announcedRoot: Group? = null
 
     private const val screenTitleDuration = 1000L
@@ -48,7 +51,8 @@ object ScreenReaderController {
 
     fun onScreenChanged(newScreen: BaseScreen): InputProcessor {
         screen = newScreen
-        mapCursor = if (newScreen is WorldScreen) MapCursor(newScreen) else null
+        if (newScreen is WorldScreen && newScreen !== worldCursor?.worldScreen) worldCursor = MapCursor(newScreen)
+        if (newScreen is MainMenuScreen) worldCursor = null
         announcedRoot = newScreen.stage.root
         screenChangeTime = System.currentTimeMillis()
         clearFocus()

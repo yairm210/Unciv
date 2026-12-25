@@ -17,7 +17,7 @@ import com.unciv.view.hasMovement
  *  Tiles have neighbors at 12, 2, 4, 6, 8 and 10 o'clock. Up and down go to 12 and 6. Left and right alternate between
  *  the upper and the lower neighbor, so pressing the same key repeatedly follows a row as it looks on screen.
  */
-internal class MapCursor(private val worldScreen: WorldScreen) {
+internal class MapCursor(val worldScreen: WorldScreen) {
     private var tile: TileView? = null
     private var isNextStepUpwards = true
 
@@ -28,6 +28,8 @@ internal class MapCursor(private val worldScreen: WorldScreen) {
     private var announcedAction = ""
     private var isWaitingForActions = false
     private var isCityJustClicked = false
+    /** So the unit's new state doesn't cut off what the action just said, like combat damage */
+    private var isActionJustDone = false
 
     /** @param arrowKey One of the four arrow [Keys] */
     fun move(arrowKey: Int) {
@@ -56,6 +58,7 @@ internal class MapCursor(private val worldScreen: WorldScreen) {
         tile = newTile
         announcedAction = "" // what was read belongs to the tile we are leaving
         isWaitingForActions = false
+        isActionJustDone = false
         worldScreen.mapHolder.setCenterPosition(newTile.position(), immediately = true, selectUnit = false)
         val description = describe(newTile)
         ScreenReader.focus(ScreenReaderNode(description, ScreenReaderRole.MapTile, spokenOverride = description))
@@ -96,6 +99,7 @@ internal class MapCursor(private val worldScreen: WorldScreen) {
         val isSameTile = tile == worldScreen.mapHolder.selectedTile
         announcedAction = ""
         if (action != null && wasAnnounced && isSameTile) {
+            isActionJustDone = true
             val result = ScreenReaderUi.press(action)
             if (result != null) ScreenReader.say(result)
             return
@@ -141,7 +145,8 @@ internal class MapCursor(private val worldScreen: WorldScreen) {
         // The first time is right after the name of the screen, let that finish
         val isFirstTime = lastUnitTableText.isEmpty()
         lastUnitTableText = text
-        ScreenReader.say(text, interrupt = !isFirstTime)
+        ScreenReader.say(text, interrupt = !isFirstTime && !isActionJustDone)
+        isActionJustDone = false
     }
 
     /** What can be done on a tile takes a while to find out, so this comes some frames after the click. */

@@ -53,10 +53,11 @@ object ScreenReader {
     }
 
     /** Speak [text], which must already be translated.
-     *  @param interrupt Stop whatever is being said, otherwise wait for it to finish */
-    fun say(text: String, interrupt: Boolean = true) {
+     *  @param interrupt Stop whatever is being said, otherwise wait for it to finish
+     *  @param mayRepeat Speak even if it is the same as what was just said */
+    fun say(text: String, interrupt: Boolean = true, mayRepeat: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (text == lastText && now - lastSpokenMillis < repeatInterval) return
+        if (!mayRepeat && text == lastText && now - lastSpokenMillis < repeatInterval) return
         lastText = text
         lastSpokenMillis = now
         cleanAndSend(text) { getPlatform().say(it, interrupt) }

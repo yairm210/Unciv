@@ -235,7 +235,7 @@ object BattleTableHelpers {
         if (damage == 0) return
         val name = combatant.getCombatantName()
         val text = if (combatant.isDefeated()) "[$name] was defeated" else "[$name] lost [$damage] health"
-        ScreenReader.say(text.tr(hideIcons = true), interrupt = false)
+        ScreenReader.say(text.tr(hideIcons = true), interrupt = false, mayRepeat = true) // both can lose the same
     }
 
     fun getHealthBar(maxHealth: Int, currentHealth: Int, maxRemainingHealth: Int, minRemainingHealth: Int, forDefender: Boolean = false): Table {
