@@ -54,6 +54,8 @@ internal class MapCursor(private val worldScreen: WorldScreen) {
 
     private fun goTo(newTile: TileView) {
         tile = newTile
+        announcedAction = "" // what was read belongs to the tile we are leaving
+        isWaitingForActions = false
         worldScreen.mapHolder.setCenterPosition(newTile.position(), immediately = true, selectUnit = false)
         val description = describe(newTile)
         ScreenReader.focus(ScreenReaderNode(description, ScreenReaderRole.MapTile, spokenOverride = description))
