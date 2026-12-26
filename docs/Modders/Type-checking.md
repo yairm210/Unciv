@@ -6,7 +6,7 @@ The JSON Schema files also enable autocomplete, warnings, and some intellisense 
 
 ## Android Studio
 
-1. Double-click space, search "json schema mappings", enter
+1. Press *SHIFT* twice, search "json schema mappings", enter
 2. Click the small '+' (top, under 'language & frameworks' text)
 3. Put the URL as `https://raw.githubusercontent.com/yairm210/Unciv/master/docs/Modders/schemas/Buildings.schema.json`
 4. Click the '+' under the 'Schema version' text, add 'File pattern', put pattern as `*/Buildings.json`
