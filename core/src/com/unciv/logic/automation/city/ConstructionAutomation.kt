@@ -399,6 +399,12 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             stats[statType] += amount
         }
 
+        // A global effect, so the city clone in getStatDifferenceFromBuilding doesn't see it: count it for each city with a trade route
+        building.forEachMatchingUnique(UniqueType.StatsFromTradeRoute, cityState) { unique ->
+            val tradeRoutes = civInfo.cities.count { !it.isCapital() && it.isConnectedToCapital() }
+            stats.add(unique.stats * tradeRoutes)
+        }
+
         building.forEachMatchingUnique(UniqueType.CarryOverFood, cityState) { unique ->
             if (city.matchesInFilter(unique.params[1]) && unique.params[0].toInt() != 0) {
                 val foodGain = cityStats.currentCityStats.food + buildingStats.food
