@@ -64,6 +64,7 @@ class ConstructionAutomationTest {
 
         assertNotEquals(tradeRouteBuilding.name, aiChoiceIn(secondCity))
     }
+
     @Test
     fun `AI counts only the city's own trade route for an in this city version`() {
         val localBuilding = testGame.createBuilding("[+200 Science] from each Trade Route <in this city>", "[+10000]% weight to this choice for AI decisions")
@@ -73,5 +74,16 @@ class ConstructionAutomationTest {
 
         assertEquals(localBuilding.name, aiChoiceIn(secondCity))
         assertNotEquals(localBuilding.name, aiChoiceIn(capital)) // The capital has no trade route of its own
+    }
+
+    @Test
+    fun `AI checks the conditions of each city that gets the stats`() {
+        // The capital never has a trade route, so this pays nothing anywhere
+        val capitalOnlyBuilding = testGame.createBuilding("[+200 Science] from each Trade Route <in [Capital] cities>", "[+10000]% weight to this choice for AI decisions")
+        capitalOnlyBuilding.cost = 40
+        capitalOnlyBuilding.maintenance = 1
+        testGame.ruleset.buildings.remove(tradeRouteBuilding.name)
+
+        assertNotEquals(capitalOnlyBuilding.name, aiChoiceIn(capital))
     }
 }
