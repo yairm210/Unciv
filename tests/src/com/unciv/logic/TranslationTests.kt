@@ -44,6 +44,7 @@ import com.unciv.ui.components.fonts.DiacriticSupport
 import com.unciv.ui.components.fonts.FontRulesetIcons
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
+import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
 import com.unciv.utils.Log
 import java.io.BufferedReader
 import java.io.StringReader
@@ -158,6 +159,18 @@ class TranslationTests {
             println("""$action (value "$value") is missing its translation template.""")
         }
         Assert.assertEquals("This test will only pass when there is a template for all unit actions", 0, failures)
+    }
+
+    @Test
+    fun allEmpireOverviewTabsHaveTemplate() {
+        val allKeys = TranslationFileReader.readTemplates { lines ->
+            lines.filterNot { it.isCommentLine() }
+                .map { it.removeSuffix(keyValueSeparator) }
+                .toSet()
+        } ?: return
+
+        val missing = EmpireOverviewCategories.entries.map { it.name }.filterNot { it in allKeys }
+        Assert.assertEquals("Empire Overview tab captions without a translation template", emptyList<String>(), missing)
     }
 
     @Test
