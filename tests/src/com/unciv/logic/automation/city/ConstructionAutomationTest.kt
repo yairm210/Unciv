@@ -86,4 +86,15 @@ class ConstructionAutomationTest {
 
         assertNotEquals(capitalOnlyBuilding.name, aiChoiceIn(capital))
     }
+
+    @Test
+    fun `AI applies the for every multiplier of each city that gets the stats`() {
+        // Pays nothing on turn 0
+        val perTurnBuilding = testGame.createBuilding("[+200 Science] from each Trade Route <for every [Turns]>", "[+10000]% weight to this choice for AI decisions")
+        perTurnBuilding.cost = 40
+        perTurnBuilding.maintenance = 1
+        testGame.ruleset.buildings.remove(tradeRouteBuilding.name)
+
+        assertNotEquals(perTurnBuilding.name, aiChoiceIn(secondCity))
+    }
 }
