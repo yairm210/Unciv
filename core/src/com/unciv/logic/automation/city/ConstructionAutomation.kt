@@ -399,9 +399,11 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             stats[statType] += amount
         }
 
-        // A global effect, so the city clone in getStatDifferenceFromBuilding doesn't see it: count it for each city with a trade route
+        // The city clone in getStatDifferenceFromBuilding is never connected to the capital, so it misses these: count each trade route here
+        // (remove if the clone ever keeps its connection)
         building.forEachMatchingUnique(UniqueType.StatsFromTradeRoute, cityState) { unique ->
-            val tradeRoutes = civInfo.cities.count { !it.isCapital() && it.isConnectedToCapital() }
+            val tradeRoutes = if (unique.isLocalEffect) { if (!city.isCapital() && city.isConnectedToCapital()) 1 else 0 }
+                else civInfo.cities.count { !it.isCapital() && it.isConnectedToCapital() }
             stats.add(unique.stats * tradeRoutes)
         }
 
