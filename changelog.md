@@ -1,3 +1,49 @@
+## 5.0.10
+
+ci: Auth github for parsing commits because we get a much higher rate limit
+
+Hopefully resolved  - Decrease getUnitActions call time
+
+Mods downloaded from a side-branch retain that branch on update
+
+Added "Every [mapUnitFilter] unit within [X] tiles" as target for unit trigger uniques
+
+chore: AI AlertPopup separated to a new file, exhaustive treatment of all existing alert types.
+
+View implementation - View-ify PopupAlert automations - see 
+
+View implementation - View-ify AlertPopup.kt - see 
+
+View implementation - PopupAlert view, used by the UI - see 
+
+Web-compatible version of "remove diacritics"
+
+chore: Direct enum equality checks instead of loads of booleans on the debug mode
+
+scene2d debug: Added new "visible actors" mode to select what we actually see under the mouse and not the actor we're going to hit, to allow proper debug of worldscreen
+
+chore: update uniques
+
+Civilopedia search finds "this text but with diacritics"
+
+scene2d debug: Add hierarchy, names, image location, color and size
+
+Modding: Added "Fortified" mapUnitFilter
+
+Split cityFilter from inCityFilter - see 
+
+By Qualia-Li:
+- perf: Cache maintenance-unique flags on TileImprovement to skip non-maintenance tiles in getTransportationUpkeep 
+- Skip GameSettings.save() in headless tests 
+
+Add missing translation templates for the International Projects tab - By zaidazmi (new contributor!)
+
+International project bug fixes - By O-spin
+
+Screen reader support, part 1: platform - By YuanchengLi2 (new contributor!)
+
+Formal CivilopediaSubCategory instead of interdependent sort/label overrides, move some "Other" entries to more intuitive places - By SomeTroglodyte
+
 ## 5.0.9
 
 AI automated workers travel to distant own-city tiles and understaffed cities - By christophermancini
