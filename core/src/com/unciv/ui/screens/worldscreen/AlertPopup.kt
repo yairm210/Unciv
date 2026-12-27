@@ -7,10 +7,10 @@ import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.civilization.AlertType
 import com.unciv.logic.civilization.diplomacy.*
-import com.unciv.view.CityView
 import com.unciv.view.CivView
 import com.unciv.view.DiplomacyManagerView
 import com.unciv.view.ForeignCivView
+import com.unciv.view.ForeignCityView
 import com.unciv.view.GameView
 import com.unciv.view.PopupAlertView
 import com.unciv.logic.map.HexCoord
@@ -76,11 +76,12 @@ class AlertPopup(
     private val stageWidth get() = worldScreen.stage.width
     private val stageHeight get() = worldScreen.stage.height
     @Readonly private fun getCiv(civName: String): ForeignCivView = gameView.getForeignCivView(civName)!!
-    // Must look up across ALL cities, not just civView's own: for CityConquered the city is still
-    // owned by the defender when the popup renders — it only moves to the player on button click
-    // (Annex/Puppet/Raze/Liberate). civView.cities() would miss it and throw NoSuchElementException.
-    @Readonly private fun getCity(cityId: String): CityView =
-        gameView.getCityView(worldScreen.gameInfo.getCities().first { it.id == cityId })
+    // CityConquered fires BEFORE the city is transferred — it only moves to the player on the
+    // player's choice (Annex/Puppet/Raze/Liberate in PopupAlert.getActions). civView.cities() only
+    // lists the viewer's own cities, so it would miss the just-conquered city and throw.
+    @Readonly private fun getCity(cityId: String): ForeignCityView =
+        gameView.getCityViewById(cityId)
+            ?: throw NoSuchElementException("No city with id '$cityId' visible to ${civView.civName}")
     //endregion
 
     init {

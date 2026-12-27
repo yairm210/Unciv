@@ -31,6 +31,11 @@ class GameView(gameInfo: GameInfo, override val viewer: Civilization, spectatorM
         foreignCivViews.getOrPut(civ) { ForeignCivView(civ, viewer, spectatorMode, this) }
     @Readonly fun getForeignCivView(civID: String): ForeignCivView? =
         wrapped.getCivilizationOrNull(civID)?.let { getForeignCivView(it) }
+    /** Look up a city by id across all civs. Used by [AlertPopup] where the city may not belong to
+     *  [viewer] yet (e.g. [AlertType.CityConquered] only transfers the city on the player's choice). */
+    @Readonly fun getCityViewById(cityId: String): ForeignCityView? =
+        wrapped.civilizations.asSequence().flatMap { it.cities.asSequence() }
+            .firstOrNull { it.id == cityId }?.let { getForeignCityView(it) }
     @Readonly fun getDiplomacyManagerView(diplomacyManager: DiplomacyManager): DiplomacyManagerView = DiplomacyManagerView(diplomacyManager, viewer, spectatorMode, this)
     @Readonly fun getSpyView(spy: Spy): SpyView = SpyView(spy, viewer, spectatorMode, this)
 
