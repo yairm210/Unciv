@@ -1,7 +1,6 @@
 package com.unciv.ui.screens.civilopediascreen
 
 import com.unciv.models.ruleset.BeliefType
-import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.Policy
 import com.unciv.models.ruleset.Ruleset
@@ -44,7 +43,7 @@ sealed interface CivilopediaSubCategory {
         private val civilizations = SimpleSubCategory(0, "Civilizations")
         private val cityStates = SimpleSubCategory(1, "City-States")
 
-        val internationalProject: CivilopediaSubCategory = SimpleSubCategory(999, Building.BuildingType.InternationalProject.text)
+        val internationalProjects: CivilopediaSubCategory = SimpleSubCategory(999, "International Projects")
 
         private val normalImprovements = SimpleSubCategory(0, "Tile Improvements")
         private val greatImprovements = SimpleSubCategory(1, "Great Improvement")
