@@ -97,7 +97,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     override fun getCivilopediaTextLines(ruleset: Ruleset) = getBuildingCivilopediaTextLines(ruleset)
 
     override fun getSubCategory(ruleset: Ruleset): CivilopediaSubCategory =
-        if (type == BuildingType.InternationalProject) CivilopediaSubCategory.internationalProject
+        if (type == BuildingType.InternationalProject) CivilopediaSubCategory.internationalProjects
         else CivilopediaSubCategory.byConstructionEra(ruleset, this)
 
     override fun isUnavailableBySettings(gameInfo: GameInfo): Boolean {
