@@ -14,6 +14,7 @@ import com.unciv.models.ruleset.unique.IHasUniques
 import com.unciv.models.stats.INamed
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.widgets.UncivTextField
+import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.disable
 import com.unciv.ui.components.extensions.enable
 import com.unciv.ui.components.extensions.toLabel
@@ -101,6 +102,7 @@ class CivilopediaSearchPopup(
 
     private var searchJob: Job? = null
     private var checkLine: (String) -> Boolean = { _ -> false }
+    private var bodySeparatorAdded = false
 
     init {
         searchText.maxLength = 100
@@ -173,6 +175,9 @@ class CivilopediaSearchPopup(
 
     private fun CoroutineScope.searchLoop() {
         val gameInfo = UncivGame.getGameInfoOrNull()
+        // Collect all searchable entries first so we can run two passes:
+        // title matches first, then (after a separator) body-only matches.
+        val entries = ArrayList<ICivilopediaText>()
         for (category in CivilopediaCategories.entries) {
             if (!isActive) break
             if (category == CivilopediaCategories.Personality)
@@ -190,14 +195,33 @@ class CivilopediaSearchPopup(
                         continue  // Search "Beliefs" and "Religions" from `getCivilopediaBeliefsEntry`/`getCivilopediaReligionEntry` only when the mod filter is a base ruleset
                 }
                 if (entry is IHasUniques && entry.isHiddenFromCivilopedia(gameInfo, ruleset)) continue
-                searchEntry(entry)
+                entries.add(entry)
             }
+        }
+
+        // Pass 1: entries whose title (name) contains the search text.
+        val titleMatches = mutableSetOf<ICivilopediaText>()
+        for (entry in entries) {
+            if (!isActive) break
+            val nameText = (entry as INamed).name.tr(hideIcons = true).removeDiacritics()
+            if (!checkLine(nameText)) continue
+            titleMatches.add(entry)
+            addResult(entry)
+        }
+
+        // Pass 2: entries where the text appears only within the entry body.
+        // A separator is shown between the two groups when both have results.
+        bodySeparatorAdded = false
+        val needSeparator = titleMatches.isNotEmpty()
+        for (entry in entries) {
+            if (!isActive) break
+            if (entry in titleMatches) continue
+            searchBody(entry, needSeparator)
         }
     }
 
-    private fun CoroutineScope.searchEntry(entry: ICivilopediaText) {
+    private fun CoroutineScope.searchBody(entry: ICivilopediaText, needSeparator: Boolean) {
         val scope = sequence {
-            entry.getCivilopediaTextHeader()?.let { yield(it) }
             yieldAll(entry.civilopediaText)
             yieldAll(entry.getCivilopediaTextLines(ruleset))
         }
@@ -205,13 +229,17 @@ class CivilopediaSearchPopup(
             if (!isActive) break
             val lineText = line.text.tr(hideIcons = true).removeDiacritics()
             if (!checkLine(lineText)) continue
-            addResult(entry)
+            addResult(entry, isBodyMatch = true, needSeparator = needSeparator)
             break
         }
     }
 
-    private fun CoroutineScope.addResult(entry: ICivilopediaText) {
+    private fun CoroutineScope.addResult(entry: ICivilopediaText, isBodyMatch: Boolean = false, needSeparator: Boolean = false) {
         launchOnGLThread {
+            if (isBodyMatch && needSeparator && !bodySeparatorAdded) {
+                bodySeparatorAdded = true
+                resultExpander.innerTable.addSeparator().pad(10f, 0f, 10f, 0f)
+            }
             val actor = entry.getIconName().toLabel(alignment = Align.left)
             val link = entry.makeLink()
             resultExpander.innerTable.add(actor).row()
