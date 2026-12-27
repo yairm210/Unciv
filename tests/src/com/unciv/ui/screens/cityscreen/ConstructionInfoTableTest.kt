@@ -16,6 +16,7 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.UncivStage
 import com.unciv.view.GameView
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +39,11 @@ class ConstructionInfoTableTest {
         else -> emptyList()
     }
 
-    private fun showButtonsForNationalCollege(language: String): Pair<String, List<String>> {
+    private fun showButtons(
+        language: String,
+        buildingName: String = "National College",
+        libraryInEveryCity: Boolean = false,
+    ): Pair<String, List<String>> {
         val game = TestGame()
         Fonts.fontImplementation = FontDesktop()
         ImageGetter.setNewRuleset(game.ruleset)
@@ -50,27 +55,45 @@ class ConstructionInfoTableTest {
         val capital = game.addCity(civ, game.getTile(0, 0))
         val otherCity = game.addCity(civ, game.getTile(3, 0))
         capital.cityConstructions.addBuilding("Library")
+        if (libraryInEveryCity) otherCity.cityConstructions.addBuilding("Library")
 
-        val nationalCollege = game.ruleset.buildings.getValue("National College")
+        val building = game.ruleset.buildings.getValue(buildingName)
         val cityView = GameView(game.gameInfo, civ).getCityView(capital)
         val screen = mock(CityScreen::class.java)
         doReturn(cityView).`when`(screen).cityView
         doReturn(UncivStage(StretchViewport(1000f, 700f), mock(Batch::class.java))).`when`(screen).stage
 
         val table = ConstructionInfoTable(screen)
-        table.update(nationalCollege)
+        table.update(building)
         return "Show [${otherCity.name}]".tr() to buttonTexts(table)
     }
 
     @Test
     fun showsTheCityMissingARequiredBuildingInEnglish() {
-        val (expected, buttons) = showButtonsForNationalCollege("English")
+        val (expected, buttons) = showButtons("English")
         assertTrue("$expected not in $buttons", expected in buttons)
     }
 
     @Test
     fun showsTheCityMissingARequiredBuildingInAnotherLanguage() {
-        val (expected, buttons) = showButtonsForNationalCollege("German")
+        val (expected, buttons) = showButtons("German")
         assertTrue("$expected not in $buttons", expected in buttons)
+    }
+
+    @Test
+    fun noShowButtonWhenEveryCityHasTheRequiredBuilding() {
+        for (language in listOf("English", "German")) {
+            val (unexpected, buttons) = showButtons(language, libraryInEveryCity = true)
+            assertFalse("$unexpected in $buttons ($language)", buttons.any { it == unexpected || it == "Show cities missing requirements".tr() })
+        }
+    }
+
+    @Test
+    fun noShowButtonForARequirementThatIsNotABuildingInAllCities() {
+        // The Stable is rejected for a missing nearby resource, a reason that carries no list of cities
+        for (language in listOf("English", "German")) {
+            val (unexpected, buttons) = showButtons(language, buildingName = "Stable")
+            assertFalse("$unexpected in $buttons ($language)", buttons.any { it == unexpected || it == "Show cities missing requirements".tr() })
+        }
     }
 }
