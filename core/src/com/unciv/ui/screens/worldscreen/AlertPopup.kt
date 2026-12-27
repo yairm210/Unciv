@@ -76,7 +76,11 @@ class AlertPopup(
     private val stageWidth get() = worldScreen.stage.width
     private val stageHeight get() = worldScreen.stage.height
     @Readonly private fun getCiv(civName: String): ForeignCivView = gameView.getForeignCivView(civName)!!
-    @Readonly private fun getCity(cityId: String): CityView = civView.cities().first { it.id == cityId }
+    // Must look up across ALL cities, not just civView's own: for CityConquered the city is still
+    // owned by the defender when the popup renders — it only moves to the player on button click
+    // (Annex/Puppet/Raze/Liberate). civView.cities() would miss it and throw NoSuchElementException.
+    @Readonly private fun getCity(cityId: String): CityView =
+        gameView.getCityView(worldScreen.gameInfo.getCities().first { it.id == cityId })
     //endregion
 
     init {
