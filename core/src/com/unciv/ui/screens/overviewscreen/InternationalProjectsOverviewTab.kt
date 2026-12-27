@@ -7,6 +7,7 @@ import com.unciv.Constants
 import com.unciv.models.InternationalProject
 import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.unique.Countables
+import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unique.Conditionals
 import com.unciv.models.translations.tr
@@ -23,6 +24,10 @@ internal fun hasAvailableInternationalProjects(viewingPlayer: CivView): Boolean 
     viewingPlayer.getCiv().gameInfo.internationalProjects.values.any {
         it.isInternationalProjectAvailable(viewingPlayer.getCiv())
     }
+
+/** Hidden uniques are left out, and the bullet is added after translating: as part of the key, no line would find its translation */
+fun internationalProjectRewardLines(uniques: List<Unique>): List<String> =
+    uniques.filterNot { it.isHiddenToUsers() }.map { "• " + it.getDisplayText().tr() }
 
 class InternationalProjectsOverviewTab(
     viewingPlayer: CivView,
@@ -187,8 +192,8 @@ class InternationalProjectsOverviewTab(
         val uniquesTable = Table()
         uniquesTable.defaults().pad(3f).align(Align.left)
         uniquesTable.add("Rewards / Effects:".toLabel(Color.LIGHT_GRAY)).row()
-        for (unique in building.uniqueObjects) {
-            uniquesTable.add("• ${unique.text}".toLabel()).left().row()
+        for (line in internationalProjectRewardLines(building.uniqueObjects)) {
+            uniquesTable.add(line.toLabel()).left().row()
         }
         return uniquesTable
     }

@@ -45,6 +45,7 @@ import com.unciv.ui.components.fonts.FontRulesetIcons
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
+import com.unciv.ui.screens.overviewscreen.internationalProjectRewardLines
 import com.unciv.utils.Log
 import java.io.BufferedReader
 import java.io.StringReader
@@ -717,6 +718,26 @@ class TranslationTests {
             println("""Test "${test.label}" failed: Expected="${test.expected}", actual="$actual"""")
         }
         Assert.assertEquals(0, failures)
+    }
+
+    @Test
+    fun internationalProjectRewardLinesAreTranslated() {
+        setupUncivGame()
+        addTranslation("Free Social Policy", "Gratis policy")
+        addTranslation("Gain [amount] [civWideStat]", "Receive [amount] [civWideStat]")
+        addTranslation("if our contribution is the highest", "if we gave the most")
+
+        val lines = internationalProjectRewardLines(listOf(
+            Unique("Free Social Policy"),
+            Unique("Gain [500] [Gold] <if our contribution is the highest>"),
+            Unique("Free Social Policy <Civilopedia link [Policy/Liberty]>"),
+            Unique("Free Social Policy <hidden from users>"),
+        ))
+        Assert.assertEquals(listOf(
+            "• Gratis policy",
+            "• Receive 500 ${Stat.Gold.character}Gold if we gave the most",
+            "• Gratis policy",
+        ), lines)
     }
 
     @Test
