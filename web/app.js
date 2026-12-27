@@ -1519911,174 +1519911,347 @@ cuupo_ModCheckTab_shouldCheckMod = ($this, $mod, $base) => {
     $rt_nativeThread().push($this, $mod, $base, $mod_0, var$4, $it, $element$iv, $$this$any$iv, $baseRuleset, $ptr);
 },
 cuupo_ModCheckTab_getBaseForMod = ($this, $mod) => {
-    let $mod_0, var$3, $$this$filter$iv, $destination$iv$iv, var$6, $$this$firstOrNull$iv, $element$iv, $element$iv$iv, var$10, $it, var$12, $ptr, $tmp;
+    let $mod_0, $$this$firstOrNull$iv, $requiredBase, var$5, $unique, $element$iv, $it, $$this$filter$iv, var$10, $destination$iv$iv, $element$iv$iv, var$13, var$14, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$12 = $thread.pop();$it = $thread.pop();var$10 = $thread.pop();$element$iv$iv = $thread.pop();$element$iv = $thread.pop();$$this$firstOrNull$iv = $thread.pop();var$6 = $thread.pop();$destination$iv$iv = $thread.pop();$$this$filter$iv = $thread.pop();var$3 = $thread.pop();$mod_0 = $thread.pop();$mod = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$14 = $thread.pop();var$13 = $thread.pop();$element$iv$iv = $thread.pop();$destination$iv$iv = $thread.pop();var$10 = $thread.pop();$$this$filter$iv = $thread.pop();$it = $thread.pop();$element$iv = $thread.pop();$unique = $thread.pop();var$5 = $thread.pop();$requiredBase = $thread.pop();$$this$firstOrNull$iv = $thread.pop();$mod_0 = $thread.pop();$mod = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
         $mod_0 = $rt_nullCheck($mod);
-        if (!($rt_nullCheck($mod_0.$modOptions)).$isBaseRuleset0) {
-            $mod = $rt_nullCheck(cumrv_ModCompatibility_INSTANCE);
-            $ptr = 1;
+        $$this$firstOrNull$iv = $mod_0.$modOptions;
+        $ptr = 1;
+    case 1:
+        cumru_UniqueType_$callClinit();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $mod = cumru_UniqueType_ModRequires;
+        $requiredBase = null;
+        var$5 = 2;
+        $unique = null;
+        $ptr = 2;
+    case 2:
+        $tmp = cumru_IHasUniques_getMatchingUniques$default($$this$firstOrNull$iv, $mod, $requiredBase, var$5, $unique);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $mod = $tmp;
+        $mod = $rt_nullCheck($mod);
+        $ptr = 3;
+    case 3:
+        $tmp = ks_FlatteningSequence_iterator($mod);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $mod = $tmp;
+        $requiredBase = $rt_nullCheck($mod);
+        $ptr = 4;
+    case 4:
+        $tmp = ks_FlatteningSequence$iterator$1_hasNext($requiredBase);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$5 = $tmp;
+        if (!var$5) {
+            $requiredBase = null;
+            if ($requiredBase === null) {
+                if (!($rt_nullCheck($mod_0.$modOptions)).$isBaseRuleset0) {
+                    $mod = $rt_nullCheck(cumrv_ModCompatibility_INSTANCE);
+                    $ptr = 11;
+                    continue main;
+                }
+                return $rt_s(11771);
+            }
+            return $requiredBase.$name4;
+        }
+        $ptr = 5;
+    case 5:
+        $tmp = ks_FlatteningSequence$iterator$1_next($requiredBase);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $requiredBase = $tmp;
+        $unique = $rt_castToClass($requiredBase, cumru_Unique);
+        cumr_RulesetCache_$callClinit();
+        $requiredBase = $rt_nullCheck(cumr_RulesetCache_INSTANCE);
+        $ptr = 6;
+    case 6:
+        $tmp = ju_HashMap_values($requiredBase);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$firstOrNull$iv = $tmp;
+        $requiredBase = $rt_s(302);
+        $ptr = 7;
+    case 7:
+        kji_Intrinsics_checkNotNullExpressionValue($$this$firstOrNull$iv, $requiredBase);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$firstOrNull$iv = $rt_nullCheck($$this$firstOrNull$iv);
+        $ptr = 8;
+    case 8:
+        $tmp = $$this$firstOrNull$iv.$iterator();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $requiredBase = $tmp;
+        $requiredBase = $rt_nullCheck($requiredBase);
+        $ptr = 9;
+    case 9:
+        $tmp = $requiredBase.$hasNext();
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$5 = $tmp;
+        if (!var$5) {
+            $element$iv = null;
+            $requiredBase = $rt_castToClass($element$iv, cumr_Ruleset);
+            if ($requiredBase !== null) {
+                if ($requiredBase === null) {
+                    if (!($rt_nullCheck($mod_0.$modOptions)).$isBaseRuleset0) {
+                        $mod = $rt_nullCheck(cumrv_ModCompatibility_INSTANCE);
+                        $ptr = 11;
+                        continue main;
+                    }
+                    return $rt_s(11771);
+                }
+                return $requiredBase.$name4;
+            }
+            $requiredBase = $rt_nullCheck($mod);
+            $ptr = 4;
             continue main;
         }
-        return $rt_s(11771);
-    case 1:
+        $ptr = 10;
+    case 10:
+        $tmp = $requiredBase.$next();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $element$iv = $tmp;
+        $it = $rt_nullCheck($rt_castToClass($element$iv, cumr_Ruleset));
+        if (!($rt_nullCheck($it.$modOptions)).$isBaseRuleset0) {
+            if (0) {
+                $requiredBase = $rt_castToClass($element$iv, cumr_Ruleset);
+                if ($requiredBase !== null) {
+                    if ($requiredBase === null) {
+                        if (!($rt_nullCheck($mod_0.$modOptions)).$isBaseRuleset0) {
+                            $mod = $rt_nullCheck(cumrv_ModCompatibility_INSTANCE);
+                            $ptr = 11;
+                            continue main;
+                        }
+                        return $rt_s(11771);
+                    }
+                    return $requiredBase.$name4;
+                }
+                $requiredBase = $rt_nullCheck($mod);
+                $ptr = 4;
+                continue main;
+            }
+            $requiredBase = $rt_nullCheck($requiredBase);
+            $ptr = 9;
+            continue main;
+        }
+        $$this$firstOrNull$iv = cumrv_ModCompatibility_INSTANCE;
+        $$this$filter$iv = $it.$name4;
+        $unique = $rt_nullCheck($unique);
+        $it = $unique.$params;
+        var$5 = 0;
+        $it = $rt_nullCheck($it);
+        $ptr = 12;
+        continue main;
+    case 11:
         $tmp = cumrv_ModCompatibility_isAudioVisualMod($mod, $mod_0);
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $tmp;
-        if (!var$3) {
+        var$5 = $tmp;
+        if (!var$5) {
             $mod = $rt_nullCheck(cumrv_ModCompatibility_INSTANCE);
             $mod = $rt_s(4627);
-            $ptr = 2;
+            $ptr = 14;
             continue main;
         }
         return $rt_s(11771);
-    case 2:
+    case 12:
+        $tmp = $it.$get3(var$5);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $it = $tmp;
+        $it = $rt_castToClass($it, jl_String);
+        $$this$firstOrNull$iv = $rt_nullCheck($$this$firstOrNull$iv);
+        $ptr = 13;
+    case 13:
+        $tmp = cumrv_ModCompatibility_modNameFilter($$this$firstOrNull$iv, $$this$filter$iv, $it);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$5 = $tmp;
+        if (!var$5 ? 0 : 1) {
+            $requiredBase = $rt_castToClass($element$iv, cumr_Ruleset);
+            if ($requiredBase !== null) {
+                if ($requiredBase === null) {
+                    if (!($rt_nullCheck($mod_0.$modOptions)).$isBaseRuleset0) {
+                        $mod = $rt_nullCheck(cumrv_ModCompatibility_INSTANCE);
+                        $ptr = 11;
+                        continue main;
+                    }
+                    return $rt_s(11771);
+                }
+                return $requiredBase.$name4;
+            }
+            $requiredBase = $rt_nullCheck($mod);
+            $ptr = 4;
+            continue main;
+        }
+        $requiredBase = $rt_nullCheck($requiredBase);
+        $ptr = 9;
+        continue main;
+    case 14:
         kji_Intrinsics_checkNotNullParameter($mod_0, $mod);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$filter$iv = $mod_0.$folderLocation;
-        if ($$this$filter$iv === null) {
+        $requiredBase = $mod_0.$folderLocation;
+        if ($requiredBase === null) {
             if (!0) {
-                $destination$iv$iv = $mod_0.$modOptions;
-                $ptr = 5;
+                $mod = $mod_0.$modOptions;
+                $requiredBase = cumru_UniqueType_ModRequires;
+                $unique = null;
+                var$5 = 2;
+                $$this$firstOrNull$iv = null;
+                $ptr = 17;
                 continue main;
             }
             return $rt_s(11771);
         }
         $mod = $rt_s(6533);
-        $ptr = 3;
-    case 3:
-        $tmp = $$this$filter$iv.$list3($mod);
+        $ptr = 15;
+    case 15:
+        $tmp = $requiredBase.$list3($mod);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $tmp;
+        var$10 = $tmp;
         $mod = $rt_s(994);
-        $ptr = 4;
-    case 4:
-        kji_Intrinsics_checkNotNullExpressionValue(var$6, $mod);
+        $ptr = 16;
+    case 16:
+        kji_Intrinsics_checkNotNullExpressionValue(var$10, $mod);
         if ($rt_suspending()) {
             break main;
         }
-        if (!(!($rt_nullCheck(var$6)).data.length ? 1 : 0) ? 1 : 0) {
+        if (!(!($rt_nullCheck(var$10)).data.length ? 1 : 0) ? 1 : 0) {
             if (!0) {
-                $destination$iv$iv = $mod_0.$modOptions;
-                $ptr = 5;
+                $mod = $mod_0.$modOptions;
+                $requiredBase = cumru_UniqueType_ModRequires;
+                $unique = null;
+                var$5 = 2;
+                $$this$firstOrNull$iv = null;
+                $ptr = 17;
                 continue main;
             }
             return $rt_s(11771);
         }
         $mod = $rt_s(1536);
-        $ptr = 11;
+        $ptr = 22;
         continue main;
-    case 5:
-        cumru_UniqueType_$callClinit();
+    case 17:
+        $tmp = cumru_IHasUniques_hasUnique$default($mod, $requiredBase, $unique, var$5, $$this$firstOrNull$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$firstOrNull$iv = cumru_UniqueType_ModRequires;
-        $mod = null;
-        var$3 = 2;
-        $$this$filter$iv = null;
-        $ptr = 6;
-    case 6:
-        $tmp = cumru_IHasUniques_hasUnique$default($destination$iv$iv, $$this$firstOrNull$iv, $mod, var$3, $$this$filter$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$3 = $tmp;
-        if (var$3) {
+        var$5 = $tmp;
+        if (var$5) {
             cumr_RulesetCache_$callClinit();
             $mod = $rt_nullCheck(cumr_RulesetCache_INSTANCE);
-            $ptr = 7;
+            $ptr = 18;
             continue main;
         }
         return null;
-    case 7:
+    case 18:
         $tmp = ju_HashMap_values($mod);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$filter$iv = $tmp;
+        $requiredBase = $tmp;
         $mod = $rt_s(302);
-        $ptr = 8;
-    case 8:
-        kji_Intrinsics_checkNotNullExpressionValue($$this$filter$iv, $mod);
+        $ptr = 19;
+    case 19:
+        kji_Intrinsics_checkNotNullExpressionValue($requiredBase, $mod);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$filter$iv = $$this$filter$iv;
+        $$this$filter$iv = $requiredBase;
         $destination$iv$iv = ju_ArrayList__init_();
         $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
-        $ptr = 9;
-    case 9:
+        $ptr = 20;
+    case 20:
         $tmp = $$this$filter$iv.$iterator();
         if ($rt_suspending()) {
             break main;
         }
         $mod = $tmp;
         $mod = $rt_nullCheck($mod);
-        $ptr = 10;
-    case 10:
+        $ptr = 21;
+    case 21:
         $tmp = $mod.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $tmp;
-        if (!var$3) {
+        var$5 = $tmp;
+        if (!var$5) {
             $mod = $rt_nullCheck($destination$iv$iv);
-            $ptr = 13;
+            $ptr = 24;
             continue main;
         }
-        $ptr = 14;
+        $ptr = 25;
         continue main;
-    case 11:
-        $tmp = $$this$filter$iv.$child($mod);
+    case 22:
+        $tmp = $requiredBase.$child($mod);
         if ($rt_suspending()) {
             break main;
         }
         $mod = $tmp;
         $mod = $rt_nullCheck($mod);
-        $ptr = 12;
-    case 12:
+        $ptr = 23;
+    case 23:
         $tmp = $mod.$exists();
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $tmp;
-        if (!var$3) {
+        var$5 = $tmp;
+        if (!var$5) {
             if (!0) {
-                $destination$iv$iv = $mod_0.$modOptions;
-                $ptr = 5;
+                $mod = $mod_0.$modOptions;
+                $requiredBase = cumru_UniqueType_ModRequires;
+                $unique = null;
+                var$5 = 2;
+                $$this$firstOrNull$iv = null;
+                $ptr = 17;
                 continue main;
             }
             return $rt_s(11771);
         }
-        $ptr = 15;
+        $ptr = 26;
         continue main;
-    case 13:
+    case 24:
         $tmp = ju_AbstractList_iterator($mod);
         if ($rt_suspending()) {
             break main;
         }
         $mod = $tmp;
-        $$this$filter$iv = $rt_nullCheck($mod);
-        if (ju_AbstractList$1_hasNext($$this$filter$iv)) {
-            $ptr = 19;
+        $requiredBase = $rt_nullCheck($mod);
+        if (ju_AbstractList$1_hasNext($requiredBase)) {
+            $ptr = 30;
             continue main;
         }
         $element$iv = null;
         $mod = $rt_castToClass($element$iv, cumr_Ruleset);
         return $mod !== null ? $mod.$name4 : null;
-    case 14:
+    case 25:
         $tmp = $mod.$next();
         if ($rt_suspending()) {
             break main;
@@ -1520086,136 +1520259,144 @@ cuupo_ModCheckTab_getBaseForMod = ($this, $mod) => {
         $element$iv$iv = $tmp;
         if (!($rt_nullCheck(($rt_nullCheck($rt_castToClass($element$iv$iv, cumr_Ruleset))).$modOptions)).$isBaseRuleset0) {
             $mod = $rt_nullCheck($mod);
-            $ptr = 10;
+            $ptr = 21;
             continue main;
         }
-        $$this$filter$iv = $rt_nullCheck($destination$iv$iv);
-        $ptr = 16;
+        $requiredBase = $rt_nullCheck($destination$iv$iv);
+        $ptr = 27;
         continue main;
-    case 15:
+    case 26:
         $tmp = $mod.$isDirectory();
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $tmp;
-        if (!var$3) {
+        var$5 = $tmp;
+        if (!var$5) {
             if (!0) {
-                $destination$iv$iv = $mod_0.$modOptions;
-                $ptr = 5;
+                $mod = $mod_0.$modOptions;
+                $requiredBase = cumru_UniqueType_ModRequires;
+                $unique = null;
+                var$5 = 2;
+                $$this$firstOrNull$iv = null;
+                $ptr = 17;
                 continue main;
             }
             return $rt_s(11771);
         }
-        $ptr = 17;
+        $ptr = 28;
         continue main;
-    case 16:
-        ju_ArrayList_add($$this$filter$iv, $element$iv$iv);
+    case 27:
+        ju_ArrayList_add($requiredBase, $element$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         $mod = $rt_nullCheck($mod);
-        $ptr = 10;
+        $ptr = 21;
         continue main;
-    case 17:
+    case 28:
         $tmp = $mod.$list0();
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $tmp;
+        var$10 = $tmp;
         $mod = $rt_s(994);
-        $ptr = 18;
-    case 18:
-        kji_Intrinsics_checkNotNullExpressionValue(var$6, $mod);
+        $ptr = 29;
+    case 29:
+        kji_Intrinsics_checkNotNullExpressionValue(var$10, $mod);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = var$6;
+        var$10 = var$10;
         $mod = new ju_ArrayList;
-        var$6 = ($rt_nullCheck(var$6)).data;
-        var$3 = var$6.length;
-        ju_ArrayList__init_0($mod, var$3);
+        var$10 = ($rt_nullCheck(var$10)).data;
+        var$5 = var$10.length;
+        ju_ArrayList__init_0($mod, var$5);
         $mod = $mod;
-        if (0 < var$3) {
-            var$10 = $rt_checkLowerBound(0);
-            $$this$filter$iv = ($rt_nullCheck($rt_castToClass(var$6[var$10], cbgf_FileHandle))).$name();
-            $destination$iv$iv = $rt_nullCheck($mod);
-            $ptr = 24;
+        if (0 < var$5) {
+            var$13 = $rt_checkLowerBound(0);
+            $requiredBase = ($rt_nullCheck($rt_castToClass(var$10[var$13], cbgf_FileHandle))).$name();
+            $unique = $rt_nullCheck($mod);
+            $ptr = 35;
             continue main;
         }
         $mod = $mod;
-        $$this$filter$iv = $rt_s(7091);
-        $ptr = 22;
+        $requiredBase = $rt_s(7091);
+        $ptr = 33;
         continue main;
-    case 19:
-        $tmp = ju_AbstractList$1_next($$this$filter$iv);
+    case 30:
+        $tmp = ju_AbstractList$1_next($requiredBase);
         if ($rt_suspending()) {
             break main;
         }
         $element$iv = $tmp;
         $it = $rt_castToClass($element$iv, cumr_Ruleset);
-        $$this$filter$iv = cumrv_ModCompatibility_INSTANCE;
-        $ptr = 20;
-    case 20:
+        $requiredBase = cumrv_ModCompatibility_INSTANCE;
+        $ptr = 31;
+    case 31:
         kji_Intrinsics_checkNotNull($it);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
-        $ptr = 21;
-    case 21:
-        $tmp = cumrv_ModCompatibility_meetsBaseRequirements($$this$filter$iv, $mod_0, $it);
+        $requiredBase = $rt_nullCheck($requiredBase);
+        $ptr = 32;
+    case 32:
+        $tmp = cumrv_ModCompatibility_meetsBaseRequirements($requiredBase, $mod_0, $it);
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $tmp;
-        if (!var$3) {
-            $$this$filter$iv = $rt_nullCheck($mod);
-            if (ju_AbstractList$1_hasNext($$this$filter$iv)) {
-                $ptr = 19;
+        var$5 = $tmp;
+        if (!var$5) {
+            $requiredBase = $rt_nullCheck($mod);
+            if (ju_AbstractList$1_hasNext($requiredBase)) {
+                $ptr = 30;
                 continue main;
             }
             $element$iv = null;
         }
         $mod = $rt_castToClass($element$iv, cumr_Ruleset);
         return $mod !== null ? $mod.$name4 : null;
-    case 22:
-        $tmp = kc_CollectionsKt__CollectionsJVMKt_listOf($$this$filter$iv);
+    case 33:
+        $tmp = kc_CollectionsKt__CollectionsJVMKt_listOf($requiredBase);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$filter$iv = $tmp;
-        $ptr = 23;
-    case 23:
-        $tmp = kji_Intrinsics_areEqual($mod, $$this$filter$iv);
+        $requiredBase = $tmp;
+        $ptr = 34;
+    case 34:
+        $tmp = kji_Intrinsics_areEqual($mod, $requiredBase);
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $tmp;
-        if (!var$3) {
-            $destination$iv$iv = $mod_0.$modOptions;
-            $ptr = 5;
+        var$5 = $tmp;
+        if (!var$5) {
+            $mod = $mod_0.$modOptions;
+            $requiredBase = cumru_UniqueType_ModRequires;
+            $unique = null;
+            var$5 = 2;
+            $$this$firstOrNull$iv = null;
+            $ptr = 17;
             continue main;
         }
         return $rt_s(11771);
-    case 24:
-        ju_ArrayList_add($destination$iv$iv, $$this$filter$iv);
+    case 35:
+        ju_ArrayList_add($unique, $requiredBase);
         if ($rt_suspending()) {
             break main;
         }
-        var$12 = var$10 + 1 | 0;
-        if (var$12 < var$3) {
-            var$10 = $rt_checkLowerBound(var$12);
-            $$this$filter$iv = ($rt_nullCheck($rt_castToClass(var$6[var$10], cbgf_FileHandle))).$name();
-            $destination$iv$iv = $rt_nullCheck($mod);
+        var$14 = var$13 + 1 | 0;
+        if (var$14 < var$5) {
+            var$13 = $rt_checkLowerBound(var$14);
+            $requiredBase = ($rt_nullCheck($rt_castToClass(var$10[var$13], cbgf_FileHandle))).$name();
+            $unique = $rt_nullCheck($mod);
             continue main;
         }
         $mod = $mod;
-        $$this$filter$iv = $rt_s(7091);
-        $ptr = 22;
+        $requiredBase = $rt_s(7091);
+        $ptr = 33;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $mod, $mod_0, var$3, $$this$filter$iv, $destination$iv$iv, var$6, $$this$firstOrNull$iv, $element$iv, $element$iv$iv, var$10, $it, var$12, $ptr);
+    $rt_nativeThread().push($this, $mod, $mod_0, $$this$firstOrNull$iv, $requiredBase, var$5, $unique, $element$iv, $it, $$this$filter$iv, var$10, $destination$iv$iv, $element$iv$iv, var$13, var$14, $ptr);
 },
 cuupo_ModCheckTab_addResultCommon = ($this, $mod, $table) => {
     let $mod_0, var$4, var$5, var$6, $$je, $ptr, $tmp;
