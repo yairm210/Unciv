@@ -4404,6 +4404,8 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: UnitActionModifier, MetaModifier
 
 ??? example  "&lt;hidden from users&gt;"
+	This unique is automatically hidden from users.
+
 	Applicable to: MetaModifier
 
 ??? example  "&lt;for every [countable]&gt;"
