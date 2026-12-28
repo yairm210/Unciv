@@ -179,6 +179,10 @@ object GithubAPI {
     //endregion
     //region responses
 
+    /** GitHub serves at most this many results per search; paging past it gives HTTP 422.
+     *  https://docs.github.com/en/rest/search/search#about-search */
+    const val MAX_SEARCH_RESULTS = 1000
+
     /**
      * Parsed Github repo search response
      * @property total_count Total number of hits for the search (ignoring paging window)
@@ -191,6 +195,8 @@ object GithubAPI {
         var total_count = 0
         var incomplete_results = false
         var items = ArrayList<Repo>()
+        // Not in github response, added by scanning Link headers
+        var hasNext = false
     }
 
     /** Part of [RepoSearch] in Github API response - one repository entry in [items][RepoSearch.items] */

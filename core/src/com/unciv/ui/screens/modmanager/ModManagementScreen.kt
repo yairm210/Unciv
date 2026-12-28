@@ -55,9 +55,12 @@ import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
 import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.launchOnGLThread
+import com.unciv.utils.withGLContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
 
 /*TODO
@@ -65,6 +68,7 @@ import kotlin.math.max
         - Remove OR
         - Give it a separate space: wrap both loading spinner and options in a HorizontalGroup and place that
     - the `return`s in `addModInfoFromRepoSearch` are suspect - they would abort the rest of the query
+    - No ensureActive in addModInfoFromRepoSearch because it's decoupled on GL thread???
 */
 
 /**
@@ -74,6 +78,7 @@ import kotlin.math.max
  */
 // All picker screens auto-wrap the top table in a ScrollPane.
 // Since we want the different parts to scroll separately, we disable the default ScrollPane, which would scroll everything at once.
+@Suppress("UsePropertyAccessSyntax") // We use Widget.setText deliberately
 class ModManagementScreen private constructor(
     previousInstalledMods: HashMap<String, ModUIData>?,
     previousOnlineMods: HashMap<String, ModUIData>?,
@@ -82,11 +87,12 @@ class ModManagementScreen private constructor(
     /** The Mod Management Screen - called only from [MainMenuScreen] */
     constructor() : this(null, null, false)
 
+    @Suppress("ConstPropertyName")
     companion object {
         // Tweakable constants
         /** For preview.png */
         const val maxAllowedPreviewImageSize = 200f
-        /** Github queries use this limit */
+        /** Our GitHub queries use this limit for paging */
         const val amountPerPage = 100
 
         fun cleanModName(modName: String): String = modName.replace("   ", " - ")
@@ -138,8 +144,6 @@ class ModManagementScreen private constructor(
 
     // cleanup - background processing needs to be stopped on exit and memory freed
     private var runningSearchJob: Job? = null
-    // This is only set for cleanup, so the recursion can stop (it creates a new job)
-    private var stopBackgroundTasks = false
 
     override fun dispose() {
         // make sure the worker threads will not continue trying their time-intensive job
@@ -148,7 +152,6 @@ class ModManagementScreen private constructor(
     }
 
     private fun stopSearchJob() {
-        stopBackgroundTasks = true
         val job = runningSearchJob
         runningSearchJob = null
         if (job != null && job.isActive) job.cancel()
@@ -299,38 +302,44 @@ class ModManagementScreen private constructor(
         }
     }
 
+    /** background worker: querying GitHub for Mods (repos with 'unciv-mod' in its topics) */
     private fun reloadOnlineMods() {
-        stopBackgroundTasks = false
-        tryDownloadPage(1)
-    }
-
-    /** background worker: querying GitHub for Mods (repos with 'unciv-mod' in its topics)
-     *
-     *  calls itself for the next page of search results
-     */
-    private fun tryDownloadPage(pageNum: Int) {
+        runningSearchJob?.cancel()
         runningSearchJob = Concurrency.run("GitHubSearch") {
-            val repoSearch: GithubAPI.RepoSearch?
-            try {
-                repoSearch = Github.tryGetGithubReposWithTopic(pageNum, amountPerPage)
-                    // Null is a failure but also a page beyond GitHub's 1000 results limit.
-                    // We should still tell addModInfoFromRepoSearch the end was reached.
-                    ?: GithubAPI.RepoSearch()
-            } catch (ex: Exception) {
-                Log.error("Could not download mod list", ex)
-                runningSearchJob = null
-                return@run
-            }
+            var page = 1
+            var incomplete = false
+            do {
+                val search = try {
+                    Github.tryGetGithubReposWithTopic(page, amountPerPage)
+                        // Null is a failure but also a page beyond GitHub's 1000 results limit.
+                        // We should still tell addModInfoFromRepoSearch the end was reached.
+                        ?: GithubAPI.RepoSearch()
+                } catch (ex: CancellationException) {
+                    throw ex
+                } catch (ex: Exception) {
+                    Log.error("Could not download mod list", ex)
+                    null
+                } ?: return@run // not finished, so a resize retries
 
-            if (isActive)
-                launchOnGLThread { addModInfoFromRepoSearch(repoSearch, pageNum) }
-            runningSearchJob = null
+                incomplete = incomplete || search.incomplete_results
+                val isLast = !search.hasNext ||
+                    search.items.isEmpty() ||
+                    page * amountPerPage >= minOf(search.total_count, GithubAPI.MAX_SEARCH_RESULTS)
+                withGLContext {
+                    addModInfoFromRepoSearch(search)
+                    if (isLast) {
+                        queryFinished = true
+                        if (incomplete) markOnlineQueryIncomplete()
+                    }
+                }
+                page++
+            } while (!isLast)
         }
     }
 
-    private fun addModInfoFromRepoSearch(repoSearch: GithubAPI.RepoSearch, pageNum: Int) {
+    private fun CoroutineScope.addModInfoFromRepoSearch(repoSearch: GithubAPI.RepoSearch) {
         for (repo in repoSearch.items) {
-            if (stopBackgroundTasks) return
+            ensureActive()
             repo.name = repo.name.repoNameToFolderName()
 
             val installedMod = RulesetCache.values.firstOrNull { it.name == repo.name }
@@ -379,27 +388,13 @@ class ModManagementScreen private constructor(
             else oldCell.setActor(newButton)
         }
 
+        ensureActive()
         saveModCache()
-
-        // Now the tasks after the 'page' of search results has been fully processed
-        // The search has reached the last page!
-        if (repoSearch.items.size < amountPerPage) {
-            // Check: It is also not impossible we missed a mod - just inform user
-            if (repoSearch.incomplete_results) {
-                markOnlineQueryIncomplete()
-            }
-        }
 
         onlineModsTable.pack()
         // Shouldn't actor.parent.actor = actor be a no-op? No, it has side effects we need.
         // See [commit for #3317](https://github.com/yairm210/Unciv/commit/315a55f972b8defe22e76d4a2d811c6e6b607e57)
         scrollOnlineMods.actor = onlineModsTable
-
-        // continue search unless last page was reached
-        if (repoSearch.items.size < amountPerPage)
-            queryFinished = true
-        else if (!stopBackgroundTasks)
-            tryDownloadPage(pageNum + 1)
     }
 
     private fun saveModCache() {

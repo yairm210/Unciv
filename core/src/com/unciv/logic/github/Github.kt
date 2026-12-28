@@ -107,9 +107,13 @@ object Github {
     ): GithubAPI.RepoSearch? {
         val resp = GithubAPI.fetchGithubReposWithTopic(searchRequest, page, amountPerPage)
         if (resp.status.isSuccess()) {
+            val links = resp.headers.getAll(HttpHeaders.Link) ?: emptyList()
+            val hasNext = links.any { it.contains("rel=\"next\"") }
             val text = resp.bodyAsText()
             try {
-                return json().fromJson(GithubAPI.RepoSearch::class.java, text)
+                val result = json().fromJson(GithubAPI.RepoSearch::class.java, text)
+                result.hasNext = hasNext
+                return result
             } catch (_: Throwable) {
                 throw Exception("Failed to parse Github response as json - $text")
             }
