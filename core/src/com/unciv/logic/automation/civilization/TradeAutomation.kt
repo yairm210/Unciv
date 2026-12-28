@@ -65,7 +65,7 @@ object TradeAutomation {
 
         // What do they have that we would want?
         val potentialAsks = HashMap<TradeOffer, Int>()
-        val counterofferAsks = HashMap<TradeOffer, Int>()
+        val counterofferAsks = ArrayList<Pair<TradeOffer, Int>>()
         val counterofferGifts = ArrayList<TradeOffer>()
 
         for (offer in tradeLogic.theirAvailableOffers) {
@@ -92,7 +92,7 @@ object TradeAutomation {
             // Keep adding their worst offer until we get above the threshold
             val offerToAdd = potentialAsks.minByOrNull { it.value }!!
             deltaInOurFavor += offerToAdd.value
-            counterofferAsks[offerToAdd.key] = offerToAdd.value
+            counterofferAsks.add(offerToAdd.key to offerToAdd.value)
             potentialAsks.remove(offerToAdd.key)
         }
         if (deltaInOurFavor < 0)
@@ -101,38 +101,62 @@ object TradeAutomation {
         // At this point we are sure to find a good counteroffer
         while (deltaInOurFavor > 0) {
             // Now remove the best offer valued below delta until the deal is barely acceptable
-            val offerToRemove = counterofferAsks.filter { it.value <= deltaInOurFavor }.maxByOrNull { it.value }
+            val offerToRemove = counterofferAsks.filter { it.second <= deltaInOurFavor }.maxByOrNull { it.second }
                 ?: break  // Nothing more can be removed, at least en bloc
-            deltaInOurFavor -= offerToRemove.value
-            counterofferAsks.remove(offerToRemove.key)
+            deltaInOurFavor -= offerToRemove.second
+            counterofferAsks.remove(offerToRemove)
         }
 
         // Only ask for enough of each resource to get maximum price
-        for (ask in counterofferAsks.keys.filter { it.type == TradeOfferType.Luxury_Resource || it.type == TradeOfferType.Strategic_Resource }) {
+        for (i in counterofferAsks.indices) {
+            val (ask, originalValue) = counterofferAsks[i]
+            if (ask.type != TradeOfferType.Luxury_Resource && ask.type != TradeOfferType.Strategic_Resource) continue
             // Remove 1 amount as long as doing so does not change the price
-            val originalValue = counterofferAsks[ask]!!
-            while (ask.amount > 1
+            var trimmedAmount = ask.amount
+            while (trimmedAmount > 1
                 && originalValue == evaluation.evaluateBuyCostWithInflation(
-                    TradeOffer(ask.name, ask.type, ask.amount - 1, ask.duration),
-                    civInfo, otherCiv, tradeRequest.trade) ) {
-                ask.amount--
+                    ask.copy(amount = trimmedAmount - 1),
+                    civInfo, otherCiv, tradeRequest.trade)
+            ) {
+                trimmedAmount--
             }
+            if (trimmedAmount != ask.amount)
+                counterofferAsks[i] = ask.copy(amount = trimmedAmount) to originalValue
         }
 
         // Adjust any gold asked for
-        val toRemove = ArrayList<TradeOffer>()
-        for (goldAsk in counterofferAsks.keys
-            .filter { it.type == TradeOfferType.Gold_Per_Turn || it.type == TradeOfferType.Gold }
-            .sortedByDescending { it.type.ordinal }) { // Do GPT first
-            val valueOfOne = evaluation.evaluateBuyCostWithInflation(TradeOffer(goldAsk.name, goldAsk.type, 1, goldAsk.duration), civInfo, otherCiv, tradeRequest.trade)
-            val amountCanBeRemoved = deltaInOurFavor / valueOfOne
-            if (amountCanBeRemoved >= goldAsk.amount) {
-                deltaInOurFavor -= counterofferAsks[goldAsk]!!
-                toRemove.add(goldAsk)
-            } else {
-                deltaInOurFavor -= valueOfOne * amountCanBeRemoved
-                goldAsk.amount -= amountCanBeRemoved
+        val goldIndices = counterofferAsks.indices
+            .filter {
+                val type = counterofferAsks[it].first.type
+                type == TradeOfferType.Gold_Per_Turn || type == TradeOfferType.Gold
             }
+            .sortedByDescending { counterofferAsks[it].first.type.ordinal } // Do GPT first
+        val indicesToRemove = ArrayList<Int>()
+        for (i in goldIndices) {
+            if (deltaInOurFavor <= 0) break
+            val (goldAsk, askValue) = counterofferAsks[i]
+            if (askValue <= deltaInOurFavor) {
+                deltaInOurFavor -= askValue
+                indicesToRemove.add(i)
+                continue
+            }
+            val valueOfOne = evaluation.evaluateBuyCostWithInflation(goldAsk.copy(amount = 1), civInfo, otherCiv, tradeRequest.trade)
+            if (valueOfOne <= 0) continue
+            var amountCanBeRemoved = (deltaInOurFavor / valueOfOne).coerceAtMost(goldAsk.amount - 1)
+            while (amountCanBeRemoved > 0) {
+                val reducedOffer = goldAsk.copy(amount = goldAsk.amount - amountCanBeRemoved)
+                val newValue = evaluation.evaluateBuyCostWithInflation(reducedOffer, civInfo, otherCiv, tradeRequest.trade)
+                val valueLost = askValue - newValue
+                if (valueLost <= deltaInOurFavor) {
+                    deltaInOurFavor -= valueLost
+                    counterofferAsks[i] = reducedOffer to newValue
+                    break
+                }
+                amountCanBeRemoved--
+            }
+        }
+        for (i in indicesToRemove.sortedDescending()) {
+            counterofferAsks.removeAt(i)
         }
 
         // If the delta is still very in our favor consider sweetening the pot with some gold
@@ -143,8 +167,9 @@ object TradeAutomation {
                 .filter { it.isTradable() && (it.type == TradeOfferType.Gold || it.type == TradeOfferType.Gold_Per_Turn) }
                 .sortedByDescending { it.type.ordinal }) {
                 if (tradeLogic.currentTrade.theirOffers.none { it.type == ourGold.type } &&
-                    counterofferAsks.keys.none { it.type == ourGold.type } ) {
+                    counterofferAsks.none { it.first.type == ourGold.type } ) {
                     val valueOfOne = evaluation.evaluateSellCostWithInflation(TradeOffer(ourGold.name, ourGold.type, 1, ourGold.duration), civInfo, otherCiv, tradeRequest.trade)
+                    if (valueOfOne <= 0) continue
                     val amountToGive = min(deltaInOurFavor / valueOfOne, ourGold.amount)
                     deltaInOurFavor -= amountToGive * valueOfOne
                     if (amountToGive > 0) {
@@ -161,7 +186,7 @@ object TradeAutomation {
             }
         }
 
-        tradeLogic.currentTrade.theirOffers.addAll(counterofferAsks.keys)
+        tradeLogic.currentTrade.theirOffers.addAll(counterofferAsks.map { it.first })
         tradeLogic.currentTrade.ourOffers.addAll(counterofferGifts)
 
         // Trades reversed, because when *they* get it then the 'ouroffers' become 'theiroffers'
