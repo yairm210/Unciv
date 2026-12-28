@@ -1,3 +1,38 @@
+## 5.0.11
+
+fix(ci): switch Docker build cache from gha to registry
+
+5.0.10-patch1
+
+Fixed city conquer popup 
+
+Stats civilopedia entries contain also all global uniques relevant to them
+
+Mod checker: Explicitly named base ruleset takes precedence over "I guess this is audiovisual"
+
+Civilopedia search splits "main entry" from "side mention"
+
+Resolved  - Make the 'International Project completed' notification translatable - By ysfce (new contributor!)
+
+Show the missing-building city button in every language - By gavinwunz (new contributor!)
+
+By Qualia-Li:
+- Ignore embarked-only strength bonuses in BaseUnit.evaluateForce 
+- Refresh Religion.buildingsPurchasableByBeliefs when beliefs are added 
+
+Screen reader support, part 2: labels for the UI - By YuanchengLi2
+
+By SomeTroglodyte:
+- Prettify international projects tab a little 
+- Icon for International Projects 
+- Show branch from mods if not master or main 
+
+By FoxFLANG:
+- Change International Project (singular) to International Projects (plural) in Civilopedia subcategory title 
+- Hide <hidden from users> metamodifier 
+
+Fix YuleGoat holiday not falling on the Sunday closest to November 30th - By amalsaidov (new contributor!)
+
 ## 5.0.10
 
 CPU performance improvements
