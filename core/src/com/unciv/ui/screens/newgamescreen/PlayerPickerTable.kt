@@ -56,7 +56,8 @@ class PlayerPickerTable(
     var gameParameters: GameParameters,
     blockWidth: Float = 0f
 ): Table() {
-    val playerListTable = Table()
+    private val playerListTable = Table()
+    private val playerListScroll = ScrollPane(playerListTable).apply { setOverscroll(false, false) }
     val civBlocksWidth = if (blockWidth <= 10f) previousScreen.stage.width / 3 - 5f else blockWidth
     private var randomNumberLabel: WrappableLabel? = null
 
@@ -75,9 +76,14 @@ class PlayerPickerTable(
         top()
         gameParameters.shufflePlayerOrder = false
         add("Shuffle Civ Order at Start".toCheckBox(false) { gameParameters.shufflePlayerOrder = it }).padTop(5f).padBottom(5f).row()
-        add(ScrollPane(playerListTable).apply { setOverscroll(false, false) }).width(civBlocksWidth)
+        add(playerListScroll).width(civBlocksWidth)
         update()
         background = BaseScreen.skinStrings.getUiBackground("NewGameScreen/PlayerPickerTable", tintColor = BaseScreen.skinStrings.skinConfig.clearColor)
+    }
+
+    /** Use the enclosing page's scroll pane for the whole list. */
+    fun disablePlayerListScrolling() {
+        playerListScroll.setScrollingDisabled(true, true)
     }
 
     /**
