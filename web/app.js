@@ -15340,7 +15340,7 @@ cu_UncivGame__clinit_ = () => {
         cu_UncivGame_Companion = new cu_UncivGame$Companion;
         var$1 = new cul_Version;
         var$2 = $rt_s(150);
-        var$3 = 1296;
+        var$3 = 1297;
         $ptr = 1;
     case 1:
         cul_Version__init_(var$1, var$2, var$3);
@@ -579835,12 +579835,12 @@ cumr_Building_canBePurchasedWithStat = ($this, $city, $stat) => {
         if ($rt_suspending()) {
             break main;
         }
-        $$this$any$iv = $tmp;
+        $element$iv = $tmp;
         $stat = $rt_nullCheck($stat);
-        $element$iv = $stat.$name2;
+        $$this$any$iv = $stat.$name2;
         $ptr = 13;
     case 13:
-        $tmp = kji_Intrinsics_areEqual($$this$any$iv, $element$iv);
+        $tmp = kji_Intrinsics_areEqual($element$iv, $$this$any$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -579925,12 +579925,11 @@ cumr_Building_canBePurchasedWithStat = ($this, $city, $stat) => {
         $$this$any$iv = $tmp;
         $$this$any$iv = $rt_castToClass($$this$any$iv, jl_String);
         $element$iv = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         $it = null;
         $ptr = 19;
     case 19:
-        $tmp = culc_City_matchesFilter$default($city, $$this$any$iv, $element$iv, var$7, var$8, $it);
+        $tmp = culc_City_matchesInFilter$default($city, $$this$any$iv, $element$iv, var$7, $it);
         if ($rt_suspending()) {
             break main;
         }
@@ -580181,12 +580180,11 @@ cumr_Building_canBePurchasedWithStat = ($this, $city, $stat) => {
         $element$iv = $tmp;
         $element$iv = $rt_castToClass($element$iv, jl_String);
         $it = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         $purchaseReason = null;
         $ptr = 37;
     case 37:
-        $tmp = culc_City_matchesFilter$default($city, $element$iv, $it, var$7, var$8, $purchaseReason);
+        $tmp = culc_City_matchesInFilter$default($city, $element$iv, $it, var$7, $purchaseReason);
         if ($rt_suspending()) {
             break main;
         }
@@ -580307,12 +580305,11 @@ cumr_Building_canBePurchasedWithStat = ($this, $city, $stat) => {
         $element$iv = $tmp;
         $element$iv = $rt_castToClass($element$iv, jl_String);
         $it = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         $purchaseReason = null;
         $ptr = 46;
     case 46:
-        $tmp = culc_City_matchesFilter$default($city, $element$iv, $it, var$7, var$8, $purchaseReason);
+        $tmp = culc_City_matchesInFilter$default($city, $element$iv, $it, var$7, $purchaseReason);
         if ($rt_suspending()) {
             break main;
         }
@@ -702727,12 +702724,11 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
         $$this$any$iv = $tmp;
         $$this$any$iv = $rt_castToClass($$this$any$iv, jl_String);
         $element$iv = null;
-        var$6 = 0;
-        var$7 = 6;
+        var$6 = 2;
         $it_0 = null;
         $ptr = 15;
     case 15:
-        $tmp = culc_City_matchesFilter$default($city_0, $$this$any$iv, $element$iv, var$6, var$7, $it_0);
+        $tmp = culc_City_matchesInFilter$default($city_0, $$this$any$iv, $element$iv, var$6, $it_0);
         if ($rt_suspending()) {
             break main;
         }
@@ -702991,12 +702987,11 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
         $city = $tmp;
         $city = $rt_castToClass($city, jl_String);
         $element$iv = null;
-        var$6 = 0;
-        var$7 = 6;
+        var$6 = 2;
         $it_0 = null;
         $ptr = 33;
     case 33:
-        $tmp = culc_City_matchesFilter$default($city_0, $city, $element$iv, var$6, var$7, $it_0);
+        $tmp = culc_City_matchesInFilter$default($city_0, $city, $element$iv, var$6, $it_0);
         if ($rt_suspending()) {
             break main;
         }
@@ -703034,8 +703029,8 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
             break main;
         }
         $element$iv = $tmp;
-        $it_0 = $rt_nullCheck($rt_castToClass($element$iv, cumru_Unique));
-        $city = $it_0.$params;
+        $it = $rt_nullCheck($rt_castToClass($element$iv, cumru_Unique));
+        $city = $it.$params;
         var$6 = 2;
         $city = $rt_nullCheck($city);
         $ptr = 36;
@@ -703044,12 +703039,12 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
         if ($rt_suspending()) {
             break main;
         }
-        $element$iv = $tmp;
+        $city = $tmp;
         $stat = $rt_nullCheck($stat);
-        $city = $stat.$name2;
+        $element$iv = $stat.$name2;
         $ptr = 37;
     case 37:
-        $tmp = kji_Intrinsics_areEqual($element$iv, $city);
+        $tmp = kji_Intrinsics_areEqual($city, $element$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -703065,7 +703060,7 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
             return 0;
         }
         $element$iv = $this.$baseUnit;
-        $city = $it_0.$params;
+        $city = $it.$params;
         var$6 = 0;
         $city = $rt_nullCheck($city);
         $ptr = 38;
@@ -703075,13 +703070,13 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
             break main;
         }
         $city = $tmp;
-        $city = $rt_castToClass($city, jl_String);
+        $it_0 = $rt_castToClass($city, jl_String);
         var$6 = 0;
         var$7 = 4;
-        $it = null;
+        $city = null;
         $ptr = 39;
     case 39:
-        $tmp = cumru_BaseUnit_matchesFilter$default($element$iv, $city, $conditionalState, var$6, var$7, $it);
+        $tmp = cumru_BaseUnit_matchesFilter$default($element$iv, $it_0, $conditionalState, var$6, var$7, $city);
         if ($rt_suspending()) {
             break main;
         }
@@ -703096,7 +703091,7 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
                 return 1;
             return 0;
         }
-        $city = $it_0.$params;
+        $city = $it.$params;
         var$6 = 3;
         $city = $rt_nullCheck($city);
         $ptr = 40;
@@ -703108,12 +703103,11 @@ cumru_BaseUnitCost_canBePurchasedWithStat = ($this, $city, $stat) => {
         $city = $tmp;
         $city = $rt_castToClass($city, jl_String);
         $element$iv = null;
-        var$6 = 0;
-        var$7 = 6;
+        var$6 = 2;
         $it_0 = null;
         $ptr = 41;
     case 41:
-        $tmp = culc_City_matchesFilter$default($city_0, $city, $element$iv, var$6, var$7, $it_0);
+        $tmp = culc_City_matchesInFilter$default($city_0, $city, $element$iv, var$6, $it_0);
         if ($rt_suspending()) {
             break main;
         }
@@ -1757300,12 +1757294,11 @@ cumr_Building$getSpecificBuyCost$1_invokeSuspend = ($this, $$result) => {
         $$this$any$iv = $tmp;
         $$this$any$iv = $rt_castToClass($$this$any$iv, jl_String);
         $it = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         $element$iv = null;
         $ptr = 35;
     case 35:
-        $tmp = culc_City_matchesFilter$default(var$9, $$this$any$iv, $it, var$7, var$8, $element$iv);
+        $tmp = culc_City_matchesInFilter$default(var$9, $$this$any$iv, $it, var$7, $element$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1758008,11 +1758001,11 @@ cumru_BaseUnitCost$getBaseBuyCosts$1__init_0 = (var_0, var_1, var_2, var_3, var_
     return var_5;
 },
 cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
-    let $$this$sequence, var$3, var$4, $$this$any$iv, var$6, var$7, var$8, var$9, $element$iv, var$11, $it, var$13, var$14, $ptr, $tmp;
+    let $$this$sequence, var$3, var$4, $$this$any$iv, var$6, var$7, var$8, var$9, $it, var$11, $element$iv, $it_0, var$14, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$14 = $thread.pop();var$13 = $thread.pop();$it = $thread.pop();var$11 = $thread.pop();$element$iv = $thread.pop();var$9 = $thread.pop();var$8 = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();$$this$any$iv = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();$$this$sequence = $thread.pop();$$result = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$14 = $thread.pop();$it_0 = $thread.pop();$element$iv = $thread.pop();var$11 = $thread.pop();$it = $thread.pop();var$9 = $thread.pop();var$8 = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();$$this$any$iv = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();$$this$sequence = $thread.pop();$$result = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
@@ -1758076,14 +1758069,14 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
         var$4 = $this.$this$072;
         var$6 = $this.$$conditionalState0;
         var$9 = $this.$$city;
-        $element$iv = new cumru_BaseUnitCost$getBaseBuyCosts$1$invokeSuspend$lambda$_1_0;
-        $element$iv.$_02378 = $$this$any$iv;
-        $element$iv.$_1842 = var$4;
-        $element$iv.$_2320 = var$6;
-        $element$iv.$_3122 = var$9;
+        $it = new cumru_BaseUnitCost$getBaseBuyCosts$1$invokeSuspend$lambda$_1_0;
+        $it.$_02378 = $$this$any$iv;
+        $it.$_1842 = var$4;
+        $it.$_2320 = var$6;
+        $it.$_3122 = var$9;
         $ptr = 4;
     case 4:
-        $tmp = ks_SequencesKt___SequencesKt_filter($$result, $element$iv);
+        $tmp = ks_SequencesKt___SequencesKt_filter($$result, $it);
         if ($rt_suspending()) {
             break main;
         }
@@ -1758255,14 +1758248,14 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
         var$4 = $this.$this$072;
         var$6 = $this.$$conditionalState0;
         var$9 = $this.$$city;
-        $element$iv = new cumru_BaseUnitCost$getBaseBuyCosts$1$invokeSuspend$lambda$_1_2;
-        $element$iv.$_0800 = $$this$any$iv;
-        $element$iv.$_1328 = var$4;
-        $element$iv.$_2147 = var$6;
-        $element$iv.$_365 = var$9;
+        $it = new cumru_BaseUnitCost$getBaseBuyCosts$1$invokeSuspend$lambda$_1_2;
+        $it.$_0800 = $$this$any$iv;
+        $it.$_1328 = var$4;
+        $it.$_2147 = var$6;
+        $it.$_365 = var$9;
         $ptr = 19;
     case 19:
-        $tmp = ks_SequencesKt___SequencesKt_filter($$result, $element$iv);
+        $tmp = ks_SequencesKt___SequencesKt_filter($$result, $it);
         if ($rt_suspending()) {
             break main;
         }
@@ -1758299,8 +1758292,8 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
             break main;
         }
         $element$iv = $tmp;
-        $it = $rt_nullCheck($rt_castToClass($element$iv, cumru_Unique));
-        $$this$any$iv = $it.$params;
+        $it_0 = $rt_nullCheck($rt_castToClass($element$iv, cumru_Unique));
+        $$this$any$iv = $it_0.$params;
         var$7 = 1;
         $$this$any$iv = $rt_nullCheck($$this$any$iv);
         $ptr = 23;
@@ -1758311,10 +1758304,10 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
         }
         $$this$any$iv = $tmp;
         $$result = $rt_nullCheck($$result);
-        $element$iv = $$result.$name2;
+        $it = $$result.$name2;
         $ptr = 24;
     case 24:
-        $tmp = kji_Intrinsics_areEqual($$this$any$iv, $element$iv);
+        $tmp = kji_Intrinsics_areEqual($$this$any$iv, $it);
         if ($rt_suspending()) {
             break main;
         }
@@ -1758335,8 +1758328,8 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
             continue main;
         }
         var$4 = $rt_nullCheck(var$4);
-        var$13 = var$4.$baseUnit;
-        $$this$any$iv = $it.$params;
+        $element$iv = var$4.$baseUnit;
+        $$this$any$iv = $it_0.$params;
         var$7 = 0;
         $$this$any$iv = $rt_nullCheck($$this$any$iv);
         $ptr = 25;
@@ -1758349,10 +1758342,10 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
         $$this$any$iv = $rt_castToClass($$this$any$iv, jl_String);
         var$7 = 0;
         var$8 = 4;
-        $element$iv = null;
+        $it = null;
         $ptr = 26;
     case 26:
-        $tmp = cumru_BaseUnit_matchesFilter$default(var$13, $$this$any$iv, var$6, var$7, var$8, $element$iv);
+        $tmp = cumru_BaseUnit_matchesFilter$default($element$iv, $$this$any$iv, var$6, var$7, var$8, $it);
         if ($rt_suspending()) {
             break main;
         }
@@ -1758372,7 +1758365,7 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
             $ptr = 16;
             continue main;
         }
-        $$this$any$iv = $it.$params;
+        $$this$any$iv = $it_0.$params;
         var$7 = 2;
         $$this$any$iv = $rt_nullCheck($$this$any$iv);
         $ptr = 34;
@@ -1758449,13 +1758442,12 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
         }
         $$this$any$iv = $tmp;
         $$this$any$iv = $rt_castToClass($$this$any$iv, jl_String);
-        $element$iv = null;
-        var$7 = 0;
-        var$8 = 6;
         $it = null;
+        var$7 = 2;
+        $it_0 = null;
         $ptr = 35;
     case 35:
-        $tmp = culc_City_matchesFilter$default(var$9, $$this$any$iv, $element$iv, var$7, var$8, $it);
+        $tmp = culc_City_matchesInFilter$default(var$9, $$this$any$iv, $it, var$7, $it_0);
         if ($rt_suspending()) {
             break main;
         }
@@ -1758475,7 +1758467,7 @@ cumru_BaseUnitCost$getBaseBuyCosts$1_invokeSuspend = ($this, $$result) => {
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $$result, $$this$sequence, var$3, var$4, $$this$any$iv, var$6, var$7, var$8, var$9, $element$iv, var$11, $it, var$13, var$14, $ptr);
+    $rt_nativeThread().push($this, $$result, $$this$sequence, var$3, var$4, $$this$any$iv, var$6, var$7, var$8, var$9, $it, var$11, $element$iv, $it_0, var$14, $ptr);
 },
 cumru_BaseUnitCost$getBaseBuyCosts$1_create = ($this, $value, $$completion) => {
     let var$3, var$4, var$5, var$6, var$7, $ptr, $tmp;
@@ -1820875,11 +1820867,11 @@ function cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_0() {
     a.$_3124 = null;
 }
 let cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_0_invoke = (var$0, var$1) => {
-    let var$2, var$3, var$4, var$5, var$6, var$7, var$8, $ptr, $tmp;
+    let var$2, var$3, var$4, var$5, var$6, var$7, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$8 = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();var$2 = $thread.pop();var$1 = $thread.pop();var$0 = $thread.pop();
+        $ptr = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();var$2 = $thread.pop();var$1 = $thread.pop();var$0 = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
@@ -1820946,12 +1820938,11 @@ let cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_0_invoke = (var$0
         var$1 = $tmp;
         var$2 = $rt_castToClass(var$1, jl_String);
         var$3 = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         var$1 = null;
         $ptr = 6;
     case 6:
-        $tmp = culc_City_matchesFilter$default(var$5, var$2, var$3, var$7, var$8, var$1);
+        $tmp = culc_City_matchesInFilter$default(var$5, var$2, var$3, var$7, var$1);
         if ($rt_suspending()) {
             break main;
         }
@@ -1820959,7 +1820950,7 @@ let cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_0_invoke = (var$0
         return jl_Boolean_valueOf(var$7 ? 1 : 0);
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push(var$0, var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, $ptr);
+    $rt_nativeThread().push(var$0, var$1, var$2, var$3, var$4, var$5, var$6, var$7, $ptr);
 };
 function cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_1() {
     let a = this; jl_Object.call(a);
@@ -1821094,11 +1821085,11 @@ function cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_2() {
     a.$_377 = null;
 }
 let cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_2_invoke = (var$0, var$1) => {
-    let var$2, var$3, var$4, var$5, var$6, var$7, var$8, $ptr, $tmp;
+    let var$2, var$3, var$4, var$5, var$6, var$7, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$8 = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();var$2 = $thread.pop();var$1 = $thread.pop();var$0 = $thread.pop();
+        $ptr = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();var$2 = $thread.pop();var$1 = $thread.pop();var$0 = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
@@ -1821165,12 +1821156,11 @@ let cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_2_invoke = (var$0
         var$1 = $tmp;
         var$2 = $rt_castToClass(var$1, jl_String);
         var$3 = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         var$1 = null;
         $ptr = 6;
     case 6:
-        $tmp = culc_City_matchesFilter$default(var$5, var$2, var$3, var$7, var$8, var$1);
+        $tmp = culc_City_matchesInFilter$default(var$5, var$2, var$3, var$7, var$1);
         if ($rt_suspending()) {
             break main;
         }
@@ -1821178,7 +1821168,7 @@ let cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_2_invoke = (var$0
         return jl_Boolean_valueOf(var$7 ? 1 : 0);
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push(var$0, var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, $ptr);
+    $rt_nativeThread().push(var$0, var$1, var$2, var$3, var$4, var$5, var$6, var$7, $ptr);
 };
 function cumr_Building$getSpecificBuyCost$1$invokeSuspend$lambda$_1_3() {
     let a = this; jl_Object.call(a);
@@ -1821463,12 +1821453,11 @@ let cumru_BaseUnitCost$getBaseBuyCosts$1$invokeSuspend$lambda$_1_0_invoke = (var
         var$1 = $tmp;
         var$1 = $rt_castToClass(var$1, jl_String);
         var$2 = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         var$3 = null;
         $ptr = 6;
     case 6:
-        $tmp = culc_City_matchesFilter$default(var$5, var$1, var$2, var$7, var$8, var$3);
+        $tmp = culc_City_matchesInFilter$default(var$5, var$1, var$2, var$7, var$3);
         if ($rt_suspending()) {
             break main;
         }
@@ -1821680,12 +1821669,11 @@ let cumru_BaseUnitCost$getBaseBuyCosts$1$invokeSuspend$lambda$_1_2_invoke = (var
         var$1 = $tmp;
         var$1 = $rt_castToClass(var$1, jl_String);
         var$2 = null;
-        var$7 = 0;
-        var$8 = 6;
+        var$7 = 2;
         var$3 = null;
         $ptr = 6;
     case 6:
-        $tmp = culc_City_matchesFilter$default(var$5, var$1, var$2, var$7, var$8, var$3);
+        $tmp = culc_City_matchesInFilter$default(var$5, var$1, var$2, var$7, var$3);
         if ($rt_suspending()) {
             break main;
         }
@@ -1980067,7 +1980055,7 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 "Failed to load mod font ", "; using the browser sans font", " values; expected 4", "toString(...)", "Canvas font metrics were invalid: ", "symbolString", "Canvas glyph rasterizer returned ", "Canvas glyph rasterizer returned invalid dimensions ", "Canvas glyph rasterizer returned no dimensions for \'", "metrics", " for \'", " values for ", " glyph \'", "tag", "msg", "params", "debug", "debug(Lcom/unciv/utils/Tag;Ljava/lang/String;Ljava/lang/String;)V", "throwable", "error", "error(Lcom/unciv/utils/Tag;Ljava/lang/String;Ljava/lang/String;)V",
 "noLog", "Battle,Music,Sounds,Translations,WorkerAutomation,assignRegions,RoadBetweenCitiesAutomation,StageMouseOverDebug,DiplomacyAutomation", "onlyLog", "curThreadName", "] [", "] ", "] [ERROR] ", "\nNote: browser privacy settings may alter or hide some of these values.", "java.runtime.name", "userAgent", "os.name", "Linux", "no OS", "OS X", "Windows", "showLogs=", ".html", "baseUrl=", "index.html", "index-wasm.html", "index-debug.html", ", maxMultiDownloadCount=", "pagehide", "resize", "%cFatal Error: ",
 "%cException ", "gdx.wasm.js", "howler.js", "WEB_SCRIPT_PATH", "WEB_ASSET_PATH", "musicController", "onlineMultiplayer", "files", "banner.png", "/music/thatched-villagers.mp3", "/", "synchronizedMap(...)", "music/Thatched Villagers - Ambient.mp3", "Super calls with default arguments not supported in this target, function: loadGame", "autoPlaySettings", "call to \'resume\' before \'invoke\' with coroutine", "Setting new screen: %s, screenStack: %s", "newScreen", "onScreenCreated", "getScreen", "Super calls with default arguments not supported in this target, function: pushScreen",
-"Super calls with default arguments not supported in this target, function: popScreen", "Do you want to exit the game?", "Exit", "null cannot be cast to non-null type com.unciv.ui.screens.worldscreen.WorldScreen", "clazz", "LoadDeepLinkedGame", "DestroyJavaVM", "Thread %s still running in UncivGame.dispose().", "5.0.10-patch1", "object", "function", "string", "number", "undefined", "symbol", "bigint", "boolean", "Don\'t know how to spread ", "civInfo", "{A new b\'ak\'tun has just begun!}\n{A Great Person joins you!}",
+"Super calls with default arguments not supported in this target, function: popScreen", "Do you want to exit the game?", "Exit", "null cannot be cast to non-null type com.unciv.ui.screens.worldscreen.WorldScreen", "clazz", "LoadDeepLinkedGame", "DestroyJavaVM", "Thread %s still running in UncivGame.dispose().", "5.0.11", "object", "function", "string", "number", "undefined", "symbol", "bigint", "boolean", "Don\'t know how to spread ", "civInfo", "{A new b\'ak\'tun has just begun!}\n{A Great Person joins you!}",
 "MayaCalendar/Maya", "previousScreen", "MayaCalendar", "The Mayan Long Count", "DARK_GRAY", "Your scientists and theologians have devised a systematic approach to measuring long time spans - the Long Count. During the festivities whenever the current b\'ak\'tun ends, a Great Person will join you.", "BC", "AD", "While the rest of the world calls the current year [", "], in the Maya Calendar that is:", "] b\'ak\'tun, [", "] k\'atun, [", "] tun", "Victory status", ", ", "pair", "singletonMap(...)", "builder", "<this>",
 "with(...)", "null cannot be cast to non-null type kotlin.collections.Map<K of kotlin.collections.MapsKt__MapsKt.emptyMap, V of kotlin.collections.MapsKt__MapsKt.emptyMap>", "pairs", "Key ", " is missing in the map.", "destination", "Either src or dest is null", "java.version", "21", "TeaVM", "file.separator", "path.separator", ":", "line.separator", "\n", "java.io.tmpdir", "/tmp", "java.vm.version", "user.home", "|", "marginPrefix", "newIndent", "marginPrefix must be non-blank string.", "null cannot be cast to non-null type java.lang.String",
 "substring(...)", "indent", "input", "Invalid number format: \'", "replace(...)", "oldValue", "newValue", "replacement", "End index (", ") is less than start index (", ").", "append(...)", "prefix", "suffix", "other", "Count \'n\' must be non-negative, but was ", "chars", "range", "missingDelimiterValue", "delimiter", "Limit must be non-negative, but was ", "delimiters", "(this Collection)", "singletonList(...)", "array", "values", "elements", "random", "Index overflow has happened.", "Count overflow has happened.",
@@ -1980750,14 +1980738,14 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 "i:b:/Skin.png:5795:1", "i:b:/NationIcons.atlas:5769:1", "i:b:/Atlases.json:132:1", "i:b:/Flags.atlas:5544:1", "i:b:/EasterEggs.png:175142:1", "i:b:/UnitActionIcons.atlas:3617:1", "i:b:/PolicyIcons.atlas:6929:1", "i:b:/Tilesets.atlas:134113:1", "i:b:/Tech.atlas:9607:1", "i:b:/jsons/WesnothImportMappings.json:3309:1", "i:b:/jsons/Civ V - Vanilla/Units.json:38551:1", "i:b:/jsons/Civ V - Vanilla/GlobalUniques.json:2482:1", "i:b:/jsons/Civ V - Vanilla/TileResources.json:18616:1", "i:b:/jsons/Civ V - Vanilla/ModOptions.json:67:1",
 "i:b:/jsons/Civ V - Vanilla/Terrains.json:21484:1", "i:b:/jsons/Civ V - Vanilla/Speeds.json:4121:1", "i:b:/jsons/Civ V - Vanilla/Buildings.json:31178:1", "i:b:/jsons/Civ V - Vanilla/Quests.json:6026:1", "i:b:/jsons/Civ V - Vanilla/UnitPromotions.json:17798:1", "i:b:/jsons/Civ V - Vanilla/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Vanilla/Nations.json:73053:1", "i:b:/jsons/Civ V - Vanilla/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Vanilla/TileImprovements.json:10903:1", "i:b:/jsons/Civ V - Vanilla/Specialists.json:444:1",
 "i:b:/jsons/Civ V - Vanilla/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Vanilla/Techs.json:20474:1", "i:b:/jsons/Civ V - Vanilla/Eras.json:8678:1", "i:b:/jsons/Civ V - Vanilla/CityStateTypes.json:2147:1", "i:b:/jsons/Civ V - Vanilla/Policies.json:22218:1", "i:b:/jsons/Civ V - Vanilla/Ruins.json:2667:1", "i:b:/jsons/Civ V - Gods & Kings/Events.json:8067:1", "i:b:/jsons/Civ V - Gods & Kings/Units.json:49246:1", "i:b:/jsons/Civ V - Gods & Kings/GlobalUniques.json:2547:1", "i:b:/jsons/Civ V - Gods & Kings/TileResources.json:21862:1",
-"i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40191:1", "i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10643:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22308:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1",
+"i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40191:1", "i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10595:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22308:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1",
 "i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1",
-"i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/Policies.json:24557:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Tutorials.json:67127:1", "i:b:/jsons/ModCategories.json:1067:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/translations/template.properties:68862:1", "i:b:/jsons/translations/Traditional_Chinese.properties:507259:1", "i:b:/jsons/translations/Czech.properties:458622:1",
-"i:b:/jsons/translations/Croatian instructions.md:16366:1", "i:b:/jsons/translations/Ukrainian.properties:689365:1", "i:b:/jsons/translations/Esperanto.properties:519146:1", "i:b:/jsons/translations/Swedish.properties:524590:1", "i:b:/jsons/translations/Korean.properties:553540:1", "i:b:/jsons/translations/Navajo.properties:409006:1", "i:b:/jsons/translations/Latin.properties:463218:1", "i:b:/jsons/translations/Turkish.properties:538153:1", "i:b:/jsons/translations/Bulgarian.properties:477078:1", "i:b:/jsons/translations/Greek.properties:418349:1",
-"i:b:/jsons/translations/Japanese.properties:540539:1", "i:b:/jsons/translations/Belarusian.properties:428375:1", "i:b:/jsons/translations/Italian.properties:546541:1", "i:b:/jsons/translations/completionPercentages.properties:828:1", "i:b:/jsons/translations/Romanian.properties:444725:1", "i:b:/jsons/translations/Croatian.properties:520568:1", "i:b:/jsons/translations/Thai.properties:427793:1", "i:b:/jsons/translations/Toki_Pona.properties:474780:1", "i:b:/jsons/translations/Russian.properties:712895:1", "i:b:/jsons/translations/Indonesian.properties:541768:1",
-"i:b:/jsons/translations/Catalan.properties:547350:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:413639:1", "i:b:/jsons/translations/Zulu.properties:410256:1", "i:b:/jsons/translations/Spanish.properties:540515:1", "i:b:/jsons/translations/Bosnian.properties:409318:1", "i:b:/jsons/translations/Rusyn.properties:452480:1", "i:b:/jsons/translations/Hungarian.properties:564540:1", "i:b:/jsons/translations/Malay.properties:406549:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:541527:1",
-"i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/English.properties:407223:1", "i:b:/jsons/translations/Galician.properties:532605:1", "i:b:/jsons/translations/Bangla.properties:458540:1", "i:b:/jsons/translations/Maltese.properties:537060:1", "i:b:/jsons/translations/Portuguese.properties:532674:1", "i:b:/jsons/translations/French.properties:558714:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:412052:1", "i:b:/jsons/translations/Vietnamese.properties:618465:1",
-"i:b:/jsons/translations/Dutch.properties:533437:1", "i:b:/jsons/translations/Simplified_Chinese.properties:508521:1", "i:b:/jsons/translations/Finnish.properties:412844:1", "i:b:/jsons/translations/Lithuanian.properties:456679:1", "i:b:/jsons/translations/Norwegian.properties:417451:1", "i:b:/jsons/translations/Afrikaans.properties:409741:1", "i:b:/jsons/translations/Hindi.properties:428127:1", "i:b:/jsons/translations/Polish.properties:538372:1", "i:b:/jsons/translations/Filipino.properties:469414:1", "i:b:/jsons/translations/German.properties:558377:1",
+"i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/Policies.json:24557:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Tutorials.json:67127:1", "i:b:/jsons/ModCategories.json:1067:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/translations/template.properties:68862:1", "i:b:/jsons/translations/Traditional_Chinese.properties:507587:1", "i:b:/jsons/translations/Czech.properties:458943:1",
+"i:b:/jsons/translations/Croatian instructions.md:16366:1", "i:b:/jsons/translations/Ukrainian.properties:689661:1", "i:b:/jsons/translations/Esperanto.properties:519474:1", "i:b:/jsons/translations/Swedish.properties:524916:1", "i:b:/jsons/translations/Korean.properties:553857:1", "i:b:/jsons/translations/Navajo.properties:409327:1", "i:b:/jsons/translations/Latin.properties:463543:1", "i:b:/jsons/translations/Turkish.properties:538473:1", "i:b:/jsons/translations/Bulgarian.properties:477399:1", "i:b:/jsons/translations/Greek.properties:418670:1",
+"i:b:/jsons/translations/Japanese.properties:540852:1", "i:b:/jsons/translations/Belarusian.properties:428696:1", "i:b:/jsons/translations/Italian.properties:546866:1", "i:b:/jsons/translations/completionPercentages.properties:828:1", "i:b:/jsons/translations/Romanian.properties:445046:1", "i:b:/jsons/translations/Croatian.properties:520893:1", "i:b:/jsons/translations/Thai.properties:428114:1", "i:b:/jsons/translations/Toki_Pona.properties:475107:1", "i:b:/jsons/translations/Russian.properties:713555:1", "i:b:/jsons/translations/Indonesian.properties:542087:1",
+"i:b:/jsons/translations/Catalan.properties:547678:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:413958:1", "i:b:/jsons/translations/Zulu.properties:410577:1", "i:b:/jsons/translations/Spanish.properties:540844:1", "i:b:/jsons/translations/Bosnian.properties:409639:1", "i:b:/jsons/translations/Rusyn.properties:452801:1", "i:b:/jsons/translations/Hungarian.properties:564888:1", "i:b:/jsons/translations/Malay.properties:406870:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:541751:1",
+"i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/English.properties:407544:1", "i:b:/jsons/translations/Galician.properties:532932:1", "i:b:/jsons/translations/Bangla.properties:458861:1", "i:b:/jsons/translations/Maltese.properties:537386:1", "i:b:/jsons/translations/Portuguese.properties:532994:1", "i:b:/jsons/translations/French.properties:559042:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:412373:1", "i:b:/jsons/translations/Vietnamese.properties:618785:1",
+"i:b:/jsons/translations/Dutch.properties:533758:1", "i:b:/jsons/translations/Simplified_Chinese.properties:508852:1", "i:b:/jsons/translations/Finnish.properties:413165:1", "i:b:/jsons/translations/Lithuanian.properties:457000:1", "i:b:/jsons/translations/Norwegian.properties:417778:1", "i:b:/jsons/translations/Afrikaans.properties:410062:1", "i:b:/jsons/translations/Hindi.properties:428448:1", "i:b:/jsons/translations/Polish.properties:538697:1", "i:b:/jsons/translations/Filipino.properties:469735:1", "i:b:/jsons/translations/German.properties:558707:1",
 "i:b:/ReligionIcons.png:59511:1", "i:b:/Flags.png:314468:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/AbsoluteUnits.atlas:62730:1", "i:b:/Tilesets.png:976061:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1", "i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1",
 "i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1",
 "i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1", "i:b:/Skin.atlas:1753:1", "i:b:/Skin.json:11757:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/chimes.mp3:29520:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/torpedo.mp3:15792:1",
