@@ -301,7 +301,10 @@ class ModManagementScreen private constructor(
         }
     }
 
-    private fun reloadOnlineMods() = tryDownloadPage(1)
+    private fun reloadOnlineMods() {
+        stopBackgroundTasks = false
+        tryDownloadPage(1)
+    }
 
     /** background worker: querying GitHub for Mods (repos with 'unciv-mod' in its topics)
      *
@@ -397,10 +400,11 @@ class ModManagementScreen private constructor(
         val retryLabel = "Online query result is incomplete".toLabel(Color.RED)
         retryLabel.touchable = Touchable.enabled
         retryLabel.onClick {
+            retryLabel.remove()
             showLoadingImage()
             reloadOnlineMods()
         }
-        onlineModsTable.add(retryLabel)
+        onlineModsTable.add(retryLabel).row()
     }
 
     private fun syncOnlineSelected(modName: String, button: ModDecoratedButton) {
