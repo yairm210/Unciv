@@ -8,14 +8,15 @@ import com.unciv.models.InternationalProject
 import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.unique.Countables
 import com.unciv.models.ruleset.unique.UniqueType
-import com.unciv.models.ruleset.unique.Conditionals
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.*
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.ShadowedLabel
+import com.unciv.ui.components.widgets.TabbedPager
 import com.unciv.ui.images.ImageGetter
-import com.unciv.ui.screens.basescreen.BaseScreen
-import com.unciv.ui.screens.civilopediascreen.CivilopediaCategories
+import com.unciv.ui.objectdescriptions.FormattedLineListBuilder
+import com.unciv.ui.objectdescriptions.FormattedLineListBuilder.Companion.buildCivilopediaText
+import com.unciv.ui.screens.civilopediascreen.MarkupRenderer
 import com.unciv.view.CivView
 import kotlin.math.min
 
@@ -31,8 +32,15 @@ class InternationalProjectsOverviewTab(
 
     private val headerTable = Table()
     private val projectsTable = Table()
+    private val maxProjectLineWidth = overviewScreen.stage.width - 74f // (5f this + 15f projectsTable + 12f projectTable + 5f for good measure) * 2
 
     override fun getFixedContent() = headerTable
+
+    override fun activated(index: Int, caption: String, pager: TabbedPager) {
+        super.activated(index, caption, pager)
+        if (projectsTable.cells.isEmpty)
+            updateProjectsTable()
+    }
 
     init {
         headerTable.apply {
@@ -47,7 +55,6 @@ class InternationalProjectsOverviewTab(
         defaults().pad(5f)
         align(Align.top)
         add(projectsTable).growX()
-        updateProjectsTable()
     }
 
     private fun updateProjectsTable() {
@@ -60,7 +67,7 @@ class InternationalProjectsOverviewTab(
         } else {
             for (project in projects) {
                 val building = viewingPlayer.ruleset.buildings[project.name]
-                projectsTable.add(createProjectTable(project, building)).growX().maxWidth(750f).row()
+                projectsTable.add(createProjectTable(project, building)).growX().row()
             }
         }
     }
@@ -183,13 +190,11 @@ class InternationalProjectsOverviewTab(
         return contributionsTable
     }
 
-    private fun createRewardsTable(building: Building): Table {
-        val uniquesTable = Table()
-        uniquesTable.defaults().pad(3f).align(Align.left)
-        uniquesTable.add("Rewards / Effects:".toLabel(Color.LIGHT_GRAY)).row()
-        for (unique in building.uniqueObjects) {
-            uniquesTable.add("• ${unique.text}".toLabel()).left().row()
+    private fun createRewardsTable(building: Building): Table = with(building) {
+        val lines = buildCivilopediaText {
+            add("Rewards / Effects:", color = "#bfbfbf")
+            addUniques(FormattedLineListBuilder.SeparatorType.None)
         }
-        return uniquesTable
+        MarkupRenderer.render(lines, maxProjectLineWidth) { overviewScreen.openCivilopedia(it) }
     }
 }
