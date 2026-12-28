@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.scenes.scene2d.actions.Actions
 import com.badlogic.gdx.scenes.scene2d.ui.Image
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.popups.popups
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.popups.LoadingPopup
@@ -19,6 +20,7 @@ class LoadingScreen(
     private var loadingPopup: LoadingPopup? = null
 
     init {
+        stage.root.semantics("Loading...")
         screenshot = takeScreenshot(previousScreen)
         val image = object : Image(
             TextureRegion(

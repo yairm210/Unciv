@@ -1085,7 +1085,7 @@ enum class UniqueType(
             "Most conditionals require at least a Civilization and will **not** work.\n" +
             "Note that when Civilopedia runs from main menu, conditionals will be ignored."),
     ShowsWhenUnbuilable("Shown while unbuilable", UniqueTarget.Building, UniqueTarget.Unit, flags = UniqueFlag.setOfHiddenToUsers),
-    ModifierHiddenFromUsers("hidden from users", UniqueTarget.MetaModifier),
+    ModifierHiddenFromUsers("hidden from users", UniqueTarget.MetaModifier, flags = UniqueFlag.setOfHiddenToUsers),
     WillNotBeChosenForNewGames("Will not be chosen for new games", UniqueTarget.Nation, UniqueTarget.Victory,
         docDescription = "Unconditional - it is evaluated while a game is being set up, where there is nothing to evaluate conditionals against."),
 

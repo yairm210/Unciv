@@ -6,6 +6,7 @@ import com.unciv.GUI
 import com.unciv.logic.civilization.Notification
 import com.unciv.ui.components.extensions.getCloseButton
 import com.unciv.ui.components.input.KeyboardBinding
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.TabbedPager
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -35,6 +36,7 @@ class EmpireOverviewScreen(
     override fun getCivilopediaRuleset() = viewingPlayer.ruleset
 
     init {
+        stage.root.semantics("Overview")
         val selectCategory = defaultCategory ?: persistState.last
         val iconSize = Constants.defaultFontSize.toFloat()
 
@@ -52,7 +54,7 @@ class EmpireOverviewScreen(
             pageObject.pad(10f, 0f, 10f, 0f)
             pageObjects[category] = pageObject
             val index = tabbedPager.addPage(
-                caption = category.name,
+                caption = category.name, // If this is changed to a separate label, EmpireOverviewTab.activated *must* be adapted!
                 content = pageObject,
                 icon, iconSize,
                 disabled = tabState != EmpireOverviewTabState.Normal,

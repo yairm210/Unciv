@@ -20,6 +20,27 @@ class HolidayDatesTest {
     }
 
     @Test
+    fun testYuleGoatIsOnAdventSunday() {
+        // First Sunday of Advent: the Sunday closest to November 30th
+        val knownAdventSundays = listOf(
+            LocalDate.of(2023, 12, 3),  // Nov 30th is a Thursday
+            LocalDate.of(2024, 12, 1),  // ... a Saturday
+            LocalDate.of(2025, 11, 30), // ... a Sunday
+            LocalDate.of(2026, 11, 29), // ... a Monday
+            LocalDate.of(2027, 11, 28), // ... a Tuesday
+            LocalDate.of(2028, 12, 3),  // ... a Thursday
+            LocalDate.of(2029, 12, 2),  // ... a Friday
+            LocalDate.of(2032, 11, 28), // ... a Tuesday
+            LocalDate.of(2033, 11, 27), // ... a Wednesday
+        )
+        for (known in knownAdventSundays) {
+            val yuleGoat = getHolidayByYear(Holidays.YuleGoat, known.year)
+            val knownYuleGoat = DateRange.of(known)
+            Assert.assertTrue("YuleGoat ${known.year} is calculated as $yuleGoat but should be $knownYuleGoat", yuleGoat == knownYuleGoat)
+        }
+    }
+
+    @Test
     fun testGetHolidayByDate() {
         val date = LocalDate.of(2022, 4, 15)
         val holiday = getHolidayByDate(date)

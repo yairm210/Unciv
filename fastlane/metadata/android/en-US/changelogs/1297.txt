@@ -1,0 +1,19 @@
+Civilopedia search splits "main entry" from "side mention"
+
+Stats civilopedia entries contain also all global uniques relevant to them
+
+Mod checker: Explicitly named base ruleset takes precedence over "I guess this is audiovisual"
+
+Fix YuleGoat holiday not falling on the Sunday closest to November 30th - By amalsaidov (new contributor!)
+
+Show the missing-building city button in every language - By gavinwunz (new contributor!)
+
+Screen reader support, part 2: labels for the UI - By YuanchengLi2
+
+LLM fixes - By Qualia-Li 
+
+By SomeTroglodyte:
+- Prettify international projects tab
+- Show branch from mods, if not master or main 
+
+Change International Project (singular) to International Projects (plural) in Civilopedia subcategory title - By FoxFLANG

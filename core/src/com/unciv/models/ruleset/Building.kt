@@ -97,7 +97,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     override fun getCivilopediaTextLines(ruleset: Ruleset) = getBuildingCivilopediaTextLines(ruleset)
 
     override fun getSubCategory(ruleset: Ruleset): CivilopediaSubCategory =
-        if (type == BuildingType.InternationalProject) CivilopediaSubCategory.internationalProject
+        if (type == BuildingType.InternationalProject) CivilopediaSubCategory.internationalProjects
         else CivilopediaSubCategory.byConstructionEra(ruleset, this)
 
     override fun isUnavailableBySettings(gameInfo: GameInfo): Boolean {
@@ -211,7 +211,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .any {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }
             || city.getMatchingUniques(UniqueType.BuyBuildingsByProductionCost, conditionalState)
                 .any { it.params[1] == stat.name && matchesFilter(it.params[0], conditionalState) }
@@ -219,13 +219,13 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .any {
                     it.params[1] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[2])
+                    && city.matchesInFilter(it.params[2])
                 }
             || city.getMatchingUniques(UniqueType.BuyBuildingsForAmountStat, conditionalState)
                 .any {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }
             || super.canBePurchasedWithStat(city, stat)
         )
@@ -239,7 +239,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .filter {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }.map {
                     getCostForConstructionsIncreasingInPrice(
                         it.params[1].toInt(),
@@ -256,7 +256,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .any {
                     it.params[1] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[2])
+                    && city.matchesInFilter(it.params[2])
                 }
             ) {
                 yield(city.civ.getEra().baseUnitBuyCost * city.civ.gameInfo.speed.statCostModifiers[stat]!!)
@@ -265,7 +265,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .filter {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }.map { it.params[1].toInt() * city.civ.gameInfo.speed.statCostModifiers[stat]!! }
             )
         }.minOrNull()

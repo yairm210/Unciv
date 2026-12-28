@@ -221,10 +221,7 @@ class UniqueDocsWriter {
         // Generate examples from non-deprecated UniqueTypes
         val examples = UniqueType.entries.asSequence()
             .filter { it.getDeprecationAnnotation() == null }
-            .map { uniqueType ->
-                val paramExamples = uniqueType.parameterTypeMap.map { it.first().docExample }.toTypedArray()
-                uniqueType.text.fillPlaceholders(*paramExamples)
-            }
+            .map { it.text }
             .toList()
 
         // Parse the schema as a JsonValue tree, replace the examples array, and serialize back

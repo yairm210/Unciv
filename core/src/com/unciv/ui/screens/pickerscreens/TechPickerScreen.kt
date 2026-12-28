@@ -17,6 +17,7 @@ import com.unciv.models.UncivSound
 import com.unciv.models.ruleset.tech.Technology
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.translations.tr
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.objectdescriptions.TechnologyDescriptions
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.extensions.colorFromRGB
@@ -80,6 +81,7 @@ class TechPickerScreen(
     private val turnsToTech = ruleset.technologies.values.associateBy({ it.name }, { civTech.turnsToTech(it.name) })
 
     init {
+        stage.root.semantics("Technologies")
         setDefaultCloseAction()
         scrollPane.setOverscroll(false, false)
 

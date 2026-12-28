@@ -278,7 +278,7 @@ enum class UniqueParameterType(
         override fun getErrorSeverity(parameterText: String, ruleset: Ruleset) = getErrorSeverityForFilter(parameterText, ruleset)
     },
 
-    /** Implemented by [City.matchesFilter][com.unciv.logic.city.City.matchesFilter].
+    /** Implemented by [City.matchesInFilter][com.unciv.logic.city.City.matchesInFilter].
      *  Does NOT support MultiFilter — only single "in X" values and the `in [cityFilter] cities` wrapper. */
     InCityFilter("inCityFilter", "in all cities", null, "In City Filters",
         UniqueType.UniqueParameterErrorSeverity.PossibleFilteringUnique) {
