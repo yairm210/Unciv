@@ -42,10 +42,9 @@ class Religion() : INamed, IsPartOfGameInfoSerialization {
         return _foundingCiv
     }
 
-    @delegate:Transient
-    val buildingsPurchasableByBeliefs by lazy {
-        unlockedBuildingsPurchasable()
-    }
+    @Transient
+    var buildingsPurchasableByBeliefs: List<String> = emptyList()
+        private set
     
     constructor(name: String, gameInfo: GameInfo, foundingCiv: Civilization, foundingTurn: Int): this() {
         this.name = name
@@ -67,6 +66,7 @@ class Religion() : INamed, IsPartOfGameInfoSerialization {
         toReturn.displayName = displayName
         toReturn.founderBeliefs.addAll(founderBeliefs)
         toReturn.followerBeliefs.addAll(followerBeliefs)
+        toReturn.buildingsPurchasableByBeliefs = buildingsPurchasableByBeliefs
         return toReturn
     }
 
@@ -75,9 +75,10 @@ class Religion() : INamed, IsPartOfGameInfoSerialization {
         updateUniqueMaps()
     }
 
-    private fun updateUniqueMaps(){
+    private fun updateUniqueMaps() {
         followerBeliefUniqueMap = UniqueMap(mapToExistingBeliefs(followerBeliefs).flatMap { it.uniqueObjects })
         founderBeliefUniqueMap = UniqueMap(mapToExistingBeliefs(founderBeliefs).flatMap { it.uniqueObjects })
+        buildingsPurchasableByBeliefs = unlockedBuildingsPurchasable()
     }
 
     fun addBeliefs(beliefs: Iterable<Belief>){
