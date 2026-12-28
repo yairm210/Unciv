@@ -366,10 +366,19 @@ class ModManagementScreen private constructor(
 
             val mod = ModUIData(repo, isUpdatedVersionOfInstalledMod)
             onlineModInfo[repo.name] = mod
-            modButtons.remove(mod) // Remove *cached* mod button since we have NEW DATA
-            if (mod.matchesFilter(optionsManager.getFilter()) && mod.author() !in excludedModAuthors) {
-                onlineModsTable.add(getCachedModButton(mod)).row()
+            val oldButton = modButtons.remove(mod) // Remove *cached* mod button since we have NEW DATA
+            val oldCell = oldButton?.let { onlineModsTable.getCell(it) }
+            oldButton?.remove()
+            val visible = mod.matchesFilter(optionsManager.getFilter()) && mod.author() !in excludedModAuthors
+            if (oldCell == null && !visible) continue
+            val newButton = getCachedModButton(mod)
+            if (oldButton != null) {
+                newButton.color = oldButton.color
+                if (lastSelectedButton === oldButton) lastSelectedButton = newButton
+                if (lastSyncMarkedButton === oldButton) lastSyncMarkedButton = newButton
             }
+            if (oldCell == null) onlineModsTable.add(newButton).row()
+            else oldCell.setActor(newButton)
         }
 
         val snapshot = onlineModInfo.values.toTypedArray() // HashMap isn't thread-safe
