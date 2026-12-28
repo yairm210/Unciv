@@ -373,19 +373,7 @@ class ModManagementScreen private constructor(
 
             val mod = ModUIData(repo, isUpdatedVersionOfInstalledMod)
             onlineModInfo[repo.name] = mod
-            val oldButton = modButtons.remove(mod) // Remove *cached* mod button since we have NEW DATA
-            val oldCell = oldButton?.let { onlineModsTable.getCell(it) }
-            oldButton?.remove()
-            val visible = mod.matchesFilter(optionsManager.getFilter()) && mod.author() !in excludedModAuthors
-            if (oldCell == null && !visible) continue
-            val newButton = getCachedModButton(mod)
-            if (oldButton != null) {
-                newButton.color = oldButton.color
-                if (lastSelectedButton === oldButton) lastSelectedButton = newButton
-                if (lastSyncMarkedButton === oldButton) lastSyncMarkedButton = newButton
-            }
-            if (oldCell == null) onlineModsTable.add(newButton).row()
-            else oldCell.setActor(newButton)
+            addOrReplaceOnlineModButton(mod)
         }
 
         ensureActive()
@@ -395,6 +383,22 @@ class ModManagementScreen private constructor(
         // Shouldn't actor.parent.actor = actor be a no-op? No, it has side effects we need.
         // See [commit for #3317](https://github.com/yairm210/Unciv/commit/315a55f972b8defe22e76d4a2d811c6e6b607e57)
         scrollOnlineMods.actor = onlineModsTable
+    }
+
+    private fun addOrReplaceOnlineModButton(mod: ModUIData) {
+        val oldButton = modButtons.remove(mod) // Remove *cached* mod button since we have NEW DATA
+        val oldCell = oldButton?.let { onlineModsTable.getCell(it) }
+        oldButton?.remove()
+        val visible = mod.matchesFilter(optionsManager.getFilter()) && mod.author() !in excludedModAuthors
+        if (oldCell == null && !visible) return
+        val newButton = getCachedModButton(mod)
+        if (oldButton != null) {
+            newButton.color = oldButton.color
+            if (lastSelectedButton === oldButton) lastSelectedButton = newButton
+            if (lastSyncMarkedButton === oldButton) lastSyncMarkedButton = newButton
+        }
+        if (oldCell == null) onlineModsTable.add(newButton).row()
+        else oldCell.setActor(newButton)
     }
 
     private fun saveModCache() {
