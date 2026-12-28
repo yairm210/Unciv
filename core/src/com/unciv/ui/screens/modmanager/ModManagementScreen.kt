@@ -60,6 +60,15 @@ import kotlinx.coroutines.isActive
 import java.io.IOException
 import kotlin.math.max
 
+/*TODO
+    - Loading image is dead because it's always immediately replaced with options
+        - Remove OR
+        - Give it a separate space: wrap both loading spinner and options in a HorizontalGroup and place that
+    - consumeRateLimit looks inverted
+    - unMarkUpdatedMod doesn't re-save the cache, so the cached hasUpdate isn't as useful as it could be
+    - the `return`s in `addModInfoFromRepoSearch` are suspect - they would abort the rest of the query
+*/
+
 /**
  * The Mod Management Screen - constructor for internal use by [resize]
  * @param previousInstalledMods - cached installed mod list.
@@ -69,10 +78,11 @@ import kotlin.math.max
 // Since we want the different parts to scroll separately, we disable the default ScrollPane, which would scroll everything at once.
 class ModManagementScreen private constructor(
     previousInstalledMods: HashMap<String, ModUIData>?,
-    previousOnlineMods: HashMap<String, ModUIData>?
+    previousOnlineMods: HashMap<String, ModUIData>?,
+    private var queryFinished: Boolean
 ): PickerScreen(disableScroll = true), RecreateOnResize {
     /** The Mod Management Screen - called only from [MainMenuScreen] */
-    constructor() : this(null, null)
+    constructor() : this(null, null, false)
 
     companion object {
         // Tweakable constants
@@ -130,17 +140,21 @@ class ModManagementScreen private constructor(
 
     // cleanup - background processing needs to be stopped on exit and memory freed
     private var runningSearchJob: Job? = null
-    // This is only set for cleanup, not when the user stops the query (by clicking the loading icon)
-    // Therefore, finding `runningSearchJob?.isActive == false && !stopBackgroundTasks` means stopped by user
+    // This is only set for cleanup, so the recursion can stop (it creates a new job)
     private var stopBackgroundTasks = false
 
     override fun dispose() {
         // make sure the worker threads will not continue trying their time-intensive job
-        runningSearchJob?.cancel()
-        stopBackgroundTasks = true
+        stopSearchJob()
         super.dispose()
     }
 
+    private fun stopSearchJob() {
+        stopBackgroundTasks = true
+        val job = runningSearchJob
+        runningSearchJob = null
+        if (job != null && job.isActive) job.cancel()
+    }
 
     init {
         pickerPane.bottomTable.background = skinStrings.getUiBackground("ModManagementScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
@@ -185,7 +199,8 @@ class ModManagementScreen private constructor(
         refreshInstalledModTable()
 
         refreshOnlineModTable() // Refresh table - chances are we have cached data...
-        reloadOnlineMods() //... and still try to get fresh data from online
+        if (!queryFinished)
+            reloadOnlineMods() //... and still try to get fresh data from online
     }
 
     private fun initPortrait() {
@@ -261,7 +276,8 @@ class ModManagementScreen private constructor(
         // Allow clicking the loading icon to stop the query
         loading.onClick {
             if (runningSearchJob?.isActive != true) return@onClick
-            runningSearchJob?.cancel()
+            stopSearchJob()
+            queryFinished = true
             markOnlineQueryIncomplete()
         }
     }
@@ -371,7 +387,9 @@ class ModManagementScreen private constructor(
         scrollOnlineMods.actor = onlineModsTable
 
         // continue search unless last page was reached
-        if (repoSearch.items.size >= amountPerPage && !stopBackgroundTasks)
+        if (repoSearch.items.size < amountPerPage)
+            queryFinished = true
+        else if (!stopBackgroundTasks)
             tryDownloadPage(pageNum + 1)
     }
 
@@ -757,6 +775,9 @@ class ModManagementScreen private constructor(
         modDescriptionLabel.setText(onlineModDescription + separator + installedModDescription)
     }
 
-    override fun recreate(): BaseScreen = ModManagementScreen(installedModInfo, onlineModInfo)
+    override fun recreate(): BaseScreen {
+        stopSearchJob()
+        return ModManagementScreen(installedModInfo, onlineModInfo, queryFinished)
+    }
 
 }
