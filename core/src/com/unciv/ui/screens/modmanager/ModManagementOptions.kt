@@ -1,7 +1,9 @@
 package com.unciv.ui.screens.modmanager
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Touchable
+import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.Constants
 import com.unciv.models.metadata.ModCategories
@@ -12,10 +14,14 @@ import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.fonts.Fonts
+import com.unciv.ui.components.input.ActivationTypes
 import com.unciv.ui.components.input.KeyCharAndCode
+import com.unciv.ui.components.input.clearActivationActions
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onChange
+import com.unciv.ui.components.input.onClick
+import com.unciv.ui.components.widgets.LoadingImage
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.components.widgets.TranslatedSelectBox
@@ -28,7 +34,9 @@ import kotlin.math.sign
  * It holds the variables [sortInstalled] and [sortOnline] for the [modManagementScreen] and knows
  * how to sort collections of [ModUIData] by providing comparators.
  */
-internal class ModManagementOptions(private val modManagementScreen: ModManagementScreen) {
+internal class ModManagementOptions(
+    private val modManagementScreen: ModManagementScreen
+) : Table() {
     companion object {
         val sortByName = Comparator { mod1, mod2: ModUIData -> mod1.name.compareTo(mod2.name, true) }
         val sortByNameDesc = Comparator { mod1, mod2: ModUIData -> mod2.name.compareTo(mod1.name, true) }
@@ -91,6 +99,10 @@ internal class ModManagementOptions(private val modManagementScreen: ModManageme
 
     var expanderChangeEvent: (()->Unit)? = null
     val expander: ExpanderTab
+
+    // Will hold a LoadingImage unly while the online query is running
+    private var loading: LoadingImage? = null
+    private val loadingCell: Cell<Actor?>
 
     init {
         val searchIcon = ImageGetter.getImage("OtherIcons/Search")
@@ -163,6 +175,41 @@ internal class ModManagementOptions(private val modManagementScreen: ModManageme
         }
         searchIcon.keyShortcuts.add(KeyCharAndCode.RETURN)
         searchIcon.addTooltip(KeyCharAndCode.RETURN, 18f)
+
+        loadingCell = add()
+        add(expander).growX()
+    }
+
+    private fun ensureLoadingImage(): LoadingImage {
+        if (loading != null) return loading!!
+        val loadingStyle = LoadingImage.Style(circleColor = Color.DARK_GRAY, loadingColor = Color.FIREBRICK)
+        // Size should fit where the Search and Filter expander will go, which is 48f high and set topRight.
+        // When changing this, please also change the setPosition in landscape mode and the pad below
+        val loading = LoadingImage(40f, loadingStyle)
+        this.loading = loading
+        loadingCell.setActor(loading).pad(4f)
+        return loading
+    }
+
+    internal fun showLoadingImage(clicked: () -> Unit) {
+        val loading = ensureLoadingImage()
+        loading.show()  // Now that it's on stage, start animation
+
+        // Allow clicking the loading icon to stop the query
+        loading.clearActivationActions(ActivationTypes.Tap)
+        loading.onClick(clicked)
+    }
+
+    internal fun hideLoadingImage(onComplete: () -> Unit) {
+        val loading = this.loading ?: return
+        this.loading = null
+        loading.clearActivationActions(ActivationTypes.Tap)
+        loading.hide {
+            loading.remove()
+            loading.dispose()
+            loadingCell.pad(0f)
+            onComplete()
+        }
     }
 
     fun getInstalledHeader() = installedHeaderText.tr() + " " + sortInstalled.symbols

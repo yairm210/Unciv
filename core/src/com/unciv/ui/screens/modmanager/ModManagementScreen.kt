@@ -38,7 +38,6 @@ import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.components.widgets.ExpanderTab
-import com.unciv.ui.components.widgets.LoadingImage
 import com.unciv.ui.components.widgets.UncivTextField
 import com.unciv.ui.components.widgets.WrappableLabel
 import com.unciv.ui.images.ImageGetter
@@ -65,9 +64,6 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
 
 /*TODO
-    - Loading image is dead because it's always immediately replaced with options
-        - Remove OR
-        - Give it a separate space: wrap both loading spinner and options in a HorizontalGroup and place that
     - the `return`s in `addModInfoFromRepoSearch` are suspect - they would abort the rest of the query
     - No ensureActive in addModInfoFromRepoSearch because it's decoupled on GL thread???
 */
@@ -108,21 +104,17 @@ class ModManagementScreen private constructor(
     // Since we're `RecreateOnResize`, preserve the portrait/landscape mode for our lifetime
     private val isPortrait: Boolean
 
-    // Will hold a LoadingImage until the online query is done, then it is freed/nulled
-    private var loading: LoadingImage? = null
-    // Holds the Cell in portrait mode which initially gets the loading image and later the options widget
-    private var optionsCell: Cell<Actor?>? = null
-
     // Left column (in landscape, portrait stacks them within expanders)
     private val installedModsTable = Table().apply { defaults().pad(10f) }
     private val scrollInstalledMods = ModsScrollPane(installedModsTable)
     // Center column
     private val onlineModsTable = Table().apply { defaults().pad(10f) }
     private val scrollOnlineMods = ModsScrollPane(onlineModsTable)
+    private lateinit var retryLabelCell: Cell<Actor?>
     // Right column
     private val modActionTable = ModInfoAndActionPane()
     private val scrollActionTable = ModsScrollPane(modActionTable)
-    // Manager providing the Widget floating top right in landscape mode, stacked expander in portrait
+    // The Widget floating top right in landscape mode, stacked expander in portrait
     private val optionsManager = ModManagementOptions(this)
 
     private var lastSelectedButton: ModDecoratedButton? = null
@@ -194,7 +186,6 @@ class ModManagementScreen private constructor(
         isPortrait = isNarrowerThan4to3()
         if (isPortrait) initPortrait()
         else initLandscape()
-        showLoadingImage()
 
         if (installedModInfo.isEmpty())
             refreshInstalledModInfo()
@@ -209,18 +200,17 @@ class ModManagementScreen private constructor(
     private fun initPortrait() {
         topTable.defaults().top().pad(0f)
 
-        optionsCell = topTable.add().top().growX()
-        topTable.row()
+        topTable.add(optionsManager).growX().row()
 
         installedExpanderTab = ExpanderTab(optionsManager.getInstalledHeader(), expanderWidth = stage.width) {
             it.add(scrollInstalledMods).growX().maxHeight(stage.height / 2)
         }
-        topTable.add(installedExpanderTab).top().growX().row()
+        topTable.add(installedExpanderTab).growX().row()
 
         onlineExpanderTab = ExpanderTab(optionsManager.getOnlineHeader(), expanderWidth = stage.width) {
             it.add(scrollOnlineMods).growX().maxHeight(stage.height / 2)
         }
-        topTable.add(onlineExpanderTab).top().padTop(10f).growX().row()
+        topTable.add(onlineExpanderTab).padTop(10f).growX().row()
 
         topTable.add().expandY().row() // keep action / info on the bottom if there's room to spare
 
@@ -255,58 +245,38 @@ class ModManagementScreen private constructor(
         topTable.add(scrollActionTable)
         topTable.add().expandX().row()
 
+        optionsManager.expanderChangeEvent = ::positionOptions
+        positionOptions()
+    }
+
+    private fun positionOptions() {
+        optionsManager.pack()
+        optionsManager.setPosition(stage.width, stage.height, Align.topRight)
+        if (optionsManager.parent == null)
+            stage.addActor(optionsManager)
     }
 
     private fun showLoadingImage() {
-        val loadingStyle = LoadingImage.Style(circleColor = Color.DARK_GRAY, loadingColor = Color.FIREBRICK)
-        // Size should fit where the Search and Filter expander will go, which is 48f high and set topRight with 2f margin.
-        // When changing this, please also change the setPosition in landscape mode
-        val loading = LoadingImage(40f, loadingStyle)
-        this.loading = loading
-
-        if (isPortrait) {
-            optionsCell!!.pad(4f)
-            optionsCell!!.setActor(loading)
-        } else {// mute complaints - we _know_ it's not null
-            optionsManager.expander.remove()
-            loading.setPosition(stage.width - 6f, stage.height - 6f, Align.topRight)
-            stage.addActor(loading)
-        }
-
-        loading.show()  // Now that it's on stage, start animation
-        replaceLoadingWithOptions()
-
-        // Allow clicking the loading icon to stop the query
-        loading.onClick {
-            if (runningSearchJob?.isActive != true) return@onClick
+        optionsManager.showLoadingImage {
+            if (runningSearchJob?.isActive != true) return@showLoadingImage
             stopSearchJob()
             queryFinished = true
             markOnlineQueryIncomplete()
+            hideLoadingImage()
         }
+        if (!isPortrait) positionOptions()
     }
-
-    private fun replaceLoadingWithOptions() {
-        val actorToRemove = loading ?: return
-        loading = null
-        actorToRemove.remove()  // This is able to remove from a Cell or (the floating version) from the parent's children
-        actorToRemove.dispose()
-
-        if (isPortrait) {
-            optionsCell!!.pad(0f)
-            optionsCell!!.setActor(optionsManager.expander)
-        } else {
-            stage.addActor(optionsManager.expander)
-            optionsManager.expanderChangeEvent = {
-                optionsManager.expander.pack()
-                optionsManager.expander.setPosition(stage.width - 2f, stage.height - 2f, Align.topRight)
-            }
-            optionsManager.expanderChangeEvent?.invoke()
+    private fun hideLoadingImage() {
+        optionsManager.hideLoadingImage {
+            if (!isPortrait) positionOptions()
         }
     }
 
     /** background worker: querying GitHub for Mods (repos with 'unciv-mod' in its topics) */
     private fun reloadOnlineMods() {
         runningSearchJob?.cancel()
+        showLoadingImage()
+
         runningSearchJob = Concurrency.run("GitHubSearch") {
             var page = 1
             var incomplete = false
@@ -331,6 +301,7 @@ class ModManagementScreen private constructor(
                     addModInfoFromRepoSearch(search)
                     if (isLast) {
                         queryFinished = true
+                        hideLoadingImage()
                         if (incomplete) markOnlineQueryIncomplete()
                     }
                 }
@@ -413,10 +384,10 @@ class ModManagementScreen private constructor(
         retryLabel.touchable = Touchable.enabled
         retryLabel.onClick {
             retryLabel.remove()
-            showLoadingImage()
+            retryLabelCell.pad(0f)
             reloadOnlineMods()
         }
-        onlineModsTable.add(retryLabel).row()
+        retryLabelCell.setActor(retryLabel).pad(10f)
     }
 
     private fun syncOnlineSelected(modName: String, button: ModDecoratedButton) {
@@ -758,11 +729,6 @@ class ModManagementScreen private constructor(
     }
 
     internal fun refreshOnlineModTable() {
-//        if (runningSearchJob != null) {
-//            ToastPopup("Sorting and filtering needs to wait until the online query finishes", this)
-//            return  // cowardice: prevent concurrent modification, avoid a manager layer
-//        }
-
         val newHeaderText = optionsManager.getOnlineHeader()
         onlineHeaderLabel?.setText(newHeaderText)
         onlineExpanderTab?.setText(newHeaderText)
@@ -770,6 +736,8 @@ class ModManagementScreen private constructor(
         onlineModsTable.clear()
         if (PlatformSpecific.current.canDownloadFromUrl)
             onlineModsTable.add(getDownloadFromUrlButton()).row()
+        retryLabelCell = onlineModsTable.add().pad(0f)
+        onlineModsTable.row()
 
         val filter = optionsManager.getFilter()
         // Important: sortedMods holds references to the original values, so the referenced buttons stay valid.
