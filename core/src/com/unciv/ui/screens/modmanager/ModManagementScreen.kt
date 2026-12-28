@@ -65,7 +65,6 @@ import kotlin.math.max
         - Remove OR
         - Give it a separate space: wrap both loading spinner and options in a HorizontalGroup and place that
     - consumeRateLimit looks inverted
-    - unMarkUpdatedMod doesn't re-save the cache, so the cached hasUpdate isn't as useful as it could be
     - the `return`s in `addModInfoFromRepoSearch` are suspect - they would abort the rest of the query
 */
 
@@ -381,8 +380,7 @@ class ModManagementScreen private constructor(
             else oldCell.setActor(newButton)
         }
 
-        val snapshot = onlineModInfo.values.toTypedArray() // HashMap isn't thread-safe
-        Concurrency.run("Cache mod list") { game.files.saveModCache(snapshot) }
+        saveModCache()
 
         // Now the tasks after the 'page' of search results has been fully processed
         // The search has reached the last page!
@@ -403,6 +401,11 @@ class ModManagementScreen private constructor(
             queryFinished = true
         else if (!stopBackgroundTasks)
             tryDownloadPage(pageNum + 1)
+    }
+
+    private fun saveModCache() {
+        val snapshot = onlineModInfo.values.toTypedArray() // HashMap isn't thread-safe
+        Concurrency.run("Cache mod list") { game.files.saveModCache(snapshot) }
     }
 
     private fun markOnlineQueryIncomplete() {
@@ -616,6 +619,7 @@ class ModManagementScreen private constructor(
             hasUpdate = false
             modButtons[this]?.setText(cleanModName(name))
         }
+        saveModCache()
         if (optionsManager.sortInstalled == SortType.Status)
             refreshInstalledModTable()
         if (optionsManager.sortOnline == SortType.Status)

@@ -23,6 +23,7 @@ import com.unciv.logic.CompatibilityVersion
 import com.unciv.utils.Concurrency
 import com.unciv.logic.GameInfoSerializationVersion
 import com.unciv.logic.HasGameInfoSerializationVersion
+import com.unciv.logic.files.UncivFiles.Companion.createTempName
 import com.unciv.utils.Log
 import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.debug
@@ -38,8 +39,10 @@ private const val MULTIPLAYER_FILES_FOLDER = "MultiplayerGames"
 private const val AUTOSAVE_FILE_NAME = "Autosave"
 private const val TEMP_FILE_EXTENSION = "tmp"
 const val SETTINGS_FILE_NAME = "GameSettings.json"
-const val MOD_LIST_CACHE_FILE_NAME = "ModListCache.json"
-const val EXCLUDED_MOD_AUTHORS_FILE_NAME = "ExcludedModAuthors.txt"
+private const val MOD_LIST_CACHE_FILE_NAME = "ModListCache.json"
+private const val MOD_LIST_CACHE_FILE_BASE = "ModListCache"
+private const val MOD_LIST_CACHE_FILE_EXT = "json"
+private const val EXCLUDED_MOD_AUTHORS_FILE_NAME = "ExcludedModAuthors.txt"
 
 class UncivFiles(
     /**
@@ -368,10 +371,14 @@ class UncivFiles(
         // Gdx will bork the element type for a List, needlessly increasing size.
         // Using Array is easier than using the toJson with an element type.
         val file = getLocalFile(MOD_LIST_CACHE_FILE_NAME)
+        val tempFile = file.sibling(createTempName(MOD_LIST_CACHE_FILE_BASE, MOD_LIST_CACHE_FILE_EXT))
         try {
-            json().toJson(modDataList, file)
+            json().toJson(modDataList, tempFile)
+            tempFile.renameOrMove(file)
         } catch (ex: Exception) { // Not a huge deal if this fails
             Log.error("Error saving mod cache", ex)
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
         }
     }
 
@@ -519,6 +526,10 @@ class UncivFiles(
          *  @param  fileName A base file name, not a path.
          */
         fun isValidFileName(fileName: String) = fileName.isNotEmpty() && !fileName.endsWith(' ') && !fileName.startsWith(' ')
+
+        /** Create a temp filename (random component, not using OS temp semantics) */
+        fun createTempName(base: String, extension: String) =
+            "$base-${Random.nextLong().toULong().toString(16)}.$extension"
     }
 }
 
@@ -561,7 +572,7 @@ class Autosaves(val files: UncivFiles) {
         // so a thread dying mid-save can't leave a truncated Autosave behind
         val autosaveFile = files.getSave(AUTOSAVE_FILE_NAME)
         // Two autosaves can run at once (e.g. Next turn pressed quickly), so each gets its own temp file
-        val tempFile = autosaveFile.sibling("$AUTOSAVE_FILE_NAME-${Random.nextLong().toULong().toString(16)}.$TEMP_FILE_EXTENSION")
+        val tempFile = autosaveFile.sibling(createTempName(AUTOSAVE_FILE_NAME, TEMP_FILE_EXTENSION))
         try {
             files.saveGame(gameInfo, tempFile)
             currentCoroutineContext().ensureActive()
