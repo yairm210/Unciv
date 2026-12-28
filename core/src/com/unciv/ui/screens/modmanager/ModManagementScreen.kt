@@ -313,17 +313,17 @@ class ModManagementScreen private constructor(
             val repoSearch: GithubAPI.RepoSearch?
             try {
                 repoSearch = Github.tryGetGithubReposWithTopic(pageNum, amountPerPage)
+                    // Null is a failure but also a page beyond GitHub's 1000 results limit.
+                    // We should still tell addModInfoFromRepoSearch the end was reached.
+                    ?: GithubAPI.RepoSearch()
             } catch (ex: Exception) {
                 Log.error("Could not download mod list", ex)
                 runningSearchJob = null
                 return@run
             }
 
-            if (!isActive || repoSearch == null) {
-                return@run
-            }
-
-            launchOnGLThread { addModInfoFromRepoSearch(repoSearch, pageNum) }
+            if (isActive)
+                launchOnGLThread { addModInfoFromRepoSearch(repoSearch, pageNum) }
             runningSearchJob = null
         }
     }

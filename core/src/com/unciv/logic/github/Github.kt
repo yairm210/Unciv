@@ -99,6 +99,7 @@ object Github {
      * @param amountPerPage Number of search results to return for this request.
      * @param page          The "page" number, starting at 1.
      * @return              Parsed [RepoSearch][GithubAPI.RepoSearch] json on success, `null` on failure.
+     *                      A query beyond the API's maximum repo list size (1000) also returns `null`.
      * @see <a href="https://docs.github.com/en/rest/reference/search#search-repositories">Github API doc</a>
      */
     suspend fun tryGetGithubReposWithTopic(
