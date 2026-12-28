@@ -356491,6 +356491,9 @@ jt_ParsePosition__init_ = var_0 => {
     jt_ParsePosition__init_0(var_1, var_0);
     return var_1;
 },
+jt_ParsePosition_getErrorIndex = $this => {
+    return $this.$errorIndex;
+},
 jt_ParsePosition_getIndex = $this => {
     return $this.$currentPosition0;
 },
@@ -1193416,6 +1193419,21 @@ let ju_Calendar_fieldNames = null,
 ju_Calendar_firstDayOfWeekCache = 0,
 ju_Calendar_minimalDaysInFirstWeekCache = 0,
 ju_Calendar_cacheFor = null,
+ju_Calendar_clear = $this => {
+    let $i, var$2, $i_0, $i_1;
+    $i = 0;
+    while ($i < 17) {
+        var$2 = ($rt_nullCheck($this.$fields)).data;
+        $i_0 = $rt_checkBounds($i, var$2);
+        var$2[$i_0] = 0;
+        var$2 = ($rt_nullCheck($this.$isSet)).data;
+        $i_1 = $rt_checkUpperBound($i_0, var$2);
+        var$2[$i_1] = 0;
+        $i = $i_1 + 1 | 0;
+    }
+    $this.$areFieldsSet = 0;
+    $this.$isTimeSet = 0;
+},
 ju_Calendar_complete = $this => {
     let var$1, $ptr, $tmp;
     $ptr = 0;
@@ -1665640,34 +1665658,34 @@ function cuusm_ModInfoAndActionPane() {
     a.$enableVisualCheckBox = 0;
 }
 let cuusm_ModInfoAndActionPane_update = ($this, $isLocal, $modName, $repoUrl, $defaultBranch, $updatedAt, $author, $modSize, $avatarUrl) => {
-    let $githubButton, var$10, var$11, var$12, $updateString, $$je, $ptr, $tmp;
+    let $updateString, $githubButton, var$11, var$12, $$je, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();$updateString = $thread.pop();var$12 = $thread.pop();var$11 = $thread.pop();var$10 = $thread.pop();$githubButton = $thread.pop();$avatarUrl = $thread.pop();$modSize = $thread.pop();$author = $thread.pop();$updatedAt = $thread.pop();$defaultBranch = $thread.pop();$repoUrl = $thread.pop();$modName = $thread.pop();$isLocal = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$12 = $thread.pop();var$11 = $thread.pop();$githubButton = $thread.pop();$updateString = $thread.pop();$avatarUrl = $thread.pop();$modSize = $thread.pop();$author = $thread.pop();$updatedAt = $thread.pop();$defaultBranch = $thread.pop();$repoUrl = $thread.pop();$modName = $thread.pop();$isLocal = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $githubButton = $rt_nullCheck($this);
+        $updateString = $rt_nullCheck($this);
         $ptr = 1;
     case 1:
-        cbgss_Group_clear($githubButton);
+        cbgss_Group_clear($updateString);
         if ($rt_suspending()) {
             break main;
         }
         $this.$currentRepoName = $modName;
-        $githubButton = $rt_nullCheck($this.$imageHolder);
+        $updateString = $rt_nullCheck($this.$imageHolder);
         $ptr = 2;
     case 2:
-        cbgss_Group_clear($githubButton);
+        cbgss_Group_clear($updateString);
         if ($rt_suspending()) {
             break main;
         }
         if ($this.$isBuiltin) {
             $avatarUrl = new cbgg_Texture;
-            $defaultBranch = cbg_Gdx_files;
+            $updateString = cbg_Gdx_files;
             $githubButton = $rt_s(31);
-            $defaultBranch = $rt_nullCheck($defaultBranch);
+            $updateString = $rt_nullCheck($updateString);
             $ptr = 3;
             continue main;
         }
@@ -1665678,14 +1665696,14 @@ let cuusm_ModInfoAndActionPane_update = ($this, $isLocal, $modName, $repoUrl, $d
         $ptr = 6;
         continue main;
     case 3:
-        $tmp = cgxgtbw_WebFiles_internal($defaultBranch, $githubButton);
+        $tmp = cgxgtbw_WebFiles_internal($updateString, $githubButton);
         if ($rt_suspending()) {
             break main;
         }
-        $defaultBranch = $tmp;
+        $updateString = $tmp;
         $ptr = 4;
     case 4:
-        cbgg_Texture__init_($avatarUrl, $defaultBranch);
+        cbgg_Texture__init_($avatarUrl, $updateString);
         if ($rt_suspending()) {
             break main;
         }
@@ -1665729,57 +1665747,85 @@ let cuusm_ModInfoAndActionPane_update = ($this, $isLocal, $modName, $repoUrl, $d
         if ($rt_suspending()) {
             break main;
         }
-        if (($rt_nullCheck($author)).$nativeString.length > 0 ? 1 : 0) {
-            $modName = new jl_StringBuilder;
-            jl_AbstractStringBuilder__init_($modName);
-            jl_AbstractStringBuilder_append($modName, $rt_s(12425));
-            jl_AbstractStringBuilder_append($modName, $author);
-            jl_AbstractStringBuilder_append0($modName, 93);
-            $modName = jl_AbstractStringBuilder_toString($modName);
-            $ptr = 13;
-            continue main;
-        }
-        $ptr = 10;
-    case 10:
-        cuusm_ModInfoAndActionPane_updateSize($this, $modSize);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $modName = $this.$sizeLabel;
-        $ptr = 11;
-    case 11:
-        $tmp = cbgssu_Table_add($avatarUrl, $modName);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $modName = $tmp;
-        $modName = $rt_nullCheck(cbgssu_Cell_padBottom($rt_nullCheck($modName), 15.0));
-        $ptr = 12;
-    case 12:
-        cbgssu_Cell_row($modName);
-        if ($rt_suspending()) {
-            break main;
-        }
-        if (!(($rt_nullCheck($repoUrl)).$nativeString.length > 0 ? 1 : 0)) {
-            if (($rt_nullCheck($updatedAt)).$nativeString.length > 0 ? 1 : 0) {
-                $ptr = 21;
+        if (!(($rt_nullCheck($defaultBranch)).$nativeString.length > 0 ? 1 : 0)) {
+            if (($rt_nullCheck($author)).$nativeString.length > 0 ? 1 : 0) {
+                $modName = new jl_StringBuilder;
+                jl_AbstractStringBuilder__init_($modName);
+                jl_AbstractStringBuilder_append($modName, $rt_s(12425));
+                jl_AbstractStringBuilder_append($modName, $author);
+                jl_AbstractStringBuilder_append0($modName, 93);
+                $modName = jl_AbstractStringBuilder_toString($modName);
+                $ptr = 19;
                 continue main;
             }
-            return;
+            $ptr = 16;
+            continue main;
         }
-        $modName = $rt_s(12426);
-        $defaultBranch = null;
-        $isLocal = 0;
-        $modSize = 3;
-        $author = null;
-        $ptr = 16;
-        continue main;
-    case 13:
+        $modName = $rt_s(1688);
+        $ptr = 10;
+    case 10:
+        $tmp = kji_Intrinsics_areEqual($defaultBranch, $modName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $isLocal = $tmp;
+        if ($isLocal) {
+            if (($rt_nullCheck($author)).$nativeString.length > 0 ? 1 : 0) {
+                $modName = new jl_StringBuilder;
+                jl_AbstractStringBuilder__init_($modName);
+                jl_AbstractStringBuilder_append($modName, $rt_s(12425));
+                jl_AbstractStringBuilder_append($modName, $author);
+                jl_AbstractStringBuilder_append0($modName, 93);
+                $modName = jl_AbstractStringBuilder_toString($modName);
+                $ptr = 19;
+                continue main;
+            }
+            $ptr = 16;
+            continue main;
+        }
+        $modName = $rt_s(288);
+        $ptr = 11;
+    case 11:
+        $tmp = kji_Intrinsics_areEqual($defaultBranch, $modName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $isLocal = $tmp;
+        if ($isLocal) {
+            if (($rt_nullCheck($author)).$nativeString.length > 0 ? 1 : 0) {
+                $modName = new jl_StringBuilder;
+                jl_AbstractStringBuilder__init_($modName);
+                jl_AbstractStringBuilder_append($modName, $rt_s(12425));
+                jl_AbstractStringBuilder_append($modName, $author);
+                jl_AbstractStringBuilder_append0($modName, 93);
+                $modName = jl_AbstractStringBuilder_toString($modName);
+                $ptr = 19;
+                continue main;
+            }
+            $ptr = 16;
+            continue main;
+        }
+        $modName = new jl_StringBuilder;
+        jl_AbstractStringBuilder__init_($modName);
+        jl_AbstractStringBuilder_append($modName, $rt_s(12426));
+        jl_AbstractStringBuilder_append($modName, $defaultBranch);
+        jl_AbstractStringBuilder_append0($modName, 93);
+        $modName = jl_AbstractStringBuilder_toString($modName);
+        $ptr = 12;
+    case 12:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($modName);
         if ($rt_suspending()) {
             break main;
         }
         $modName = $tmp;
+        $isLocal = 1;
+        $modName = $rt_nullCheck($modName);
+        $ptr = 13;
+    case 13:
+        cbgssu_Label_setWrap($modName, $isLocal);
+        if ($rt_suspending()) {
+            break main;
+        }
         $modName = $modName;
         $ptr = 14;
     case 14:
@@ -1665788,16 +1665834,82 @@ let cuusm_ModInfoAndActionPane_update = ($this, $isLocal, $modName, $repoUrl, $d
             break main;
         }
         $modName = $tmp;
-        $modName = $rt_nullCheck($modName);
+        $modName = $rt_nullCheck(cbgssu_Cell_growX($rt_nullCheck($modName)));
         $ptr = 15;
     case 15:
         cbgssu_Cell_row($modName);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 10;
-        continue main;
+        if (($rt_nullCheck($author)).$nativeString.length > 0 ? 1 : 0) {
+            $modName = new jl_StringBuilder;
+            jl_AbstractStringBuilder__init_($modName);
+            jl_AbstractStringBuilder_append($modName, $rt_s(12425));
+            jl_AbstractStringBuilder_append($modName, $author);
+            jl_AbstractStringBuilder_append0($modName, 93);
+            $modName = jl_AbstractStringBuilder_toString($modName);
+            $ptr = 19;
+            continue main;
+        }
+        $ptr = 16;
     case 16:
+        cuusm_ModInfoAndActionPane_updateSize($this, $modSize);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $modName = $this.$sizeLabel;
+        $ptr = 17;
+    case 17:
+        $tmp = cbgssu_Table_add($avatarUrl, $modName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $modName = $tmp;
+        $modName = $rt_nullCheck(cbgssu_Cell_padBottom($rt_nullCheck($modName), 15.0));
+        $ptr = 18;
+    case 18:
+        cbgssu_Cell_row($modName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        if (!(($rt_nullCheck($repoUrl)).$nativeString.length > 0 ? 1 : 0)) {
+            if (($rt_nullCheck($updatedAt)).$nativeString.length > 0 ? 1 : 0) {
+                $ptr = 27;
+                continue main;
+            }
+            return;
+        }
+        $modName = $rt_s(12427);
+        $defaultBranch = null;
+        $isLocal = 0;
+        $modSize = 3;
+        $author = null;
+        $ptr = 22;
+        continue main;
+    case 19:
+        $tmp = cuuce_Scene2dExtensionsKt_toLabel($modName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $modName = $tmp;
+        $modName = $modName;
+        $ptr = 20;
+    case 20:
+        $tmp = cbgssu_Table_add($avatarUrl, $modName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $modName = $tmp;
+        $modName = $rt_nullCheck($modName);
+        $ptr = 21;
+    case 21:
+        cbgssu_Cell_row($modName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $ptr = 16;
+        continue main;
+    case 22:
         $tmp = cuuce_Scene2dExtensionsKt_toTextButton$default($modName, $defaultBranch, $isLocal, $modSize, $author);
         if ($rt_suspending()) {
             break main;
@@ -1665806,8 +1665918,8 @@ let cuusm_ModInfoAndActionPane_update = ($this, $isLocal, $modName, $repoUrl, $d
         $modName = $githubButton;
         $defaultBranch = new cuusm_ModInfoAndActionPane$update$lambda$_3_0;
         $defaultBranch.$_01727 = $repoUrl;
-        $ptr = 17;
-    case 17:
+        $ptr = 23;
+    case 23:
         cuuci_ActivationExtensionsKt_onClick($modName, $defaultBranch);
         if ($rt_suspending()) {
             break main;
@@ -1665818,50 +1665930,50 @@ let cuusm_ModInfoAndActionPane_update = ($this, $isLocal, $modName, $repoUrl, $d
         $author.$_1335 = $this;
         $isLocal = 1;
         $repoUrl = null;
-        $ptr = 18;
-    case 18:
+        $ptr = 24;
+    case 24:
         cuuci_ActivationExtensionsKt_onRightClick$default($modName, $defaultBranch, $author, $isLocal, $repoUrl);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 19;
-    case 19:
+        $ptr = 25;
+    case 25:
         $tmp = cbgssu_Table_add($avatarUrl, $modName);
         if ($rt_suspending()) {
             break main;
         }
         $modName = $tmp;
         $modName = $rt_nullCheck($modName);
-        $ptr = 20;
-    case 20:
+        $ptr = 26;
+    case 26:
         cbgssu_Cell_row($modName);
         if ($rt_suspending()) {
             break main;
         }
         if (($rt_nullCheck($updatedAt)).$nativeString.length > 0 ? 1 : 0) {
-            $ptr = 21;
+            $ptr = 27;
             continue main;
         }
         return;
-    case 21:
+    case 27:
         cuuce_UncivDateFormat_$callClinit();
         if ($rt_suspending()) {
             break main;
         }
         $modName = $rt_nullCheck(cuuce_UncivDateFormat_INSTANCE);
         $modName = $rt_s(180);
-        $ptr = 22;
-    case 22:
+        $ptr = 28;
+    case 28:
         kji_Intrinsics_checkNotNullParameter($updatedAt, $modName);
         if ($rt_suspending()) {
             break main;
         }
         $modName = $rt_nullCheck(cuuce_UncivDateFormat_utcFormat);
-        $repoUrl = jt_ParsePosition__init_(0);
-        $modName = $rt_nullCheck($modName);
-        $defaultBranch = $rt_nullCheck($modName.$calendar0);
+        $defaultBranch = jt_ParsePosition__init_(0);
+        $author = $rt_nullCheck($modName);
+        $updateString = $rt_nullCheck($author.$calendar0);
         try {
-            $ptr = 23;
+            $ptr = 29;
             continue main;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1665870,306 +1665982,269 @@ let cuusm_ModInfoAndActionPane_update = ($this, $isLocal, $modName, $repoUrl, $d
                 throw $$e;
             }
         }
-        $author = null;
-        $author = $author;
-        var$10 = ($rt_nullCheck($defaultBranch.$cachedFields)).$clone0();
-        $defaultBranch = $rt_nullCheck($author);
-        $defaultBranch.$cachedFields = var$10;
-        $defaultBranch = $rt_nullCheck($defaultBranch);
-        $isLocal = 0;
-        while ($isLocal < 17) {
-            var$10 = ($rt_nullCheck($defaultBranch.$fields)).data;
-            var$11 = $rt_checkBounds($isLocal, var$10);
-            var$10[var$11] = 0;
-            var$10 = ($rt_nullCheck($defaultBranch.$isSet)).data;
-            $modSize = $rt_checkUpperBound(var$11, var$10);
-            var$10[$modSize] = 0;
-            $isLocal = $modSize + 1 | 0;
-        }
-        $defaultBranch.$areFieldsSet = 0;
-        $defaultBranch.$isTimeSet = 0;
-        var$10 = ($rt_nullCheck($modName.$elements2)).data;
-        $isLocal = var$10.length;
+        $repoUrl = null;
+        $modName = $repoUrl;
+        var$11 = ($rt_nullCheck($updateString.$cachedFields)).$clone0();
+        $modName = $rt_nullCheck($modName);
+        $modName.$cachedFields = var$11;
+        $repoUrl = $rt_nullCheck($modName);
+        ju_Calendar_clear($repoUrl);
+        var$11 = ($rt_nullCheck($author.$elements2)).data;
+        $modSize = var$11.length;
         $author = $updatedAt;
-        if (0 < $isLocal) {
-            var$12 = $rt_checkLowerBound(0);
-            $modName = var$10[var$12];
-            var$11 = $repoUrl.$currentPosition0;
+        if (0 < $modSize) {
+            $isLocal = $rt_checkLowerBound(0);
+            $modName = var$11[$isLocal];
+            var$12 = $defaultBranch.$currentPosition0;
             $author = $rt_nullCheck($author);
-            if (var$11 > $author.$nativeString.length) {
-                $repoUrl.$errorIndex = $repoUrl.$errorIndex;
-                $defaultBranch = null;
-                if ($repoUrl.$errorIndex > 0) {
+            if (var$12 > $author.$nativeString.length) {
+                $defaultBranch.$errorIndex = $defaultBranch.$errorIndex;
+                $author = null;
+                if ($defaultBranch.$errorIndex > 0) {
                     $modName = new jt_ParseException;
-                    $defaultBranch = new jl_StringBuilder;
-                    jl_AbstractStringBuilder__init_($defaultBranch);
-                    $author = $rt_s(12427);
-                    $ptr = 32;
+                    $repoUrl = new jl_StringBuilder;
+                    jl_AbstractStringBuilder__init_($repoUrl);
+                    $author = $rt_s(12428);
+                    $ptr = 38;
                     continue main;
                 }
                 $modName = $rt_s(989);
-                $ptr = 27;
+                $ptr = 33;
                 continue main;
             }
             $modName = $rt_nullCheck($modName);
-            $ptr = 26;
+            $ptr = 32;
             continue main;
         }
-        $ptr = 25;
+        $ptr = 31;
         continue main;
-    case 23:
+    case 29:
         try {
-            $tmp = jl_Object_clone($defaultBranch);
+            $tmp = jl_Object_clone($updateString);
             if ($rt_suspending()) {
                 break main;
             }
-            $author = $tmp;
-            $author = $rt_castToClass($author, ju_Calendar);
-            var$10 = ($rt_nullCheck($defaultBranch.$fields)).$clone0();
-            $author = $rt_nullCheck($author);
-            $author.$fields = var$10;
-            $author.$isSet = ($rt_nullCheck($defaultBranch.$isSet)).$clone0();
-            $githubButton = $rt_nullCheck($defaultBranch.$zone1);
-            $ptr = 24;
+            $modName = $tmp;
+            $modName = $rt_castToClass($modName, ju_Calendar);
+            var$11 = ($rt_nullCheck($updateString.$fields)).$clone0();
+            $repoUrl = $rt_nullCheck($modName);
+            $repoUrl.$fields = var$11;
+            $repoUrl.$isSet = ($rt_nullCheck($updateString.$isSet)).$clone0();
+            $modName = $rt_nullCheck($updateString.$zone1);
+            $ptr = 30;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
             if ($$je instanceof jl_CloneNotSupportedException) {
-                $author = null;
-                $author = $author;
-                var$10 = ($rt_nullCheck($defaultBranch.$cachedFields)).$clone0();
-                $defaultBranch = $rt_nullCheck($author);
-                $defaultBranch.$cachedFields = var$10;
-                $defaultBranch = $rt_nullCheck($defaultBranch);
-                $isLocal = 0;
-                while ($isLocal < 17) {
-                    var$10 = ($rt_nullCheck($defaultBranch.$fields)).data;
-                    var$11 = $rt_checkBounds($isLocal, var$10);
-                    var$10[var$11] = 0;
-                    var$10 = ($rt_nullCheck($defaultBranch.$isSet)).data;
-                    $modSize = $rt_checkUpperBound(var$11, var$10);
-                    var$10[$modSize] = 0;
-                    $isLocal = $modSize + 1 | 0;
-                }
-                $defaultBranch.$areFieldsSet = 0;
-                $defaultBranch.$isTimeSet = 0;
-                var$10 = ($rt_nullCheck($modName.$elements2)).data;
-                $isLocal = var$10.length;
+                $repoUrl = null;
+                $modName = $repoUrl;
+                var$11 = ($rt_nullCheck($updateString.$cachedFields)).$clone0();
+                $modName = $rt_nullCheck($modName);
+                $modName.$cachedFields = var$11;
+                $repoUrl = $rt_nullCheck($modName);
+                ju_Calendar_clear($repoUrl);
+                var$11 = ($rt_nullCheck($author.$elements2)).data;
+                $modSize = var$11.length;
                 $author = $updatedAt;
-                if (0 < $isLocal) {
-                    var$12 = $rt_checkLowerBound(0);
-                    $modName = var$10[var$12];
-                    var$11 = $repoUrl.$currentPosition0;
+                if (0 < $modSize) {
+                    $isLocal = $rt_checkLowerBound(0);
+                    $modName = var$11[$isLocal];
+                    var$12 = $defaultBranch.$currentPosition0;
                     $author = $rt_nullCheck($author);
-                    if (var$11 > $author.$nativeString.length) {
-                        $repoUrl.$errorIndex = $repoUrl.$errorIndex;
-                        $defaultBranch = null;
-                        if ($repoUrl.$errorIndex > 0) {
+                    if (var$12 > $author.$nativeString.length) {
+                        $defaultBranch.$errorIndex = $defaultBranch.$errorIndex;
+                        $author = null;
+                        if ($defaultBranch.$errorIndex > 0) {
                             $modName = new jt_ParseException;
-                            $defaultBranch = new jl_StringBuilder;
-                            jl_AbstractStringBuilder__init_($defaultBranch);
-                            $author = $rt_s(12427);
-                            $ptr = 32;
+                            $repoUrl = new jl_StringBuilder;
+                            jl_AbstractStringBuilder__init_($repoUrl);
+                            $author = $rt_s(12428);
+                            $ptr = 38;
                             continue main;
                         }
                         $modName = $rt_s(989);
-                        $ptr = 27;
+                        $ptr = 33;
                         continue main;
                     }
                     $modName = $rt_nullCheck($modName);
-                    $ptr = 26;
+                    $ptr = 32;
                     continue main;
                 }
-                $ptr = 25;
+                $ptr = 31;
                 continue main;
             } else {
                 throw $$e;
             }
         }
-    case 24:
+    case 30:
         a: {
             try {
-                $tmp = ju_IANATimeZone_clone($githubButton);
+                $tmp = ju_IANATimeZone_clone($modName);
                 if ($rt_suspending()) {
                     break main;
                 }
-                $githubButton = $tmp;
-                $author.$zone1 = $githubButton;
+                $modName = $tmp;
+                $repoUrl.$zone1 = $modName;
                 break a;
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jl_CloneNotSupportedException) {
-                    $author = null;
+                    $repoUrl = null;
                     break a;
                 } else {
                     throw $$e;
                 }
             }
         }
-        $author = $author;
-        var$10 = ($rt_nullCheck($defaultBranch.$cachedFields)).$clone0();
-        $defaultBranch = $rt_nullCheck($author);
-        $defaultBranch.$cachedFields = var$10;
-        $defaultBranch = $rt_nullCheck($defaultBranch);
-        $isLocal = 0;
-        while ($isLocal < 17) {
-            var$10 = ($rt_nullCheck($defaultBranch.$fields)).data;
-            var$11 = $rt_checkBounds($isLocal, var$10);
-            var$10[var$11] = 0;
-            var$10 = ($rt_nullCheck($defaultBranch.$isSet)).data;
-            $modSize = $rt_checkUpperBound(var$11, var$10);
-            var$10[$modSize] = 0;
-            $isLocal = $modSize + 1 | 0;
-        }
-        $defaultBranch.$areFieldsSet = 0;
-        $defaultBranch.$isTimeSet = 0;
-        var$10 = ($rt_nullCheck($modName.$elements2)).data;
-        $isLocal = var$10.length;
+        $modName = $repoUrl;
+        var$11 = ($rt_nullCheck($updateString.$cachedFields)).$clone0();
+        $modName = $rt_nullCheck($modName);
+        $modName.$cachedFields = var$11;
+        $repoUrl = $rt_nullCheck($modName);
+        ju_Calendar_clear($repoUrl);
+        var$11 = ($rt_nullCheck($author.$elements2)).data;
+        $modSize = var$11.length;
         $author = $updatedAt;
-        if (0 < $isLocal) {
-            var$12 = $rt_checkLowerBound(0);
-            $modName = var$10[var$12];
-            var$11 = $repoUrl.$currentPosition0;
+        if (0 < $modSize) {
+            $isLocal = $rt_checkLowerBound(0);
+            $modName = var$11[$isLocal];
+            var$12 = $defaultBranch.$currentPosition0;
             $author = $rt_nullCheck($author);
-            if (var$11 > $author.$nativeString.length) {
-                $repoUrl.$errorIndex = $repoUrl.$errorIndex;
-                $defaultBranch = null;
-                if ($repoUrl.$errorIndex > 0) {
+            if (var$12 > $author.$nativeString.length) {
+                $defaultBranch.$errorIndex = $defaultBranch.$errorIndex;
+                $author = null;
+                if ($defaultBranch.$errorIndex > 0) {
                     $modName = new jt_ParseException;
-                    $defaultBranch = new jl_StringBuilder;
-                    jl_AbstractStringBuilder__init_($defaultBranch);
-                    $author = $rt_s(12427);
-                    $ptr = 32;
+                    $repoUrl = new jl_StringBuilder;
+                    jl_AbstractStringBuilder__init_($repoUrl);
+                    $author = $rt_s(12428);
+                    $ptr = 38;
                     continue main;
                 }
                 $modName = $rt_s(989);
-                $ptr = 27;
+                $ptr = 33;
                 continue main;
             }
             $modName = $rt_nullCheck($modName);
-            $ptr = 26;
-            continue main;
-        }
-        $ptr = 25;
-    case 25:
-        $tmp = ju_Calendar_getTime($defaultBranch);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $defaultBranch = $tmp;
-        if ($repoUrl.$errorIndex > 0) {
-            $modName = new jt_ParseException;
-            $defaultBranch = new jl_StringBuilder;
-            jl_AbstractStringBuilder__init_($defaultBranch);
-            $author = $rt_s(12427);
             $ptr = 32;
             continue main;
         }
+        $ptr = 31;
+    case 31:
+        $tmp = ju_Calendar_getTime($repoUrl);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $author = $tmp;
+        if ($defaultBranch.$errorIndex > 0) {
+            $modName = new jt_ParseException;
+            $repoUrl = new jl_StringBuilder;
+            jl_AbstractStringBuilder__init_($repoUrl);
+            $author = $rt_s(12428);
+            $ptr = 38;
+            continue main;
+        }
         $modName = $rt_s(989);
-        $ptr = 27;
+        $ptr = 33;
         continue main;
-    case 26:
+    case 32:
         b: {
-            $modName.$parse16($author, $defaultBranch, $repoUrl);
+            $modName.$parse16($author, $repoUrl, $defaultBranch);
             if ($rt_suspending()) {
                 break main;
             }
-            if ($repoUrl.$errorIndex < 0) {
-                $modSize = var$12 + 1 | 0;
-                if ($modSize < $isLocal) {
-                    var$12 = $rt_checkLowerBound($modSize);
-                    $modName = var$10[var$12];
-                    var$11 = $repoUrl.$currentPosition0;
+            if ($defaultBranch.$errorIndex < 0) {
+                $isLocal = $isLocal + 1 | 0;
+                if ($isLocal < $modSize) {
+                    $isLocal = $rt_checkLowerBound($isLocal);
+                    $modName = var$11[$isLocal];
+                    var$12 = $defaultBranch.$currentPosition0;
                     $author = $rt_nullCheck($author);
-                    if (var$11 <= $author.$nativeString.length) {
+                    if (var$12 <= $author.$nativeString.length) {
                         $modName = $rt_nullCheck($modName);
                         continue main;
                     }
-                    $repoUrl.$errorIndex = $repoUrl.$errorIndex;
-                    $defaultBranch = null;
+                    $defaultBranch.$errorIndex = $defaultBranch.$errorIndex;
+                    $author = null;
                     break b;
                 }
-                $ptr = 25;
+                $ptr = 31;
                 continue main;
             }
-            $defaultBranch = null;
+            $author = null;
         }
-        if ($repoUrl.$errorIndex > 0) {
+        if ($defaultBranch.$errorIndex > 0) {
             $modName = new jt_ParseException;
-            $defaultBranch = new jl_StringBuilder;
-            jl_AbstractStringBuilder__init_($defaultBranch);
-            $author = $rt_s(12427);
-            $ptr = 32;
+            $repoUrl = new jl_StringBuilder;
+            jl_AbstractStringBuilder__init_($repoUrl);
+            $author = $rt_s(12428);
+            $ptr = 38;
             continue main;
         }
         $modName = $rt_s(989);
-        $ptr = 27;
-    case 27:
-        kji_Intrinsics_checkNotNullExpressionValue($defaultBranch, $modName);
+        $ptr = 33;
+    case 33:
+        kji_Intrinsics_checkNotNullExpressionValue($author, $modName);
         if ($rt_suspending()) {
             break main;
         }
-        $modName = new jl_StringBuilder;
-        jl_AbstractStringBuilder__init_($modName);
-        jl_AbstractStringBuilder_append($modName, $rt_s(12428));
+        $modName = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12429));
         $repoUrl = $rt_nullCheck(cuuce_UncivDateFormat_INSTANCE);
-        $ptr = 28;
-    case 28:
-        $tmp = cuuce_UncivDateFormat_formatDate($repoUrl, $defaultBranch);
+        $ptr = 34;
+    case 34:
+        $tmp = cuuce_UncivDateFormat_formatDate($repoUrl, $author);
         if ($rt_suspending()) {
             break main;
         }
         $repoUrl = $tmp;
-        jl_AbstractStringBuilder_append($modName, $repoUrl);
-        $updateString = jl_AbstractStringBuilder_toString($modName);
-        $ptr = 29;
-    case 29:
+        $updateString = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck($modName), $repoUrl)));
+        $ptr = 35;
+    case 35:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($updateString);
         if ($rt_suspending()) {
             break main;
         }
         $modName = $tmp;
         $modName = $modName;
-        $ptr = 30;
-    case 30:
+        $ptr = 36;
+    case 36:
         $tmp = cbgssu_Table_add($avatarUrl, $modName);
         if ($rt_suspending()) {
             break main;
         }
         $modName = $tmp;
         $modName = $rt_nullCheck($modName);
-        $ptr = 31;
-    case 31:
+        $ptr = 37;
+    case 37:
         cbgssu_Cell_row($modName);
         if ($rt_suspending()) {
             break main;
         }
         return;
-    case 32:
-        $tmp = jl_StringBuilder_append0($defaultBranch, $author);
+    case 38:
+        $tmp = jl_StringBuilder_append0($repoUrl, $author);
         if ($rt_suspending()) {
             break main;
         }
         $author = $tmp;
         $author = $rt_nullCheck($author);
-        $ptr = 33;
-    case 33:
+        $ptr = 39;
+    case 39:
         jl_StringBuilder_append0($author, $updatedAt);
         if ($rt_suspending()) {
             break main;
         }
-        $defaultBranch = jl_AbstractStringBuilder_toString($defaultBranch);
-        $isLocal = $repoUrl.$errorIndex;
-        $ptr = 34;
-    case 34:
-        jl_Throwable__init_($modName, $defaultBranch);
+        $repoUrl = jl_StringBuilder_toString($repoUrl);
+        $isLocal = jt_ParsePosition_getErrorIndex($defaultBranch);
+        $ptr = 40;
+    case 40:
+        jt_ParseException__init_($modName, $repoUrl, $isLocal);
         if ($rt_suspending()) {
             break main;
         }
-        $modName.$errorOffset = $isLocal;
         $rt_throw($modName);
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $isLocal, $modName, $repoUrl, $defaultBranch, $updatedAt, $author, $modSize, $avatarUrl, $githubButton, var$10, var$11, var$12, $updateString, $ptr);
+    $rt_nativeThread().push($this, $isLocal, $modName, $repoUrl, $defaultBranch, $updatedAt, $author, $modSize, $avatarUrl, $updateString, $githubButton, var$11, var$12, $ptr);
 },
 cuusm_ModInfoAndActionPane_updateSize = ($this, $size) => {
     let $text, var$3, var$4, var$5, var$6, $ptr, $tmp;
@@ -1666184,16 +1666259,16 @@ cuusm_ModInfoAndActionPane_updateSize = ($this, $size) => {
             if ($size >= 2048) {
                 $text = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($text);
-                jl_AbstractStringBuilder_append($text, $rt_s(12429));
-                jl_AbstractStringBuilder_append1($text, ($size + 512 | 0) / 1024 | 0);
                 jl_AbstractStringBuilder_append($text, $rt_s(12430));
+                jl_AbstractStringBuilder_append1($text, ($size + 512 | 0) / 1024 | 0);
+                jl_AbstractStringBuilder_append($text, $rt_s(12431));
                 $text = jl_AbstractStringBuilder_toString($text);
             } else {
                 $text = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($text);
-                jl_AbstractStringBuilder_append($text, $rt_s(12429));
+                jl_AbstractStringBuilder_append($text, $rt_s(12430));
                 jl_AbstractStringBuilder_append1($text, $size);
-                jl_AbstractStringBuilder_append($text, $rt_s(12431));
+                jl_AbstractStringBuilder_append($text, $rt_s(12432));
                 $text = jl_AbstractStringBuilder_toString($text);
             }
         } else
@@ -1666463,7 +1666538,7 @@ cuusm_ModInfoAndActionPane_addLocalPreviewImage = ($this, $modName) => {
             break main;
         }
         $modName = cuu_Log_INSTANCE;
-        $modFolder = $rt_s(12432);
+        $modFolder = $rt_s(12433);
         var$6 = $rt_createArray(jl_Object, 2);
         var$7 = var$6.data;
         $previewFile = $rt_nullCheck($previewFile);
@@ -1666582,7 +1666657,7 @@ cuusm_ModManagementOptions__init_ = ($this, $modManagementScreen) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $item$iv$iv = $rt_s(12433);
+        $item$iv$iv = $rt_s(12434);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($modManagementScreen, $item$iv$iv);
@@ -1666591,7 +1666666,7 @@ cuusm_ModManagementOptions__init_ = ($this, $modManagementScreen) => {
         }
         $this.$modManagementScreen = $modManagementScreen;
         $element$iv$iv = new cuucw_UncivTextField;
-        $modManagementScreen = $rt_s(12434);
+        $modManagementScreen = $rt_s(12435);
         $item$iv$iv = null;
         $sort = null;
         var$5 = 6;
@@ -1666889,7 +1666964,7 @@ cuusm_ModManagementOptions__init_ = ($this, $modManagementScreen) => {
             break main;
         }
         $$this$map$iv = new cuucw_ExpanderTab;
-        $$this$filter$iv = $rt_s(12435);
+        $$this$filter$iv = $rt_s(12436);
         var$8 = 18;
         var$12 = null;
         var$13 = 0;
@@ -1667007,7 +1667082,7 @@ cuusm_ModManagementOptions_getFilter = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(12436);
+        var$3 = $rt_s(12437);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$4, var$3);
@@ -1667032,7 +1667107,7 @@ cuusm_ModManagementOptions_getInstalledHeader = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        var$2 = $rt_s(12437);
+        var$2 = $rt_s(12438);
         var$3 = 0;
         var$4 = 0;
         var$5 = 3;
@@ -1667063,7 +1667138,7 @@ cuusm_ModManagementOptions_getOnlineHeader = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        var$2 = $rt_s(12438);
+        var$2 = $rt_s(12439);
         var$3 = 0;
         var$4 = 0;
         var$5 = 3;
@@ -1667113,7 +1667188,7 @@ cuusm_ModManagementOptions__init_$lambda$8 = ($this$0, $$searchIcon, $it) => {
             break main;
         }
         var$5 = $tmp;
-        $this$0_0 = $rt_s(12439);
+        $this$0_0 = $rt_s(12440);
         $it_0 = null;
         var$7 = cbgg_Color__init_0(540037375);
         var$8 = 2;
@@ -1667147,7 +1667222,7 @@ cuusm_ModManagementOptions__init_$lambda$8 = ($this$0, $$searchIcon, $it) => {
         if ($rt_suspending()) {
             break main;
         }
-        $this$0_0 = $rt_s(12440);
+        $this$0_0 = $rt_s(12441);
         $ptr = 8;
     case 8:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($this$0_0);
@@ -1667210,7 +1667285,7 @@ cuusm_ModManagementOptions__init_$lambda$8 = ($this$0, $$searchIcon, $it) => {
         if ($rt_suspending()) {
             break main;
         }
-        $this$0 = $rt_s(12441);
+        $this$0 = $rt_s(12442);
         $ptr = 15;
     case 15:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($this$0);
@@ -1667242,7 +1667317,7 @@ cuusm_ModManagementOptions__init_$lambda$8 = ($this$0, $$searchIcon, $it) => {
         if ($rt_suspending()) {
             break main;
         }
-        $this$0 = $rt_s(12442);
+        $this$0 = $rt_s(12443);
         $ptr = 19;
     case 19:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($this$0);
@@ -1667274,7 +1667349,7 @@ cuusm_ModManagementOptions__init_$lambda$8 = ($this$0, $$searchIcon, $it) => {
         if ($rt_suspending()) {
             break main;
         }
-        $this$0 = $rt_s(12443);
+        $this$0 = $rt_s(12444);
         $ptr = 23;
     case 23:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($this$0);
@@ -1667499,7 +1667574,7 @@ cuusm_ModUIData__init_0 = ($this, $ruleset, $isVisual) => {
         $it = $tmp;
         var$5 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$5);
-        var$6 = $rt_s(12444);
+        var$6 = $rt_s(12445);
         var$7 = 0;
         var$8 = 0;
         var$9 = 3;
@@ -1667768,7 +1667843,7 @@ cuuss_SaveGameScreen$initRightSideTable$1_invoke = $this => {
         var$1 = $rt_nullCheck(var$1);
         cuu_Concurrency_$callClinit();
         var$2 = cuu_Concurrency_INSTANCE;
-        var$3 = $rt_s(12445);
+        var$3 = $rt_s(12446);
         var$4 = null;
         var$5 = new cuuss_SaveGameScreen$copyToClipboardHandler$1;
         var$6 = null;
@@ -1667859,7 +1667934,7 @@ ku_UuidKt__UuidKt_uuidParseHexDashCommonImpl = $hexDashString => {
                                                         $ptr = 10;
                                                         continue main;
                                                     }
-                                                    $errorDescription = $rt_s(12446);
+                                                    $errorDescription = $rt_s(12447);
                                                     $ptr = 8;
                                                     continue main;
                                                 }
@@ -1667878,7 +1667953,7 @@ ku_UuidKt__UuidKt_uuidParseHexDashCommonImpl = $hexDashString => {
                                             $ptr = 9;
                                             continue main;
                                         }
-                                        $errorDescription = $rt_s(12446);
+                                        $errorDescription = $rt_s(12447);
                                         $ptr = 6;
                                         continue main;
                                     }
@@ -1667897,7 +1667972,7 @@ ku_UuidKt__UuidKt_uuidParseHexDashCommonImpl = $hexDashString => {
                                 $ptr = 7;
                                 continue main;
                             }
-                            $errorDescription = $rt_s(12446);
+                            $errorDescription = $rt_s(12447);
                             $ptr = 4;
                             continue main;
                         }
@@ -1667916,7 +1667991,7 @@ ku_UuidKt__UuidKt_uuidParseHexDashCommonImpl = $hexDashString => {
                     $ptr = 5;
                     continue main;
                 }
-                $errorDescription = $rt_s(12446);
+                $errorDescription = $rt_s(12447);
                 $ptr = 2;
                 continue main;
             }
@@ -1668020,14 +1668095,14 @@ ku_UuidKt__UuidKt_uuidThrowUnexpectedCharacterException = ($inputString, $errorD
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(12447);
+        var$4 = $rt_s(12448);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($inputString, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12448);
+        var$4 = $rt_s(12449);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($errorDescription, var$4);
@@ -1668039,9 +1668114,9 @@ ku_UuidKt__UuidKt_uuidThrowUnexpectedCharacterException = ($inputString, $errorD
         jl_AbstractStringBuilder__init_(var$4);
         jl_AbstractStringBuilder_append(var$4, $rt_s(11424));
         jl_AbstractStringBuilder_append(var$4, $errorDescription);
-        jl_AbstractStringBuilder_append(var$4, $rt_s(12449));
-        jl_AbstractStringBuilder_append1(var$4, $errorIndex);
         jl_AbstractStringBuilder_append(var$4, $rt_s(12450));
+        jl_AbstractStringBuilder_append1(var$4, $errorIndex);
+        jl_AbstractStringBuilder_append(var$4, $rt_s(12451));
         jl_AbstractStringBuilder_append0(var$4, jl_String_charAt($rt_nullCheck($inputString), $errorIndex));
         jl_AbstractStringBuilder_append0(var$4, 39);
         $inputString = jl_AbstractStringBuilder_toString(var$4);
@@ -1668496,7 +1668571,7 @@ cuusc_BuyButtonFactory_getBuyButton = ($this, $construction, $stat) => {
         $constructionBuyCost = ($rt_nullCheck($cityView)).$value3;
         var$7 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$7);
-        var$9 = $rt_s(12451);
+        var$9 = $rt_s(12452);
         var$10 = 0;
         var$11 = 0;
         var$4 = 3;
@@ -1668589,7 +1668664,7 @@ cuusc_BuyButtonFactory_getBuyButton = ($this, $construction, $stat) => {
         }
         var$4 = $tmp;
         if (!var$4) {
-            $construction = $rt_s(12451);
+            $construction = $rt_s(12452);
             var$4 = 0;
             $constructionBuyCost = 0;
             var$10 = 3;
@@ -1668638,7 +1668713,7 @@ cuusc_BuyButtonFactory_getBuyButton = ($this, $construction, $stat) => {
             if (0) {
                 cuuc_UncivTooltip_$callClinit();
                 $button = cuuc_UncivTooltip_Companion;
-                var$7 = $rt_s(12452);
+                var$7 = $rt_s(12453);
                 var$14 = 26.0;
                 var$10 = 0;
                 var$11 = 0;
@@ -1668712,7 +1668787,7 @@ cuusc_BuyButtonFactory_getBuyButton = ($this, $construction, $stat) => {
             if (0) {
                 cuuc_UncivTooltip_$callClinit();
                 $button = cuuc_UncivTooltip_Companion;
-                var$7 = $rt_s(12452);
+                var$7 = $rt_s(12453);
                 var$14 = 26.0;
                 var$10 = 0;
                 var$11 = 0;
@@ -1668762,7 +1668837,7 @@ cuusc_BuyButtonFactory_getBuyButton = ($this, $construction, $stat) => {
             if (0) {
                 cuuc_UncivTooltip_$callClinit();
                 $button = cuuc_UncivTooltip_Companion;
-                var$7 = $rt_s(12452);
+                var$7 = $rt_s(12453);
                 var$14 = 26.0;
                 var$10 = 0;
                 var$11 = 0;
@@ -1668807,7 +1668882,7 @@ cuusc_BuyButtonFactory_getBuyButton = ($this, $construction, $stat) => {
         if (0) {
             cuuc_UncivTooltip_$callClinit();
             $button = cuuc_UncivTooltip_Companion;
-            var$7 = $rt_s(12452);
+            var$7 = $rt_s(12453);
             var$14 = 26.0;
             var$10 = 0;
             var$11 = 0;
@@ -1668839,7 +1668914,7 @@ cuusc_BuyButtonFactory_getBuyButton = ($this, $construction, $stat) => {
         if (!var$4 ? 1 : 0) {
             cuuc_UncivTooltip_$callClinit();
             $button = cuuc_UncivTooltip_Companion;
-            var$7 = $rt_s(12452);
+            var$7 = $rt_s(12453);
             var$14 = 26.0;
             var$10 = 0;
             var$11 = 0;
@@ -1670000,7 +1670075,7 @@ cuusp_PolicyColors_getColor = $this => {
         var$2 = $tmp;
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12453));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12454));
         jl_AbstractStringBuilder_append(var$1, $this.$name2);
         var$1 = jl_AbstractStringBuilder_toString(var$1);
         var$3 = $this.$default4;
@@ -1670027,7 +1670102,7 @@ cuusp_PolicyColors__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12454);
+        var$2 = $rt_s(12455);
         var$3 = 0;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(32, 46, 64);
         $ptr = 1;
@@ -1670038,7 +1670113,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonBGPickable = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12455);
+        var$2 = $rt_s(12456);
         var$3 = 1;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(37, 87, 82);
         $ptr = 2;
@@ -1670049,7 +1670124,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonBGPickableSelected = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12456);
+        var$2 = $rt_s(12457);
         var$3 = 2;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(20, 20, 20);
         $ptr = 3;
@@ -1670060,7 +1670135,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonBGNotPickable = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12457);
+        var$2 = $rt_s(12458);
         var$3 = 3;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(20, 20, 20);
         $ptr = 4;
@@ -1670071,7 +1670146,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonBGNotPickableSelected = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12458);
+        var$2 = $rt_s(12459);
         var$3 = 4;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(1, 17, 19);
         $ptr = 5;
@@ -1670082,7 +1670157,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonBGAdopted = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12459);
+        var$2 = $rt_s(12460);
         var$3 = 5;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(1, 17, 19);
         $ptr = 6;
@@ -1670093,7 +1670168,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonBGAdoptedSelected = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12460);
+        var$2 = $rt_s(12461);
         var$3 = 6;
         var$4 = cbgg_Color_WHITE;
         var$5 = $rt_s(1170);
@@ -1670111,7 +1670186,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonIconPickable = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12461);
+        var$2 = $rt_s(12462);
         var$3 = 7;
         var$4 = cbgg_Color_WHITE;
         var$5 = $rt_s(1170);
@@ -1670129,9 +1670204,9 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonIconPickableSelected = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12462);
+        var$2 = $rt_s(12463);
         var$3 = 8;
-        var$4 = $rt_s(12463);
+        var$4 = $rt_s(12464);
         $ptr = 11;
     case 11:
         $tmp = cbgg_Color_valueOf(var$4);
@@ -1670154,9 +1670229,9 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonIconNotPickable = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12464);
+        var$2 = $rt_s(12465);
         var$3 = 9;
-        var$4 = $rt_s(12463);
+        var$4 = $rt_s(12464);
         $ptr = 14;
     case 14:
         $tmp = cbgg_Color_valueOf(var$4);
@@ -1670179,7 +1670254,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonIconNotPickableSelected = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12465);
+        var$2 = $rt_s(12466);
         var$3 = 10;
         var$4 = cbgg_Color_GOLD;
         var$5 = $rt_s(7494);
@@ -1670197,7 +1670272,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonIconAdopted = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12466);
+        var$2 = $rt_s(12467);
         var$3 = 11;
         var$4 = cbgg_Color_GOLD;
         var$5 = $rt_s(7494);
@@ -1670215,7 +1670290,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_ButtonIconAdoptedSelected = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12467);
+        var$2 = $rt_s(12468);
         var$3 = 12;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(255, 205, 0);
         $ptr = 21;
@@ -1670226,7 +1670301,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_BranchBGCompleted = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12468);
+        var$2 = $rt_s(12469);
         var$3 = 13;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(5, 45, 65);
         $ptr = 22;
@@ -1670237,7 +1670312,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_BranchBGNotAdopted = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12469);
+        var$2 = $rt_s(12470);
         var$3 = 14;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(50, 45, 5);
         $ptr = 23;
@@ -1670248,7 +1670323,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_BranchBGAdopted = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12470);
+        var$2 = $rt_s(12471);
         var$3 = 15;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(47, 90, 92);
         $ptr = 24;
@@ -1670259,7 +1670334,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_BranchHeaderBG = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12471);
+        var$2 = $rt_s(12472);
         var$3 = 16;
         var$4 = cuuce_Scene2dExtensionsKt_colorFromRGB(150, 70, 40);
         $ptr = 25;
@@ -1670270,7 +1670345,7 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_BranchLabelAdopted = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12472);
+        var$2 = $rt_s(12473);
         var$3 = 17;
         var$4 = cbgg_Color_WHITE;
         var$5 = $rt_s(1170);
@@ -1670288,9 +1670363,9 @@ cuusp_PolicyColors__clinit_ = () => {
         }
         cuusp_PolicyColors_BranchLabelPickable = var$1;
         var$1 = new cuusp_PolicyColors;
-        var$2 = $rt_s(12473);
+        var$2 = $rt_s(12474);
         var$3 = 18;
-        var$4 = $rt_s(12474);
+        var$4 = $rt_s(12475);
         $ptr = 28;
     case 28:
         $tmp = cbgg_Color_valueOf(var$4);
@@ -1671040,7 +1671115,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
         $otherCiv = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($otherCiv);
         jl_AbstractStringBuilder_append($otherCiv, $otherCiv_0.$civName);
-        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12475));
+        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12476));
         var$8 = jl_AbstractStringBuilder_toString($otherCiv);
         $leaderIntroTable = new cuusd_LeaderIntroTable;
         $ptr = 10;
@@ -1671055,7 +1671130,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
         $otherCiv = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($otherCiv);
         jl_AbstractStringBuilder_append($otherCiv, $otherCiv_0.$civName);
-        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12476));
+        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12477));
         var$8 = jl_AbstractStringBuilder_toString($otherCiv);
         $leaderIntroTable = new cuusd_LeaderIntroTable;
         $ptr = 10;
@@ -1671149,7 +1671224,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
         var$6 = $tmp;
         if (var$6) {
             if (!$diplomaticRelationshipsCanChange) {
-                $otherCiv = $rt_s(12477);
+                $otherCiv = $rt_s(12478);
                 $demandsButton = null;
                 var$6 = 0;
                 var$10 = 3;
@@ -1671218,7 +1671293,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12477);
+        $otherCiv = $rt_s(12478);
         $demandsButton = null;
         var$6 = 0;
         var$10 = 3;
@@ -1671323,7 +1671398,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
         var$6 = $tmp;
         if (var$6) {
             if (!$diplomaticRelationshipsCanChange) {
-                $otherCiv = $rt_s(12477);
+                $otherCiv = $rt_s(12478);
                 $demandsButton = null;
                 var$6 = 0;
                 var$10 = 3;
@@ -1671396,7 +1671471,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
         var$6 = $tmp;
         if (var$6) {
             if (!$diplomaticRelationshipsCanChange) {
-                $otherCiv = $rt_s(12477);
+                $otherCiv = $rt_s(12478);
                 $demandsButton = null;
                 var$6 = 0;
                 var$10 = 3;
@@ -1671408,7 +1671483,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
             $ptr = 49;
             continue main;
         }
-        $otherCiv = $rt_s(12478);
+        $otherCiv = $rt_s(12479);
         $demandsButton = null;
         var$6 = 0;
         var$10 = 3;
@@ -1671486,7 +1671561,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12477);
+        $otherCiv = $rt_s(12478);
         $demandsButton = null;
         var$6 = 0;
         var$10 = 3;
@@ -1671692,7 +1671767,7 @@ let cuusd_MajorCivDiplomacyTable_getMajorCivDiplomacyTable = ($this, $otherCiv) 
             break main;
         }
         if (!$diplomaticRelationshipsCanChange) {
-            $otherCiv = $rt_s(12477);
+            $otherCiv = $rt_s(12478);
             $demandsButton = null;
             var$6 = 0;
             var$10 = 3;
@@ -1671779,7 +1671854,7 @@ cuusd_MajorCivDiplomacyTable_getNegotiatePeaceMajorCivButton = ($this, $otherCiv
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $negotiatePeaceButton = $rt_s(12479);
+        $negotiatePeaceButton = $rt_s(12480);
         var$4 = null;
         $turnsLeft = 0;
         var$6 = 3;
@@ -1671901,7 +1671976,7 @@ cuusd_MajorCivDiplomacyTable_getDeclareFriendshipButton = ($this, $otherCiv) => 
     case 0:
         $declareFriendshipButton = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($declareFriendshipButton);
-        jl_AbstractStringBuilder_append($declareFriendshipButton, $rt_s(12480));
+        jl_AbstractStringBuilder_append($declareFriendshipButton, $rt_s(12481));
         $it = $rt_nullCheck($this.$viewingCiv5);
         $ptr = 1;
     case 1:
@@ -1672947,7 +1673022,7 @@ let cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTable = ($this, $otherCiv
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12481);
+        $otherCiv = $rt_s(12482);
         $giveGiftButton = null;
         var$6 = 0;
         var$8 = 3;
@@ -1673038,7 +1673113,7 @@ let cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTable = ($this, $otherCiv
             break main;
         }
         if ($otherCivDiplomacyManager !== culcd_DiplomaticStatus_Protector) {
-            $otherCiv = $rt_s(12482);
+            $otherCiv = $rt_s(12483);
             $otherCivDiplomacyManager = null;
             var$6 = 0;
             var$8 = 3;
@@ -1673046,7 +1673121,7 @@ let cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTable = ($this, $otherCiv
             $ptr = 20;
             continue main;
         }
-        $otherCiv = $rt_s(12483);
+        $otherCiv = $rt_s(12484);
         $otherCivDiplomacyManager = null;
         var$6 = 0;
         var$8 = 3;
@@ -1673190,7 +1673265,7 @@ let cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTable = ($this, $otherCiv
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12484);
+        $otherCiv = $rt_s(12485);
         $otherCivDiplomacyManager = null;
         var$6 = 0;
         var$8 = 3;
@@ -1673210,7 +1673285,7 @@ let cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTable = ($this, $otherCiv
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12484);
+        $otherCiv = $rt_s(12485);
         $otherCivDiplomacyManager = null;
         var$6 = 0;
         var$8 = 3;
@@ -1673740,7 +1673815,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         if ($rt_suspending()) {
             break main;
         }
-        $newProtectors = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12485));
+        $newProtectors = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12486));
         $ptr = 9;
     case 9:
         $tmp = culc_Civilization_getCityStateType($otherCiv_0);
@@ -1673779,7 +1673854,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12486));
+        $otherCiv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12487));
         $newProtectors = culc_Civilization_getCityStatePersonality($otherCiv_0);
         $otherCiv = $rt_nullCheck($otherCiv);
         $ptr = 14;
@@ -1673917,7 +1673992,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12487);
+        $otherCiv = $rt_s(12488);
         $ptr = 26;
     case 26:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($otherCiv);
@@ -1674019,7 +1674094,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         $turnsToRelationshipChange = $tmp;
         if ($turnsToRelationshipChange) {
             $allyName = culc_Civilization_getCivName($ally);
-            $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12488))), $allyName)), $rt_s(6278))), $allyInfluence)), $rt_s(12489))));
+            $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12489))), $allyName)), $rt_s(6278))), $allyInfluence)), $rt_s(12490))));
             $ptr = 43;
             continue main;
         }
@@ -1674031,8 +1674106,8 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
             break main;
         }
         $turnsToRelationshipChange = $tmp;
-        $allyName = !$turnsToRelationshipChange ? $rt_s(12490) : culc_Civilization_getCivName($ally);
-        $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12488))), $allyName)), $rt_s(6278))), $allyInfluence)), $rt_s(12489))));
+        $allyName = !$turnsToRelationshipChange ? $rt_s(12491) : culc_Civilization_getCivName($ally);
+        $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12489))), $allyName)), $rt_s(6278))), $allyInfluence)), $rt_s(12490))));
         $ptr = 43;
         continue main;
     case 38:
@@ -1674234,7 +1674309,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         }
         var$6 = $tmp;
         if ($rt_doubleToInt(var$6) < 30) {
-            $nextLevelString = $rt_s(12491);
+            $nextLevelString = $rt_s(12492);
             $otherCiv = $rt_nullCheck($this.$diplomacyScreen);
             $ptr = 61;
             continue main;
@@ -1674249,7 +1674324,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         }
         $turnsToRelationshipChange = $tmp;
         if (!$turnsToRelationshipChange) {
-            $protectorString = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12492));
+            $protectorString = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12493));
             $newProtectors = $newProtectors;
             $protector = $rt_s(176);
             $allyName = null;
@@ -1674270,7 +1674345,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
             break main;
         }
         $turnsToRelationshipChange = $tmp;
-        $nextLevelString = $turnsToRelationshipChange ? $rt_s(5) : $rt_s(12493);
+        $nextLevelString = $turnsToRelationshipChange ? $rt_s(5) : $rt_s(12494);
         $otherCiv = $rt_nullCheck($this.$diplomacyScreen);
         $ptr = 61;
     case 61:
@@ -1674400,7 +1674475,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
             $ptr = 74;
             continue main;
         }
-        $protectorString = $rt_s(12490);
+        $protectorString = $rt_s(12491);
         $turnsToRelationshipChange = 0;
         $allyInfluence = 0;
         $atWar = 3;
@@ -1674525,7 +1674600,7 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         }
         $turnsToRelationshipChange = $tmp;
         if ($turnsToRelationshipChange) {
-            $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12494))), $turnsToRelationshipChange)), $rt_s(1876))));
+            $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12495))), $turnsToRelationshipChange)), $rt_s(1876))));
             $ptr = 95;
             continue main;
         }
@@ -1674594,8 +1674669,8 @@ cuusd_CityStateDiplomacyTable_getCityStateDiplomacyTableHeader = ($this, $otherC
         }
         $turnsToRelationshipChange = $tmp;
         $isOrAre = $turnsToRelationshipChange == 1 ? $rt_s(9785) : $rt_s(9786);
-        $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append1(jl_StringBuilder__init_(), 91)), culc_Civilization_getCivName($otherCiv_0))), $rt_s(12495))), $unitName)), $rt_s(12496))), $techAndTech)),
-        $rt_s(100))), $isOrAre)), $rt_s(12497))));
+        $otherCiv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append1(jl_StringBuilder__init_(), 91)), culc_Civilization_getCivName($otherCiv_0))), $rt_s(12496))), $unitName)), $rt_s(12497))), $techAndTech)),
+        $rt_s(100))), $isOrAre)), $rt_s(12498))));
         $newProtectors = null;
         $turnsToRelationshipChange = 18;
         $allyInfluence = 0;
@@ -1674664,7 +1674739,7 @@ cuusd_CityStateDiplomacyTable_getNegotiatePeaceCityStateButton = ($this, $otherC
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $peaceButton = $rt_s(12479);
+        $peaceButton = $rt_s(12480);
         $it = null;
         $atWarWithItsAlly = 0;
         $turnsLeft = 3;
@@ -1674935,7 +1675010,7 @@ cuusd_CityStateDiplomacyTable_getImproveTilesButton = ($this, $otherCiv, $otherC
         $improvableResourceTiles = $rt_nullCheck($otherCiv);
         if (!ju_AbstractList$1_hasNext($improvableResourceTiles)) {
             if ($needsImprovements) {
-                $improvableResourceTiles = $rt_s(12498);
+                $improvableResourceTiles = $rt_s(12499);
                 $$this$filter$iv = null;
                 $needsImprovements = 0;
                 var$10 = 3;
@@ -1675006,7 +1675081,7 @@ cuusd_CityStateDiplomacyTable_getImproveTilesButton = ($this, $otherCiv, $otherC
             $improvableResourceTiles = $rt_nullCheck($otherCiv);
             if (!ju_AbstractList$1_hasNext($improvableResourceTiles)) {
                 if ($needsImprovements) {
-                    $improvableResourceTiles = $rt_s(12498);
+                    $improvableResourceTiles = $rt_s(12499);
                     $$this$filter$iv = null;
                     $needsImprovements = 0;
                     var$10 = 3;
@@ -1675151,7 +1675226,7 @@ cuusd_CityStateDiplomacyTable_getDiplomaticMarriageButton = ($this, $otherCiv) =
         if (var$5) {
             $diplomaticMarriageButton = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($diplomaticMarriageButton);
-            jl_AbstractStringBuilder_append($diplomaticMarriageButton, $rt_s(12499));
+            jl_AbstractStringBuilder_append($diplomaticMarriageButton, $rt_s(12500));
             $otherCiv_0 = $rt_nullCheck($otherCiv);
             $otherCiv = $rt_nullCheck($otherCiv_0.$cityStateFunctions);
             $ptr = 3;
@@ -1675165,7 +1675240,7 @@ cuusd_CityStateDiplomacyTable_getDiplomaticMarriageButton = ($this, $otherCiv) =
         }
         var$5 = $tmp;
         jl_AbstractStringBuilder_append1($diplomaticMarriageButton, var$5);
-        jl_AbstractStringBuilder_append($diplomaticMarriageButton, $rt_s(12500));
+        jl_AbstractStringBuilder_append($diplomaticMarriageButton, $rt_s(12501));
         var$4 = jl_AbstractStringBuilder_toString($diplomaticMarriageButton);
         $otherCiv = null;
         var$5 = 0;
@@ -1675602,7 +1675677,7 @@ cuusd_CityStateDiplomacyTable_getImprovementGiftTable = ($this, $otherCiv) => {
         if (var$4) {
             $otherCiv = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($otherCiv);
-            jl_AbstractStringBuilder_append($otherCiv, $rt_s(12501));
+            jl_AbstractStringBuilder_append($otherCiv, $rt_s(12502));
             $ptr = 21;
             continue main;
         }
@@ -1675616,7 +1675691,7 @@ cuusd_CityStateDiplomacyTable_getImprovementGiftTable = ($this, $otherCiv) => {
         }
         $otherCiv = $tmp;
         $otherCiv = $rt_nullCheck($otherCiv);
-        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12502));
+        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12503));
         $ptr = 22;
     case 22:
         $tmp = culmt_Tile_getTileResource($improvableTile);
@@ -1675632,7 +1675707,7 @@ cuusd_CityStateDiplomacyTable_getImprovementGiftTable = ($this, $otherCiv) => {
         }
         $otherCiv = $tmp;
         $otherCiv = $rt_nullCheck($otherCiv);
-        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12503));
+        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12504));
         $otherCiv = jl_AbstractStringBuilder_toString($otherCiv);
         $improveTileButton = null;
         var$4 = 0;
@@ -1675719,7 +1675794,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
         if ($rt_suspending()) {
             break main;
         }
-        $modifierTable = $rt_s(12504);
+        $modifierTable = $rt_s(12505);
         $ptr = 3;
     case 3:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($modifierTable);
@@ -1675795,7 +1675870,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
             $ptr = 27;
             continue main;
         }
-        $otherCiv = $rt_s(12505);
+        $otherCiv = $rt_s(12506);
         $ptr = 11;
     case 11:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($otherCiv);
@@ -1675847,7 +1675922,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12506);
+        $otherCiv = $rt_s(12507);
         $ptr = 18;
     case 18:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($otherCiv);
@@ -1675883,7 +1675958,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
         }
         $otherCiv = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($otherCiv);
-        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12507));
+        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12508));
         $modifierTable = $rt_nullCheck($otherCiv_0.$cityStateFunctions);
         $ptr = 22;
     case 22:
@@ -1675893,7 +1675968,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
         }
         var$4 = $tmp;
         jl_AbstractStringBuilder_append1($otherCiv, var$4);
-        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12508));
+        jl_AbstractStringBuilder_append($otherCiv, $rt_s(12509));
         $diplomacyTable = jl_AbstractStringBuilder_toString($otherCiv);
         $otherCiv = null;
         var$4 = 0;
@@ -1675931,7 +1676006,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
             break main;
         }
         if ($goldWillingness >= 0) {
-            $otherCiv = $rt_s(12509);
+            $otherCiv = $rt_s(12510);
             $modifierTable = null;
             var$4 = 0;
             $goldWillingness = 3;
@@ -1676010,7 +1676085,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
         if ($rt_suspending()) {
             break main;
         }
-        $otherCiv = $rt_s(12509);
+        $otherCiv = $rt_s(12510);
         $modifierTable = null;
         var$4 = 0;
         $goldWillingness = 3;
@@ -1676117,7 +1676192,7 @@ cuusd_CityStateDiplomacyTable_getDemandTributeTable = ($this, $otherCiv) => {
             $ptr = 27;
             continue main;
         }
-        $otherCiv = $rt_s(12505);
+        $otherCiv = $rt_s(12506);
         $ptr = 11;
         continue main;
     default: $rt_invalidPointer();
@@ -1676170,9 +1676245,9 @@ cuusd_CityStateDiplomacyTable_getQuestTable = ($this, $assignedQuest) => {
             jl_AbstractStringBuilder__init_($assignedQuest);
             jl_AbstractStringBuilder_append0($assignedQuest, 91);
             jl_AbstractStringBuilder_append($assignedQuest, $quest_0.$name23);
-            jl_AbstractStringBuilder_append($assignedQuest, $rt_s(12510));
-            jl_AbstractStringBuilder_append1($assignedQuest, $rt_doubleToInt($quest_0.$influence0));
             jl_AbstractStringBuilder_append($assignedQuest, $rt_s(12511));
+            jl_AbstractStringBuilder_append1($assignedQuest, $rt_doubleToInt($quest_0.$influence0));
+            jl_AbstractStringBuilder_append($assignedQuest, $rt_s(12512));
             $title = jl_AbstractStringBuilder_toString($assignedQuest);
         } else
             $title = $quest_0.$name23;
@@ -1676266,7 +1676341,7 @@ cuusd_CityStateDiplomacyTable_getQuestTable = ($this, $assignedQuest) => {
             jl_AbstractStringBuilder__init_($assignedQuest);
             jl_AbstractStringBuilder_append0($assignedQuest, 91);
             jl_AbstractStringBuilder_append1($assignedQuest, $remainingTurns);
-            jl_AbstractStringBuilder_append($assignedQuest, $rt_s(12512));
+            jl_AbstractStringBuilder_append($assignedQuest, $rt_s(12513));
             $assignedQuest = jl_AbstractStringBuilder_toString($assignedQuest);
             $ptr = 16;
             continue main;
@@ -1676395,16 +1676470,16 @@ cuusd_CityStateDiplomacyTable_getWarWithMajorTable = ($this, $target, $otherCiv)
         }
         $title = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($title);
-        jl_AbstractStringBuilder_append($title, $rt_s(12513));
+        jl_AbstractStringBuilder_append($title, $rt_s(12514));
         $target_0 = $rt_nullCheck($target);
         jl_AbstractStringBuilder_append($title, $target_0.$civName);
         jl_AbstractStringBuilder_append0($title, 93);
         $title = jl_AbstractStringBuilder_toString($title);
         $progress = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($progress);
-        jl_AbstractStringBuilder_append($progress, $rt_s(12514));
-        jl_AbstractStringBuilder_append($progress, $target_0.$civName);
         jl_AbstractStringBuilder_append($progress, $rt_s(12515));
+        jl_AbstractStringBuilder_append($progress, $target_0.$civName);
+        jl_AbstractStringBuilder_append($progress, $rt_s(12516));
         $otherCiv_0 = $rt_nullCheck($otherCiv);
         $target = $rt_nullCheck($otherCiv_0.$questManager);
         $ptr = 3;
@@ -1676415,7 +1676490,7 @@ cuusd_CityStateDiplomacyTable_getWarWithMajorTable = ($this, $target, $otherCiv)
         }
         var$9 = $tmp;
         jl_AbstractStringBuilder_append1($progress, var$9);
-        jl_AbstractStringBuilder_append($progress, $rt_s(12516));
+        jl_AbstractStringBuilder_append($progress, $rt_s(12517));
         $description = jl_AbstractStringBuilder_toString($progress);
         $target = $rt_nullCheck($this.$viewingCiv1);
         $ptr = 4;
@@ -1676428,14 +1676503,14 @@ cuusd_CityStateDiplomacyTable_getWarWithMajorTable = ($this, $target, $otherCiv)
         if (var$9) {
             $target = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($target);
-            jl_AbstractStringBuilder_append($target, $rt_s(12517));
+            jl_AbstractStringBuilder_append($target, $rt_s(12518));
             $progress = $otherCiv_0.$questManager;
             $otherCiv = $this.$viewingCiv1;
             $progress = $rt_nullCheck($progress);
             $ptr = 5;
             continue main;
         }
-        $progress = $rt_s(12518);
+        $progress = $rt_s(12519);
         $otherCiv = null;
         var$11 = 24;
         var$9 = 0;
@@ -1676451,7 +1676526,7 @@ cuusd_CityStateDiplomacyTable_getWarWithMajorTable = ($this, $target, $otherCiv)
         }
         var$9 = $tmp;
         jl_AbstractStringBuilder_append1($target, var$9);
-        jl_AbstractStringBuilder_append($target, $rt_s(12519));
+        jl_AbstractStringBuilder_append($target, $rt_s(12520));
         $progress = jl_AbstractStringBuilder_toString($target);
         $otherCiv = null;
         var$11 = 24;
@@ -1676779,7 +1676854,7 @@ let cuusd_OffersListScroll__init_ = ($this, $persistenceID, $onOfferClicked) => 
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(12520);
+        var$3 = $rt_s(12521);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($onOfferClicked, var$3);
@@ -1676853,21 +1676928,21 @@ cuusd_OffersListScroll_update = ($this, $offersToDisplay, $otherSideOffers, $unt
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $offerType = $rt_s(12521);
+        $offerType = $rt_s(12522);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($offersToDisplay, $offerType);
         if ($rt_suspending()) {
             break main;
         }
-        $offerType = $rt_s(12522);
+        $offerType = $rt_s(12523);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($otherSideOffers, $offerType);
         if ($rt_suspending()) {
             break main;
         }
-        $offerType = $rt_s(12523);
+        $offerType = $rt_s(12524);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($untradableOffers, $offerType);
@@ -1676972,19 +1677047,19 @@ cuusd_OffersListScroll_update = ($this, $offersToDisplay, $otherSideOffers, $unt
                     $labelName = $rt_s(5784);
                     break a;
                 case 8:
-                    $labelName = $rt_s(12524);
+                    $labelName = $rt_s(12525);
                     break a;
                 case 9:
-                    $labelName = $rt_s(12525);
+                    $labelName = $rt_s(12526);
                     break a;
                 case 10:
                     $labelName = $rt_s(4911);
                     break a;
                 case 11:
-                    $labelName = $rt_s(12526);
+                    $labelName = $rt_s(12527);
                     break a;
                 case 12:
-                    $labelName = $rt_s(12527);
+                    $labelName = $rt_s(12528);
                     break a;
                 case 13:
                     $labelName = $rt_s(1625);
@@ -1677297,7 +1677372,7 @@ cuusd_OffersListScroll_update = ($this, $offersToDisplay, $otherSideOffers, $unt
             var$24 = 0.0;
             var$25 = 0.0;
             var$26 = 0.0;
-            $offerType = $rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12528))), $this.$persistenceID0)), 46));
+            $offerType = $rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12529))), $this.$persistenceID0)), 46));
             $ptr = 49;
             continue main;
         }
@@ -1677920,7 +1677995,7 @@ culcm_CityFounder$NamingConstants__clinit_ = () => {
             break main;
         }
         culcm_CityFounder$NamingConstants_INSTANCE = var$1;
-        var$2 = $rt_wrapArray(jl_String, [$rt_s(1917), $rt_s(12529), $rt_s(12530), $rt_s(12531)]);
+        var$2 = $rt_wrapArray(jl_String, [$rt_s(1917), $rt_s(12530), $rt_s(12531), $rt_s(12532)]);
         $ptr = 2;
     case 2:
         $tmp = kc_CollectionsKt__CollectionsKt_arrayListOf(var$2);
@@ -1678958,7 +1679033,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                                     k_ResultKt_throwOnFailure($$result);
                                     if (cumru_BaseUnit_getStrength($rt_nullCheck($this.$$betterUnit)) == cumru_BaseUnit_getStrength($rt_nullCheck($this.$$originalUnit)))
                                         break d;
-                                    $$result = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12532))), cumru_BaseUnit_getStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                                    $$result = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12533))), cumru_BaseUnit_getStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                                     $effects = $this;
                                     $this.$L$06 = $$this$sequence;
                                     $this.$label7 = 1;
@@ -1679058,7 +1679133,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                         continue main;
                     }
                     if (cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)) > 0 && !cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit))) {
-                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12533))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(12534))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), 93))), null);
+                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12534))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(12535))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), 93))), null);
                         $newAbilityPredicate = $this;
                         $this.$L$06 = $$this$sequence;
                         $this.$label7 = 2;
@@ -1679067,7 +1679142,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                         continue main;
                     }
                     if (!cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)) && cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)) > 0) {
-                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12535))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(12534))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), 93))), null);
+                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12536))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(12535))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), 93))), null);
                         $newAbilityPredicate = $this;
                         $this.$L$06 = $$this$sequence;
                         $this.$label7 = 3;
@@ -1679076,7 +1679151,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                         continue main;
                     }
                     if (cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit))) {
-                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12536))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12537))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                         $newAbilityPredicate = $this;
                         $this.$L$06 = $$this$sequence;
                         $this.$label7 = 4;
@@ -1679086,7 +1679161,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                     }
                 }
                 if (cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit))) {
-                    $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12537))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                    $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                     $newAbilityPredicate = $this;
                     $this.$L$06 = $$this$sequence;
                     $this.$label7 = 5;
@@ -1679096,7 +1679171,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                 }
             }
             if (cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit))) {
-                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12539))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                 $newAbilityPredicate = $this;
                 $this.$L$06 = $$this$sequence;
                 $this.$label7 = 6;
@@ -1679122,7 +1679197,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
         $$result = $tmp;
         if ($$result !== var$3) {
             if (cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)) > 0 && !cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit))) {
-                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12533))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(12534))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), 93))), null);
+                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12534))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(12535))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), 93))), null);
                 $newAbilityPredicate = $this;
                 $this.$L$06 = $$this$sequence;
                 $this.$label7 = 2;
@@ -1679131,7 +1679206,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                 continue main;
             }
             if (!cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)) && cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)) > 0) {
-                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12535))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(12534))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), 93))), null);
+                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12536))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(12535))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), 93))), null);
                 $newAbilityPredicate = $this;
                 $this.$L$06 = $$this$sequence;
                 $this.$label7 = 3;
@@ -1679142,7 +1679217,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
             if (cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)) == cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit))) {
                 if (cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)) == cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit))) {
                     if (cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit))) {
-                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                        $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12539))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                         $newAbilityPredicate = $this;
                         $this.$L$06 = $$this$sequence;
                         $this.$label7 = 6;
@@ -1679154,7 +1679229,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                     $ptr = 4;
                     continue main;
                 }
-                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12537))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                 $newAbilityPredicate = $this;
                 $this.$L$06 = $$this$sequence;
                 $this.$label7 = 5;
@@ -1679162,7 +1679237,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                 $ptr = 32;
                 continue main;
             }
-            $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12536))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+            $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12537))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRangedStrength($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
             $newAbilityPredicate = $this;
             $this.$L$06 = $$this$sequence;
             $this.$label7 = 4;
@@ -1679281,7 +1679356,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
             $ptr = 8;
             continue main;
         }
-        $$result = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append1(jl_StringBuilder__init_(), 91)), $resource)), $rt_s(12539)))), jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(4616))), $resource))));
+        $$result = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append1(jl_StringBuilder__init_(), 91)), $resource)), $rt_s(12540)))), jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(4616))), $resource))));
         $newAbilityPredicate = $this;
         $this.$L$06 = $$this$sequence;
         $this.$L$116 = $effects;
@@ -1679510,7 +1679585,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
         $$result = $tmp;
         if ($$result !== var$3) {
             if (cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit))) {
-                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12539))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                 $newAbilityPredicate = $this;
                 $this.$L$06 = $$this$sequence;
                 $this.$label7 = 6;
@@ -1679543,7 +1679618,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
         $$result = $tmp;
         if ($$result !== var$3) {
             if (cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit))) {
-                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12539))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                 $newAbilityPredicate = $this;
                 $this.$L$06 = $$this$sequence;
                 $this.$label7 = 6;
@@ -1679621,7 +1679696,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
         if ($$result !== var$3) {
             if (cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)) == cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit))) {
                 if (cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit))) {
-                    $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                    $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12539))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                     $newAbilityPredicate = $this;
                     $this.$L$06 = $$this$sequence;
                     $this.$label7 = 6;
@@ -1679633,7 +1679708,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
                 $ptr = 4;
                 continue main;
             }
-            $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12537))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+            $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getRange($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
             $newAbilityPredicate = $this;
             $this.$L$06 = $$this$sequence;
             $this.$label7 = 5;
@@ -1679650,7 +1679725,7 @@ cuuo_BaseUnitDescriptions$getDifferences$1_invokeSuspend = ($this, $$result) => 
         $$result = $tmp;
         if ($$result !== var$3) {
             if (cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)) != cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit))) {
-                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12538))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
+                $effects = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12539))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$betterUnit)))), $rt_s(8508))), cumru_BaseUnit_getMovement($rt_nullCheck($this.$$originalUnit)))), $rt_s(6147)))), null);
                 $newAbilityPredicate = $this;
                 $this.$L$06 = $$this$sequence;
                 $this.$label7 = 6;
@@ -1680077,7 +1680152,7 @@ cuuo_ImprovementDescriptions$getShortDescription$1_invokeSuspend = ($this, $$res
         } else {
             $$result = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($$result);
-            jl_AbstractStringBuilder_append($$result, $rt_s(12540));
+            jl_AbstractStringBuilder_append($$result, $rt_s(12541));
             jl_AbstractStringBuilder_append($$result, $rt_castToClass($it.$value14, jl_String));
             jl_AbstractStringBuilder_append0($$result, 93);
             var$10 = jl_AbstractStringBuilder_toString($$result);
@@ -1685688,7 +1685763,7 @@ let culau_RoadToAutomation_automateConnectRoad = ($this, $unitView, $tilesWhereW
         if ($rt_suspending()) {
             break main;
         }
-        $currentTile = $rt_s(12541);
+        $currentTile = $rt_s(12542);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($tilesWhereWeWillBeCaptured, $currentTile);
@@ -1685754,7 +1685829,7 @@ let culau_RoadToAutomation_automateConnectRoad = ($this, $unitView, $tilesWhereW
         }
         $tilesWhereWeWillBeCaptured = $tmp;
         jl_AbstractStringBuilder_append($unitView, $tilesWhereWeWillBeCaptured);
-        jl_AbstractStringBuilder_append($unitView, $rt_s(12542));
+        jl_AbstractStringBuilder_append($unitView, $rt_s(12543));
         $futureTiles = jl_AbstractStringBuilder_toString($unitView);
         var$8 = $rt_createArray(jl_Object, 2);
         var$9 = var$8.data;
@@ -1685805,7 +1685880,7 @@ let culau_RoadToAutomation_automateConnectRoad = ($this, $unitView, $tilesWhereW
         }
         $currentTile = $tmp;
         jl_AbstractStringBuilder_append($tilesWhereWeWillBeCaptured, $currentTile);
-        jl_AbstractStringBuilder_append($tilesWhereWeWillBeCaptured, $rt_s(12543));
+        jl_AbstractStringBuilder_append($tilesWhereWeWillBeCaptured, $rt_s(12544));
         $tilesWhereWeWillBeCaptured = jl_AbstractStringBuilder_toString($tilesWhereWeWillBeCaptured);
         var$8 = $rt_createArray(jl_Object, 0);
         $unitView = $rt_nullCheck($unitView);
@@ -1685821,7 +1685896,7 @@ let culau_RoadToAutomation_automateConnectRoad = ($this, $unitView, $tilesWhereW
         if ($rt_suspending()) {
             break main;
         }
-        $unitView = $rt_s(12544);
+        $unitView = $rt_s(12545);
         $ptr = 15;
     case 15:
         culau_RoadToAutomation_automateConnectRoad$notify($unitView_0, $unitView);
@@ -1685929,7 +1686004,7 @@ let culau_RoadToAutomation_automateConnectRoad = ($this, $unitView, $tilesWhereW
         if ($rt_suspending()) {
             break main;
         }
-        $unitView = $rt_s(12545);
+        $unitView = $rt_s(12546);
         $ptr = 25;
     case 25:
         culau_RoadToAutomation_automateConnectRoad$notify($unitView_0, $unitView);
@@ -1689826,7 +1689901,7 @@ cuusc_CivilopediaHistory_setContext = ($this, $ruleset) => {
         var$3 = $tmp;
         if (!var$3) {
             $ruleset = $ruleset;
-            $ruleset_0 = $rt_s(12546);
+            $ruleset_0 = $rt_s(12547);
             $ptr = 5;
             continue main;
         }
@@ -1689839,7 +1689914,7 @@ cuusc_CivilopediaHistory_setContext = ($this, $ruleset) => {
         }
         $ruleset = $tmp;
         $ruleset = $ruleset;
-        $ruleset_0 = $rt_s(12546);
+        $ruleset_0 = $rt_s(12547);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter($ruleset, $ruleset_0);
@@ -1689909,7 +1689984,7 @@ cuusc_CivilopediaHistory_push = ($this, $category, $entry, $scroll) => {
         cuusc_CivilopediaHistory_$callClinit();
         if (!(cuusc_CivilopediaHistory_navigatingAwayFrom == (-1) ? 1 : 0)) {
             $entry = new jl_IllegalStateException;
-            $category = $rt_nullCheck($rt_s(12547));
+            $category = $rt_nullCheck($rt_s(12548));
             $ptr = 4;
             continue main;
         }
@@ -1690262,7 +1690337,7 @@ cuusc_CivilopediaHistory_navigateTo = ($this, $index, $entry, $action) => {
         var$7 = $tmp;
         if (!var$7) {
             $action = new jl_IllegalStateException;
-            $entry = $rt_nullCheck($rt_s(12548));
+            $entry = $rt_nullCheck($rt_s(12549));
             $ptr = 5;
             continue main;
         }
@@ -1690422,7 +1690497,7 @@ let cuusc_CivilopediaScreen$CivilopediaEntry__init_ = ($this, $ruleset, $item, $
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(12549);
+        var$5 = $rt_s(12550);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($item, var$5);
@@ -1690565,7 +1690640,7 @@ function cuusc_CivilopediaScreen$5() {
 }
 let cuusc_CivilopediaScreen$5__init_0 = ($this, $$receiver) => {
     $this.$this$0496 = $$receiver;
-    kji_FunctionReferenceImpl__init_($this, 0, $rt_cls(cuusc_CivilopediaScreen), $rt_s(12550), $rt_s(12551), 0);
+    kji_FunctionReferenceImpl__init_($this, 0, $rt_cls(cuusc_CivilopediaScreen), $rt_s(12551), $rt_s(12552), 0);
 },
 cuusc_CivilopediaScreen$5__init_ = var_0 => {
     let var_1 = new cuusc_CivilopediaScreen$5();
@@ -1690599,7 +1690674,7 @@ function cuusc_CivilopediaScreen$6() {
 }
 let cuusc_CivilopediaScreen$6__init_ = ($this, $$receiver) => {
     $this.$this$0435 = $$receiver;
-    kji_FunctionReferenceImpl__init_($this, 0, $rt_cls(cuusc_CivilopediaScreen), $rt_s(12550), $rt_s(12551), 0);
+    kji_FunctionReferenceImpl__init_($this, 0, $rt_cls(cuusc_CivilopediaScreen), $rt_s(12551), $rt_s(12552), 0);
 },
 cuusc_CivilopediaScreen$6__init_0 = var_0 => {
     let var_1 = new cuusc_CivilopediaScreen$6();
@@ -1691604,7 +1691679,7 @@ let cuusmt_MapEditorViewTab_createMockCiv = ($this, $ruleset) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12552);
+        var$4 = $rt_s(12553);
         var$5 = $rt_nullCheck(var$3);
         $ptr = 3;
     case 3:
@@ -1691781,7 +1691856,7 @@ cuusmt_MapEditorViewTab_update = $this => {
         $tileMap_0 = $rt_nullCheck(cuusm_MapEditorScreen_getTileMap($rt_nullCheck($this.$editorScreen)));
         $tileMap = culm_MapParameters_getName($rt_nullCheck(culm_TileMap_getMapParameters($tileMap_0)));
         if (!jl_String_length($rt_nullCheck($tileMap)) ? 1 : 0)
-            $tileMap = $rt_s(12553);
+            $tileMap = $rt_s(12554);
         $headerText = $tileMap;
         $ex = new cuucw_ExpanderTab;
         $area = 0;
@@ -1691833,7 +1691908,7 @@ cuusmt_MapEditorViewTab_update = $this => {
             }
         }
         $tileMap = new cuup_ToastPopup;
-        $$this$count$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12554));
+        $$this$count$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12555));
         $ptr = 8;
         continue main;
     case 6:
@@ -1691849,7 +1691924,7 @@ cuusmt_MapEditorViewTab_update = $this => {
             if ($$je instanceof jl_Exception) {
                 $ex = $$je;
                 $tileMap = new cuup_ToastPopup;
-                $$this$count$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12554));
+                $$this$count$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12555));
                 $ptr = 8;
                 continue main;
             } else {
@@ -1691867,7 +1691942,7 @@ cuusmt_MapEditorViewTab_update = $this => {
             if ($$je instanceof jl_Exception) {
                 $ex = $$je;
                 $tileMap = new cuup_ToastPopup;
-                $$this$count$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12554));
+                $$this$count$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12555));
                 $ptr = 8;
                 continue main;
             } else {
@@ -1692083,8 +1692158,8 @@ cuusmt_MapEditorViewTab_update = $this => {
             break main;
         }
         $continents = $tmp;
-        $statsText = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12555))), $area)), $rt_s(12556))), $waterPercent)), $rt_s(12557))), $impassablePercent)),
-        $rt_s(12558))), $continents)), $rt_s(12559))));
+        $statsText = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12556))), $area)), $rt_s(12557))), $waterPercent)), $rt_s(12558))), $impassablePercent)),
+        $rt_s(12559))), $continents)), $rt_s(12560))));
         $statsLabel = new cuucw_WrappableLabel;
         var$8 = $this.$labelWidth;
         $tileMap = null;
@@ -1692292,7 +1692367,7 @@ cuusmt_MapEditorViewTab_update = $this => {
         }
         $lines = $destination$iv$iv;
         $$this$count$iv = new cuucw_ExpanderTab;
-        $element$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12560));
+        $element$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12561));
         $tileMap = $rt_nullCheck($this.$naturalWonders0);
         $ptr = 35;
     case 35:
@@ -1692416,7 +1692491,7 @@ cuusmt_MapEditorViewTab_update = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        $tileMap = $rt_s(12561);
+        $tileMap = $rt_s(12562);
         $$this$count$iv = null;
         $area = 0;
         $count$iv = 3;
@@ -1692479,7 +1692554,7 @@ cuusmt_MapEditorViewTab_update = $this => {
         }
         $lines = $tmp;
         $$this$count$iv = new cuucw_ExpanderTab;
-        $element$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12562));
+        $element$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12563));
         $tileMap = $rt_nullCheck(culm_TileMap_getStartingLocationsByNation($tileMap_0));
         $ptr = 53;
     case 53:
@@ -1692576,7 +1692651,7 @@ cuusmt_MapEditorViewTab_update = $this => {
         }
         $lines = $destination$iv$iv;
         $$this$count$iv = new cuucw_ExpanderTab;
-        $element$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12560));
+        $element$iv = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12561));
         $tileMap = $rt_nullCheck($this.$naturalWonders0);
         $ptr = 35;
         continue main;
@@ -1692688,7 +1692763,7 @@ cuusmt_MapEditorViewTab_tileClickHandler = ($this, $tile) => {
             $lines = ju_ArrayList__init_();
             $slider = $lines;
             var$4 = new cuusc_FormattedLine;
-            $ex = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12563));
+            $ex = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12564));
             $tile_0 = $rt_nullCheck($tile);
             $tile = $rt_nullCheck(culmt_Tile_getPosition($tile_0));
             $ptr = 1;
@@ -1693064,7 +1693139,7 @@ cuusmt_MapEditorViewTab_tileClickHandler = ($this, $tile) => {
             break main;
         }
         $ex = new cuusc_FormattedLine;
-        $tile = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12564))), $nations)), 93)));
+        $tile = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12565))), $nations)), 93)));
         $nations = null;
         $renderedInfo = null;
         var$4 = null;
@@ -1693167,7 +1693242,7 @@ cuusmt_MapEditorViewTab_tileClickHandler = ($this, $tile) => {
             break main;
         }
         $ex = new cuusc_FormattedLine;
-        $nations = jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12565))), $continent)), $rt_s(8356));
+        $nations = jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12566))), $continent)), $rt_s(8356));
         $ptr = 33;
     case 33:
         $tmp = culmt_Tile_getTileMap($tile_0);
@@ -1693193,8 +1693268,8 @@ cuusmt_MapEditorViewTab_tileClickHandler = ($this, $tile) => {
             break main;
         }
         $tile = $tmp;
-        $tile = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck($tile), $rt_s(12566))));
-        $nations = $rt_s(12567);
+        $tile = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck($tile), $rt_s(12567))));
+        $nations = $rt_s(12568);
         $renderedInfo = null;
         var$4 = null;
         var$10 = 0.0;
@@ -1693253,7 +1693328,7 @@ cuusmt_MapEditorViewTab_tileClickHandler = ($this, $tile) => {
         if ($rt_suspending()) {
             break main;
         }
-        $ex = $rt_s(12568);
+        $ex = $rt_s(12569);
         $nations = null;
         $continent = 0;
         var$12 = 8;
@@ -1693297,7 +1693372,7 @@ cuusmt_MapEditorViewTab_tileClickHandler = ($this, $tile) => {
         }
         var$10 = 5.0;
         var$29 = $rt_createFloatArrayFromData([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 15.0, 20.0, 30.0, 40.0]);
-        $ex = $rt_s(12569);
+        $ex = $rt_s(12570);
         $ptr = 44;
     case 44:
         cuucw_UncivSlider_setSnapToValues($slider, var$10, var$29, $ex);
@@ -1693789,7 +1693864,7 @@ let cuusmt_MapEditorGenerateTab__init_ = ($this, $editorScreen, $headerHeight) =
         ($rt_nullCheck($this)).$name8 = $rt_s(11490);
         cbgssu_Table_top($rt_nullCheck($this));
         $editorScreen = $this;
-        var$3 = $rt_s(12553);
+        var$3 = $rt_s(12554);
         var$8 = $this.$newTab;
         $ptr = 5;
     case 5:
@@ -1693834,7 +1693909,7 @@ let cuusmt_MapEditorGenerateTab__init_ = ($this, $editorScreen, $headerHeight) =
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(12570);
+        var$3 = $rt_s(12571);
         var$9 = $this.$partialTab;
         var$8 = cuui_ImageGetter_INSTANCE;
         var$11 = $rt_s(9595);
@@ -1694169,7 +1694244,7 @@ cuusmt_MapEditorGenerateTab_access$generate = ($$this, $step) => {
             break main;
         }
         var$7 = $$this.$editorScreen4;
-        var$8 = $rt_s(12571);
+        var$8 = $rt_s(12572);
         var$6 = 0;
         var$3 = new cuusmt_MapEditorGenerateTab$generate$2;
         var$4 = null;
@@ -1694197,7 +1694272,7 @@ cuusmt_MapEditorGenerateTab_access$generate = ($$this, $step) => {
         var$6 = $tmp;
         if (var$6) {
             $step = new cuup_ToastPopup;
-            var$3 = $rt_s(12572);
+            var$3 = $rt_s(12573);
             $$this = $$this.$editorScreen4;
             var$10 = 0n;
             var$6 = 4;
@@ -1694284,10 +1694359,10 @@ let cuusmt_MapEditorLoadTab__init_ = ($this, $editorScreen, $headerHeight) => {
         $fileTableHeight = var$4 - 20.0;
         var$6 = 1;
         $editorScreen = new cuusmt_MapEditorLoadTab$mapFiles$1;
-        kji_FunctionReference__init_($editorScreen, 1, $this, $rt_cls(cuusmt_MapEditorLoadTab), $rt_s(12573), $rt_s(12574), 0);
+        kji_FunctionReference__init_($editorScreen, 1, $this, $rt_cls(cuusmt_MapEditorLoadTab), $rt_s(12574), $rt_s(12575), 0);
         var$7 = $editorScreen;
         var$8 = new cuusmt_MapEditorLoadTab$mapFiles$2;
-        kji_FunctionReference__init_(var$8, 1, $this, $rt_cls(cuusmt_MapEditorLoadTab), $rt_s(12575), $rt_s(12576), 0);
+        kji_FunctionReference__init_(var$8, 1, $this, $rt_cls(cuusmt_MapEditorLoadTab), $rt_s(12576), $rt_s(12577), 0);
         $editorScreen = var$8;
         $ptr = 6;
     case 6:
@@ -1694309,7 +1694384,7 @@ let cuusmt_MapEditorLoadTab__init_ = ($this, $editorScreen, $headerHeight) => {
         }
         $editorScreen = $tmp;
         $this.$loadButton = $editorScreen;
-        $editorScreen = $rt_s(12577);
+        $editorScreen = $rt_s(12578);
         $buttonTable = null;
         var$6 = 0;
         var$9 = 3;
@@ -1695303,10 +1695378,10 @@ let cuusmt_MapEditorSaveTab__init_ = ($this, $editorScreen, $headerHeight) => {
         $fileTableHeight = var$4 - 40.0;
         var$6 = 0;
         $editorScreen = new cuusmt_MapEditorSaveTab$mapFiles$1;
-        kji_FunctionReference__init_($editorScreen, 1, $this, $rt_cls(cuusmt_MapEditorSaveTab), $rt_s(12573), $rt_s(12574), 0);
+        kji_FunctionReference__init_($editorScreen, 1, $this, $rt_cls(cuusmt_MapEditorSaveTab), $rt_s(12574), $rt_s(12575), 0);
         $buttonTable = $editorScreen;
         $editorScreen = new cuusmt_MapEditorSaveTab$mapFiles$2;
-        kji_FunctionReference__init_($editorScreen, 1, $this, $rt_cls(cuusmt_MapEditorSaveTab), $rt_s(12578), $rt_s(12579), 0);
+        kji_FunctionReference__init_($editorScreen, 1, $this, $rt_cls(cuusmt_MapEditorSaveTab), $rt_s(12579), $rt_s(12580), 0);
         $editorScreen = $editorScreen;
         $ptr = 6;
     case 6:
@@ -1695315,7 +1695390,7 @@ let cuusmt_MapEditorSaveTab__init_ = ($this, $editorScreen, $headerHeight) => {
             break main;
         }
         $this.$mapFiles0 = var$3;
-        $editorScreen = $rt_s(12580);
+        $editorScreen = $rt_s(12581);
         var$3 = null;
         var$6 = 0;
         var$8 = 3;
@@ -1695328,7 +1695403,7 @@ let cuusmt_MapEditorSaveTab__init_ = ($this, $editorScreen, $headerHeight) => {
         }
         $editorScreen = $tmp;
         $this.$saveButton = $editorScreen;
-        $editorScreen = $rt_s(12577);
+        $editorScreen = $rt_s(12578);
         var$3 = null;
         var$6 = 0;
         var$8 = 3;
@@ -1695341,7 +1695416,7 @@ let cuusmt_MapEditorSaveTab__init_ = ($this, $editorScreen, $headerHeight) => {
         }
         $editorScreen = $tmp;
         $this.$deleteButton = $editorScreen;
-        $editorScreen = $rt_s(12561);
+        $editorScreen = $rt_s(12562);
         var$3 = null;
         var$6 = 0;
         var$8 = 3;
@@ -1695355,7 +1695430,7 @@ let cuusmt_MapEditorSaveTab__init_ = ($this, $editorScreen, $headerHeight) => {
         $editorScreen = $tmp;
         $this.$quitButton = $editorScreen;
         $editorScreen = new cuucw_UncivTextField;
-        var$3 = $rt_s(12581);
+        var$3 = $rt_s(12582);
         $buttonTable = null;
         var$9 = null;
         var$6 = 6;
@@ -1695497,7 +1695572,7 @@ let cuusmt_MapEditorSaveTab__init_ = ($this, $editorScreen, $headerHeight) => {
         }
         $editorScreen = $this.$quitButton;
         var$9 = new cuusmt_MapEditorSaveTab$5;
-        kji_FunctionReference__init_(var$9, 0, $this.$editorScreen3, $rt_cls(cuusm_MapEditorScreen), $rt_s(12582), $rt_s(12583), 0);
+        kji_FunctionReference__init_(var$9, 0, $this.$editorScreen3, $rt_cls(cuusm_MapEditorScreen), $rt_s(12583), $rt_s(12584), 0);
         var$9 = var$9;
         $ptr = 26;
     case 26:
@@ -1695586,7 +1695661,7 @@ cuusmt_MapEditorSaveTab_setSaveButton = ($this, $enabled) => {
             break main;
         }
         var$3 = $this.$saveButton;
-        var$4 = $enabled ? $rt_s(12580) : $rt_s(8749);
+        var$4 = $enabled ? $rt_s(12581) : $rt_s(8749);
         $enabled = 0;
         var$5 = 0;
         var$6 = 3;
@@ -1695708,7 +1695783,7 @@ cuusmt_MapEditorSaveTab_saveHandler = ($this, $mapFile) => {
             break main;
         }
         var$2 = $this.$editorScreen3;
-        var$4 = $rt_s(12584);
+        var$4 = $rt_s(12585);
         var$3 = 0;
         var$5 = new cuusmt_MapEditorSaveTab$saveHandler$1;
         $mapFile = null;
@@ -1695892,7 +1695967,7 @@ cuusmt_MapEditorSaveTab_selectFile = ($this, $file) => {
         var$4 = $tmp;
         if (var$4) {
             var$3 = $this.$mapNameTextField;
-            var$5 = $rt_s(12585);
+            var$5 = $rt_s(12586);
             var$6 = 0;
             var$4 = 0;
             var$7 = 3;
@@ -1696021,7 +1696096,7 @@ let cuusmt_MapEditorModsTab__init_ = ($this, $editorScreen) => {
             break main;
         }
         $this.$editorScreen2 = $editorScreen;
-        var$3 = $rt_s(12586);
+        var$3 = $rt_s(12587);
         $editorScreen = null;
         var$4 = 0;
         var$5 = 3;
@@ -1696034,7 +1696109,7 @@ let cuusmt_MapEditorModsTab__init_ = ($this, $editorScreen) => {
         }
         $editorScreen = $tmp;
         $this.$applyButton = $editorScreen;
-        $editorScreen = $rt_s(12587);
+        $editorScreen = $rt_s(12588);
         $baseRulesets = null;
         var$4 = 0;
         var$5 = 3;
@@ -1696214,7 +1696289,7 @@ let cuusmt_MapEditorModsTab__init_ = ($this, $editorScreen) => {
         }
         $editorScreen = $this.$applyButton;
         $baseRulesets = new cuusmt_MapEditorModsTab$5;
-        kji_FunctionReference__init_($baseRulesets, 0, $this, $rt_cls(cuusmt_MapEditorModsTab), $rt_s(12588), $rt_s(12589), 0);
+        kji_FunctionReference__init_($baseRulesets, 0, $this, $rt_cls(cuusmt_MapEditorModsTab), $rt_s(12589), $rt_s(12590), 0);
         $baseRulesets = $baseRulesets;
         $ptr = 27;
     case 27:
@@ -1696225,7 +1696300,7 @@ let cuusmt_MapEditorModsTab__init_ = ($this, $editorScreen) => {
         cuuc_UncivTooltip_$callClinit();
         var$3 = cuuc_UncivTooltip_Companion;
         var$7 = $this.$applyButton;
-        $rulesetName = $rt_s(12590);
+        $rulesetName = $rt_s(12591);
         var$8 = 21.0;
         var$5 = 0;
         var$9 = 4;
@@ -1696242,7 +1696317,7 @@ let cuusmt_MapEditorModsTab__init_ = ($this, $editorScreen) => {
         }
         $editorScreen = $this.$revertButton;
         $baseRulesets = new cuusmt_MapEditorModsTab$6;
-        kji_FunctionReference__init_($baseRulesets, 0, $this, $rt_cls(cuusmt_MapEditorModsTab), $rt_s(12591), $rt_s(12592), 0);
+        kji_FunctionReference__init_($baseRulesets, 0, $this, $rt_cls(cuusmt_MapEditorModsTab), $rt_s(12592), $rt_s(12593), 0);
         $baseRulesets = $baseRulesets;
         $ptr = 29;
     case 29:
@@ -1696252,7 +1696327,7 @@ let cuusmt_MapEditorModsTab__init_ = ($this, $editorScreen) => {
         }
         $editorScreen = cuuc_UncivTooltip_Companion;
         $baseRulesets = $this.$revertButton;
-        var$3 = $rt_s(12593);
+        var$3 = $rt_s(12594);
         var$8 = 21.0;
         var$4 = 0;
         var$5 = 4;
@@ -1696717,7 +1696792,7 @@ cuusm_MapEditorScreen$startMapAutosaveLoop$1_invokeSuspend = ($this, $$result) =
             break main;
         }
         $$result = cuu_Log_INSTANCE;
-        $mapToSave = $rt_s(12594);
+        $mapToSave = $rt_s(12595);
         $ex = $ex;
         $$result = $rt_nullCheck($$result);
         $ptr = 15;
@@ -1697067,7 +1697142,7 @@ cumm_ModCategories_mergeOnline = ($this, $$completion) => {
             break main;
         }
         $$completion = $tmp;
-        $$continuation = $rt_s(12595);
+        $$continuation = $rt_s(12596);
         $$completion = $rt_nullCheck($$completion);
         $ptr = 15;
     case 15:
@@ -1697095,7 +1697170,7 @@ cumm_ModCategories_mergeOnline = ($this, $$completion) => {
         jl_AbstractStringBuilder__init_($$completion);
         jl_AbstractStringBuilder_append0($$completion, 91);
         jl_AbstractStringBuilder_append1($$completion, $newCount);
-        jl_AbstractStringBuilder_append($$completion, $rt_s(12596));
+        jl_AbstractStringBuilder_append($$completion, $rt_s(12597));
         return jl_AbstractStringBuilder_toString($$completion);
     case 18:
         $tmp = $$completion.$next();
@@ -1697165,7 +1697240,7 @@ cumm_ModCategories_mergeOnline = ($this, $$completion) => {
         if ($rt_suspending()) {
             break main;
         }
-        $$continuation = $rt_s(12436);
+        $$continuation = $rt_s(12437);
         $ptr = 23;
     case 23:
         kji_Intrinsics_checkNotNullParameter($topic, $$continuation);
@@ -1697173,7 +1697248,7 @@ cumm_ModCategories_mergeOnline = ($this, $$completion) => {
             break main;
         }
         $$continuation = $rt_nullCheck(cumm_ModCategories$Category_Companion);
-        $$continuation = $rt_s(12436);
+        $$continuation = $rt_s(12437);
         $ptr = 24;
     case 24:
         kji_Intrinsics_checkNotNullParameter($topic, $$continuation);
@@ -1697184,7 +1697259,7 @@ cumm_ModCategories_mergeOnline = ($this, $$completion) => {
         $$this$sortedBy$iv = $$result.$display_name;
         if ($$this$sortedBy$iv === null) {
             $$continuation = $$result.$name32;
-            $$this$sortedBy$iv = $rt_s(12597);
+            $$this$sortedBy$iv = $rt_s(12598);
             $ptr = 26;
             continue main;
         }
@@ -1697237,7 +1697312,7 @@ cumm_ModCategories_mergeOnline = ($this, $$completion) => {
             continue main;
         }
         $$continuation = $$result.$name32;
-        $$this$sortedBy$iv = $rt_s(12597);
+        $$this$sortedBy$iv = $rt_s(12598);
         $ptr = 26;
         continue main;
     case 28:
@@ -1697440,7 +1697515,7 @@ cumm_ModCategories__clinit_ = () => {
     case 0:
         cumm_ModCategories_Companion = new cumm_ModCategories$Companion;
         $file = cbg_Gdx_files;
-        var$2 = $rt_s(12595);
+        var$2 = $rt_s(12596);
         $file = $rt_nullCheck($file);
         $ptr = 1;
     case 1:
@@ -1697735,8 +1697810,8 @@ cuusm_ModManagementOptions$SortType__clinit_ = () => {
         var$1 = new cuusm_ModManagementOptions$SortType;
         var$2 = $rt_s(1964);
         var$3 = 0;
-        var$4 = $rt_s(12598);
-        var$5 = $rt_s(12599);
+        var$4 = $rt_s(12599);
+        var$5 = $rt_s(12600);
         var$6 = $rt_nullCheck(cuusm_ModManagementOptions_Companion);
         var$6 = cuusm_ModManagementOptions_sortByName;
         $ptr = 1;
@@ -1697747,10 +1697822,10 @@ cuusm_ModManagementOptions$SortType__clinit_ = () => {
         }
         cuusm_ModManagementOptions$SortType_Name = var$1;
         var$1 = new cuusm_ModManagementOptions$SortType;
-        var$2 = $rt_s(12600);
+        var$2 = $rt_s(12601);
         var$3 = 1;
-        var$4 = $rt_s(12601);
-        var$5 = $rt_s(12602);
+        var$4 = $rt_s(12602);
+        var$5 = $rt_s(12603);
         var$6 = $rt_nullCheck(cuusm_ModManagementOptions_Companion);
         var$6 = cuusm_ModManagementOptions_sortByNameDesc;
         $ptr = 2;
@@ -1697763,8 +1697838,8 @@ cuusm_ModManagementOptions$SortType__clinit_ = () => {
         var$1 = new cuusm_ModManagementOptions$SortType;
         var$2 = $rt_s(11478);
         var$3 = 2;
-        var$4 = $rt_s(12603);
-        var$5 = $rt_s(12604);
+        var$4 = $rt_s(12604);
+        var$5 = $rt_s(12605);
         var$6 = $rt_nullCheck(cuusm_ModManagementOptions_Companion);
         var$6 = cuusm_ModManagementOptions_sortByDate;
         $ptr = 3;
@@ -1697775,10 +1697850,10 @@ cuusm_ModManagementOptions$SortType__clinit_ = () => {
         }
         cuusm_ModManagementOptions$SortType_Date = var$1;
         var$1 = new cuusm_ModManagementOptions$SortType;
-        var$2 = $rt_s(12605);
+        var$2 = $rt_s(12606);
         var$3 = 3;
-        var$4 = $rt_s(12606);
-        var$5 = $rt_s(12607);
+        var$4 = $rt_s(12607);
+        var$5 = $rt_s(12608);
         var$6 = $rt_nullCheck(cuusm_ModManagementOptions_Companion);
         var$6 = cuusm_ModManagementOptions_sortByDateDesc;
         $ptr = 4;
@@ -1697789,10 +1697864,10 @@ cuusm_ModManagementOptions$SortType__clinit_ = () => {
         }
         cuusm_ModManagementOptions$SortType_DateDesc = var$1;
         var$1 = new cuusm_ModManagementOptions$SortType;
-        var$2 = $rt_s(12608);
+        var$2 = $rt_s(12609);
         var$3 = 4;
-        var$4 = $rt_s(12609);
-        var$5 = $rt_s(12610);
+        var$4 = $rt_s(12610);
+        var$5 = $rt_s(12611);
         var$6 = $rt_nullCheck(cuusm_ModManagementOptions_Companion);
         var$6 = cuusm_ModManagementOptions_sortByStars;
         $ptr = 5;
@@ -1697805,8 +1697880,8 @@ cuusm_ModManagementOptions$SortType__clinit_ = () => {
         var$1 = new cuusm_ModManagementOptions$SortType;
         var$2 = $rt_s(1965);
         var$3 = 5;
-        var$4 = $rt_s(12611);
-        var$5 = $rt_s(12612);
+        var$4 = $rt_s(12612);
+        var$5 = $rt_s(12613);
         var$6 = $rt_nullCheck(cuusm_ModManagementOptions_Companion);
         var$6 = cuusm_ModManagementOptions_sortByStatus;
         $ptr = 6;
@@ -1698006,21 +1698081,21 @@ cumm_ModCategories$Category__init_ = ($this, $label, $topic, $hidden, $createDat
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12436);
+        var$6 = $rt_s(12437);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($topic, var$6);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12613);
+        var$6 = $rt_s(12614);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($createDate, var$6);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12614);
+        var$6 = $rt_s(12615);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter($modifyDate, var$6);
@@ -1698149,7 +1698224,7 @@ cumm_ModCategories$Category__clinit_ = () => {
         cumm_ModCategories$Category_Companion = new cumm_ModCategories$Category$Companion;
         var$1 = new cumm_ModCategories$Category;
         var$2 = $rt_s(11764);
-        var$3 = $rt_s(12615);
+        var$3 = $rt_s(12616);
         var$4 = 0;
         var$5 = $rt_s(5);
         var$6 = $rt_s(5);
@@ -1698189,7 +1698264,7 @@ let cuusm_ModManagementOptions$_init_$lambda$_0_3_invoke = (var$0, var$1) => {
         var$3 = $rt_nullCheck(var$1);
         var$1 = var$3.$categorySelect;
         var$2 = $rt_nullCheck(var$2);
-        var$2 = $rt_s(12616);
+        var$2 = $rt_s(12617);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1698204,7 +1698279,7 @@ let cuusm_ModManagementOptions$_init_$lambda$_0_3_invoke = (var$0, var$1) => {
         }
         var$2 = $tmp;
         var$2 = $rt_nullCheck(var$2);
-        var$4 = $rt_s(12616);
+        var$4 = $rt_s(12617);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1706698,7 +1706773,7 @@ culac_ReligionAutomation_rateBelief = ($this, $civInfo, $belief) => {
         var$6 = $tmp;
         if (!var$6) {
             $cityRng = $civInfo_0.$state;
-            $civRng = $rt_s(12617);
+            $civRng = $rt_s(12618);
             var$6 = 0;
             var$8 = 2;
             $civInfo = null;
@@ -1706781,7 +1706856,7 @@ culac_ReligionAutomation_rateBelief = ($this, $civInfo, $belief) => {
             break main;
         }
         $civInfo = $city.$state0;
-        var$13 = $rt_s(12617);
+        var$13 = $rt_s(12618);
         var$8 = 0;
         var$6 = 2;
         $cityRng = null;
@@ -1709155,7 +1709230,7 @@ culac_ReligionAutomation_foundReligion = ($this, $civInfo) => {
         }
         if ($rng === culcm_ReligionState_FoundingReligion) {
             $$this$mapTo$iv = $civInfo_0.$state;
-            $rng = $rt_s(12618);
+            $rng = $rt_s(12619);
             var$5 = 0;
             var$6 = 2;
             $civInfo = null;
@@ -1713468,7 +1713543,7 @@ cuuct_CityTileState__clinit_ = () => {
         }
         cuuct_CityTileState_NONE = var$1;
         var$1 = new cuuct_CityTileState;
-        var$2 = $rt_s(12619);
+        var$2 = $rt_s(12620);
         var$3 = 1;
         $ptr = 2;
     case 2:
@@ -1713478,7 +1713553,7 @@ cuuct_CityTileState__clinit_ = () => {
         }
         cuuct_CityTileState_WORKABLE = var$1;
         var$1 = new cuuct_CityTileState;
-        var$2 = $rt_s(12620);
+        var$2 = $rt_s(12621);
         var$3 = 2;
         $ptr = 3;
     case 3:
@@ -1713488,7 +1713563,7 @@ cuuct_CityTileState__clinit_ = () => {
         }
         cuuct_CityTileState_PURCHASABLE = var$1;
         var$1 = new cuuct_CityTileState;
-        var$2 = $rt_s(12621);
+        var$2 = $rt_s(12622);
         var$3 = 3;
         $ptr = 4;
     case 4:
@@ -1713939,7 +1714014,7 @@ let cuuse_EspionageScreen$SpyLocationActionButton__init_ = ($this, $this$0, $loc
         $this.$location0 = $location;
         $this$0 = $this;
         $location = new cuuse_EspionageScreen$SpyLocationActionButton$1;
-        kji_FunctionReference__init_($location, 0, $this, $rt_cls(cuuse_EspionageScreen$SpyLocationActionButton), $rt_s(12622), $rt_s(12623), 0);
+        kji_FunctionReference__init_($location, 0, $this, $rt_cls(cuuse_EspionageScreen$SpyLocationActionButton), $rt_s(12623), $rt_s(12624), 0);
         $location = $location;
         $ptr = 3;
     case 3:
@@ -1714217,7 +1714292,7 @@ cuuse_EspionageScreen$MoveToLocationButton_clickHandler = $this => {
             var$5 = $this.$this$084;
             var$1 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$1);
-            jl_AbstractStringBuilder_append(var$1, $rt_s(12624));
+            jl_AbstractStringBuilder_append(var$1, $rt_s(12625));
             var$2 = $rt_nullCheck($this.$location0);
             $ptr = 12;
             continue main;
@@ -1714237,7 +1714312,7 @@ cuuse_EspionageScreen$MoveToLocationButton_clickHandler = $this => {
         var$3 = 0;
         var$1 = null;
         var$2 = new cuuse_EspionageScreen$MoveToLocationButton$clickHandler$1;
-        kji_FunctionReference__init_(var$2, 0, $this, $rt_cls(cuuse_EspionageScreen$MoveToLocationButton), $rt_s(12625), $rt_s(12626), 0);
+        kji_FunctionReference__init_(var$2, 0, $this, $rt_cls(cuuse_EspionageScreen$MoveToLocationButton), $rt_s(12626), $rt_s(12627), 0);
         var$2 = var$2;
         var$8 = 24;
         var$9 = null;
@@ -1714407,7 +1714482,7 @@ cuuse_EspionageScreen$CoupButton_clickHandler = $this => {
             var$3 = $this.$this$0118;
             var$4 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$4);
-            jl_AbstractStringBuilder_append(var$4, $rt_s(12627));
+            jl_AbstractStringBuilder_append(var$4, $rt_s(12628));
             var$5 = $this.$location0;
             $ptr = 6;
             continue main;
@@ -1714458,7 +1714533,7 @@ cuuse_EspionageScreen$CoupButton_clickHandler = $this => {
         }
         var$5 = $tmp;
         jl_AbstractStringBuilder_append(var$4, ($rt_nullCheck(var$5)).$civName);
-        jl_AbstractStringBuilder_append(var$4, $rt_s(12628));
+        jl_AbstractStringBuilder_append(var$4, $rt_s(12629));
         var$5 = cuuse_EspionageScreen_access$getSelectedSpy$p($this.$this$0118);
         $ptr = 8;
     case 8:
@@ -1714476,9 +1714551,9 @@ cuuse_EspionageScreen$CoupButton_clickHandler = $this => {
         }
         var$7 = $tmp;
         jl_AbstractStringBuilder_append1(var$4, $rt_doubleToInt(var$7 * 100.0));
-        jl_AbstractStringBuilder_append(var$4, $rt_s(12629));
+        jl_AbstractStringBuilder_append(var$4, $rt_s(12630));
         var$8 = jl_AbstractStringBuilder_toString(var$4);
-        var$9 = $rt_s(12630);
+        var$9 = $rt_s(12631);
         var$6 = 0;
         var$4 = null;
         var$10 = $this.$this$0118;
@@ -1714697,7 +1714772,7 @@ cuusv_VictoryScreen$VictoryTabs$Global_getContent = ($this, $parent) => {
         jl_AbstractStringBuilder__init_(var$12);
         jl_AbstractStringBuilder_append0(var$12, 91);
         jl_AbstractStringBuilder_append(var$12, ($rt_nullCheck(var$11)).$name1);
-        jl_AbstractStringBuilder_append(var$12, $rt_s(12631));
+        jl_AbstractStringBuilder_append(var$12, $rt_s(12632));
         var$12 = jl_AbstractStringBuilder_toString(var$12);
         $ptr = 15;
     case 15:
@@ -1714808,7 +1714883,7 @@ cuusv_VictoryScreen$VictoryTabs$Global_getContent = ($this, $parent) => {
         }
         var$14 = $tmp;
         if (var$14 === null) {
-            var$14 = $rt_s(12632);
+            var$14 = $rt_s(12633);
             var$15 = new cuusv_VictoryScreenCivGroup;
             $ptr = 27;
             continue main;
@@ -1714822,7 +1714897,7 @@ cuusv_VictoryScreen$VictoryTabs$Global_getContent = ($this, $parent) => {
         }
         var$14 = $tmp;
         if (var$14 === null)
-            var$14 = $rt_s(12632);
+            var$14 = $rt_s(12633);
         var$15 = new cuusv_VictoryScreenCivGroup;
         $ptr = 27;
     case 27:
@@ -1714838,21 +1714913,21 @@ cuusv_VictoryScreen$VictoryTabs$Global_getContent = ($this, $parent) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$18 = $rt_s(12633);
+        var$18 = $rt_s(12634);
         $ptr = 29;
     case 29:
         kji_Intrinsics_checkNotNullParameter(var$14, var$18);
         if ($rt_suspending()) {
             break main;
         }
-        var$18 = $rt_s(12634);
+        var$18 = $rt_s(12635);
         $ptr = 30;
     case 30:
         kji_Intrinsics_checkNotNullParameter(var$13, var$18);
         if ($rt_suspending()) {
             break main;
         }
-        var$18 = $rt_s(12635);
+        var$18 = $rt_s(12636);
         $ptr = 31;
     case 31:
         kji_Intrinsics_checkNotNullParameter(var$17, var$18);
@@ -1715683,11 +1715758,11 @@ let cuusd_CityStateDiplomacyTable$getCityStateDiplomacyTable$lambda$_2_0_invoke 
         var$9 = $tmp;
         var$10 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$10);
-        jl_AbstractStringBuilder_append(var$10, $rt_s(12636));
-        jl_AbstractStringBuilder_append1(var$10, var$7);
         jl_AbstractStringBuilder_append(var$10, $rt_s(12637));
+        jl_AbstractStringBuilder_append1(var$10, var$7);
+        jl_AbstractStringBuilder_append(var$10, $rt_s(12638));
         jl_AbstractStringBuilder_append1(var$10, var$9);
-        jl_AbstractStringBuilder_append(var$10, $rt_s(12511));
+        jl_AbstractStringBuilder_append(var$10, $rt_s(12512));
         var$14 = jl_AbstractStringBuilder_toString(var$10);
         var$10 = null;
         var$9 = 0;
@@ -1716873,7 +1716948,7 @@ culcmq_QuestTargetHelpers_getRandom0 = ($this, $$this$getRandom) => {
             break main;
         }
         var$3 = ($rt_nullCheck($$this$getRandom)).$state;
-        var$2 = $rt_s(12638);
+        var$2 = $rt_s(12639);
         var$4 = 0;
         var$5 = 2;
         $$this$getRandom = null;
@@ -1716945,7 +1717020,7 @@ culcmq_QuestTargetHelpers_getRandom = ($this, $$this$getRandom, $challenger) => 
         }
         $challenger = $tmp;
         if ($challenger !== null) {
-            var$3 = $rt_s(12638);
+            var$3 = $rt_s(12639);
             var$5 = 0;
             var$6 = 2;
             $$this$getRandom = null;
@@ -1718653,7 +1718728,7 @@ let culcmq_QuestManager$tryBarbarianInvasion$lambda$_26_0_invoke = (var$0, var$1
             var$3 = var$5.$civ2;
             if (var$3 !== null) {
                 jl_AbstractStringBuilder_append(var$2, ($rt_nullCheck(var$3)).$civName);
-                jl_AbstractStringBuilder_append(var$2, $rt_s(12639));
+                jl_AbstractStringBuilder_append(var$2, $rt_s(12640));
                 var$6 = jl_AbstractStringBuilder_toString(var$2);
                 var$3 = var$5.$civ2;
                 if (var$3 !== null) {
@@ -1718679,7 +1718754,7 @@ let culcmq_QuestManager$tryBarbarianInvasion$lambda$_26_0_invoke = (var$0, var$1
         }
         var$3 = null;
         jl_AbstractStringBuilder_append(var$2, ($rt_nullCheck(var$3)).$civName);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12639));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12640));
         var$6 = jl_AbstractStringBuilder_toString(var$2);
         var$3 = var$5.$civ2;
         if (var$3 !== null) {
@@ -1720714,11 +1720789,11 @@ culau_RoadBetweenCitiesAutomation_getRoadToConnectCityToCapital = ($this, $cityV
         if (var$8) {
             $toConnectTile = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($toConnectTile);
-            jl_AbstractStringBuilder_append($toConnectTile, $rt_s(12640));
-            jl_AbstractStringBuilder_append1($toConnectTile, $isCandidateTilePredicate.$cachedForTurn0);
             jl_AbstractStringBuilder_append($toConnectTile, $rt_s(12641));
-            jl_AbstractStringBuilder_append($toConnectTile, cuv_ForeignCivView_getCivName($rt_nullCheck($isCandidateTilePredicate.$civView0)));
+            jl_AbstractStringBuilder_append1($toConnectTile, $isCandidateTilePredicate.$cachedForTurn0);
             jl_AbstractStringBuilder_append($toConnectTile, $rt_s(12642));
+            jl_AbstractStringBuilder_append($toConnectTile, cuv_ForeignCivView_getCivName($rt_nullCheck($isCandidateTilePredicate.$civView0)));
+            jl_AbstractStringBuilder_append($toConnectTile, $rt_s(12643));
             $toConnectTile = jl_AbstractStringBuilder_toString($toConnectTile);
             var$9 = $rt_createArray(jl_Object, 0);
             $ptr = 9;
@@ -1720758,7 +1720833,7 @@ culau_RoadBetweenCitiesAutomation_getRoadToConnectCityToCapital = ($this, $cityV
             $ptr = 16;
             continue main;
         }
-        $toConnectTile = $rt_s(12643);
+        $toConnectTile = $rt_s(12644);
         var$9 = $rt_createArray(jl_Object, 0);
         $ptr = 17;
         continue main;
@@ -1720852,7 +1720927,7 @@ culau_RoadBetweenCitiesAutomation_getRoadToConnectCityToCapital = ($this, $cityV
         var$8 = 2;
         $cache = ($rt_nullCheck($cache)).$roadPathingCache;
         $cityView = $rt_nullCheck($cityView);
-        $cityTilesToSeek = $rt_s(12644);
+        $cityTilesToSeek = $rt_s(12645);
         $ptr = 20;
     case 20:
         kji_Intrinsics_checkNotNullParameter($toConnectTile, $cityTilesToSeek);
@@ -1721294,7 +1721369,7 @@ culau_RoadBetweenCitiesAutomation_tryConnectingCities$Unciv_core = ($this, $unit
         if ($rt_suspending()) {
             break main;
         }
-        $unitStartingTile = $rt_s(12645);
+        $unitStartingTile = $rt_s(12646);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($candidateCities, $unitStartingTile);
@@ -1723894,7 +1723969,7 @@ let culac_AutomationCache$ClosestEnemyTileData__init_ = ($this, $distanceSearche
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$3 = $rt_s(12646);
+        var$3 = $rt_s(12647);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($tilesWithEnemies, var$3);
@@ -1724639,7 +1724714,7 @@ cuusc_CivilopediaHistory$Entry_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12647));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12648));
         var$2 = $this.$category;
         $ptr = 1;
     case 1:
@@ -1724649,9 +1724724,9 @@ cuusc_CivilopediaHistory$Entry_toString = $this => {
         }
         var$1 = $tmp;
         var$3 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(12648));
-        jl_AbstractStringBuilder_append(var$3, $this.$entry);
         jl_AbstractStringBuilder_append(var$3, $rt_s(12649));
+        jl_AbstractStringBuilder_append(var$3, $this.$entry);
+        jl_AbstractStringBuilder_append(var$3, $rt_s(12650));
         var$1 = $rt_nullCheck(jl_StringBuilder_append4(var$3, $this.$scroll));
         jl_AbstractStringBuilder_append0(var$1, 41);
         return jl_AbstractStringBuilder_toString(var$1);
@@ -1724841,7 +1724916,7 @@ let cuusmt_MapEditorGenerateTab$MapEditorNewMapTab__init_ = ($this, $parent) => 
         }
         $parent = $tmp;
         $this.$copyParametersButton = $parent;
-        $parent = $rt_s(12650);
+        $parent = $rt_s(12651);
         var$2 = null;
         var$4 = 0;
         var$5 = 3;
@@ -1725173,7 +1725248,7 @@ let cuusmt_MapEditorGenerateTab$MapEditorGenerateStepsTab__init_ = ($this, $pare
         if ($rt_suspending()) {
             break main;
         }
-        $option = $rt_s(12651);
+        $option = $rt_s(12652);
         $checkBox = null;
         var$5 = 24;
         var$8 = 0;
@@ -1725432,7 +1725507,7 @@ cuusmt_MapEditorEditTab$_init_$lambda$_0_2_invoke = (var$0, var$1) => {
         var$1 = var$1.$brushLabel;
         var$2 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$2);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12652));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12653));
         var$5 = cuusmt_MapEditorEditTab_Companion;
         var$4 = 1;
         var$5 = $rt_nullCheck(var$5);
@@ -1725444,7 +1725519,7 @@ cuusmt_MapEditorEditTab$_init_$lambda$_0_2_invoke = (var$0, var$1) => {
         }
         var$5 = $tmp;
         jl_AbstractStringBuilder_append(var$2, var$5);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12653));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12654));
         var$5 = jl_AbstractStringBuilder_toString(var$2);
         var$4 = 0;
         var$6 = 0;
@@ -1725625,9 +1725700,9 @@ cuusmt_MapEditorEditTab$AllEditSubTabs__clinit_ = () => {
         }
         cuusmt_MapEditorEditTab$AllEditSubTabs_Terrain = var$1;
         var$1 = new cuusmt_MapEditorEditTab$AllEditSubTabs;
-        var$2 = $rt_s(12654);
+        var$2 = $rt_s(12655);
         var$3 = 1;
-        var$4 = $rt_s(12655);
+        var$4 = $rt_s(12656);
         var$5 = 102;
         var$6 = $rt_s(1168);
         var$7 = new cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_1;
@@ -1725681,9 +1725756,9 @@ cuusmt_MapEditorEditTab$AllEditSubTabs__clinit_ = () => {
         }
         cuusmt_MapEditorEditTab$AllEditSubTabs_Improvements = var$1;
         var$1 = new cuusmt_MapEditorEditTab$AllEditSubTabs;
-        var$2 = $rt_s(12656);
+        var$2 = $rt_s(12657);
         var$3 = 5;
-        var$4 = $rt_s(12656);
+        var$4 = $rt_s(12657);
         var$5 = 118;
         var$6 = $rt_s(1168);
         var$7 = new cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_5;
@@ -1725695,9 +1725770,9 @@ cuusmt_MapEditorEditTab$AllEditSubTabs__clinit_ = () => {
         }
         cuusmt_MapEditorEditTab$AllEditSubTabs_Rivers = var$1;
         var$1 = new cuusmt_MapEditorEditTab$AllEditSubTabs;
-        var$2 = $rt_s(12657);
+        var$2 = $rt_s(12658);
         var$3 = 6;
-        var$4 = $rt_s(12658);
+        var$4 = $rt_s(12659);
         var$5 = 115;
         var$6 = $rt_s(9669);
         var$7 = new cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_6;
@@ -1726235,7 +1726310,7 @@ let cuusm_MapEditorFilesScroll__init_ = ($this, $initWidth, $includeMods, $selec
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$5 = $rt_s(12659);
+        var$5 = $rt_s(12660);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($selectAction, var$5);
@@ -1726644,8 +1726719,8 @@ let cuusmt_MapEditorLoadTab$_init_$lambda$_0_1_invoke = var$0 => {
         if (var$1.$chosenMap !== null) {
             var$2 = new cuup_ConfirmPopup;
             var$3 = var$1.$editorScreen5;
-            var$4 = $rt_s(12660);
-            var$5 = $rt_s(12577);
+            var$4 = $rt_s(12661);
+            var$5 = $rt_s(12578);
             var$6 = 0;
             var$7 = null;
             var$8 = new cuusmt_MapEditorLoadTab$deleteHandler$lambda$_2_0;
@@ -1726813,8 +1726888,8 @@ let cuusmt_MapEditorSaveTab$_init_$lambda$_0_3_invoke = var$0 => {
         if (var$1.$chosenMap0 !== null) {
             var$2 = new cuup_ConfirmPopup;
             var$3 = var$1.$editorScreen3;
-            var$4 = $rt_s(12660);
-            var$5 = $rt_s(12577);
+            var$4 = $rt_s(12661);
+            var$5 = $rt_s(12578);
             var$6 = 0;
             var$7 = null;
             var$8 = new cuusmt_MapEditorSaveTab$deleteHandler$lambda$_4_0;
@@ -1727057,14 +1727132,14 @@ cuusmt_MapEditorModsTab$5_invoke = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        var$1 = $rt_s(12661);
+        var$1 = $rt_s(12662);
         $ptr = 10;
     case 10:
         kji_Intrinsics_checkNotNullParameter(var$5, var$1);
         if ($rt_suspending()) {
             break main;
         }
-        var$1 = $rt_s(12662);
+        var$1 = $rt_s(12663);
         $ptr = 11;
     case 11:
         kji_Intrinsics_checkNotNullParameter(var$7, var$1);
@@ -1727145,7 +1727220,7 @@ cuusmt_MapEditorModsTab$5_invoke = $this => {
             break main;
         }
         var$2 = var$3;
-        var$4 = $rt_s(12663);
+        var$4 = $rt_s(12664);
         var$6 = 24;
         var$9 = 0;
         var$5 = null;
@@ -1727410,7 +1727485,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_2_invoke = var$0 => {
         var$1 = $rt_nullCheck(var$0.$_01400);
         try {
             var$2 = cgxgtbw_WebClipboard_getContents($rt_nullCheck(cgxgtbw_WebApplication_getClipboard($rt_nullCheck(cbg_Gdx_app))));
-            var$3 = $rt_s(12664);
+            var$3 = $rt_s(12665);
             $ptr = 1;
             continue main;
         } catch ($$e) {
@@ -1727517,7 +1727592,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_2_invoke = var$0 => {
             break main;
         }
         var$3 = new cuup_ToastPopup;
-        var$2 = $rt_s(12665);
+        var$2 = $rt_s(12666);
         var$4 = var$1.$editorScreen1;
         var$8 = 0n;
         var$6 = 4;
@@ -1727575,7 +1727650,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_3_invoke = var$0 => {
         }
         var$1 = $tmp;
         var$2.$ruleset$delegate = var$1;
-        var$4 = $rt_wrapArray(jl_String, [$rt_s(12666), $rt_s(12667)]);
+        var$4 = $rt_wrapArray(jl_String, [$rt_s(12667), $rt_s(12668)]);
         $ptr = 3;
     case 3:
         $tmp = kc_SetsKt__SetsKt_setOf(var$4);
@@ -1727614,7 +1727689,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_3_invoke = var$0 => {
         var$2.$fallback$delegate = var$1;
         var$3 = var$2.$editorScreen8;
         var$1 = new cuusm_MapEditorWesnothImporter$onImportButtonClicked$1;
-        kji_FunctionReference__init_(var$1, 0, var$2, $rt_cls(cuusm_MapEditorWesnothImporter), $rt_s(12668), $rt_s(12669), 0);
+        kji_FunctionReference__init_(var$1, 0, var$2, $rt_cls(cuusm_MapEditorWesnothImporter), $rt_s(12669), $rt_s(12670), 0);
         var$1 = var$1;
         var$2 = $rt_nullCheck(var$3);
         $ptr = 7;
@@ -1727660,7 +1727735,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_4_invoke = var$0 => {
         }
         var$3 = var$2.$editorScreen7;
         var$1 = new cuusm_MapEditorOdImporter$onImportButtonClicked$1;
-        kji_FunctionReference__init_(var$1, 0, var$2, $rt_cls(cuusm_MapEditorOdImporter), $rt_s(12668), $rt_s(12669), 0);
+        kji_FunctionReference__init_(var$1, 0, var$2, $rt_cls(cuusm_MapEditorOdImporter), $rt_s(12669), $rt_s(12670), 0);
         var$1 = var$1;
         var$2 = $rt_nullCheck(var$3);
         $ptr = 2;
@@ -1727741,7 +1727816,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_5_invoke = var$0 => {
         }
         var$2 = culf_FileChooser_Companion;
         var$8 = $rt_createArray(jl_String, 1);
-        var$8.data[0] = $rt_s(12670);
+        var$8.data[0] = $rt_s(12671);
         var$2 = $rt_nullCheck(var$2);
         $ptr = 6;
     case 6:
@@ -1727827,7 +1727902,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_6_invoke = (var$0, var$1) => {
             break main;
         }
         var$2 = new cuup_ToastPopup;
-        var$4 = $rt_s(12671);
+        var$4 = $rt_s(12672);
         var$6 = var$1.$stage;
         var$7 = 4000n;
         $ptr = 4;
@@ -1727883,7 +1727958,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_7_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12672);
+        var$4 = $rt_s(12673);
         var$5 = $rt_nullCheck(var$1);
         var$6 = ($rt_nullCheck(var$5.$editorScreen1)).$overlayFile;
         var$1 = new cuusmt_MapEditorOptionsTab$_init_$lambda$9$lambda$_18_0;
@@ -1727897,7 +1727972,7 @@ cuusmt_MapEditorOptionsTab$_init_$lambda$_0_7_invoke = var$0 => {
         }
         var$1 = $tmp;
         var$2 = culf_FileChooser_Companion;
-        var$7 = $rt_wrapArray(jl_String, [$rt_s(11353), $rt_s(12673), $rt_s(12674)]);
+        var$7 = $rt_wrapArray(jl_String, [$rt_s(11353), $rt_s(12674), $rt_s(12675)]);
         var$2 = $rt_nullCheck(var$2);
         $ptr = 3;
     case 3:
@@ -1728162,7 +1728237,7 @@ cuusm_MapEditorToolsDrawer$getListener$1_touchUp = ($this, $event, $x, $y, $poin
                 var$6 = new cuusm_MapEditorToolsDrawer$SplitAmountAction;
                 var$7 = $this.$$drawer;
                 $x = ($rt_nullCheck($event)).$splitAmount0 > 0.5 ? 0.0 : 1.0;
-                var$8 = $rt_s(12675);
+                var$8 = $rt_s(12676);
                 $ptr = 10;
                 continue main;
             }
@@ -1728362,7 +1728437,7 @@ cuusm_ModManagementOptions$_clinit_$lambda$_34_0_compare = (var$0, var$1, var$2)
     case 0:
         var$1 = $rt_castToClass(var$1, cuusm_ModUIData);
         var$2 = $rt_castToClass(var$2, cuusm_ModUIData);
-        var$3 = $rt_s(12676);
+        var$3 = $rt_s(12677);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1728396,7 +1728471,7 @@ cuusm_ModManagementOptions$_clinit_$lambda$_34_1_compare = (var$0, var$1, var$2)
     case 0:
         var$1 = $rt_castToClass(var$1, cuusm_ModUIData);
         var$2 = $rt_castToClass(var$2, cuusm_ModUIData);
-        var$3 = $rt_s(12676);
+        var$3 = $rt_s(12677);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1728430,7 +1728505,7 @@ cuusm_ModManagementOptions$_clinit_$lambda$_34_2_compare = (var$0, var$1, var$2)
     case 0:
         var$1 = $rt_castToClass(var$1, cuusm_ModUIData);
         var$2 = $rt_castToClass(var$2, cuusm_ModUIData);
-        var$3 = $rt_s(12676);
+        var$3 = $rt_s(12677);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1728454,7 +1728529,7 @@ cuusm_ModManagementOptions$_clinit_$lambda$_34_3_compare = (var$0, var$1, var$2)
     case 0:
         var$1 = $rt_castToClass(var$1, cuusm_ModUIData);
         var$2 = $rt_castToClass(var$2, cuusm_ModUIData);
-        var$3 = $rt_s(12676);
+        var$3 = $rt_s(12677);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1728478,7 +1728553,7 @@ cuusm_ModManagementOptions$_clinit_$lambda$_34_4_compare = (var$0, var$1, var$2)
     case 0:
         var$1 = $rt_castToClass(var$1, cuusm_ModUIData);
         var$2 = $rt_castToClass(var$2, cuusm_ModUIData);
-        var$3 = $rt_s(12676);
+        var$3 = $rt_s(12677);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1728516,7 +1728591,7 @@ cuusm_ModManagementOptions$_clinit_$lambda$_34_5_compare = (var$0, var$1, var$2)
     case 0:
         var$1 = $rt_castToClass(var$1, cuusm_ModUIData);
         var$2 = $rt_castToClass(var$2, cuusm_ModUIData);
-        var$3 = $rt_s(12676);
+        var$3 = $rt_s(12677);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1728820,7 +1728895,7 @@ let cuusm_ModDecoratedButton__init_ = ($this, $modInfo) => {
         }
         $topics = $tmp;
         jl_AbstractStringBuilder_append($topicString, $topics);
-        jl_AbstractStringBuilder_append($topicString, $modInfo.$hasUpdate ? $rt_s(12677) : $rt_s(5));
+        jl_AbstractStringBuilder_append($topicString, $modInfo.$hasUpdate ? $rt_s(12678) : $rt_s(5));
         $topics = jl_AbstractStringBuilder_toString($topicString);
         $modInfo = null;
         var$5 = 0;
@@ -1728943,7 +1729018,7 @@ let cuusm_ModDecoratedButton__init_ = ($this, $modInfo) => {
         $topicString = $tmp;
         $modInfo.$visualImage = $topicString;
         $topicString = cuui_ImageGetter_INSTANCE;
-        $topics = $rt_s(12678);
+        $topics = $rt_s(12679);
         $category = null;
         var$5 = 2;
         var$8 = null;
@@ -1729160,7 +1729235,7 @@ let cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$_14_0_invoke = var
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12679);
+        var$4 = $rt_s(12680);
         var$6 = 0;
         var$8 = 0;
         var$7 = null;
@@ -1729218,7 +1729293,7 @@ let cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$_14_0_invoke = var
         if ($rt_suspending()) {
             break main;
         }
-        var$1 = $rt_s(12650);
+        var$1 = $rt_s(12651);
         var$3 = null;
         var$6 = 0;
         var$8 = 3;
@@ -1729253,7 +1729328,7 @@ let cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$_14_0_invoke = var
         if ($rt_suspending()) {
             break main;
         }
-        var$1 = $rt_s(12680);
+        var$1 = $rt_s(12681);
         var$3 = null;
         var$6 = 0;
         var$8 = 3;
@@ -1729704,7 +1729779,7 @@ cuusm_ModManagementScreen$tryDownloadPage$1_invokeSuspend = ($this, $$result) =>
             break main;
         }
         $$result = cuu_Log_INSTANCE;
-        $$this$run = $rt_s(12681);
+        $$this$run = $rt_s(12682);
         $ex = $ex;
         $$result = $rt_nullCheck($$result);
         $ptr = 5;
@@ -1735647,7 +1735722,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             $reader = new jl_RuntimeException;
             $line = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($line);
-            jl_AbstractStringBuilder_append($line, $rt_s(12682));
+            jl_AbstractStringBuilder_append($line, $rt_s(12683));
             jl_AbstractStringBuilder_append($line, $this.$name3);
             jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
             $rt_throw($reader);
@@ -1735671,7 +1735746,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735697,7 +1735772,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735722,7 +1735797,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735748,7 +1735823,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735773,7 +1735848,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735789,7 +1735864,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             if ($rt_suspending()) {
                 break main;
             }
-            $reader = $rt_s(12683);
+            $reader = $rt_s(12684);
             $ptr = 7;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1735799,7 +1735874,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735817,7 +1735892,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             }
             var$5 = $tmp;
             cbggg_ParticleEmitter_setMinParticleCount($this, var$5);
-            $reader = $rt_s(12684);
+            $reader = $rt_s(12685);
             $ptr = 8;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1735827,7 +1735902,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735854,7 +1735929,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735880,7 +1735955,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735905,7 +1735980,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735931,7 +1736006,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735956,7 +1736031,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1735982,7 +1736057,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736007,7 +1736082,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736033,7 +1736108,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736058,7 +1736133,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736084,7 +1736159,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736109,7 +1736184,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736135,7 +1736210,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736160,7 +1736235,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736186,7 +1736261,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736211,7 +1736286,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736237,7 +1736312,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736262,7 +1736337,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736279,7 +1736354,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                 break main;
             }
             $line = $tmp;
-            if (jl_String_equals($rt_nullCheck(jl_String_trim($rt_nullCheck($line))), $rt_s(12685))) {
+            if (jl_String_equals($rt_nullCheck(jl_String_trim($rt_nullCheck($line))), $rt_s(12686))) {
                 $reader = $rt_nullCheck($this.$xScaleValue);
                 $ptr = 29;
                 continue main;
@@ -1736294,7 +1736369,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736319,7 +1736394,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736345,7 +1736420,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736371,7 +1736446,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736397,7 +1736472,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736423,7 +1736498,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736448,7 +1736523,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736474,7 +1736549,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736499,7 +1736574,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736525,7 +1736600,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736550,7 +1736625,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736576,7 +1736651,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736601,7 +1736676,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736627,7 +1736702,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736652,7 +1736727,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736678,7 +1736753,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736703,7 +1736778,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736729,7 +1736804,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736754,7 +1736829,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736770,7 +1736845,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             if ($rt_suspending()) {
                 break main;
             }
-            $reader = $rt_s(12686);
+            $reader = $rt_s(12687);
             $ptr = 45;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1736780,7 +1736855,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736798,7 +1736873,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             }
             var$5 = $tmp;
             $this.$attached = var$5;
-            $reader = $rt_s(12687);
+            $reader = $rt_s(12688);
             $ptr = 46;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1736808,7 +1736883,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736826,7 +1736901,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             }
             var$5 = $tmp;
             $this.$continuous = var$5;
-            $reader = $rt_s(12688);
+            $reader = $rt_s(12689);
             $ptr = 47;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1736836,7 +1736911,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736854,7 +1736929,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             }
             var$5 = $tmp;
             $this.$aligned = var$5;
-            $reader = $rt_s(12689);
+            $reader = $rt_s(12690);
             $ptr = 48;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1736864,7 +1736939,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736882,7 +1736957,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             }
             var$5 = $tmp;
             $this.$additive = var$5;
-            $reader = $rt_s(12690);
+            $reader = $rt_s(12691);
             $ptr = 49;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1736892,7 +1736967,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736919,7 +1736994,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736937,9 +1737012,9 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             }
             $reader = $tmp;
             $reader = $rt_nullCheck($reader);
-            if (!jl_String_startsWith($reader, $rt_s(12691))) {
+            if (!jl_String_startsWith($reader, $rt_s(12692))) {
                 $reader = $rt_nullCheck($reader);
-                if (!jl_String_startsWith($reader, $rt_s(12692))) {
+                if (!jl_String_startsWith($reader, $rt_s(12693))) {
                     $imagePaths = cbgu_Array__init_();
                     $ptr = 54;
                     continue main;
@@ -1736958,7 +1737033,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1736976,7 +1737051,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             }
             $reader = $tmp;
             $reader = $rt_nullCheck($reader);
-            if (!jl_String_startsWith($reader, $rt_s(12692))) {
+            if (!jl_String_startsWith($reader, $rt_s(12693))) {
                 $imagePaths = cbgu_Array__init_();
                 $ptr = 54;
                 continue main;
@@ -1736991,7 +1737066,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1737018,7 +1737093,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1737044,7 +1737119,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
                     $reader = new jl_RuntimeException;
                     $line = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($line);
-                    jl_AbstractStringBuilder_append($line, $rt_s(12682));
+                    jl_AbstractStringBuilder_append($line, $rt_s(12683));
                     jl_AbstractStringBuilder_append($line, $this.$name3);
                     jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
                     $rt_throw($reader);
@@ -1737094,7 +1737169,7 @@ cbggg_ParticleEmitter_load = ($this, $reader) => {
             $reader = new jl_RuntimeException;
             $line = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($line);
-            jl_AbstractStringBuilder_append($line, $rt_s(12682));
+            jl_AbstractStringBuilder_append($line, $rt_s(12683));
             jl_AbstractStringBuilder_append($line, $this.$name3);
             jl_Throwable__init_1($reader, jl_AbstractStringBuilder_toString($line), $ex);
             $rt_throw($reader);
@@ -1737129,7 +1737204,7 @@ cbggg_ParticleEmitter_readString = ($reader, $name) => {
             $line = new ji_IOException;
             $reader = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($reader);
-            jl_AbstractStringBuilder_append($reader, $rt_s(12693));
+            jl_AbstractStringBuilder_append($reader, $rt_s(12694));
             jl_AbstractStringBuilder_append($reader, $name);
             $reader = jl_AbstractStringBuilder_toString($reader);
             $ptr = 2;
@@ -1737458,7 +1737533,7 @@ cuusc_CityScreen$updateAnnexAndRazeCityButton$lambda$_21_0_invoke = (var$0, var$
     case 0:
         var$1 = var$1;
         cuusc_CityScreen_$callClinit();
-        var$2 = $rt_s(12694);
+        var$2 = $rt_s(12695);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1737490,7 +1737565,7 @@ cuusc_CityScreen$updateAnnexAndRazeCityButton$lambda$_21_1_invoke = (var$0, var$
     case 0:
         var$1 = var$1;
         cuusc_CityScreen_$callClinit();
-        var$2 = $rt_s(12694);
+        var$2 = $rt_s(12695);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1737569,7 +1737644,7 @@ cuusc_CityScreen$updateAnnexAndRazeCityButton$lambda$_21_3_invoke = (var$0, var$
     case 0:
         var$1 = var$1;
         cuusc_CityScreen_$callClinit();
-        var$2 = $rt_s(12694);
+        var$2 = $rt_s(12695);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1737601,7 +1737676,7 @@ cuusc_CityScreen$updateAnnexAndRazeCityButton$lambda$_21_4_invoke = (var$0, var$
     case 0:
         var$1 = var$1;
         cuusc_CityScreen_$callClinit();
-        var$2 = $rt_s(12694);
+        var$2 = $rt_s(12695);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1737884,7 +1737959,7 @@ let cuusp_PolicyPickerScreen$getTopButton$table$1__init_ = ($this, $$isAdoptedBr
     main: while (true) { switch ($ptr) {
     case 0:
         $this.$$percentage = $$percentage;
-        var$5 = $rt_s(12695);
+        var$5 = $rt_s(12696);
         $ptr = 1;
     case 1:
         cuucw_BorderedTable__init_($this, var$5, $$super_call_param$1, $$super_call_param$2);
@@ -1738063,7 +1738138,7 @@ let cuusp_PolicyPickerScreen$getTopButton$lambda$_9_0_invoke = var$0 => {
             var$6 = var$4;
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12696));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12697));
             jl_AbstractStringBuilder_append(var$2, ($rt_nullCheck(var$1)).$name1);
             jl_AbstractStringBuilder_append(var$2, $rt_s(7730));
             var$7 = jl_AbstractStringBuilder_toString(var$2);
@@ -1738281,12 +1738356,12 @@ let cuusd_MajorCivDiplomacyTable$getDenounceButton$lambda$_4_0_invoke = var$0 =>
         var$6 = var$5.$diplomacyScreen0;
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12697));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12698));
         var$7 = $rt_nullCheck(var$2);
         jl_AbstractStringBuilder_append(var$1, var$7.$civName);
         jl_AbstractStringBuilder_append(var$1, $rt_s(7730));
         var$8 = jl_AbstractStringBuilder_toString(var$1);
-        var$2 = $rt_s(12478);
+        var$2 = $rt_s(12479);
         var$9 = 0;
         var$1 = null;
         var$10 = new cuusd_MajorCivDiplomacyTable$getDenounceButton$lambda$0$lambda$_13_0;
@@ -1738626,7 +1738701,7 @@ cuusd_MajorCivDiplomacyTable$ModifierColor__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new cuusd_MajorCivDiplomacyTable$ModifierColor;
-        var$2 = $rt_s(12698);
+        var$2 = $rt_s(12699);
         var$3 = 0;
         var$4 = cbgg_Color__init_(1.0, 0.15000000596046448, 0.15000000596046448, 1.0);
         var$5 = (-26);
@@ -1738650,7 +1738725,7 @@ cuusd_MajorCivDiplomacyTable$ModifierColor__clinit_ = () => {
         }
         cuusd_MajorCivDiplomacyTable$ModifierColor_Negative = var$1;
         var$1 = new cuusd_MajorCivDiplomacyTable$ModifierColor;
-        var$2 = $rt_s(12699);
+        var$2 = $rt_s(12700);
         var$3 = 2;
         var$4 = cbgg_Color_LIGHT_GRAY;
         var$6 = $rt_s(7274);
@@ -1738681,7 +1738756,7 @@ cuusd_MajorCivDiplomacyTable$ModifierColor__clinit_ = () => {
         }
         cuusd_MajorCivDiplomacyTable$ModifierColor_Positive = var$1;
         var$1 = new cuusd_MajorCivDiplomacyTable$ModifierColor;
-        var$2 = $rt_s(12700);
+        var$2 = $rt_s(12701);
         var$3 = 4;
         var$4 = cbgg_Color__init_(0.15000000596046448, 1.0, 0.15000000596046448, 1.0);
         var$5 = 2147483647;
@@ -1738930,12 +1739005,12 @@ let cuusd_CityStateDiplomacyTable$getRevokeProtectionButton$lambda$_4_0_invoke =
         var$5 = var$4.$diplomacyScreen;
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12701));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12702));
         var$6 = $rt_nullCheck(var$2);
         jl_AbstractStringBuilder_append(var$1, var$6.$civName);
         jl_AbstractStringBuilder_append(var$1, $rt_s(7730));
         var$7 = jl_AbstractStringBuilder_toString(var$1);
-        var$2 = $rt_s(12483);
+        var$2 = $rt_s(12484);
         var$8 = 0;
         var$1 = null;
         var$9 = new cuusd_CityStateDiplomacyTable$getRevokeProtectionButton$lambda$0$lambda$_21_0;
@@ -1738985,12 +1739060,12 @@ let cuusd_CityStateDiplomacyTable$getPledgeToProtectButton$lambda$_5_0_invoke = 
         var$5 = var$4.$diplomacyScreen;
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12702));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12703));
         var$6 = $rt_nullCheck(var$2);
         jl_AbstractStringBuilder_append(var$1, var$6.$civName);
         jl_AbstractStringBuilder_append(var$1, $rt_s(7730));
         var$7 = jl_AbstractStringBuilder_toString(var$1);
-        var$2 = $rt_s(12482);
+        var$2 = $rt_s(12483);
         var$8 = 1;
         var$1 = null;
         var$9 = new cuusd_CityStateDiplomacyTable$getPledgeToProtectButton$lambda$0$lambda$_23_0;
@@ -1739040,12 +1739115,12 @@ let cuusd_CityStateDiplomacyTable$getNegotiatePeaceCityStateButton$lambda$_6_0_i
         var$5 = var$4.$diplomacyScreen;
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12703));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12704));
         var$6 = $rt_nullCheck(var$2);
         jl_AbstractStringBuilder_append(var$1, var$6.$civName);
         jl_AbstractStringBuilder_append(var$1, $rt_s(7730));
         var$7 = jl_AbstractStringBuilder_toString(var$1);
-        var$2 = $rt_s(12479);
+        var$2 = $rt_s(12480);
         var$8 = 1;
         var$1 = null;
         var$9 = new cuusd_CityStateDiplomacyTable$getNegotiatePeaceCityStateButton$lambda$0$lambda$_25_0;
@@ -1739736,7 +1739811,7 @@ ki_SourcesJvmKt_readStringImpl = ($$this$readStringImpl, $byteCount, $charset) =
                     kiu_UnsafeBufferOperations_$callClinit();
                     if (!(!ki_Buffer_exhausted($$this$readStringImpl_0) ? 1 : 0)) {
                         $charset = new jl_IllegalArgumentException;
-                        $$this$readStringImpl = $rt_nullCheck($rt_s(12704));
+                        $$this$readStringImpl = $rt_nullCheck($rt_s(12705));
                         $ptr = 4;
                         continue main;
                     }
@@ -1739749,7 +1739824,7 @@ ki_SourcesJvmKt_readStringImpl = ($$this$readStringImpl, $byteCount, $charset) =
             $$this$readStringImpl = new ji_EOFException;
             $charset = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($charset);
-            jl_AbstractStringBuilder_append($charset, $rt_s(12705));
+            jl_AbstractStringBuilder_append($charset, $rt_s(12706));
             $charset = $rt_nullCheck(jl_StringBuilder_append3($charset, $byteCount));
             jl_AbstractStringBuilder_append($charset, $rt_s(323));
             $charset = $rt_nullCheck(jl_StringBuilder_append3($charset, $$this$readStringImpl_0.$sizeMut));
@@ -1739762,7 +1739837,7 @@ ki_SourcesJvmKt_readStringImpl = ($$this$readStringImpl, $byteCount, $charset) =
         jl_AbstractStringBuilder__init_($$this$readStringImpl);
         jl_AbstractStringBuilder_append($$this$readStringImpl, $rt_s(5257));
         $$this$readStringImpl = $rt_nullCheck(jl_StringBuilder_append3($$this$readStringImpl, $byteCount));
-        jl_AbstractStringBuilder_append($$this$readStringImpl, $rt_s(12706));
+        jl_AbstractStringBuilder_append($$this$readStringImpl, $rt_s(12707));
         $charset = jl_AbstractStringBuilder_toString($$this$readStringImpl);
         $$this$readStringImpl = new jl_IllegalArgumentException;
         $charset = $rt_nullCheck($charset);
@@ -1739793,7 +1739868,7 @@ ki_SourcesJvmKt_readStringImpl = ($$this$readStringImpl, $byteCount, $charset) =
                 if ($bytesRead$iv >= 0) {
                     if ($bytesRead$iv > ki_Segment_getSize($head$iv)) {
                         $$this$readStringImpl = new jl_IllegalStateException;
-                        $charset = $rt_s(12707);
+                        $charset = $rt_s(12708);
                         $ptr = 10;
                         continue main;
                     }
@@ -1739802,7 +1739877,7 @@ ki_SourcesJvmKt_readStringImpl = ($$this$readStringImpl, $byteCount, $charset) =
                     continue main;
                 }
                 $$this$readStringImpl = new jl_IllegalStateException;
-                $charset = $rt_s(12708);
+                $charset = $rt_s(12709);
                 $ptr = 8;
                 continue main;
             }
@@ -1739834,7 +1739909,7 @@ ki_SourcesJvmKt_readStringImpl = ($$this$readStringImpl, $byteCount, $charset) =
             if ($bytesRead$iv >= 0) {
                 if ($bytesRead$iv > ki_Segment_getSize($head$iv)) {
                     $$this$readStringImpl = new jl_IllegalStateException;
-                    $charset = $rt_s(12707);
+                    $charset = $rt_s(12708);
                     $ptr = 10;
                     continue main;
                 }
@@ -1739843,7 +1739918,7 @@ ki_SourcesJvmKt_readStringImpl = ($$this$readStringImpl, $byteCount, $charset) =
                 continue main;
             }
             $$this$readStringImpl = new jl_IllegalStateException;
-            $charset = $rt_s(12708);
+            $charset = $rt_s(12709);
             $ptr = 8;
             continue main;
         }
@@ -1740509,7 +1740584,7 @@ culcd_CityStateFunctions$giveMilitaryUnitToPatron$lambda$_6_1_invoke = (var$0, v
             $ptr = 4;
             continue main;
         }
-        return $rt_s(12709);
+        return $rt_s(12710);
     case 4:
         $tmp = var$1.$get3(var$4);
         if ($rt_suspending()) {
@@ -1740667,7 +1740742,7 @@ let culc_OverviewAction__init_0 = (var$0, var$1, var$2, var$3, var$4) => {
         if (!(var$3 & 1)) {
             if (var$3 & 2)
                 var$2 = $rt_s(5);
-            var$4 = $rt_s(12710);
+            var$4 = $rt_s(12711);
             $ptr = 2;
             continue main;
         }
@@ -1740680,7 +1740755,7 @@ let culc_OverviewAction__init_0 = (var$0, var$1, var$2, var$3, var$4) => {
         var$1 = cuuso_EmpireOverviewCategories_Resources;
         if (var$3 & 2)
             var$2 = $rt_s(5);
-        var$4 = $rt_s(12710);
+        var$4 = $rt_s(12711);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1741120,9 +1741195,9 @@ let culau_WorkerAutomation$TileImprovementRank_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12711));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12712));
         var$2 = $rt_nullCheck(jl_StringBuilder_append4(var$1, $this.$tilePriority));
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12712));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12713));
         var$1 = $this.$improvementPriority;
         $ptr = 1;
     case 1:
@@ -1741132,7 +1741207,7 @@ let culau_WorkerAutomation$TileImprovementRank_toString = $this => {
         }
         var$1 = $tmp;
         var$2 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12713));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12714));
         var$1 = $this.$bestImprovement;
         $ptr = 2;
     case 2:
@@ -1741142,7 +1741217,7 @@ let culau_WorkerAutomation$TileImprovementRank_toString = $this => {
         }
         var$1 = $tmp;
         var$1 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12714));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12715));
         var$3 = $this.$repairImprovment;
         $ptr = 3;
     case 3:
@@ -1741428,14 +1741503,14 @@ let culau_RoadBetweenCitiesAutomation$RoadPlan__init_ = ($this, $this$0, $tiles,
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12715);
+        var$6 = $rt_s(12716);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($fromCity, var$6);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12716);
+        var$6 = $rt_s(12717);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($toCity, var$6);
@@ -1742319,7 +1742394,7 @@ cuusc_SubCategoryTable__init_ = ($this, $subCategory) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $label = $rt_s(12717);
+        $label = $rt_s(12718);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($subCategory, $label);
@@ -1742705,7 +1742780,7 @@ cuusmt_MapEditorViewTab$update$lambda$_3_2_invoke = (var$0, var$1) => {
 },
 cuusmt_MapEditorViewTab$update$8$1 = $rt_classWithoutFields(kji_FunctionReferenceImpl),
 cuusmt_MapEditorViewTab$update$8$1__init_ = ($this, $receiver0) => {
-    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuusm_MapEditorScreen), $rt_s(12582), $rt_s(12583), 0);
+    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuusm_MapEditorScreen), $rt_s(12583), $rt_s(12584), 0);
 },
 cuusmt_MapEditorViewTab$update$8$1__init_0 = var_0 => {
     let var_1 = new cuusmt_MapEditorViewTab$update$8$1();
@@ -1743041,7 +1743116,7 @@ let cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_3_invoke = v
             var$7 = cuusm_MapEditorScreen_getNewMapParameters(var$4);
             var$2 = cbgu_JsonReader__init_();
             var$8 = cgxgtbw_WebClipboard_getContents($rt_nullCheck(cgxgtbw_WebApplication_getClipboard($rt_nullCheck(cbg_Gdx_app))));
-            var$3 = $rt_s(12664);
+            var$3 = $rt_s(12665);
             $ptr = 4;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1743198,7 +1743273,7 @@ let cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_3_invoke = v
             break main;
         }
         var$1 = cuu_Log_INSTANCE;
-        var$3 = $rt_s(12718);
+        var$3 = $rt_s(12719);
         var$2 = var$2;
         var$1 = $rt_nullCheck(var$1);
         $ptr = 15;
@@ -1743208,7 +1743283,7 @@ let cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_3_invoke = v
             break main;
         }
         var$1 = new cuup_ToastPopup;
-        var$2 = $rt_s(12665);
+        var$2 = $rt_s(12666);
         var$5 = var$4;
         var$9 = 0n;
         var$10 = 4;
@@ -1743395,9 +1743470,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_All = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12719);
+        var$2 = $rt_s(12720);
         var$3 = 2;
-        var$4 = $rt_s(12720);
+        var$4 = $rt_s(12721);
         var$5 = $rt_nullCheck(cuusm_MapGeneratorStepsHelpers_INSTANCE);
         var$5 = cuusm_MapGeneratorStepsHelpers_applyLandmass;
         $ptr = 3;
@@ -1743408,9 +1743483,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_Landmass = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12721);
+        var$2 = $rt_s(12722);
         var$3 = 3;
-        var$4 = $rt_s(12722);
+        var$4 = $rt_s(12723);
         var$5 = $rt_nullCheck(cuusm_MapGeneratorStepsHelpers_INSTANCE);
         var$5 = cuusm_MapGeneratorStepsHelpers_applyHumidityAndTemperature;
         $ptr = 4;
@@ -1743421,9 +1743496,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_HumidityAndTemperature = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12723);
+        var$2 = $rt_s(12724);
         var$3 = 4;
-        var$4 = $rt_s(12724);
+        var$4 = $rt_s(12725);
         var$5 = $rt_nullCheck(cuusm_MapGeneratorStepsHelpers_INSTANCE);
         var$5 = cuusm_MapGeneratorStepsHelpers_applyElevation;
         $ptr = 5;
@@ -1743434,9 +1743509,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_Elevation = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12725);
+        var$2 = $rt_s(12726);
         var$3 = 5;
-        var$4 = $rt_s(12726);
+        var$4 = $rt_s(12727);
         var$5 = $rt_nullCheck(cuusm_MapGeneratorStepsHelpers_INSTANCE);
         var$5 = cuusm_MapGeneratorStepsHelpers_applyLakesAndCoast;
         $ptr = 6;
@@ -1743449,7 +1743524,7 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         var$1 = new cuusm_MapGeneratorSteps;
         var$2 = $rt_s(3931);
         var$3 = 6;
-        var$4 = $rt_s(12727);
+        var$4 = $rt_s(12728);
         var$5 = $rt_nullCheck(cuusm_MapGeneratorStepsHelpers_INSTANCE);
         var$5 = cuusm_MapGeneratorStepsHelpers_applyVegetation;
         $ptr = 7;
@@ -1743460,9 +1743535,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_Vegetation = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12728);
+        var$2 = $rt_s(12729);
         var$3 = 7;
-        var$4 = $rt_s(12729);
+        var$4 = $rt_s(12730);
         var$5 = $rt_nullCheck(cuusm_MapGeneratorStepsHelpers_INSTANCE);
         var$5 = cuusm_MapGeneratorStepsHelpers_applyRareFeatures;
         $ptr = 8;
@@ -1743473,9 +1743548,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_RareFeatures = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12730);
+        var$2 = $rt_s(12731);
         var$3 = 8;
-        var$4 = $rt_s(12731);
+        var$4 = $rt_s(12732);
         var$5 = null;
         var$6 = 2;
         var$7 = null;
@@ -1743487,9 +1743562,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_Ice = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12732);
+        var$2 = $rt_s(12733);
         var$3 = 9;
-        var$4 = $rt_s(12733);
+        var$4 = $rt_s(12734);
         var$5 = null;
         var$6 = 2;
         var$7 = null;
@@ -1743503,7 +1743578,7 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         var$1 = new cuusm_MapGeneratorSteps;
         var$2 = $rt_s(9490);
         var$3 = 10;
-        var$4 = $rt_s(12734);
+        var$4 = $rt_s(12735);
         var$5 = null;
         var$6 = 2;
         var$7 = null;
@@ -1743515,9 +1743590,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_NaturalWonders = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12656);
+        var$2 = $rt_s(12657);
         var$3 = 11;
-        var$4 = $rt_s(12735);
+        var$4 = $rt_s(12736);
         var$5 = null;
         var$6 = 2;
         var$7 = null;
@@ -1743531,7 +1743606,7 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         var$1 = new cuusm_MapGeneratorSteps;
         var$2 = $rt_s(1635);
         var$3 = 12;
-        var$4 = $rt_s(12736);
+        var$4 = $rt_s(12737);
         var$5 = $rt_nullCheck(cuusm_MapGeneratorStepsHelpers_INSTANCE);
         var$5 = cuusm_MapGeneratorStepsHelpers_applyResources;
         $ptr = 13;
@@ -1743542,9 +1743617,9 @@ cuusm_MapGeneratorSteps__clinit_ = () => {
         }
         cuusm_MapGeneratorSteps_Resources = var$1;
         var$1 = new cuusm_MapGeneratorSteps;
-        var$2 = $rt_s(12737);
+        var$2 = $rt_s(12738);
         var$3 = 13;
-        var$4 = $rt_s(12738);
+        var$4 = $rt_s(12739);
         var$5 = null;
         var$6 = 2;
         var$7 = null;
@@ -1743668,7 +1743743,7 @@ cuusm_ModManagementOptions$SortType$Companion_fromSelectBox = ($this, $selectBox
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $$this$firstOrNull$iv = $rt_s(12616);
+        $$this$firstOrNull$iv = $rt_s(12617);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($selectBox, $$this$firstOrNull$iv);
@@ -1744122,7 +1744197,7 @@ let ks_SequencesKt___SequencesKt$onEach$lambda$_137_0_invoke = (var$0, var$1) =>
             break main;
         }
         var$2 = cuu_Log_INSTANCE;
-        var$6 = $rt_s(12739);
+        var$6 = $rt_s(12740);
         var$7 = $rt_createArray(jl_Object, 5);
         var$8 = var$7.data;
         var$9 = 0;
@@ -1744985,7 +1745060,7 @@ cbggg_ParticleEmitter$ParticleValue_load = ($this, $reader) => {
     main: while (true) { switch ($ptr) {
     case 0:
         if (!$this.$alwaysActive) {
-            var$2 = $rt_s(12740);
+            var$2 = $rt_s(12741);
             $ptr = 1;
             continue main;
         }
@@ -1745037,7 +1745112,7 @@ cbggg_ParticleEmitter$RangedNumericValue_load0 = ($this, $reader) => {
             break main;
         }
         if ($this.$active) {
-            var$2 = $rt_s(12741);
+            var$2 = $rt_s(12742);
             $ptr = 2;
             continue main;
         }
@@ -1745049,7 +1745124,7 @@ cbggg_ParticleEmitter$RangedNumericValue_load0 = ($this, $reader) => {
         }
         var$3 = $tmp;
         $this.$lowMin = var$3;
-        var$2 = $rt_s(12742);
+        var$2 = $rt_s(12743);
         $ptr = 3;
     case 3:
         $tmp = cbggg_ParticleEmitter_readFloat($reader, var$2);
@@ -1745092,9 +1745167,9 @@ let cuuc_ParticleEffectAnimation$ParticleEffectData_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12743));
-        jl_AbstractStringBuilder_append1(var$1, $this.$index18);
         jl_AbstractStringBuilder_append(var$1, $rt_s(12744));
+        jl_AbstractStringBuilder_append1(var$1, $this.$index18);
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12745));
         var$2 = $this.$effect;
         $ptr = 1;
     case 1:
@@ -1745104,7 +1745179,7 @@ let cuuc_ParticleEffectAnimation$ParticleEffectData_toString = $this => {
         }
         var$1 = $tmp;
         var$3 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(12745));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(12746));
         var$1 = $this.$startPoint;
         $ptr = 2;
     case 2:
@@ -1745114,7 +1745189,7 @@ let cuuc_ParticleEffectAnimation$ParticleEffectData_toString = $this => {
         }
         var$1 = $tmp;
         var$3 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(12746));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(12747));
         var$1 = $this.$endPoint;
         $ptr = 3;
     case 3:
@@ -1745124,11 +1745199,11 @@ let cuuc_ParticleEffectAnimation$ParticleEffectData_toString = $this => {
         }
         var$1 = $tmp;
         var$1 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12747));
-        var$1 = $rt_nullCheck(jl_StringBuilder_append4(var$1, $this.$delay3));
         jl_AbstractStringBuilder_append(var$1, $rt_s(12748));
-        var$1 = $rt_nullCheck(jl_StringBuilder_append4(var$1, $this.$travelTime));
+        var$1 = $rt_nullCheck(jl_StringBuilder_append4(var$1, $this.$delay3));
         jl_AbstractStringBuilder_append(var$1, $rt_s(12749));
+        var$1 = $rt_nullCheck(jl_StringBuilder_append4(var$1, $this.$travelTime));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12750));
         var$2 = $this.$interpolation0;
         $ptr = 4;
     case 4:
@@ -1745404,7 +1745479,7 @@ cuuce_ViewExtensionsKt_getTurnsToConstructionString = ($$this$getTurnsToConstruc
                     $$this$getTurnsToConstructionString_0 = $rt_s(5);
                 jl_AbstractStringBuilder_append($city, $$this$getTurnsToConstructionString_0);
                 jl_AbstractStringBuilder_append1($city, $cost);
-                jl_AbstractStringBuilder_append($city, $rt_s(12750));
+                jl_AbstractStringBuilder_append($city, $rt_s(12751));
                 jl_AbstractStringBuilder_append1($city, $turns);
                 jl_AbstractStringBuilder_append0($city, 9203);
                 $city = jl_AbstractStringBuilder_toString($city);
@@ -1745448,7 +1745523,7 @@ cuuce_ViewExtensionsKt_getTurnsToConstructionString = ($$this$getTurnsToConstruc
                     $$this$getTurnsToConstructionString_0 = $rt_s(5);
                 jl_AbstractStringBuilder_append($city, $$this$getTurnsToConstructionString_0);
                 jl_AbstractStringBuilder_append1($city, $cost);
-                jl_AbstractStringBuilder_append($city, $rt_s(12750));
+                jl_AbstractStringBuilder_append($city, $rt_s(12751));
                 jl_AbstractStringBuilder_append1($city, $turns);
                 jl_AbstractStringBuilder_append0($city, 9203);
                 $city = jl_AbstractStringBuilder_toString($city);
@@ -1746175,7 +1746250,7 @@ let culc_GreatPersonPointsBreakdown$Entry__init_ = (var$0, var$1, var$2, var$3, 
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12751);
+        var$6 = $rt_s(12752);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$4, var$6);
@@ -1746963,7 +1747038,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_0_invoke = (var$0, va
             break main;
         }
         var$3 = new cuusmt_MapEditorEditTerrainTab;
-        var$4 = $rt_s(12752);
+        var$4 = $rt_s(12753);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1747141,7 +1747216,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_1_invoke = (var$0, va
             break main;
         }
         var$3 = new cuusmt_MapEditorEditFeaturesTab;
-        var$4 = $rt_s(12752);
+        var$4 = $rt_s(12753);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1747224,7 +1747299,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_1_invoke = (var$0, va
         jl_AbstractStringBuilder_append(var$6, var$1);
         var$6 = jl_AbstractStringBuilder_toString(var$6);
         var$7 = new cuusc_FormattedLine;
-        var$1 = $rt_s(12753);
+        var$1 = $rt_s(12754);
         var$8 = null;
         var$9 = null;
         var$5 = 0.0;
@@ -1747375,7 +1747450,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_2_invoke = (var$0, va
             break main;
         }
         var$3 = new cuusmt_MapEditorEditWondersTab;
-        var$4 = $rt_s(12752);
+        var$4 = $rt_s(12753);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1747521,7 +1747596,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_3_invoke = (var$0, va
             break main;
         }
         var$3 = new cuusmt_MapEditorEditResourcesTab;
-        var$4 = $rt_s(12752);
+        var$4 = $rt_s(12753);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1747604,7 +1747679,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_3_invoke = (var$0, va
         jl_AbstractStringBuilder_append(var$6, var$1);
         var$6 = jl_AbstractStringBuilder_toString(var$6);
         var$7 = new cuusc_FormattedLine;
-        var$1 = $rt_s(12754);
+        var$1 = $rt_s(12755);
         var$8 = null;
         var$9 = null;
         var$5 = 0.0;
@@ -1747757,7 +1747832,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_4_invoke = (var$0, va
         }
         var$3 = new cuusmt_MapEditorEditImprovementsTab;
         cuusmt_MapEditorEditImprovementsTab_$callClinit();
-        var$4 = $rt_s(12752);
+        var$4 = $rt_s(12753);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1747840,7 +1747915,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_4_invoke = (var$0, va
         jl_AbstractStringBuilder_append(var$6, var$1);
         var$6 = jl_AbstractStringBuilder_toString(var$6);
         var$7 = new cuusc_FormattedLine;
-        var$1 = $rt_s(12755);
+        var$1 = $rt_s(12756);
         var$8 = null;
         var$9 = null;
         var$5 = 0.0;
@@ -1748036,7 +1748111,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_6_invoke = (var$0, va
             break main;
         }
         var$3 = new cuusmt_MapEditorEditStartsTab;
-        var$4 = $rt_s(12752);
+        var$4 = $rt_s(12753);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1748140,7 +1748215,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_6_invoke = (var$0, va
             jl_AbstractStringBuilder_append(var$6, ($rt_nullCheck(var$1)).$name1);
             var$1 = jl_AbstractStringBuilder_toString(var$6);
             var$7 = new cuusc_FormattedLine;
-            var$6 = $rt_s(12756);
+            var$6 = $rt_s(12757);
             var$8 = null;
             var$9 = null;
             var$5 = 0.0;
@@ -1748214,7 +1748289,7 @@ cuusmt_MapEditorEditTab$AllEditSubTabs$_clinit_$lambda$_16_6_invoke = (var$0, va
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12757);
+        var$6 = $rt_s(12758);
         $ptr = 23;
     case 23:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel(var$6);
@@ -1749760,9 +1749835,9 @@ let cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_1_invoke = var
         }
         var$7 = $tmp;
         jl_AbstractStringBuilder_append1(var$5, var$7);
-        jl_AbstractStringBuilder_append(var$5, $rt_s(12758));
-        jl_AbstractStringBuilder_append(var$5, var$3);
         jl_AbstractStringBuilder_append(var$5, $rt_s(12759));
+        jl_AbstractStringBuilder_append(var$5, var$3);
+        jl_AbstractStringBuilder_append(var$5, $rt_s(12760));
         $ptr = 2;
     case 2:
         $tmp = jl_StringBuilder_append0(var$5, var$4);
@@ -1749941,7 +1750016,7 @@ let cuusc_ConstructionInfoTable$showSellButton$lambda$_8_0_invoke = var$0 => {
         var$6 = var$2.$cityScreen1;
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(12760));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(12761));
         var$7 = $rt_nullCheck(var$1);
         $ptr = 3;
     case 3:
@@ -1750094,7 +1750169,7 @@ cuusc_CityStatsTable$addText$lambda$_3_2_invoke = var$0 => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = ($rt_nullCheck(var$0.$_0858)).$cityScreen2;
-        var$2 = $rt_s(12761);
+        var$2 = $rt_s(12762);
         var$1 = $rt_nullCheck(var$1);
         $ptr = 1;
     case 1:
@@ -1750176,7 +1750251,7 @@ let cuusc_CitizenManagementTable_update = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        $resetLabel = $rt_s(12762);
+        $resetLabel = $rt_s(12763);
         $ptr = 8;
     case 8:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($resetLabel);
@@ -1750224,7 +1750299,7 @@ let cuusc_CitizenManagementTable_update = $this => {
             break main;
         }
         $focusLabel = $tmp;
-        $resetLabel = $rt_s(12763);
+        $resetLabel = $rt_s(12764);
         $avoidCell = null;
         $currCol = 2;
         $avoidLabel = null;
@@ -1750258,7 +1750333,7 @@ let cuusc_CitizenManagementTable_update = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        $resetLabel = $rt_s(12764);
+        $resetLabel = $rt_s(12765);
         $ptr = 17;
     case 17:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($resetLabel);
@@ -1750326,7 +1750401,7 @@ let cuusc_CitizenManagementTable_update = $this => {
             break main;
         }
         $avoidLabel = $tmp;
-        $resetCell = $rt_s(12765);
+        $resetCell = $rt_s(12766);
         $focusLabel = null;
         $resetLabel = ($rt_nullCheck(($rt_nullCheck($rt_nullCheck($this.$cityView6))).$city)).$avoidGrowth ? $colorSelected : $colorButton;
         $currCol = 2;
@@ -1750396,7 +1750471,7 @@ let cuusc_CitizenManagementTable_update = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        $resetLabel = $rt_s(12766);
+        $resetLabel = $rt_s(12767);
         $ptr = 32;
     case 32:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($resetLabel);
@@ -1750579,7 +1750654,7 @@ let cuusc_CitizenManagementTable_update = $this => {
             break main;
         }
         $resetLabel = $tmp;
-        $avoidCell = $rt_s(12767);
+        $avoidCell = $rt_s(12768);
         $avoidLabel = null;
         $topTable = $rt_nullCheck($this.$cityView6);
         $ptr = 52;
@@ -1750868,7 +1750943,7 @@ let cuusc_SpecialistAllocationTable_update = $this => {
         }
         if (cuusc_CityScreen_canCityBeChanged($rt_nullCheck($this.$cityScreen4))) {
             if (($rt_nullCheck(($rt_nullCheck($rt_nullCheck($this.$cityView3))).$city)).$manualSpecialists) {
-                $toggleButton = $rt_s(12768);
+                $toggleButton = $rt_s(12769);
                 $$this$sortedBy$iv = $this.$smallButtonStyle;
                 var$3 = 0;
                 var$4 = 2;
@@ -1750876,7 +1750951,7 @@ let cuusc_SpecialistAllocationTable_update = $this => {
                 $ptr = 8;
                 continue main;
             }
-            $toggleButton = $rt_s(12769);
+            $toggleButton = $rt_s(12770);
             $$this$sortedBy$iv = $this.$smallButtonStyle;
             var$3 = 0;
             var$4 = 2;
@@ -1752155,7 +1752230,7 @@ culau_RoadBetweenCitiesAutomation$chooseBestPlan$lambda$_8_0_invoke = (var$0, va
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = var$1;
-        var$2 = $rt_s(12770);
+        var$2 = $rt_s(12771);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1753054,7 +1753129,7 @@ cumr_PurchaseReason__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new cumr_PurchaseReason;
-        var$2 = $rt_s(12771);
+        var$2 = $rt_s(12772);
         var$3 = 0;
         var$4 = 1;
         $ptr = 1;
@@ -1753065,7 +1753140,7 @@ cumr_PurchaseReason__clinit_ = () => {
         }
         cumr_PurchaseReason_Allowed = var$1;
         var$1 = new cumr_PurchaseReason;
-        var$2 = $rt_s(12772);
+        var$2 = $rt_s(12773);
         var$3 = 1;
         var$4 = 0;
         $ptr = 2;
@@ -1753076,7 +1753151,7 @@ cumr_PurchaseReason__clinit_ = () => {
         }
         cumr_PurchaseReason_Invalid = var$1;
         var$1 = new cumr_PurchaseReason;
-        var$2 = $rt_s(12773);
+        var$2 = $rt_s(12774);
         var$3 = 2;
         var$4 = 0;
         $ptr = 3;
@@ -1753087,7 +1753162,7 @@ cumr_PurchaseReason__clinit_ = () => {
         }
         cumr_PurchaseReason_Unpurchasable = var$1;
         var$1 = new cumr_PurchaseReason;
-        var$2 = $rt_s(12774);
+        var$2 = $rt_s(12775);
         var$3 = 3;
         var$4 = 1;
         $ptr = 4;
@@ -1753109,7 +1753184,7 @@ cumr_PurchaseReason__clinit_ = () => {
         }
         cumr_PurchaseReason_Other = var$1;
         var$1 = new cumr_PurchaseReason;
-        var$2 = $rt_s(12775);
+        var$2 = $rt_s(12776);
         var$3 = 5;
         var$4 = 1;
         $ptr = 6;
@@ -1753120,7 +1753195,7 @@ cumr_PurchaseReason__clinit_ = () => {
         }
         cumr_PurchaseReason_OtherAllowed = var$1;
         var$1 = new cumr_PurchaseReason;
-        var$2 = $rt_s(12776);
+        var$2 = $rt_s(12777);
         var$3 = 6;
         var$4 = 0;
         $ptr = 7;
@@ -1755585,7 +1755660,7 @@ let culac_ReligionAutomation$rateBelief$lambda$_7_0_invoke = (var$0, var$1) => {
         }
         var$6 = $rt_nullCheck(var$1);
         var$7 = var$6.$stateThisTile;
-        var$5 = $rt_s(12617);
+        var$5 = $rt_s(12618);
         var$8 = 0;
         var$9 = 2;
         var$1 = null;
@@ -1755655,7 +1755730,7 @@ cuuo_BaseUnitDescriptions$getDescription$lambda$_3_0_invoke = (var$0, var$1) => 
     case 0:
         var$1 = var$1;
         cuuo_BaseUnitDescriptions_$callClinit();
-        var$2 = $rt_s(12777);
+        var$2 = $rt_s(12778);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1756982,7 +1757057,7 @@ ksj_JsonElementSerializer_deserialize = ($this, $decoder) => {
             var$3 = new jl_IllegalStateException;
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12778));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12779));
             $decoder = jl_Object_getClass($rt_nullCheck($decoder));
             $ptr = 4;
             continue main;
@@ -1757037,7 +1757112,7 @@ ksj_JsonElementSerializer__clinit_ = () => {
             break main;
         }
         ksj_JsonElementSerializer_INSTANCE = var$1;
-        var$1 = $rt_s(12779);
+        var$1 = $rt_s(12780);
         var$2 = ksd_PolymorphicKind$SEALED_INSTANCE;
         var$3 = $rt_createArray(ksd_SerialDescriptor, 0);
         var$4 = new ksj_JsonElementSerializer$_clinit_$lambda$_12_0;
@@ -1757295,7 +1757370,7 @@ culg_GithubAPI_getUrlForBranchZip$Unciv_core = ($this, $gitRepoUrl, $branch) => 
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $$this$all$iv = $rt_s(12780);
+        $$this$all$iv = $rt_s(12781);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($gitRepoUrl, $$this$all$iv);
@@ -1757324,9 +1757399,9 @@ culg_GithubAPI_getUrlForBranchZip$Unciv_core = ($this, $gitRepoUrl, $branch) => 
                     $branch = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($branch);
                     jl_AbstractStringBuilder_append($branch, $gitRepoUrl);
-                    jl_AbstractStringBuilder_append($branch, $rt_s(12781));
-                    jl_AbstractStringBuilder_append($branch, $branch_0);
                     jl_AbstractStringBuilder_append($branch, $rt_s(12782));
+                    jl_AbstractStringBuilder_append($branch, $branch_0);
+                    jl_AbstractStringBuilder_append($branch, $rt_s(12783));
                     $gitRepoUrl = jl_AbstractStringBuilder_toString($branch);
                     break a;
                 }
@@ -1757334,9 +1757409,9 @@ culg_GithubAPI_getUrlForBranchZip$Unciv_core = ($this, $gitRepoUrl, $branch) => 
             $branch = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($branch);
             jl_AbstractStringBuilder_append($branch, $gitRepoUrl);
-            jl_AbstractStringBuilder_append($branch, $rt_s(12783));
+            jl_AbstractStringBuilder_append($branch, $rt_s(12784));
             jl_AbstractStringBuilder_append($branch, $branch_0);
-            jl_AbstractStringBuilder_append($branch, $rt_s(12782));
+            jl_AbstractStringBuilder_append($branch, $rt_s(12783));
             $gitRepoUrl = jl_AbstractStringBuilder_toString($branch);
         }
         return $gitRepoUrl;
@@ -1757368,17 +1757443,17 @@ culg_GithubAPI_getUrlForBranchZip$Unciv_core = ($this, $gitRepoUrl, $branch) => 
             $branch = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($branch);
             jl_AbstractStringBuilder_append($branch, $gitRepoUrl);
-            jl_AbstractStringBuilder_append($branch, $rt_s(12781));
-            jl_AbstractStringBuilder_append($branch, $branch_0);
             jl_AbstractStringBuilder_append($branch, $rt_s(12782));
+            jl_AbstractStringBuilder_append($branch, $branch_0);
+            jl_AbstractStringBuilder_append($branch, $rt_s(12783));
             $gitRepoUrl = jl_AbstractStringBuilder_toString($branch);
         } else {
             $branch = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($branch);
             jl_AbstractStringBuilder_append($branch, $gitRepoUrl);
-            jl_AbstractStringBuilder_append($branch, $rt_s(12783));
+            jl_AbstractStringBuilder_append($branch, $rt_s(12784));
             jl_AbstractStringBuilder_append($branch, $branch_0);
-            jl_AbstractStringBuilder_append($branch, $rt_s(12782));
+            jl_AbstractStringBuilder_append($branch, $rt_s(12783));
             $gitRepoUrl = jl_AbstractStringBuilder_toString($branch);
         }
         return $gitRepoUrl;
@@ -1757487,11 +1757562,11 @@ culg_GithubAPI_toCodeloadUrl = ($this, $url) => {
         $ref = $url;
         $url = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($url);
-        jl_AbstractStringBuilder_append($url, $rt_s(12784));
+        jl_AbstractStringBuilder_append($url, $rt_s(12785));
         jl_AbstractStringBuilder_append($url, $owner);
         jl_AbstractStringBuilder_append0($url, 47);
         jl_AbstractStringBuilder_append($url, $repo);
-        jl_AbstractStringBuilder_append($url, $rt_s(12785));
+        jl_AbstractStringBuilder_append($url, $rt_s(12786));
         jl_AbstractStringBuilder_append($url, $ref);
         return jl_AbstractStringBuilder_toString($url);
     default: $rt_invalidPointer();
@@ -1757511,9 +1757586,9 @@ culg_GithubAPI_getUrlForReleaseZip = ($this, $$this$getUrlForReleaseZip) => {
         jl_AbstractStringBuilder__init_(var$2);
         $$this$getUrlForReleaseZip_0 = $rt_nullCheck($$this$getUrlForReleaseZip);
         jl_AbstractStringBuilder_append(var$2, $$this$getUrlForReleaseZip_0.$html_url);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12786));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12787));
         jl_AbstractStringBuilder_append(var$2, $$this$getUrlForReleaseZip_0.$release_tag);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12782));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12783));
         return jl_AbstractStringBuilder_toString(var$2);
     default: $rt_invalidPointer();
     }}
@@ -1757593,7 +1757668,7 @@ culg_GithubAPI_consumeRateLimit = ($this, $resp, $$completion) => {
         $remainingRequests = $tmp;
         if ($remainingRequests) {
             $resp = $resp_0.$getHeaders();
-            $$result = $rt_s(12787);
+            $$result = $rt_s(12788);
             $resp = $rt_nullCheck($resp);
             $ptr = 7;
             continue main;
@@ -1757618,7 +1757693,7 @@ culg_GithubAPI_consumeRateLimit = ($this, $resp, $$completion) => {
             $remainingRequests = 0;
             if ($remainingRequests >= 1) {
                 $resp = $resp_0.$getHeaders();
-                $$result = $rt_s(12788);
+                $$result = $rt_s(12789);
                 $resp = $rt_nullCheck($resp);
                 $ptr = 11;
                 continue main;
@@ -1757642,7 +1757717,7 @@ culg_GithubAPI_consumeRateLimit = ($this, $resp, $$completion) => {
         $remainingRequests = $tmp;
         if ($remainingRequests) {
             $resp = $resp_0.$getHeaders();
-            $$result = $rt_s(12787);
+            $$result = $rt_s(12788);
             $resp = $rt_nullCheck($resp);
             $ptr = 7;
             continue main;
@@ -1757657,7 +1757732,7 @@ culg_GithubAPI_consumeRateLimit = ($this, $resp, $$completion) => {
         $remainingRequests = $resp !== null ? $resp.$value3 : 0;
         if ($remainingRequests >= 1) {
             $resp = $resp_0.$getHeaders();
-            $$result = $rt_s(12788);
+            $$result = $rt_s(12789);
             $resp = $rt_nullCheck($resp);
             $ptr = 11;
             continue main;
@@ -1757753,7 +1757828,7 @@ culg_GithubAPI_fetchPreviewImageOrNull = ($this, $modUrl, $branch, $ext, $$compl
         jl_AbstractStringBuilder_append(var$6, $modUrl);
         jl_AbstractStringBuilder_append0(var$6, 47);
         jl_AbstractStringBuilder_append(var$6, $branch);
-        jl_AbstractStringBuilder_append(var$6, $rt_s(12789));
+        jl_AbstractStringBuilder_append(var$6, $rt_s(12790));
         jl_AbstractStringBuilder_append(var$6, $ext);
         $ext = jl_AbstractStringBuilder_toString(var$6);
         $modUrl = new culg_GithubAPI$fetchPreviewImageOrNull$lambda$_13_0;
@@ -1757844,7 +1757919,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             break main;
         }
         $$this$parseUrl = new kt_Regex;
-        $$result = $rt_s(12790);
+        $$result = $rt_s(12791);
         $ptr = 5;
     case 5:
         kt_Regex__init_($$this$parseUrl, $$result);
@@ -1757865,7 +1757940,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             continue main;
         }
         $$this$parseUrl = new kt_Regex;
-        $$result = $rt_s(12791);
+        $$result = $rt_s(12792);
         $ptr = 8;
         continue main;
     case 7:
@@ -1757892,7 +1757967,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             continue main;
         }
         $$this$parseUrl = new kt_Regex;
-        $$result = $rt_s(12792);
+        $$result = $rt_s(12793);
         $ptr = 11;
         continue main;
     case 10:
@@ -1757903,7 +1757978,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
         var$9 = $tmp;
         if (var$9 <= 4) {
             $$this$parseUrl = new kt_Regex;
-            $$result = $rt_s(12791);
+            $$result = $rt_s(12792);
             $ptr = 8;
             continue main;
         }
@@ -1757927,7 +1758002,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             continue main;
         }
         $$this$parseUrl = new kt_Regex;
-        $$result = $rt_s(12793);
+        $$result = $rt_s(12794);
         $ptr = 15;
         continue main;
     case 13:
@@ -1757938,7 +1758013,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
         var$9 = $tmp;
         if (var$9 <= 4) {
             $$this$parseUrl = new kt_Regex;
-            $$result = $rt_s(12792);
+            $$result = $rt_s(12793);
             $ptr = 11;
             continue main;
         }
@@ -1757969,7 +1758044,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             continue main;
         }
         $$this$parseUrl = new kt_Regex;
-        $$result = $rt_s(12794);
+        $$result = $rt_s(12795);
         $ptr = 20;
         continue main;
     case 17:
@@ -1757980,7 +1758055,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
         var$9 = $tmp;
         if (var$9 <= 4) {
             $$this$parseUrl = new kt_Regex;
-            $$result = $rt_s(12793);
+            $$result = $rt_s(12794);
             $ptr = 15;
             continue main;
         }
@@ -1758029,7 +1758104,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             continue main;
         }
         $$this$parseUrl = new kt_Regex;
-        $$result = $rt_s(12795);
+        $$result = $rt_s(12796);
         $ptr = 33;
         continue main;
     case 22:
@@ -1758040,7 +1758115,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
         var$9 = $tmp;
         if (var$9 <= 4) {
             $$this$parseUrl = new kt_Regex;
-            $$result = $rt_s(12794);
+            $$result = $rt_s(12795);
             $ptr = 20;
             continue main;
         }
@@ -1758077,7 +1758152,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             break main;
         }
         $$continuation = $$completion.$owner1;
-        $$this$parseUrl = $rt_s(12796);
+        $$this$parseUrl = $rt_s(12797);
         $$continuation = $rt_nullCheck($$continuation);
         $ptr = 28;
     case 28:
@@ -1758093,7 +1758168,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
             break main;
         }
         $$this$parseUrl = new kt_Regex;
-        $$continuation = $rt_s(12797);
+        $$continuation = $rt_s(12798);
         $ptr = 30;
     case 30:
         kt_Regex__init_($$this$parseUrl, $$continuation);
@@ -1758163,7 +1758238,7 @@ culg_GithubAPI_parseUrl = ($this, $$this$parseUrl, $url, $$completion) => {
         var$9 = $tmp;
         if (var$9 <= 4) {
             $$this$parseUrl = new kt_Regex;
-            $$result = $rt_s(12795);
+            $$result = $rt_s(12796);
             $ptr = 33;
             continue main;
         }
@@ -1758513,7 +1758588,7 @@ culg_GithubAPI_downloadAndExtract = ($this, $$this$downloadAndExtract, $updatePr
         }
         var$5 = $tmp;
         if (var$5) {
-            $$this$downloadAndExtract = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $finalDestinationName)), $rt_s(12798))));
+            $$this$downloadAndExtract = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $finalDestinationName)), $rt_s(12799))));
             $ptr = 24;
             continue main;
         }
@@ -1759027,7 +1759102,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
                     }
                 }
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759102,7 +1759177,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             }
         }
         $stream = new cul_UncivShowableException;
-        $unzipDestination = $rt_s(12799);
+        $unzipDestination = $rt_s(12800);
         $$completion = $ex;
         $ptr = 6;
         continue main;
@@ -1759166,7 +1759241,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             }
         }
         $stream = new cul_UncivShowableException;
-        $unzipDestination = $rt_s(12799);
+        $unzipDestination = $rt_s(12800);
         $$completion = $ex;
         $ptr = 6;
         continue main;
@@ -1759222,7 +1759297,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             }
         }
         $stream = new cul_UncivShowableException;
-        $unzipDestination = $rt_s(12799);
+        $unzipDestination = $rt_s(12800);
         $$completion = $ex;
         $ptr = 6;
         continue main;
@@ -1759238,7 +1759313,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759260,7 +1759335,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
                 continue main;
             }
             $stream = new juz_ZipException;
-            $unzipDestination = $rt_s(12800);
+            $unzipDestination = $rt_s(12801);
             $ptr = 14;
             continue main;
         } catch ($$e) {
@@ -1759268,7 +1759343,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759290,7 +1759365,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759312,7 +1759387,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759358,7 +1759433,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759378,7 +1759453,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759445,7 +1759520,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759465,7 +1759540,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759485,7 +1759560,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759511,7 +1759586,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             if ($$je instanceof juz_ZipException) {
                 $ex = $$je;
                 $stream = new cul_UncivShowableException;
-                $unzipDestination = $rt_s(12799);
+                $unzipDestination = $rt_s(12800);
                 $$completion = $ex;
                 $ptr = 6;
                 continue main;
@@ -1759595,7 +1759670,7 @@ culg_GithubAPI_extractZipStream = ($this, $stream, $unzipDestination, $$completi
             }
         }
         $stream = new cul_UncivShowableException;
-        $unzipDestination = $rt_s(12799);
+        $unzipDestination = $rt_s(12800);
         $$completion = $ex;
         $ptr = 6;
         continue main;
@@ -1760002,7 +1760077,7 @@ culg_GithubAPI_resolveZipStructure = ($this, $dir, $defaultModName) => {
             $subdirs = $rt_nullCheck($destination$iv$iv);
             if ($subdirs.$size9 != 1) {
                 $destination$iv$iv = new cul_UncivShowableException;
-                $subdirs = $rt_s(12801);
+                $subdirs = $rt_s(12802);
                 $dir = null;
                 var$3 = 2;
                 $defaultModName = null;
@@ -1760030,7 +1760105,7 @@ culg_GithubAPI_resolveZipStructure = ($this, $dir, $defaultModName) => {
                 $subdirs = $rt_nullCheck($destination$iv$iv);
                 if ($subdirs.$size9 != 1) {
                     $destination$iv$iv = new cul_UncivShowableException;
-                    $subdirs = $rt_s(12801);
+                    $subdirs = $rt_s(12802);
                     $dir = null;
                     var$3 = 2;
                     $defaultModName = null;
@@ -1760077,7 +1760152,7 @@ culg_GithubAPI_resolveZipStructure = ($this, $dir, $defaultModName) => {
             continue main;
         }
         $destination$iv$iv = new cul_UncivShowableException;
-        $subdirs = $rt_s(12801);
+        $subdirs = $rt_s(12802);
         $dir = null;
         var$3 = 2;
         $defaultModName = null;
@@ -1760093,7 +1760168,7 @@ culg_GithubAPI_resolveZipStructure = ($this, $dir, $defaultModName) => {
             $subdirs = $rt_nullCheck($destination$iv$iv);
             if ($subdirs.$size9 != 1) {
                 $destination$iv$iv = new cul_UncivShowableException;
-                $subdirs = $rt_s(12801);
+                $subdirs = $rt_s(12802);
                 $dir = null;
                 var$3 = 2;
                 $defaultModName = null;
@@ -1760216,7 +1760291,7 @@ culg_GithubAPI_resolveZipStructure = ($this, $dir, $defaultModName) => {
         }
         var$3 = $tmp;
         if (!var$3) {
-            $destination$iv$iv = $rt_s(12802);
+            $destination$iv$iv = $rt_s(12803);
             $ptr = 17;
             continue main;
         }
@@ -1760227,7 +1760302,7 @@ culg_GithubAPI_resolveZipStructure = ($this, $dir, $defaultModName) => {
             break main;
         }
         $defaultModName = $tmp;
-        $destination$iv$iv = $rt_s(12803);
+        $destination$iv$iv = $rt_s(12804);
         $ptr = 18;
     case 18:
         $tmp = kt_StringsKt__StringsKt_removeSuffix($defaultModName, $destination$iv$iv);
@@ -1760385,7 +1760460,7 @@ culg_GithubAPI_parseNameFromDisposition$removeZipExtension = $$this$parseNameFro
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12782);
+        var$2 = $rt_s(12783);
         $ptr = 2;
     case 2:
         $tmp = kt_StringsKt__StringsKt_removeSuffix($$this$parseNameFromDisposition_u24removeZipExtension, var$2);
@@ -1760749,7 +1760824,7 @@ culg_GithubAPI__clinit_ = () => {
         }
         var$2 = $rt_nullCheck(var$2);
         var$2 = var$4;
-        var$5 = $rt_s(12804);
+        var$5 = $rt_s(12805);
         $ptr = 7;
     case 7:
         kji_Intrinsics_checkNotNullParameter(var$2, var$5);
@@ -1760773,7 +1760848,7 @@ culg_GithubAPI__clinit_ = () => {
         }
         culg_GithubAPI_client = var$1;
         var$2 = new kt_Regex;
-        var$1 = $rt_s(12805);
+        var$1 = $rt_s(12806);
         $ptr = 10;
     case 10:
         kt_Regex__init_(var$2, var$1);
@@ -1760782,7 +1760857,7 @@ culg_GithubAPI__clinit_ = () => {
         }
         culg_GithubAPI_githubArchiveUrlRegex = var$2;
         var$1 = new kt_Regex;
-        var$2 = $rt_s(12806);
+        var$2 = $rt_s(12807);
         $ptr = 11;
     case 11:
         kt_Regex__init_(var$1, var$2);
@@ -1760791,7 +1760866,7 @@ culg_GithubAPI__clinit_ = () => {
         }
         culg_GithubAPI_parseAttachmentDispositionRegex = var$1;
         var$2 = culg_GithubAPI_INSTANCE;
-        var$7 = $rt_wrapArray(jl_String, [$rt_s(11117), $rt_s(1536), $rt_s(11010), $rt_s(1047), $rt_s(958), $rt_s(1057), $rt_s(1059), $rt_s(12807), $rt_s(12808)]);
+        var$7 = $rt_wrapArray(jl_String, [$rt_s(11117), $rt_s(1536), $rt_s(11010), $rt_s(1047), $rt_s(958), $rt_s(1057), $rt_s(1059), $rt_s(12808), $rt_s(12809)]);
         var$1 = $rt_nullCheck(var$2);
         $ptr = 12;
     case 12:
@@ -1760802,7 +1760877,7 @@ culg_GithubAPI__clinit_ = () => {
         var$1 = $tmp;
         culg_GithubAPI_goodFolders = var$1;
         var$1 = culg_GithubAPI_INSTANCE;
-        var$7 = $rt_wrapArray(jl_String, [$rt_s(12809), $rt_s(12810), $rt_s(7461), $rt_s(12811), $rt_s(1134), $rt_s(12812), $rt_s(12813)]);
+        var$7 = $rt_wrapArray(jl_String, [$rt_s(12810), $rt_s(12811), $rt_s(7461), $rt_s(12812), $rt_s(1134), $rt_s(12813), $rt_s(12814)]);
         var$1 = $rt_nullCheck(var$1);
         $ptr = 13;
     case 13:
@@ -1761254,7 +1761329,7 @@ cuusc_CityScreenTileTable$addAdditionalContent$2__clinit_ = () => {
     let var$1;
     var$1 = new cuusc_CityScreenTileTable$addAdditionalContent$2;
     cuusc_CityScreenTileTable$addAdditionalContent$2_$callClinit();
-    kji_FunctionReferenceImpl__init_(var$1, 2, $rt_cls(cuv_CityView), $rt_s(12814), $rt_s(12815), 0);
+    kji_FunctionReferenceImpl__init_(var$1, 2, $rt_cls(cuv_CityView), $rt_s(12815), $rt_s(12816), 0);
     cuusc_CityScreenTileTable$addAdditionalContent$2_INSTANCE = var$1;
 },
 cuusc_CityScreenTileTable$addAdditionalContent$1 = $rt_classWithoutFields(kji_FunctionReferenceImpl),
@@ -1761332,7 +1761407,7 @@ cuusc_CityScreenTileTable$addAdditionalContent$1__clinit_ = () => {
     let var$1;
     var$1 = new cuusc_CityScreenTileTable$addAdditionalContent$1;
     cuusc_CityScreenTileTable$addAdditionalContent$1_$callClinit();
-    kji_FunctionReferenceImpl__init_(var$1, 2, $rt_cls(cuv_CityView), $rt_s(12816), $rt_s(12817), 0);
+    kji_FunctionReferenceImpl__init_(var$1, 2, $rt_cls(cuv_CityView), $rt_s(12817), $rt_s(12818), 0);
     cuusc_CityScreenTileTable$addAdditionalContent$1_INSTANCE = var$1;
 };
 function cuusc_CityScreenTileTable$addAdditionalContent$lambda$_3_0() {
@@ -1762366,14 +1762441,14 @@ cuusv_VictoryScreenIllustrations_select = $this => {
             break main;
         }
         $element$iv = $tmp;
-        $it = $rt_s(12818);
+        $it = $rt_s(12819);
         $ptr = 6;
     case 6:
         kji_Intrinsics_checkNotNullParameter($$this$firstOrNull$iv, $it);
         if ($rt_suspending()) {
             break main;
         }
-        $it = $rt_s(12819);
+        $it = $rt_s(12820);
         $ptr = 7;
     case 7:
         kji_Intrinsics_checkNotNullParameter($element$iv, $it);
@@ -1763938,7 +1764013,7 @@ cuusv_VictoryScreenIllustrations_getImages = ($this, $victory) => {
             break main;
         }
         $key = cuusv_VictoryScreenIllustrations_Companion;
-        $image = $rt_s(12820);
+        $image = $rt_s(12821);
         $milestone = new cuusv_VictoryScreenIllustrations$getImages$lambda$_6_0;
         $ptr = 2;
     case 2:
@@ -1763996,7 +1764071,7 @@ cuusv_VictoryScreenIllustrations_getImages = ($this, $victory) => {
             break main;
         }
         $image = cuusv_VictoryScreenIllustrations_Companion;
-        $result = $rt_s(12821);
+        $result = $rt_s(12822);
         $ptr = 8;
     case 8:
         $tmp = cuusv_VictoryScreenIllustrations$Companion_access$getImageOrNull($image, $victory, $result);
@@ -1764096,7 +1764171,7 @@ cuusv_VictoryScreenIllustrations_getImages = ($this, $victory) => {
             break main;
         }
         $image = cuusv_VictoryScreenIllustrations_Companion;
-        $result = $rt_s(12822);
+        $result = $rt_s(12823);
         $ptr = 17;
     case 17:
         $tmp = cuusv_VictoryScreenIllustrations$Companion_access$getImageOrNull($image, $victory, $result);
@@ -1764408,7 +1764483,7 @@ cuusv_VictoryScreenIllustrations__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         cuusv_VictoryScreenIllustrations_Companion = new cuusv_VictoryScreenIllustrations$Companion;
-        var$1 = $rt_wrapArray(jl_String, [$rt_s(12822), $rt_s(12821), $rt_s(12820)]);
+        var$1 = $rt_wrapArray(jl_String, [$rt_s(12823), $rt_s(12822), $rt_s(12821)]);
         $ptr = 1;
     case 1:
         $tmp = kc_CollectionsKt__CollectionsKt_listOf(var$1);
@@ -1764945,7 +1765020,7 @@ ju_EnumMap$1$EntryImpl_getKey = $this => {
 },
 cuupo_DisplayTab$lateInitialize$3 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$3__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12823), $rt_s(12824), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12824), $rt_s(12825), 0);
 },
 cuupo_DisplayTab$lateInitialize$3__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$3();
@@ -1765053,7 +1765128,7 @@ cuupo_DisplayTab$lateInitialize$lambda$_1_1_invoke = (var$0, var$1) => {
 },
 cuupo_DisplayTab$lateInitialize$6 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$6__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12825), $rt_s(12826), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12826), $rt_s(12827), 0);
 },
 cuupo_DisplayTab$lateInitialize$6__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$6();
@@ -1765071,7 +1765146,7 @@ cuupo_DisplayTab$lateInitialize$6_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$7 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$7__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12827), $rt_s(12828), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12828), $rt_s(12829), 0);
 },
 cuupo_DisplayTab$lateInitialize$7__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$7();
@@ -1765089,7 +1765164,7 @@ cuupo_DisplayTab$lateInitialize$7_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$8 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$8__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12829), $rt_s(12830), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12830), $rt_s(12831), 0);
 },
 cuupo_DisplayTab$lateInitialize$8__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$8();
@@ -1765107,7 +1765182,7 @@ cuupo_DisplayTab$lateInitialize$8_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$9 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$9__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12831), $rt_s(12832), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12832), $rt_s(12833), 0);
 },
 cuupo_DisplayTab$lateInitialize$9__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$9();
@@ -1765125,7 +1765200,7 @@ cuupo_DisplayTab$lateInitialize$9_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$10 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$10__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12833), $rt_s(12834), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12834), $rt_s(12835), 0);
 },
 cuupo_DisplayTab$lateInitialize$10__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$10();
@@ -1765143,7 +1765218,7 @@ cuupo_DisplayTab$lateInitialize$10_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$11 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$11__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12835), $rt_s(12836), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12836), $rt_s(12837), 0);
 },
 cuupo_DisplayTab$lateInitialize$11__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$11();
@@ -1765161,7 +1765236,7 @@ cuupo_DisplayTab$lateInitialize$11_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$12 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$12__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12837), $rt_s(12838), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12838), $rt_s(12839), 0);
 },
 cuupo_DisplayTab$lateInitialize$12__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$12();
@@ -1765179,7 +1765254,7 @@ cuupo_DisplayTab$lateInitialize$12_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$13 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$13__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12839), $rt_s(12840), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12840), $rt_s(12841), 0);
 },
 cuupo_DisplayTab$lateInitialize$13__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$13();
@@ -1765197,7 +1765272,7 @@ cuupo_DisplayTab$lateInitialize$13_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$14 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$14__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12841), $rt_s(12842), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12842), $rt_s(12843), 0);
 },
 cuupo_DisplayTab$lateInitialize$14__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$14();
@@ -1765215,7 +1765290,7 @@ cuupo_DisplayTab$lateInitialize$14_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$15 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$15__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12843), $rt_s(12844), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12844), $rt_s(12845), 0);
 };
 let cuupo_DisplayTab$lateInitialize$15__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$15();
@@ -1765338,7 +1765413,7 @@ cuupo_DisplayTab$lateInitialize$lambda$_1_4_run = var$0 => {
 },
 cuupo_DisplayTab$lateInitialize$19 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$19__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12845), $rt_s(12846), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12846), $rt_s(12847), 0);
 },
 cuupo_DisplayTab$lateInitialize$19__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$19();
@@ -1765356,7 +1765431,7 @@ cuupo_DisplayTab$lateInitialize$19_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$20 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$20__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12847), $rt_s(12848), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12848), $rt_s(12849), 0);
 },
 cuupo_DisplayTab$lateInitialize$20__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$20();
@@ -1765374,7 +1765449,7 @@ cuupo_DisplayTab$lateInitialize$20_set = ($this, $value) => {
 },
 cuupo_DisplayTab$lateInitialize$1 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DisplayTab$lateInitialize$1__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12849), $rt_s(12850), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12850), $rt_s(12851), 0);
 },
 cuupo_DisplayTab$lateInitialize$1__init_0 = var_0 => {
     let var_1 = new cuupo_DisplayTab$lateInitialize$1();
@@ -1765903,7 +1765978,7 @@ let cuupo_AutomationTab$lateInitialize$lambda$_5_3_invoke = (var$0, var$1) => {
     case 0:
         var$1 = var$1;
         var$2 = var$0.$_01074;
-        var$3 = $rt_s(12851);
+        var$3 = $rt_s(12852);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$3);
@@ -1765911,7 +1765986,7 @@ let cuupo_AutomationTab$lateInitialize$lambda$_5_3_invoke = (var$0, var$1) => {
             break main;
         }
         var$4 = var$2;
-        var$3 = $rt_s(12852);
+        var$3 = $rt_s(12853);
         var$5 = $rt_nullCheck(var$2);
         $ptr = 2;
     case 2:
@@ -1765973,14 +1766048,14 @@ let cuupo_MultiplayerSelectBoxHelpers$RefreshSelectOptions__init_ = ($this, $pro
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12853);
+        var$4 = $rt_s(12854);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($extraCustomServerOptions, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12854);
+        var$4 = $rt_s(12855);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($dropboxOptions, var$4);
@@ -1766033,7 +1766108,7 @@ cuupo_MultiplayerSelectBoxHelpers$RefreshSelectOptions_getSelectBox = $this => {
     case 0:
         var$1 = $this.$selectBox1;
         if (var$1 === null) {
-            var$1 = $rt_s(12616);
+            var$1 = $rt_s(12617);
             $ptr = 1;
             continue main;
         }
@@ -1766524,7 +1766599,7 @@ culf_IMediaFinder$LabeledSounds_getLabeledSounds = $this => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append0(var$1, 91);
         jl_AbstractStringBuilder_append(var$1, ($rt_nullCheck(var$4)).$name1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(12855));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(12856));
         var$4 = jl_AbstractStringBuilder_toString(var$1);
         var$1 = $rt_nullCheck(var$6);
         $ptr = 15;
@@ -1766860,7 +1766935,7 @@ culf_IMediaFinder$LabeledSounds_cacheMods = $this => {
         }
         if (!(($rt_nullCheck($sound)).$nativeString.length > 0 ? 1 : 0)) {
             jl_AbstractStringBuilder_append($ruleset, $sound);
-            jl_AbstractStringBuilder_append($ruleset, $rt_s(12856));
+            jl_AbstractStringBuilder_append($ruleset, $rt_s(12857));
             $ruleset = jl_AbstractStringBuilder_toString($ruleset);
             $folder = $rt_nullCheck($unit);
             $ptr = 32;
@@ -1766902,9 +1766977,9 @@ culf_IMediaFinder$LabeledSounds_cacheMods = $this => {
         }
         $file = $tmp;
         jl_AbstractStringBuilder_append($ruleset, $file);
-        jl_AbstractStringBuilder_append($ruleset, $rt_s(12857));
-        jl_AbstractStringBuilder_append($ruleset, ($rt_nullCheck($unit_0)).$name1);
         jl_AbstractStringBuilder_append($ruleset, $rt_s(12858));
+        jl_AbstractStringBuilder_append($ruleset, ($rt_nullCheck($unit_0)).$name1);
+        jl_AbstractStringBuilder_append($ruleset, $rt_s(12859));
         $ruleset = jl_AbstractStringBuilder_toString($ruleset);
         $unit = $rt_nullCheck($unit);
         $ptr = 28;
@@ -1766940,7 +1767015,7 @@ culf_IMediaFinder$LabeledSounds_cacheMods = $this => {
         $folder = $rt_nullCheck($file);
         jl_AbstractStringBuilder_append($folder, $folder_0);
         jl_AbstractStringBuilder_append($ruleset, jl_AbstractStringBuilder_toString($folder));
-        jl_AbstractStringBuilder_append($ruleset, $rt_s(12856));
+        jl_AbstractStringBuilder_append($ruleset, $rt_s(12857));
         $ruleset = jl_AbstractStringBuilder_toString($ruleset);
         $folder = $rt_nullCheck($unit);
         $ptr = 32;
@@ -1766977,12 +1767052,12 @@ culf_IMediaFinder$LabeledSounds__clinit_ = () => {
         var$1 = $rt_createArray(k_Pair, 9);
         var$2 = var$1.data;
         var$2[0] = k_TuplesKt_to($rt_s(5), $rt_s(1396));
-        var$2[1] = k_TuplesKt_to($rt_s(1462), $rt_s(12859));
-        var$2[2] = k_TuplesKt_to($rt_s(1463), $rt_s(12860));
-        var$2[3] = k_TuplesKt_to($rt_s(1459), $rt_s(12451));
+        var$2[1] = k_TuplesKt_to($rt_s(1462), $rt_s(12860));
+        var$2[2] = k_TuplesKt_to($rt_s(1463), $rt_s(12861));
+        var$2[3] = k_TuplesKt_to($rt_s(1459), $rt_s(12452));
         var$2[4] = k_TuplesKt_to($rt_s(1164), $rt_s(5828));
         var$2[5] = k_TuplesKt_to($rt_s(1464), $rt_s(9391));
-        var$2[6] = k_TuplesKt_to($rt_s(1465), $rt_s(12861));
+        var$2[6] = k_TuplesKt_to($rt_s(1465), $rt_s(12862));
         var$2[7] = k_TuplesKt_to($rt_s(1133), $rt_s(5825));
         var$2[8] = k_TuplesKt_to($rt_s(1468), $rt_s(7347));
         $ptr = 1;
@@ -1767130,7 +1767205,7 @@ cuupo_MultiplayerTab$lateInitialize$currentSoundProxy$1_set = ($this, $value) =>
 },
 cuupo_MultiplayerTab$lateInitialize$otherSoundProxy$1 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_MultiplayerTab$lateInitialize$otherSoundProxy$1__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings$GameSettingsMultiplayer), $rt_s(12862), $rt_s(12863), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings$GameSettingsMultiplayer), $rt_s(12863), $rt_s(12864), 0);
 },
 cuupo_MultiplayerTab$lateInitialize$otherSoundProxy$1__init_0 = var_0 => {
     let var_1 = new cuupo_MultiplayerTab$lateInitialize$otherSoundProxy$1();
@@ -1767167,7 +1767242,7 @@ cuupo_MultiplayerTab$lateInitialize$otherSoundProxy$1_set = ($this, $value) => {
 },
 cuupo_MultiplayerTab$lateInitialize$4 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_MultiplayerTab$lateInitialize$4__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuupo_MultiplayerSelectBoxHelpers$UncivSoundProxy), $rt_s(1234), $rt_s(12864), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuupo_MultiplayerSelectBoxHelpers$UncivSoundProxy), $rt_s(1234), $rt_s(12865), 0);
 },
 cuupo_MultiplayerTab$lateInitialize$4__init_0 = var_0 => {
     let var_1 = new cuupo_MultiplayerTab$lateInitialize$4();
@@ -1767225,7 +1767300,7 @@ function cuupo_MultiplayerTab$lateInitialize$5() {
 }
 let cuupo_MultiplayerTab$lateInitialize$5__init_ = ($this, $$labeledSounds) => {
     $this.$$labeledSounds = $$labeledSounds;
-    kji_AdaptedFunctionReference__init_0($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(12865), $rt_s(12866), 4);
+    kji_AdaptedFunctionReference__init_0($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(12866), $rt_s(12867), 4);
 },
 cuupo_MultiplayerTab$lateInitialize$5__init_0 = var_0 => {
     let var_1 = new cuupo_MultiplayerTab$lateInitialize$5();
@@ -1767297,7 +1767372,7 @@ cuupo_MultiplayerTab$lateInitialize$lambda$_5_0_invoke = (var$0, var$1) => {
 },
 cuupo_MultiplayerTab$lateInitialize$7 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_MultiplayerTab$lateInitialize$7__init_0 = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuupo_MultiplayerSelectBoxHelpers$UncivSoundProxy), $rt_s(1234), $rt_s(12864), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuupo_MultiplayerSelectBoxHelpers$UncivSoundProxy), $rt_s(1234), $rt_s(12865), 0);
 },
 cuupo_MultiplayerTab$lateInitialize$7__init_ = var_0 => {
     let var_1 = new cuupo_MultiplayerTab$lateInitialize$7();
@@ -1767355,7 +1767430,7 @@ function cuupo_MultiplayerTab$lateInitialize$8() {
 }
 let cuupo_MultiplayerTab$lateInitialize$8__init_ = ($this, $$labeledSounds) => {
     $this.$$labeledSounds0 = $$labeledSounds;
-    kji_AdaptedFunctionReference__init_0($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(12865), $rt_s(12866), 4);
+    kji_AdaptedFunctionReference__init_0($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(12866), $rt_s(12867), 4);
 },
 cuupo_MultiplayerTab$lateInitialize$8__init_0 = var_0 => {
     let var_1 = new cuupo_MultiplayerTab$lateInitialize$8();
@@ -1767457,7 +1767532,7 @@ cuupo_AdvancedTab$lateInitialize$3_set = ($this, $value) => {
 },
 cuupo_AdvancedTab$lateInitialize$4 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_AdvancedTab$lateInitialize$4__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12867), $rt_s(12868), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12868), $rt_s(12869), 0);
 },
 cuupo_AdvancedTab$lateInitialize$4__init_0 = var_0 => {
     let var_1 = new cuupo_AdvancedTab$lateInitialize$4();
@@ -1767611,7 +1767686,7 @@ cuupo_DebugTab$lateInitialize$1_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$2 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$2__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12869), $rt_s(12870), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12870), $rt_s(12871), 0);
 },
 cuupo_DebugTab$lateInitialize$2__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$2();
@@ -1767665,7 +1767740,7 @@ cuupo_DebugTab$lateInitialize$2_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$3 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$3__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12871), $rt_s(12872), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12872), $rt_s(12873), 0);
 },
 cuupo_DebugTab$lateInitialize$3__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$3();
@@ -1767720,7 +1767795,7 @@ cuupo_DebugTab$lateInitialize$3_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$4 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$4__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12873), $rt_s(12874), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12874), $rt_s(12875), 0);
 },
 cuupo_DebugTab$lateInitialize$4__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$4();
@@ -1767775,7 +1767850,7 @@ cuupo_DebugTab$lateInitialize$4_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$5 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$5__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12875), $rt_s(12876), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12876), $rt_s(12877), 0);
 },
 cuupo_DebugTab$lateInitialize$5__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$5();
@@ -1767830,7 +1767905,7 @@ cuupo_DebugTab$lateInitialize$5_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$6 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$6__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12877), $rt_s(12878), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuu_DebugUtils), $rt_s(12878), $rt_s(12879), 0);
 },
 cuupo_DebugTab$lateInitialize$6__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$6();
@@ -1767885,7 +1767960,7 @@ cuupo_DebugTab$lateInitialize$6_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$8 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$8__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(culf_UncivFiles$Companion), $rt_s(12879), $rt_s(12880), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(culf_UncivFiles$Companion), $rt_s(12880), $rt_s(12881), 0);
 },
 cuupo_DebugTab$lateInitialize$8__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$8();
@@ -1767940,7 +1768015,7 @@ cuupo_DebugTab$lateInitialize$8_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$9 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$9__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(culf_MapSaver), $rt_s(12879), $rt_s(12880), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(culf_MapSaver), $rt_s(12880), $rt_s(12881), 0);
 },
 cuupo_DebugTab$lateInitialize$9__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$9();
@@ -1767961,7 +1768036,7 @@ cuupo_DebugTab$lateInitialize$9_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$10 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$10__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuusb_BaseScreen$Companion), $rt_s(12881), $rt_s(12882), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cuusb_BaseScreen$Companion), $rt_s(12882), $rt_s(12883), 0);
 },
 cuupo_DebugTab$lateInitialize$10__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$10();
@@ -1768081,7 +1768156,7 @@ cuupo_DebugTab$lateInitialize$lambda$_1_0_invoke = (var$0, var$1, var$2) => {
 },
 cuupo_DebugTab$lateInitialize$12 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$12__init_ = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12883), $rt_s(12884), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameSettings), $rt_s(12884), $rt_s(12885), 0);
 },
 cuupo_DebugTab$lateInitialize$12__init_0 = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$12();
@@ -1768138,7 +1768213,7 @@ cuupo_DebugTab$lateInitialize$lambda$_1_1_invoke = (var$0, var$1, var$2) => {
 },
 cuupo_DebugTab$lateInitialize$7 = $rt_classWithoutFields(kji_MutablePropertyReference0Impl),
 cuupo_DebugTab$lateInitialize$7__init_0 = ($this, $receiver) => {
-    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameParameters), $rt_s(12885), $rt_s(12886), 0);
+    kji_PropertyReference__init_($this, $receiver, $rt_cls(cumm_GameParameters), $rt_s(12886), $rt_s(12887), 0);
 },
 cuupo_DebugTab$lateInitialize$7__init_ = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$7();
@@ -1768156,7 +1768231,7 @@ cuupo_DebugTab$lateInitialize$7_set = ($this, $value) => {
 },
 cuupo_DebugTab$lateInitialize$16 = $rt_classWithoutFields(kji_FunctionReferenceImpl),
 cuupo_DebugTab$lateInitialize$16__init_0 = ($this, $receiver0) => {
-    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuupo_DebugTab), $rt_s(12887), $rt_s(12888), 0);
+    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuupo_DebugTab), $rt_s(12888), $rt_s(12889), 0);
 },
 cuupo_DebugTab$lateInitialize$16__init_ = var_0 => {
     let var_1 = new cuupo_DebugTab$lateInitialize$16();
@@ -1768470,14 +1768545,14 @@ cuupo_DebugTab$lateInitialize$lambda$_1_3_invoke = var$0 => {
         }
         var$4 = new ks_MergingSequence;
         var$5 = new ks_SequencesKt___SequencesKt$zip$lambda$_174_0;
-        var$6 = $rt_s(12889);
+        var$6 = $rt_s(12890);
         $ptr = 10;
     case 10:
         kji_Intrinsics_checkNotNullParameter(var$2, var$6);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12890);
+        var$6 = $rt_s(12891);
         $ptr = 11;
     case 11:
         kji_Intrinsics_checkNotNullParameter(var$1, var$6);
@@ -1768660,7 +1768735,7 @@ cuupo_DebugTab$lateInitialize$lambda$_1_4_invoke = var$0 => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new cul_UncivShowableException;
-        var$2 = $rt_s(12891);
+        var$2 = $rt_s(12892);
         var$3 = null;
         var$4 = 2;
         var$5 = null;
@@ -1768718,7 +1768793,7 @@ cuupo_DebugTab$lateInitialize$lambda$_1_5_invoke = var$0 => {
         }
         cuu_Concurrency_$callClinit();
         var$2 = cuu_Concurrency_INSTANCE;
-        var$6 = $rt_s(12892);
+        var$6 = $rt_s(12893);
         var$8 = null;
         var$9 = new cuupo_DebugTab$lateInitialize$17$1;
         var$1 = null;
@@ -1769084,7 +1769159,7 @@ let ksji_JsonTreeReader_readObject = ($this_$iv, $$this$readObject, $$completion
                 continue main;
             }
             $$this$readObject = $this_$iv.$lexer0;
-            $$completion = $rt_s(12893);
+            $$completion = $rt_s(12894);
             $$i$a$_readObjectImpl_JsonTreeReader$readObject$3 = 0;
             $$continuation = null;
             $$i$f$readObjectImpl = 6;
@@ -1769319,7 +1769394,7 @@ let ksji_JsonTreeReader_readObject = ($this_$iv, $$this$readObject, $$completion
                 continue main;
             }
             $$this$readObject = $this_$iv.$lexer0;
-            $$completion = $rt_s(12893);
+            $$completion = $rt_s(12894);
             $$i$a$_readObjectImpl_JsonTreeReader$readObject$3 = 0;
             $$continuation = null;
             $$i$f$readObjectImpl = 6;
@@ -1769599,7 +1769674,7 @@ ksji_JsonTreeReader_read = $this => {
                         $result = $this.$lexer0;
                         var$3 = new jl_StringBuilder;
                         jl_AbstractStringBuilder__init_(var$3);
-                        jl_AbstractStringBuilder_append(var$3, $rt_s(12894));
+                        jl_AbstractStringBuilder_append(var$3, $rt_s(12895));
                         jl_AbstractStringBuilder_append(var$3, ksji_AbstractJsonLexerKt_tokenDescription($token));
                         var$4 = jl_AbstractStringBuilder_toString(var$3);
                         $token = 0;
@@ -1770030,7 +1770105,7 @@ ksji_JsonTreeReader_read = $this => {
                 continue main;
             }
             var$3 = $this.$lexer0;
-            var$6 = $rt_s(12893);
+            var$6 = $rt_s(12894);
             $token = 0;
             var$4 = null;
             var$5 = 6;
@@ -1770177,7 +1770252,7 @@ ksji_WriteModeKt_switchMode = ($$this$switchMode, $desc) => {
         if ($rt_suspending()) {
             break main;
         }
-        $keyDescriptor$iv = $rt_s(12895);
+        $keyDescriptor$iv = $rt_s(12896);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($desc, $keyDescriptor$iv);
@@ -1770868,7 +1770943,7 @@ cuusws_AutoPlayMenu$createContentTable$2_invoke = $this => {
             continue main;
         }
         var$3 = var$1.$autoPlay1;
-        var$5 = $rt_s(12896);
+        var$5 = $rt_s(12897);
         var$1 = var$1.$worldScreen2;
         var$4 = 0;
         var$3 = $rt_nullCheck(var$3);
@@ -1770912,7 +1770987,7 @@ cuusws_AutoPlayMenu$createContentTable$3_invoke = $this => {
             continue main;
         }
         var$2 = var$1.$autoPlay1;
-        var$4 = $rt_s(12897);
+        var$4 = $rt_s(12898);
         var$1 = var$1.$worldScreen2;
         var$5 = 1;
         var$2 = $rt_nullCheck(var$2);
@@ -1770957,7 +1771032,7 @@ cuusws_AutoPlayMenu$createContentTable$4_invoke = $this => {
             continue main;
         }
         var$2 = var$1.$autoPlay1;
-        var$4 = $rt_s(12898);
+        var$4 = $rt_s(12899);
         var$1 = var$1.$worldScreen2;
         var$5 = 1;
         var$2 = $rt_nullCheck(var$2);
@@ -1771769,17 +1771844,17 @@ cuusc_CivilopediaSubCategory$Companion__clinit_ = () => {
                 case 1:
                     break;
                 case 2:
-                    $type = $rt_s(12899);
+                    $type = $rt_s(12900);
                     break a;
                 case 3:
-                    $type = $rt_s(12900);
+                    $type = $rt_s(12901);
                     break a;
                 default:
                     $destination$iv$iv = new k_NoWhenBranchMatchedException;
                     jl_Throwable__init_0($destination$iv$iv);
                     $rt_throw($destination$iv$iv);
             }
-            $type = $rt_s(12901);
+            $type = $rt_s(12902);
         }
         $ptr = 32;
         continue main;
@@ -1771819,7 +1771894,7 @@ cuusc_CivilopediaSubCategory$Companion__clinit_ = () => {
                     $type = $rt_s(3239);
                     break a;
                 case 3:
-                    $type = $rt_s(12655);
+                    $type = $rt_s(12656);
                     break a;
                 case 4:
                     $type = $rt_s(5789);
@@ -1771891,7 +1771966,7 @@ cuuc_ParticleEffectFireworks$configure$lambda$_2_1_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12902);
+        var$2 = $rt_s(12903);
         var$3 = 0;
         var$4 = 2;
         var$5 = null;
@@ -1771962,7 +1772037,7 @@ cuuc_ParticleEffectFireworks$configure$lambda$_2_3_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(12902);
+        var$3 = $rt_s(12903);
         var$4 = 0;
         var$5 = 2;
         var$2 = null;
@@ -1771997,7 +1772072,7 @@ cuuc_ParticleEffectFireworks$configure$lambda$_2_4_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(12903);
+        var$3 = $rt_s(12904);
         var$4 = 0;
         var$5 = 2;
         var$2 = null;
@@ -1772125,7 +1772200,7 @@ let cuusww_ConnectRoadOverlayButtonData$getConnectRoadButton$lambda$_4_0_invoke 
         cuua_SoundPlayer_$callClinit();
         var$1 = cuua_SoundPlayer_INSTANCE;
         var$3 = new cum_UncivSound;
-        var$5 = $rt_s(12904);
+        var$5 = $rt_s(12905);
         $ptr = 3;
     case 3:
         cum_UncivSound__init_(var$3, var$5);
@@ -1772341,7 +1772416,7 @@ let cuusc_CityScreenTileTable$addBuyTileButton$lambda$_4_1_invoke = var$0 => {
         var$1 = var$0.$_02096;
         var$2 = var$0.$_1754;
         var$3 = new cuusc_CityScreenTileTable$TileBuyMenu;
-        var$4 = $rt_s(12905);
+        var$4 = $rt_s(12906);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$2, var$4);
@@ -1772729,7 +1772804,7 @@ ksj_JsonObjectSerializer$JsonObjectDescriptor__clinit_ = () => {
         var$2 = $tmp;
         var$1.$$$delegate_00 = ($rt_nullCheck(var$2)).$descriptor2;
         ksj_JsonObjectSerializer$JsonObjectDescriptor_INSTANCE = var$1;
-        ksj_JsonObjectSerializer$JsonObjectDescriptor_serialName = $rt_s(12906);
+        ksj_JsonObjectSerializer$JsonObjectDescriptor_serialName = $rt_s(12907);
         return;
     default: $rt_invalidPointer();
     }}
@@ -1772778,7 +1772853,7 @@ ksj_JsonElementSerializer$_clinit_$lambda$_12_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12907);
+        var$2 = $rt_s(12908);
         var$7 = new ksj_JsonElementSerializer$descriptor$lambda$0$lambda$_9_1;
         $ptr = 5;
     case 5:
@@ -1772797,7 +1772872,7 @@ ksj_JsonElementSerializer$_clinit_$lambda$_12_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12908);
+        var$2 = $rt_s(12909);
         var$7 = new ksj_JsonElementSerializer$descriptor$lambda$0$lambda$_9_2;
         $ptr = 7;
     case 7:
@@ -1772816,7 +1772891,7 @@ ksj_JsonElementSerializer$_clinit_$lambda$_12_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12909);
+        var$2 = $rt_s(12910);
         var$7 = new ksj_JsonElementSerializer$descriptor$lambda$0$lambda$_9_3;
         $ptr = 9;
     case 9:
@@ -1772835,7 +1772910,7 @@ ksj_JsonElementSerializer$_clinit_$lambda$_12_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12910);
+        var$2 = $rt_s(12911);
         var$7 = new ksj_JsonElementSerializer$descriptor$lambda$0$lambda$_9_4;
         $ptr = 11;
     case 11:
@@ -1773410,7 +1773485,7 @@ let cuusv_VictoryScreenOurVictory__init_ = ($this, $worldScreen) => {
         jl_AbstractStringBuilder__init_(var$9);
         jl_AbstractStringBuilder_append0(var$9, 91);
         jl_AbstractStringBuilder_append(var$9, ($rt_nullCheck($victory)).$name1);
-        jl_AbstractStringBuilder_append(var$9, $rt_s(12631));
+        jl_AbstractStringBuilder_append(var$9, $rt_s(12632));
         $victoriesToShow = jl_AbstractStringBuilder_toString(var$9);
         $ptr = 12;
     case 12:
@@ -1774617,7 +1774692,7 @@ cuusv_VictoryScreenDemographics_buildDemographicsHeaders = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12911);
+        var$2 = $rt_s(12912);
         $ptr = 3;
     case 3:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel(var$2);
@@ -1776089,14 +1776164,14 @@ cuusv_VictoryScreenCharts_updateChart = $this => {
         var$2 = $tmp;
         var$3 = $this.$selectedCiv2;
         var$1 = $rt_nullCheck(var$1);
-        var$4 = $rt_s(12912);
+        var$4 = $rt_s(12913);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$2, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12913);
+        var$4 = $rt_s(12914);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$3, var$4);
@@ -1777244,7 +1777319,7 @@ let cuusv_VictoryScreenReplay__init_ = ($this, $worldScreen) => {
         $worldScreen = cuucw_UncivSlider$TipType_None;
         var$2 = null;
         var$4 = new cuusv_VictoryScreenReplay$1;
-        kji_FunctionReference__init_(var$4, 1, $this, $rt_cls(cuusv_VictoryScreenReplay), $rt_s(12914), $rt_s(12915), 0);
+        kji_FunctionReference__init_(var$4, 1, $this, $rt_cls(cuusv_VictoryScreenReplay), $rt_s(12915), $rt_s(12916), 0);
         var$4 = var$4;
         var$14 = 280;
         var$5 = null;
@@ -1777317,7 +1777392,7 @@ let cuusv_VictoryScreenReplay__init_ = ($this, $worldScreen) => {
             break main;
         }
         $worldScreen = new cuusv_VictoryScreenReplay$2$1;
-        kji_FunctionReference__init_($worldScreen, 0, $this, $rt_cls(cuusv_VictoryScreenReplay), $rt_s(12916), $rt_s(12917), 0);
+        kji_FunctionReference__init_($worldScreen, 0, $this, $rt_cls(cuusv_VictoryScreenReplay), $rt_s(12917), $rt_s(12918), 0);
         $worldScreen = $worldScreen;
         $ptr = 23;
     case 23:
@@ -1777904,7 +1777979,7 @@ let cuupo_DisplayTab$addScreenOrientationSelectBox$lambda$_8_0_invoke = (var$0, 
         var$1 = $rt_castToClass(var$1, cuu_ScreenOrientation);
         var$2 = $rt_castToClass(var$2, cuu_ScreenOrientation);
         var$3 = var$0.$_02433;
-        var$4 = $rt_s(12918);
+        var$4 = $rt_s(12919);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1777919,7 +1777994,7 @@ let cuupo_DisplayTab$addScreenOrientationSelectBox$lambda$_8_0_invoke = (var$0, 
             break main;
         }
         var$2 = $rt_nullCheck(cuu_Display_INSTANCE);
-        var$4 = $rt_s(12918);
+        var$4 = $rt_s(12919);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1777934,7 +1778009,7 @@ let cuupo_DisplayTab$addScreenOrientationSelectBox$lambda$_8_0_invoke = (var$0, 
         }
         var$2 = $tmp;
         var$2 = $rt_nullCheck(var$2);
-        var$2 = $rt_s(12918);
+        var$2 = $rt_s(12919);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1778466,8 +1778541,8 @@ let cuupo_DisplayTab$addResetTutorials$lambda$_12_0_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(12919);
-        var$7 = $rt_s(12920);
+        var$6 = $rt_s(12920);
+        var$7 = $rt_s(12921);
         var$8 = 0;
         var$9 = null;
         var$5 = new cuupo_DisplayTab$addResetTutorials$lambda$0$lambda$_33_0;
@@ -1778818,7 +1778893,7 @@ let cuupo_SoundTab$addDownloadMusic$lambda$_2_0_invoke = var$0 => {
         }
         cuu_Concurrency_$callClinit();
         var$5 = cuu_Concurrency_INSTANCE;
-        var$6 = $rt_s(12921);
+        var$6 = $rt_s(12922);
         var$1 = null;
         var$2 = new cuupo_SoundTab$addDownloadMusic$1$1;
         var$7 = null;
@@ -1778974,7 +1779049,7 @@ cuupo_MultiplayerTab$addMultiplayerServerOptions$lambda$_6_0_acceptChar = (var$0
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$3 = $rt_s(12922);
+        var$3 = $rt_s(12923);
         var$4 = 0;
         var$5 = 2;
         var$1 = null;
@@ -1779061,7 +1779136,7 @@ let cuupo_MultiplayerTab$addMultiplayerServerOptions$lambda$_6_2_invoke = (var$0
             break main;
         }
         var$6 = new kt_Regex;
-        var$11 = $rt_s(12923);
+        var$11 = $rt_s(12924);
         $ptr = 3;
     case 3:
         kt_Regex__init_(var$6, var$11);
@@ -1779394,7 +1779469,7 @@ let cuupo_MultiplayerTab$addMultiplayerServerOptions$lambda$_6_2_invoke = (var$0
             var$12 = $tmp;
             if (!var$12) {
                 var$1 = new jl_Error;
-                var$6 = $rt_s(12924);
+                var$6 = $rt_s(12925);
                 var$12 = 0;
                 var$9 = 0;
                 var$14 = 3;
@@ -1779617,7 +1779692,7 @@ let cuupo_MultiplayerTab$addMultiplayerServerOptions$lambda$_6_3_invoke = var$0 
         var$1.$_2277 = var$2;
         cuu_Concurrency_$callClinit();
         var$11 = cuu_Concurrency_INSTANCE;
-        var$2 = $rt_s(12925);
+        var$2 = $rt_s(12926);
         var$3 = null;
         var$8 = new cuupo_MultiplayerTab$successfullyConnectedToServer$1;
         var$5 = null;
@@ -1779782,16 +1779857,16 @@ cuupo_MultiplayerTab$addMultiplayerServerOptions$5_invoke = ($this, $p1, $p2) =>
             var$6 = ($rt_nullCheck(var$6)).data;
             switch (var$6[$rt_checkBounds(var$7, var$6)]) {
                 case 1:
-                    $p2 = $rt_s(12926);
-                    break a;
-                case 2:
                     $p2 = $rt_s(12927);
                     break a;
-                case 3:
+                case 2:
                     $p2 = $rt_s(12928);
                     break a;
-                case 4:
+                case 3:
                     $p2 = $rt_s(12929);
+                    break a;
+                case 4:
+                    $p2 = $rt_s(12930);
                     break a;
                 default:
             }
@@ -1779842,7 +1779917,7 @@ cuupo_AdvancedTab$addAutosaveField$lambda$_4_0_acceptChar = (var$0, var$1, var$2
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$3 = $rt_s(12930);
+        var$3 = $rt_s(12931);
         var$4 = 0;
         var$5 = 2;
         var$1 = null;
@@ -1779940,7 +1780015,7 @@ let cuupo_AdvancedTab$addAutosaveField$lambda$_4_1_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(12931);
+        var$5 = $rt_s(12932);
         var$6 = 0;
         var$10 = 0;
         var$9 = cbgg_Color_RED;
@@ -1780008,7 +1780083,7 @@ let cuupo_AdvancedTab$addAutosaveField$lambda$_4_1_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(12932);
+        var$5 = $rt_s(12933);
         var$6 = 0;
         var$10 = 0;
         var$9 = cbgg_Color_ORANGE;
@@ -1780108,7 +1780183,7 @@ let cuupo_AdvancedTab$addAutosaveField$lambda$_4_3_invoke = (var$0, var$1) => {
         var$1 = var$1;
         var$2 = var$0.$_01854;
         var$3 = var$0.$_1675;
-        var$4 = $rt_s(12851);
+        var$4 = $rt_s(12852);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1780269,7 +1780344,7 @@ cuupo_AdvancedTab$addFontFamilySelect$2_invoke = ($this, $$completion) => {
         if (!(var$3 === null ? 1 : 0)) {
             $$completion = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($$completion);
-            jl_AbstractStringBuilder_append($$completion, $rt_s(12933));
+            jl_AbstractStringBuilder_append($$completion, $rt_s(12934));
             $ptr = 5;
             continue main;
         }
@@ -1780341,7 +1780416,7 @@ cuupo_AdvancedTab$addFontFamilySelect$2__clinit_ = () => {
     let var$1;
     var$1 = new cuupo_AdvancedTab$addFontFamilySelect$2;
     cuupo_AdvancedTab$addFontFamilySelect$2_$callClinit();
-    kji_AdaptedFunctionReference__init_0(var$1, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(12934), $rt_s(12935), 4);
+    kji_AdaptedFunctionReference__init_0(var$1, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(12935), $rt_s(12936), 4);
     cuupo_AdvancedTab$addFontFamilySelect$2_INSTANCE = var$1;
 };
 function cuupo_AdvancedTab$addFontFamilySelect$lambda$_7_0() {
@@ -1780599,7 +1780674,7 @@ let cuupo_AdvancedTab$addSetUserId$lambda$_14_0_invoke = var$0 => {
             break main;
         }
         var$2 = $tmp;
-        var$3 = $rt_s(12936);
+        var$3 = $rt_s(12937);
         var$5 = 0;
         var$6 = 0;
         var$7 = 3;
@@ -1780642,7 +1780717,7 @@ let cuupo_AdvancedTab$addSetUserId$lambda$_14_0_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$10 = $rt_s(12937);
+        var$10 = $rt_s(12938);
         var$11 = $rt_s(11768);
         var$7 = 0;
         var$3 = null;
@@ -1780736,7 +1780811,7 @@ let cuupo_AdvancedTab$addTranslationGeneration$lambda$_11_1_invoke = (var$0, var
         var$3 = var$0.$_1580;
         var$4 = var$0.$_2233;
         var$5 = var$0.$_398;
-        var$6 = $rt_s(12851);
+        var$6 = $rt_s(12852);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$6);
@@ -1780840,7 +1780915,7 @@ let cuupo_AdvancedTab$addTranslationGeneration$lambda$_11_2_invoke = var$0 => {
         }
         cuu_Concurrency_$callClinit();
         var$2 = cuu_Concurrency_INSTANCE;
-        var$6 = $rt_s(12938);
+        var$6 = $rt_s(12939);
         var$12 = null;
         var$13 = new cuupo_AdvancedTab$addTranslationGeneration$3$1;
         var$1 = null;
@@ -1780901,7 +1780976,7 @@ let cuupo_AdvancedTab$addScreenhotGeneration$lambda$_12_0_invoke = var$0 => {
         }
         cuu_Concurrency_$callClinit();
         var$3 = cuu_Concurrency_INSTANCE;
-        var$7 = $rt_s(12939);
+        var$7 = $rt_s(12940);
         var$8 = null;
         var$9 = new cuupo_AdvancedTab$addScreenhotGeneration$1$1;
         var$1 = null;
@@ -1781070,7 +1781145,7 @@ ks_UnknownFieldException__init_ = ($this, $index) => {
     case 0:
         var$2 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$2);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(12940));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(12941));
         jl_AbstractStringBuilder_append1(var$2, $index);
         var$2 = jl_AbstractStringBuilder_toString(var$2);
         $ptr = 1;
@@ -1781969,7 +1782044,7 @@ cuuso_StatsOverviewTab_activated = ($this, $index, $caption, $pager) => {
             break main;
         }
         var$4 = $tmp;
-        var$5 = $rt_s(12941);
+        var$5 = $rt_s(12942);
         var$4 = $rt_nullCheck(var$4);
         $ptr = 4;
     case 4:
@@ -1782613,7 +1782688,7 @@ cuuso_StatsOverviewTab_addGoldSlider = ($this, $$this$addGoldSlider) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(12942);
+        var$2 = $rt_s(12943);
         $ptr = 3;
     case 3:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel(var$2);
@@ -1782765,7 +1782840,7 @@ cuuso_StatsOverviewTab_updateGreatPeopleTable = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12943);
+        var$4 = $rt_s(12944);
         $pointsForNextGreatGeneral = null;
         $pointsToGreatGeneral = 24;
         var$9 = 0;
@@ -1782819,7 +1782894,7 @@ cuuso_StatsOverviewTab_updateGreatPeopleTable = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        $greatPeopleIcon = $rt_s(12944);
+        $greatPeopleIcon = $rt_s(12945);
         $ptr = 14;
     case 14:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($greatPeopleIcon);
@@ -1782834,7 +1782909,7 @@ cuuso_StatsOverviewTab_updateGreatPeopleTable = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        $greatPeopleIcon = $rt_s(12945);
+        $greatPeopleIcon = $rt_s(12946);
         $ptr = 16;
     case 16:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($greatPeopleIcon);
@@ -1783192,7 +1783267,7 @@ let cuuso_TradesOverviewTab__init_ = ($this, $viewingPlayer, $overviewScreen) =>
         }
         var$4 = $tmp;
         if (!var$4 ? 1 : 0) {
-            $viewingPlayer = $rt_s(12946);
+            $viewingPlayer = $rt_s(12947);
             $overviewScreen = null;
             var$4 = 24;
             var$11 = 0;
@@ -1783452,7 +1783527,7 @@ let cuuso_TradesOverviewTab__init_ = ($this, $viewingPlayer, $overviewScreen) =>
         }
         var$4 = $tmp;
         if (!var$4 ? 1 : 0) {
-            $overviewScreen = $rt_s(12947);
+            $overviewScreen = $rt_s(12948);
             $$this$filter$iv = null;
             var$11 = 24;
             var$12 = 0;
@@ -1783855,7 +1783930,7 @@ cuuso_TradesOverviewTab_createOffersTable = ($this, $civ, $offersList, $numberOf
             break main;
         }
         $titleTable = $tmp;
-        $offer = $rt_s(12948);
+        $offer = $rt_s(12949);
         $offerText = null;
         $civ_0 = $rt_nullCheck($civ);
         $ptr = 5;
@@ -1784356,7 +1784431,7 @@ let cuuso_ReligionOverviewTab__init_ = ($this, $viewingPlayer, $overviewScreen, 
             break main;
         }
         $this.$religionButtons = $viewingPlayer;
-        $viewingPlayer = $rt_s(12949);
+        $viewingPlayer = $rt_s(12950);
         $ptr = 6;
     case 6:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($viewingPlayer);
@@ -1784568,7 +1784643,7 @@ cuuso_ReligionOverviewTab_addCivSpecificStats = ($this, $$this$addCivSpecificSta
         }
         var$6 = $tmp;
         if (var$6) {
-            $headerText = $rt_s(12950);
+            $headerText = $rt_s(12951);
             $religionCountExpander = new cuucw_ExpanderTab;
             var$6 = 18;
             $manager = null;
@@ -1784590,7 +1784665,7 @@ cuuso_ReligionOverviewTab_addCivSpecificStats = ($this, $$this$addCivSpecificSta
         }
         $manager = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($manager);
-        jl_AbstractStringBuilder_append($manager, $rt_s(12951));
+        jl_AbstractStringBuilder_append($manager, $rt_s(12952));
         $manager_0 = $rt_nullCheck($manager_0);
         $ptr = 3;
     case 3:
@@ -1784650,14 +1784725,14 @@ cuuso_ReligionOverviewTab_addCivSpecificStats = ($this, $$this$addCivSpecificSta
         }
         var$6 = $tmp;
         if (var$6) {
-            $$this$addCivSpecificStats = $rt_s(12952);
+            $$this$addCivSpecificStats = $rt_s(12953);
             var$19 = $rt_createArray(jl_String, 1);
             var$20 = var$19.data;
             var$6 = 0;
             $ptr = 14;
             continue main;
         }
-        $$this$addCivSpecificStats = $rt_s(12953);
+        $$this$addCivSpecificStats = $rt_s(12954);
         $ptr = 8;
     case 8:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($$this$addCivSpecificStats);
@@ -1784769,7 +1784844,7 @@ cuuso_ReligionOverviewTab_addCivSpecificStats = ($this, $$this$addCivSpecificSta
         if ($rt_suspending()) {
             break main;
         }
-        $$this$addCivSpecificStats = $rt_s(12953);
+        $$this$addCivSpecificStats = $rt_s(12954);
         $ptr = 8;
         continue main;
     default: $rt_invalidPointer();
@@ -1785267,7 +1785342,7 @@ cuuso_ReligionOverviewTab_loadReligion0 = ($this, $religion) => {
             break main;
         }
         var$5 = $tmp;
-        $foundingCivName = var$5 ? $rt_s(12954) : $rt_s(12955);
+        $foundingCivName = var$5 ? $rt_s(12955) : $rt_s(12956);
         $ptr = 22;
         continue main;
     case 12:
@@ -1785317,7 +1785392,7 @@ cuuso_ReligionOverviewTab_loadReligion0 = ($this, $religion) => {
             break main;
         }
         $$this$firstOrNull$iv = $tmp;
-        $element$iv = $rt_s(12956);
+        $element$iv = $rt_s(12957);
         $it = null;
         $holyCity = $rt_nullCheck(cuusb_BaseScreen_Companion);
         $ptr = 17;
@@ -1785410,7 +1785485,7 @@ cuuso_ReligionOverviewTab_loadReligion0 = ($this, $religion) => {
             break main;
         }
         $religion = $this.$statsTable;
-        $foundingCivName = $rt_s(12957);
+        $foundingCivName = $rt_s(12958);
         $ptr = 28;
     case 28:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($foundingCivName);
@@ -1785521,7 +1785596,7 @@ cuuso_ReligionOverviewTab_loadReligion0 = ($this, $religion) => {
         $religion = $tmp;
         $manager = ($rt_nullCheck($religion)).$religionManager;
         $religion = $this.$statsTable;
-        $foundingCivName = $rt_s(12958);
+        $foundingCivName = $rt_s(12959);
         $ptr = 40;
     case 40:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($foundingCivName);
@@ -1785570,7 +1785645,7 @@ cuuso_ReligionOverviewTab_loadReligion0 = ($this, $religion) => {
             break main;
         }
         $religion = $this.$statsTable;
-        $foundingCivName = $rt_s(12959);
+        $foundingCivName = $rt_s(12960);
         $ptr = 46;
     case 46:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($foundingCivName);
@@ -1785698,7 +1785773,7 @@ cuuso_ReligionOverviewTab_loadReligion0 = ($this, $religion) => {
             $holyCity = $rt_castToClass($element$iv, culc_City);
             if ($holyCity !== null) {
                 $religion = $this.$statsTable;
-                $foundingCivName = $rt_s(12960);
+                $foundingCivName = $rt_s(12961);
                 $ptr = 64;
                 continue main;
             }
@@ -1785743,7 +1785818,7 @@ cuuso_ReligionOverviewTab_loadReligion0 = ($this, $religion) => {
             $holyCity = $rt_castToClass($element$iv, culc_City);
             if ($holyCity !== null) {
                 $religion = $this.$statsTable;
-                $foundingCivName = $rt_s(12960);
+                $foundingCivName = $rt_s(12961);
                 $ptr = 64;
                 continue main;
             }
@@ -1786137,19 +1786212,19 @@ let cuuso_WonderOverviewTab_createGrid = $this => {
                                     $ptr = 28;
                                     continue main;
                                 }
-                                $locationText = $rt_s(12961);
+                                $locationText = $rt_s(12962);
                                 break a;
                             }
                             $image = new jl_StringBuilder;
                             jl_AbstractStringBuilder__init_($image);
-                            jl_AbstractStringBuilder_append($image, $rt_s(12962));
+                            jl_AbstractStringBuilder_append($image, $rt_s(12963));
                             $locationText = $wonder.$city11;
                             $ptr = 25;
                             continue main;
                         }
                         $locationText = new jl_StringBuilder;
                         jl_AbstractStringBuilder__init_($locationText);
-                        jl_AbstractStringBuilder_append($locationText, $rt_s(12963));
+                        jl_AbstractStringBuilder_append($locationText, $rt_s(12964));
                         $image = ($rt_nullCheck($wonder.$location2)).$owningCity0;
                         $ptr = 23;
                         continue main;
@@ -1786388,7 +1786463,7 @@ let cuuso_InternationalProjectsOverviewTab_createProjectTable = ($this, $project
             break main;
         }
         var$9 = $tmp;
-        $statusText = var$9 ? $rt_s(1919) : $rt_s(12964);
+        $statusText = var$9 ? $rt_s(1919) : $rt_s(12965);
         $ptr = 8;
     case 8:
         $tmp = cum_InternationalProject_isConstructed($project_0);
@@ -1786532,7 +1786607,7 @@ let cuuso_InternationalProjectsOverviewTab_createProjectTable = ($this, $project
         }
         $headerTable = $tmp;
         cbgssu_Cell_align($rt_nullCheck($headerTable), 8);
-        $project_0 = $rt_s(12965);
+        $project_0 = $rt_s(12966);
         $headerTable = cbgg_Color_LIGHT_GRAY;
         $nameLabel = $rt_s(7274);
         $ptr = 24;
@@ -1787509,7 +1787584,7 @@ cuuso_NotificationsOverviewTable__init_ = ($this, $viewingPlayer, $overviewScree
         var$6 = null;
         var$8 = null;
         var$9 = ju_LinkedHashSet__init_();
-        var$10 = $rt_s(12966);
+        var$10 = $rt_s(12967);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$9, var$10);
@@ -1787540,8 +1787615,8 @@ cuuso_NotificationsOverviewTable__init_ = ($this, $viewingPlayer, $overviewScree
             break main;
         }
         $viewingPlayer = $tmp;
-        $overviewScreen = $rt_s(12967);
-        $persistedData = $rt_s(12968);
+        $overviewScreen = $rt_s(12968);
+        $persistedData = $rt_s(12969);
         $ptr = 7;
     case 7:
         $tmp = cbgg_Color_valueOf($persistedData);
@@ -1787566,8 +1787641,8 @@ cuuso_NotificationsOverviewTable__init_ = ($this, $viewingPlayer, $overviewScree
             break main;
         }
         $viewingPlayer = $tmp;
-        $overviewScreen = $rt_s(12969);
-        $persistedData = $rt_s(12970);
+        $overviewScreen = $rt_s(12970);
+        $persistedData = $rt_s(12971);
         $ptr = 10;
     case 10:
         $tmp = cbgg_Color_valueOf($persistedData);
@@ -1788169,10 +1788244,10 @@ cuuso_NotificationsOverviewTable_oneTurnTable = ($this, $turn, $notifications, $
         $notifications = $tmp;
         $selectLabel = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($selectLabel);
-        jl_AbstractStringBuilder_append($selectLabel, !$doHighlight ? $rt_s(12971) : $rt_s(5));
-        jl_AbstractStringBuilder_append($selectLabel, $rt_s(12972));
-        jl_AbstractStringBuilder_append1($selectLabel, $turn);
+        jl_AbstractStringBuilder_append($selectLabel, !$doHighlight ? $rt_s(12972) : $rt_s(5));
         jl_AbstractStringBuilder_append($selectLabel, $rt_s(12973));
+        jl_AbstractStringBuilder_append1($selectLabel, $turn);
+        jl_AbstractStringBuilder_append($selectLabel, $rt_s(12974));
         jl_AbstractStringBuilder_append($selectLabel, $notifications);
         $notifications = jl_AbstractStringBuilder_toString($selectLabel);
         $ptr = 7;
@@ -1788211,7 +1788286,7 @@ cuuso_NotificationsOverviewTable_oneTurnTable = ($this, $turn, $notifications, $
             $ptr = 11;
             continue main;
         }
-        $notifications = $rt_s(12974);
+        $notifications = $rt_s(12975);
         $ptr = 10;
     case 10:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($notifications);
@@ -1788491,7 +1788566,7 @@ cuusc_ICivilopediaText$assembleCivilopediaText$newLines$1_invokeSuspend = ($this
                         $middleDone = $this.$I$02;
                         $header = $this.$L$16;
                         k_ResultKt_throwOnFailure($$result);
-                        var$10 = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12975))), ($rt_nullCheck($this.$this$039)).$getOriginRuleset())), 93)));
+                        var$10 = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12976))), ($rt_nullCheck($this.$this$039)).$getOriginRuleset())), 93)));
                         var$16 = new cuusc_FormattedLine;
                         var$22 = null;
                         $$result = null;
@@ -1788501,7 +1788576,7 @@ cuusc_ICivilopediaText$assembleCivilopediaText$newLines$1_invokeSuspend = ($this
                         var$13 = 0;
                         var$14 = 0;
                         var$15 = 0.0;
-                        var$8 = $rt_s(12976);
+                        var$8 = $rt_s(12977);
                         var$17 = 0;
                         var$18 = 1;
                         var$19 = 0;
@@ -1789050,7 +1789125,7 @@ cuusc_ICivilopediaText$assembleCivilopediaText$newLines$1_invokeSuspend = ($this
         }
         $$result = $tmp;
         if ($$result !== var$3) {
-            var$10 = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12975))), ($rt_nullCheck($this.$this$039)).$getOriginRuleset())), 93)));
+            var$10 = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(12976))), ($rt_nullCheck($this.$this$039)).$getOriginRuleset())), 93)));
             var$16 = new cuusc_FormattedLine;
             var$22 = null;
             $$result = null;
@@ -1789060,7 +1789135,7 @@ cuusc_ICivilopediaText$assembleCivilopediaText$newLines$1_invokeSuspend = ($this
             var$13 = 0;
             var$14 = 0;
             var$15 = 0.0;
-            var$8 = $rt_s(12976);
+            var$8 = $rt_s(12977);
             var$17 = 0;
             var$18 = 1;
             var$19 = 0;
@@ -1789431,7 +1789506,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1789698,7 +1789773,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1789965,7 +1790040,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1790232,7 +1790307,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1790507,7 +1790582,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1790774,7 +1790849,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1791041,7 +1791116,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1791308,7 +1791383,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1791575,7 +1791650,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1791843,7 +1791918,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1792117,7 +1792192,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1792385,7 +1792460,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1792652,7 +1792727,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1792919,7 +1792994,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1793186,7 +1793261,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1793453,7 +1793528,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1793720,7 +1793795,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1793987,7 +1794062,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1794254,7 +1794329,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1794520,7 +1794595,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1794788,7 +1794863,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1795070,7 +1795145,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1795337,7 +1795412,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1795611,7 +1795686,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1795879,7 +1795954,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1796153,7 +1796228,7 @@ let jt_SimpleDatePatternParser_parsePattern = ($this, $pattern) => {
                         $pattern = new jl_IllegalArgumentException;
                         $c = $this.$index;
                         $sb = jl_StringBuilder__init_();
-                        var$5 = $rt_s(12977);
+                        var$5 = $rt_s(12978);
                         $ptr = 23;
                         continue main;
                     }
@@ -1796806,7 +1796881,7 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
             break main;
         }
         if ($this.$active) {
-            var$2 = $rt_s(12978);
+            var$2 = $rt_s(12979);
             $ptr = 2;
             continue main;
         }
@@ -1796818,7 +1796893,7 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
         }
         var$3 = $tmp;
         $this.$highMin = var$3;
-        var$2 = $rt_s(12979);
+        var$2 = $rt_s(12980);
         $ptr = 3;
     case 3:
         $tmp = cbggg_ParticleEmitter_readFloat($reader, var$2);
@@ -1796827,7 +1796902,7 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
         }
         var$3 = $tmp;
         $this.$highMax = var$3;
-        var$2 = $rt_s(12980);
+        var$2 = $rt_s(12981);
         $ptr = 4;
     case 4:
         $tmp = cbggg_ParticleEmitter_readBoolean($reader, var$2);
@@ -1796836,7 +1796911,7 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
         }
         $i = $tmp;
         $this.$relative = $i;
-        var$2 = $rt_s(12981);
+        var$2 = $rt_s(12982);
         $ptr = 5;
     case 5:
         $tmp = cbggg_ParticleEmitter_readInt($reader, var$2);
@@ -1796850,13 +1796925,13 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
         if ($i < var$5.length) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12982));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12983));
             jl_AbstractStringBuilder_append1(var$2, $i);
             var$2 = jl_AbstractStringBuilder_toString(var$2);
             $ptr = 7;
             continue main;
         }
-        var$2 = $rt_s(12983);
+        var$2 = $rt_s(12984);
         $ptr = 6;
     case 6:
         $tmp = cbggg_ParticleEmitter_readInt($reader, var$2);
@@ -1796870,7 +1796945,7 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
         if ($i < var$5.length) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12984));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12985));
             jl_AbstractStringBuilder_append1(var$2, $i);
             var$2 = jl_AbstractStringBuilder_toString(var$2);
             $ptr = 8;
@@ -1796890,12 +1796965,12 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
         if ($i < var$5.length) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12982));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12983));
             jl_AbstractStringBuilder_append1(var$2, $i);
             var$2 = jl_AbstractStringBuilder_toString(var$2);
             continue main;
         }
-        var$2 = $rt_s(12983);
+        var$2 = $rt_s(12984);
         $ptr = 6;
         continue main;
     case 8:
@@ -1796911,7 +1796986,7 @@ cbggg_ParticleEmitter$ScaledNumericValue_load = ($this, $reader) => {
         if ($i < var$5.length) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12984));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12985));
             jl_AbstractStringBuilder_append1(var$2, $i);
             var$2 = jl_AbstractStringBuilder_toString(var$2);
             continue main;
@@ -1796977,11 +1797052,11 @@ let cbggg_ParticleEmitter$IndependentScaledNumericValue_load0 = ($this, $reader)
         }
         $line = $tmp;
         if ($line !== null) {
-            if (!jl_String_contains($line, $rt_s(12985))) {
+            if (!jl_String_contains($line, $rt_s(12986))) {
                 $reader = $rt_nullCheck($reader_0);
-                $errorMessage = $rt_s(12986);
+                $errorMessage = $rt_s(12987);
                 $reader = cbg_Gdx_app;
-                $line = $rt_s(12987);
+                $line = $rt_s(12988);
                 $reader = $rt_nullCheck($reader);
                 $ptr = 4;
                 continue main;
@@ -1796990,7 +1797065,7 @@ let cbggg_ParticleEmitter$IndependentScaledNumericValue_load0 = ($this, $reader)
             return;
         }
         $reader = new ji_IOException;
-        $line = $rt_s(12988);
+        $line = $rt_s(12989);
         $ptr = 3;
     case 3:
         jl_Throwable__init_($reader, $line);
@@ -1797119,7 +1797194,7 @@ cbggg_ParticleEmitter$GradientColorValue_load = ($this, $reader) => {
             break main;
         }
         if ($this.$active) {
-            var$2 = $rt_s(12989);
+            var$2 = $rt_s(12990);
             $ptr = 2;
             continue main;
         }
@@ -1797142,7 +1797217,7 @@ cbggg_ParticleEmitter$GradientColorValue_load = ($this, $reader) => {
             $ptr = 4;
             continue main;
         }
-        var$2 = $rt_s(12983);
+        var$2 = $rt_s(12984);
         $ptr = 3;
     case 3:
         $tmp = cbggg_ParticleEmitter_readInt($reader, var$2);
@@ -1797156,7 +1797231,7 @@ cbggg_ParticleEmitter$GradientColorValue_load = ($this, $reader) => {
         if ($i < var$4.length) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12984));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12985));
             jl_AbstractStringBuilder_append1(var$2, $i);
             var$2 = jl_AbstractStringBuilder_toString(var$2);
             $ptr = 5;
@@ -1797181,7 +1797256,7 @@ cbggg_ParticleEmitter$GradientColorValue_load = ($this, $reader) => {
             var$2 = jl_AbstractStringBuilder_toString(var$2);
             continue main;
         }
-        var$2 = $rt_s(12983);
+        var$2 = $rt_s(12984);
         $ptr = 3;
         continue main;
     case 5:
@@ -1797197,7 +1797272,7 @@ cbggg_ParticleEmitter$GradientColorValue_load = ($this, $reader) => {
         if ($i < var$4.length) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(12984));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(12985));
             jl_AbstractStringBuilder_append1(var$2, $i);
             var$2 = jl_AbstractStringBuilder_toString(var$2);
             continue main;
@@ -1797241,7 +1797316,7 @@ cbggg_ParticleEmitter$SpawnShapeValue_load = ($this, $reader) => {
             break main;
         }
         if ($this.$active) {
-            var$2 = $rt_s(12990);
+            var$2 = $rt_s(12991);
             $ptr = 2;
             continue main;
         }
@@ -1797263,7 +1797338,7 @@ cbggg_ParticleEmitter$SpawnShapeValue_load = ($this, $reader) => {
         var$3 = $rt_castToClass(var$2, cbggg_ParticleEmitter$SpawnShape);
         $this.$shape0 = var$3;
         if (var$3 === cbggg_ParticleEmitter$SpawnShape_ellipse) {
-            var$2 = $rt_s(12991);
+            var$2 = $rt_s(12992);
             $ptr = 4;
             continue main;
         }
@@ -1797275,7 +1797350,7 @@ cbggg_ParticleEmitter$SpawnShapeValue_load = ($this, $reader) => {
         }
         var$4 = $tmp;
         $this.$edges = var$4;
-        var$2 = $rt_s(12992);
+        var$2 = $rt_s(12993);
         $ptr = 5;
     case 5:
         $tmp = cbggg_ParticleEmitter_readString($reader, var$2);
@@ -1797327,13 +1797402,13 @@ cbggg_ParticleEmitter$SpriteMode_valueOf = $name => {
 cbggg_ParticleEmitter$SpriteMode__clinit_ = () => {
     let var$1, var$2, var$3;
     var$1 = new cbggg_ParticleEmitter$SpriteMode;
-    jl_Enum__init_(var$1, $rt_s(12993), 0);
+    jl_Enum__init_(var$1, $rt_s(12994), 0);
     cbggg_ParticleEmitter$SpriteMode_single = var$1;
     var$1 = new cbggg_ParticleEmitter$SpriteMode;
     jl_Enum__init_(var$1, $rt_s(232), 1);
     cbggg_ParticleEmitter$SpriteMode_random = var$1;
     var$1 = new cbggg_ParticleEmitter$SpriteMode;
-    jl_Enum__init_(var$1, $rt_s(12994), 2);
+    jl_Enum__init_(var$1, $rt_s(12995), 2);
     cbggg_ParticleEmitter$SpriteMode_animated = var$1;
     var$2 = $rt_createArray(cbggg_ParticleEmitter$SpriteMode, 3);
     var$3 = var$2.data;
@@ -1797624,7 +1797699,7 @@ culmm_RiverGenerator$RiverDirections__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new culmm_RiverGenerator$RiverDirections;
-        var$2 = $rt_s(12995);
+        var$2 = $rt_s(12996);
         var$3 = 0;
         var$4 = 12;
         $ptr = 1;
@@ -1797635,7 +1797710,7 @@ culmm_RiverGenerator$RiverDirections__clinit_ = () => {
         }
         culmm_RiverGenerator$RiverDirections_North = var$1;
         var$1 = new culmm_RiverGenerator$RiverDirections;
-        var$2 = $rt_s(12996);
+        var$2 = $rt_s(12997);
         var$3 = 1;
         var$4 = 2;
         $ptr = 2;
@@ -1797646,7 +1797721,7 @@ culmm_RiverGenerator$RiverDirections__clinit_ = () => {
         }
         culmm_RiverGenerator$RiverDirections_NorthEast = var$1;
         var$1 = new culmm_RiverGenerator$RiverDirections;
-        var$2 = $rt_s(12997);
+        var$2 = $rt_s(12998);
         var$3 = 2;
         var$4 = 4;
         $ptr = 3;
@@ -1797657,7 +1797732,7 @@ culmm_RiverGenerator$RiverDirections__clinit_ = () => {
         }
         culmm_RiverGenerator$RiverDirections_SouthEast = var$1;
         var$1 = new culmm_RiverGenerator$RiverDirections;
-        var$2 = $rt_s(12998);
+        var$2 = $rt_s(12999);
         var$3 = 3;
         var$4 = 6;
         $ptr = 4;
@@ -1797668,7 +1797743,7 @@ culmm_RiverGenerator$RiverDirections__clinit_ = () => {
         }
         culmm_RiverGenerator$RiverDirections_South = var$1;
         var$1 = new culmm_RiverGenerator$RiverDirections;
-        var$2 = $rt_s(12999);
+        var$2 = $rt_s(13000);
         var$3 = 4;
         var$4 = 8;
         $ptr = 5;
@@ -1797679,7 +1797754,7 @@ culmm_RiverGenerator$RiverDirections__clinit_ = () => {
         }
         culmm_RiverGenerator$RiverDirections_SouthWest = var$1;
         var$1 = new culmm_RiverGenerator$RiverDirections;
-        var$2 = $rt_s(13000);
+        var$2 = $rt_s(13001);
         var$3 = 5;
         var$4 = 10;
         $ptr = 6;
@@ -1797765,7 +1797840,7 @@ function cuuo_BaseUnitDescriptions$getBaseUnitCivilopediaTextLines$1$seeAlso$1()
 }
 let cuuo_BaseUnitDescriptions$getBaseUnitCivilopediaTextLines$1$seeAlso$1__init_ = ($this, $$receiver) => {
     $this.$$this_getBaseUnitCivilopediaTextLines = $$receiver;
-    kji_FunctionReferenceImpl__init_($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13001), $rt_s(13002), 0);
+    kji_FunctionReferenceImpl__init_($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13002), $rt_s(13003), 0);
 },
 cuuo_BaseUnitDescriptions$getBaseUnitCivilopediaTextLines$1$seeAlso$1__init_0 = var_0 => {
     let var_1 = new cuuo_BaseUnitDescriptions$getBaseUnitCivilopediaTextLines$1$seeAlso$1();
@@ -1798593,7 +1798668,7 @@ let cuusp_PromotionPickerScreen__init_0 = ($this, $unit, $closeOnPick, $original
             continue main;
         }
         $originalName = cuusp_PickerScreen_getRightSideButton($this);
-        $onChange = $rt_s(13003);
+        $onChange = $rt_s(13004);
         $closeOnPick = 0;
         var$5 = 0;
         var$6 = 3;
@@ -1799317,7 +1799392,7 @@ cuusp_PromotionPickerScreen_fillTable = $this => {
             }
             $node = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($node);
-            jl_AbstractStringBuilder_append($node, $rt_s(13004));
+            jl_AbstractStringBuilder_append($node, $rt_s(13005));
             $placedButtons = $rt_nullCheck($this.$unit5);
             $ptr = 18;
             continue main;
@@ -1799380,7 +1799455,7 @@ cuusp_PromotionPickerScreen_fillTable = $this => {
             break main;
         }
         $node = $tmp;
-        var$12 = $rt_s(13005);
+        var$12 = $rt_s(13006);
         $ptr = 14;
     case 14:
         kji_Intrinsics_checkNotNull0($node, var$12);
@@ -1799430,7 +1799505,7 @@ cuusp_PromotionPickerScreen_fillTable = $this => {
         }
         $node = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($node);
-        jl_AbstractStringBuilder_append($node, $rt_s(13004));
+        jl_AbstractStringBuilder_append($node, $rt_s(13005));
         $placedButtons = $rt_nullCheck($this.$unit5);
         $ptr = 18;
     case 18:
@@ -1799601,14 +1799676,14 @@ cuusp_PromotionPickerScreen_getButton = ($this, $tree, $node) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$7 = $rt_s(13006);
+        var$7 = $rt_s(13007);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$5, var$7);
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = $rt_s(13007);
+        var$9 = $rt_s(13008);
         $ptr = 4;
     case 4:
         cuusb_BaseScreen_$callClinit();
@@ -1799910,7 +1799985,7 @@ cuusp_PromotionPickerScreen_addStatuses = $this => {
         jl_AbstractStringBuilder_append($$this$sortedBy$iv, $status.$name26);
         jl_AbstractStringBuilder_append($$this$sortedBy$iv, $rt_s(8521));
         jl_AbstractStringBuilder_append1($$this$sortedBy$iv, $status.$turnsLeft);
-        jl_AbstractStringBuilder_append($$this$sortedBy$iv, $rt_s(13008));
+        jl_AbstractStringBuilder_append($$this$sortedBy$iv, $rt_s(13009));
         $description = jl_AbstractStringBuilder_toString($$this$sortedBy$iv);
         var$9 = 0;
         var$11 = 0;
@@ -1800524,9 +1800599,9 @@ cuusp_PromotionPickerScreen_updateDescriptionLabel = ($this, $isPickable, $tree,
             if ($isAmbiguous) {
                 $path = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($path);
-                jl_AbstractStringBuilder_append($path, $rt_s(13009));
-                jl_AbstractStringBuilder_append($path, ($rt_nullCheck($node.$promotion)).$name1);
                 jl_AbstractStringBuilder_append($path, $rt_s(13010));
+                jl_AbstractStringBuilder_append($path, ($rt_nullCheck($node.$promotion)).$name1);
+                jl_AbstractStringBuilder_append($path, $rt_s(13011));
                 $promotionText = jl_AbstractStringBuilder_toString($path);
                 $isPickable = 0;
                 var$8 = 0;
@@ -1801187,14 +1801262,14 @@ let cuupo_KeyBindingsTab$createGroupedWidgets$lambda$2$lambda$_14_0_invoke = (va
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13011);
+        var$2 = $rt_s(13012);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter(var$9, var$2);
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13012);
+        var$2 = $rt_s(13013);
         $ptr = 6;
     case 6:
         kji_Intrinsics_checkNotNullParameter(var$10, var$2);
@@ -1801292,7 +1801367,7 @@ let cuupo_KeyBindingsTab$createGroupedWidgets$lambda$2$lambda$_14_0_invoke = (va
             break main;
         }
         var$2 = $tmp;
-        var$9 = $rt_s(13013);
+        var$9 = $rt_s(13014);
         var$2 = $rt_nullCheck(var$2);
         var$8 = var$2.$roundedEdgeRectangleSmallShape;
         var$10 = ($rt_nullCheck(var$2.$skinConfig)).$baseColor;
@@ -1801315,7 +1801390,7 @@ let cuupo_KeyBindingsTab$createGroupedWidgets$lambda$2$lambda$_14_0_invoke = (va
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13014);
+        var$2 = $rt_s(13015);
         $ptr = 19;
     case 19:
         kji_Intrinsics_checkNotNullParameter(var$6, var$2);
@@ -1801343,7 +1801418,7 @@ let cuupo_KeyBindingsTab$createGroupedWidgets$lambda$2$lambda$_14_0_invoke = (va
         }
         var$2 = $tmp;
         var$10 = var$9.$style2;
-        var$1 = $rt_s(13015);
+        var$1 = $rt_s(13016);
         $ptr = 22;
     case 22:
         kji_Intrinsics_checkNotNull0(var$10, var$1);
@@ -1801369,7 +1801444,7 @@ let cuupo_KeyBindingsTab$createGroupedWidgets$lambda$2$lambda$_14_0_invoke = (va
         cuuc_UncivTooltip_$callClinit();
         var$10 = cuuc_UncivTooltip_Companion;
         var$2 = var$9.$image2;
-        var$1 = $rt_s(13016);
+        var$1 = $rt_s(13017);
         $ptr = 25;
     case 25:
         kji_Intrinsics_checkNotNullExpressionValue(var$2, var$1);
@@ -1801377,7 +1801452,7 @@ let cuupo_KeyBindingsTab$createGroupedWidgets$lambda$2$lambda$_14_0_invoke = (va
             break main;
         }
         var$8 = var$2;
-        var$5 = $rt_s(13017);
+        var$5 = $rt_s(13018);
         var$11 = 18.0;
         var$12 = 0;
         var$13 = 20;
@@ -1801416,7 +1801491,7 @@ let cuupo_KeyBindingsTab$createGroupedWidgets$lambda$2$lambda$_14_0_invoke = (va
         var$3.$conflictStyle = var$1;
         var$1.$fontColor0 = cbgg_Color_cpy($rt_nullCheck(cbgg_Color_RED));
         var$1 = new cuucw_KeyCapturingButton$ButtonListener;
-        var$2 = $rt_s(13018);
+        var$2 = $rt_s(13019);
         $ptr = 29;
     case 29:
         kji_Intrinsics_checkNotNullParameter(var$3, var$2);
@@ -1801628,7 +1801703,7 @@ ksji_StringOpsKt__clinit_ = () => {
         var$2[$rt_checkUpperBound(8, var$2)] = $rt_s(10611);
         var$2[$rt_checkUpperBound(10, var$2)] = $rt_s(1306);
         var$2[$rt_checkUpperBound(13, var$2)] = $rt_s(1307);
-        var$2[$rt_checkUpperBound(12, var$2)] = $rt_s(13019);
+        var$2[$rt_checkUpperBound(12, var$2)] = $rt_s(13020);
         ksji_StringOpsKt_ESCAPE_STRINGS = var$1;
         var$1 = $rt_createByteArray(93);
         var$2 = var$1.data;
@@ -1801678,7 +1801753,7 @@ ksji_StringOpsKt__clinit_ = () => {
         $c4 = $tmp;
         var$8 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$8);
-        jl_AbstractStringBuilder_append(var$8, $rt_s(13020));
+        jl_AbstractStringBuilder_append(var$8, $rt_s(13021));
         jl_AbstractStringBuilder_append0(var$8, $c1);
         jl_AbstractStringBuilder_append0(var$8, $c2);
         jl_AbstractStringBuilder_append0(var$8, $c3);
@@ -1801698,7 +1801773,7 @@ ksji_StringOpsKt__clinit_ = () => {
         var$2[$rt_checkUpperBound(8, var$2)] = $rt_s(10611);
         var$2[$rt_checkUpperBound(10, var$2)] = $rt_s(1306);
         var$2[$rt_checkUpperBound(13, var$2)] = $rt_s(1307);
-        var$2[$rt_checkUpperBound(12, var$2)] = $rt_s(13019);
+        var$2[$rt_checkUpperBound(12, var$2)] = $rt_s(13020);
         ksji_StringOpsKt_ESCAPE_STRINGS = var$1;
         var$1 = $rt_createByteArray(93);
         var$2 = var$1.data;
@@ -1802233,7 +1802308,7 @@ cuupo_ModCheckTab$runModChecker$1$1_invoke = ($this, $p1, $p2) => {
             break main;
         }
         var$7 = $tmp;
-        var$8 = $rt_s(13021);
+        var$8 = $rt_s(13022);
         var$3 = null;
         var$4 = cbgg_Color_DARK_GRAY;
         var$9 = 2;
@@ -1802320,7 +1802395,7 @@ cuupo_ModCheckTab$runModChecker$1$1_invoke = ($this, $p1, $p2) => {
         cuuc_UncivTooltip_$callClinit();
         var$10 = cuuc_UncivTooltip_Companion;
         var$7 = var$5;
-        var$8 = $rt_s(13022);
+        var$8 = $rt_s(13023);
         var$6 = 16.0;
         var$11 = 0;
         var$12 = 2;
@@ -1802588,7 +1802663,7 @@ let cuusw_WorldScreen$loadLatestMultiplayerState$2$3$invokeSuspend$lambda$_1_0_i
     case 0:
         var$1 = var$0.$_0314;
         var$2 = var$0.$_1158;
-        var$3 = $rt_s(13023);
+        var$3 = $rt_s(13024);
         var$4 = new cuusw_WorldScreen$loadLatestMultiplayerState$2$3$1$1;
         var$5 = null;
         $ptr = 1;
@@ -1802751,7 +1802826,7 @@ let cuup_AuthPopup__init_0 = ($this, $stage, $authSuccessful) => {
             break main;
         }
         $this.$passwordField = $authSuccessful;
-        $stage = $rt_s(13024);
+        $stage = $rt_s(13025);
         $authSuccessful = null;
         var$5 = 0;
         var$8 = 3;
@@ -1802805,7 +1802880,7 @@ let cuup_AuthPopup__init_0 = ($this, $stage, $authSuccessful) => {
         if ($rt_suspending()) {
             break main;
         }
-        $stage = $rt_s(13025);
+        $stage = $rt_s(13026);
         $ptr = 11;
     case 11:
         cuup_AuthPopup_addComponents($this, $stage);
@@ -1802946,7 +1803021,7 @@ cuup_AuthPopup_access$getPasswordField$p = $$this => {
 },
 cuusw_WorldScreen$nextTurn$1$2$1 = $rt_classWithoutFields(kji_AdaptedFunctionReference),
 cuusw_WorldScreen$nextTurn$1$2$1__init_0 = ($this, $receiver0) => {
-    kji_AdaptedFunctionReference__init_($this, 1, $receiver0, $rt_cls(kc_CompletableDeferred), $rt_s(13026), $rt_s(13027), 8);
+    kji_AdaptedFunctionReference__init_($this, 1, $receiver0, $rt_cls(kc_CompletableDeferred), $rt_s(13027), $rt_s(13028), 8);
 },
 cuusw_WorldScreen$nextTurn$1$2$1__init_ = var_0 => {
     let var_1 = new cuusw_WorldScreen$nextTurn$1$2$1();
@@ -1803349,7 +1803424,7 @@ cuusc_CityConstructionsTable$updateAvailableConstructions$1$1_invokeSuspend = ($
         if ($rt_suspending()) {
             break main;
         }
-        $$result = $rt_s(13028);
+        $$result = $rt_s(13029);
         $dto = cuuci_KeyboardBinding_BuildNationalWonders;
         var$15 = 0;
         var$16 = 16;
@@ -1804007,14 +1804082,14 @@ let cuusc_CivilopediaSearchPopup__init_ = ($this, $pediaScreen, $linkAction) => 
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$3 = $rt_s(13029);
+        var$3 = $rt_s(13030);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($pediaScreen, var$3);
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13030);
+        var$3 = $rt_s(13031);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($linkAction, var$3);
@@ -1804082,7 +1804157,7 @@ let cuusc_CivilopediaSearchPopup__init_ = ($this, $pediaScreen, $linkAction) => 
         var$8 = $tmp;
         cbgu_Array__init_3($linkAction, var$8 + 1 | 0);
         var$3 = new cuusc_CivilopediaSearchPopup$ModSelectEntry;
-        var$7 = $rt_s(13031);
+        var$7 = $rt_s(13032);
         var$6 = 1;
         $ptr = 9;
     case 9:
@@ -1804154,7 +1804229,7 @@ let cuusc_CivilopediaSearchPopup__init_ = ($this, $pediaScreen, $linkAction) => 
         $this.$modSelect = $pediaScreen;
         $this.$checkLine = new cuusc_CivilopediaSearchPopup$_init_$lambda$_0_0;
         ($rt_nullCheck($this.$searchText)).$maxLength = 100;
-        $pediaScreen = $rt_s(13032);
+        $pediaScreen = $rt_s(13033);
         $ptr = 17;
     case 17:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($pediaScreen);
@@ -1804184,7 +1804259,7 @@ let cuusc_CivilopediaSearchPopup__init_ = ($this, $pediaScreen, $linkAction) => 
         if ($rt_suspending()) {
             break main;
         }
-        $pediaScreen = $rt_s(13033);
+        $pediaScreen = $rt_s(13034);
         $ptr = 21;
     case 21:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($pediaScreen);
@@ -1804222,7 +1804297,7 @@ let cuusc_CivilopediaSearchPopup__init_ = ($this, $pediaScreen, $linkAction) => 
         }
         $pediaScreen = $tmp;
         $pediaScreen = cbgssu_Cell_growX($rt_nullCheck(cbgssu_Cell_colspan($rt_nullCheck($pediaScreen), 2)));
-        $linkAction = $rt_s(13034);
+        $linkAction = $rt_s(13035);
         $ptr = 26;
     case 26:
         kji_Intrinsics_checkNotNullExpressionValue($pediaScreen, $linkAction);
@@ -1804238,7 +1804313,7 @@ let cuusc_CivilopediaSearchPopup__init_ = ($this, $pediaScreen, $linkAction) => 
         if ($rt_suspending()) {
             break main;
         }
-        $pediaScreen = $rt_s(13035);
+        $pediaScreen = $rt_s(13036);
         $linkAction = $rt_nullCheck(cuuci_KeyCharAndCode_Companion);
         var$4 = cuuci_KeyCharAndCode_RETURN;
         $linkAction = null;
@@ -1804355,7 +1804430,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
             $ptr = 7;
             continue main;
         }
-        $words = $rt_s(13036);
+        $words = $rt_s(13037);
         var$5 = 0;
         var$6 = 2;
         $text = null;
@@ -1804379,7 +1804454,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
                 }
             }
             $text = new cuup_ToastPopup;
-            $normalizedText = $rt_s(13037);
+            $normalizedText = $rt_s(13038);
             $regex = $this.$pediaScreen;
             var$7 = 4000n;
             $ptr = 8;
@@ -1804403,7 +1804478,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
             $$je = $rt_wrapException($$e);
             if ($$je instanceof jl_Exception) {
                 $text = new cuup_ToastPopup;
-                $normalizedText = $rt_s(13037);
+                $normalizedText = $rt_s(13038);
                 $regex = $this.$pediaScreen;
                 var$7 = 4000n;
                 $ptr = 8;
@@ -1804423,7 +1804498,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
             $$je = $rt_wrapException($$e);
             if ($$je instanceof jl_Exception) {
                 $text = new cuup_ToastPopup;
-                $normalizedText = $rt_s(13037);
+                $normalizedText = $rt_s(13038);
                 $regex = $this.$pediaScreen;
                 var$7 = 4000n;
                 $ptr = 8;
@@ -1804455,7 +1804530,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
                 }
             }
             $text = new cuup_ToastPopup;
-            $normalizedText = $rt_s(13037);
+            $normalizedText = $rt_s(13038);
             $regex = $this.$pediaScreen;
             var$7 = 4000n;
             $ptr = 8;
@@ -1804478,7 +1804553,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
             $text = $this.$resultExpander;
             if ($text === null) {
                 var$9 = new cuucw_ExpanderTab;
-                var$10 = $rt_s(13038);
+                var$10 = $rt_s(13039);
                 var$8 = 0;
                 var$11 = null;
                 var$5 = 0;
@@ -1804545,7 +1804620,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
             }
         }
         $text = new cuup_ToastPopup;
-        $normalizedText = $rt_s(13037);
+        $normalizedText = $rt_s(13038);
         $regex = $this.$pediaScreen;
         var$7 = 4000n;
         $ptr = 8;
@@ -1804575,7 +1804650,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
         $text = $this.$resultExpander;
         if ($text === null) {
             var$9 = new cuucw_ExpanderTab;
-            var$10 = $rt_s(13038);
+            var$10 = $rt_s(13039);
             var$8 = 0;
             var$11 = null;
             var$5 = 0;
@@ -1804640,7 +1804715,7 @@ cuusc_CivilopediaSearchPopup_startSearch = ($this, $text) => {
             $ptr = 24;
             continue main;
         }
-        $text = $rt_s(13039);
+        $text = $rt_s(13040);
         $ptr = 19;
         continue main;
     case 18:
@@ -1805895,7 +1805970,7 @@ cuuss_LoadGameScreen$getCopyExistingSaveToClipboardButton$1$1_invoke = ($this, $
             }
         }
         var$4 = cuuss_LoadGameScreen_Companion;
-        var$5 = $rt_s(13040);
+        var$5 = $rt_s(13041);
         var$6 = null;
         var$7 = 4;
         var$8 = null;
@@ -1805921,7 +1805996,7 @@ cuuss_LoadGameScreen$getCopyExistingSaveToClipboardButton$1$1_invoke = ($this, $
                 if ($$je instanceof jl_Throwable) {
                     $p1 = $$je;
                     var$4 = cuuss_LoadGameScreen_Companion;
-                    var$5 = $rt_s(13040);
+                    var$5 = $rt_s(13041);
                     var$6 = null;
                     var$7 = 4;
                     var$8 = null;
@@ -1805995,7 +1806070,7 @@ cuuss_LoadGameScreen$getCopyExistingSaveToClipboardButton$1$1_invoke = ($this, $
             break main;
         }
         var$4 = cuu_Log_INSTANCE;
-        var$6 = $rt_s(13040);
+        var$6 = $rt_s(13041);
         var$4 = $rt_nullCheck(var$4);
         $ptr = 9;
     case 9:
@@ -1806014,7 +1806089,7 @@ cuuss_LoadGameScreen$getCopyExistingSaveToClipboardButton$1$1_invoke = ($this, $
             break main;
         }
         var$4 = cuu_Log_INSTANCE;
-        var$5 = $rt_s(13040);
+        var$5 = $rt_s(13041);
         var$4 = $rt_nullCheck(var$4);
         $ptr = 11;
     case 11:
@@ -1806405,7 +1806480,7 @@ let cuusm_MultiplayerScreen$createDeleteButton$lambda$1$lambda$_34_0_invoke = va
             break main;
         }
         var$4 = cuu_Log_INSTANCE;
-        var$3 = $rt_s(13041);
+        var$3 = $rt_s(13042);
         var$1 = var$1;
         var$4 = $rt_nullCheck(var$4);
         $ptr = 9;
@@ -1806415,7 +1806490,7 @@ let cuusm_MultiplayerScreen$createDeleteButton$lambda$1$lambda$_34_0_invoke = va
             break main;
         }
         var$1 = new cuup_ToastPopup;
-        var$4 = $rt_s(13041);
+        var$4 = $rt_s(13042);
         var$2 = var$2;
         var$5 = 0n;
         var$6 = 4;
@@ -1806493,21 +1806568,21 @@ let cuusm_MultiplayerScreen$createRenameButton$lambda$1$lambda$_37_0_invoke = va
         if ($rt_suspending()) {
             break main;
         }
-        var$7 = $rt_s(13042);
+        var$7 = $rt_s(13043);
         $ptr = 6;
     case 6:
         kji_Intrinsics_checkNotNullParameter(var$1, var$7);
         if ($rt_suspending()) {
             break main;
         }
-        var$7 = $rt_s(13043);
+        var$7 = $rt_s(13044);
         $ptr = 7;
     case 7:
         kji_Intrinsics_checkNotNullParameter(var$4, var$7);
         if ($rt_suspending()) {
             break main;
         }
-        var$7 = $rt_s(13044);
+        var$7 = $rt_s(13045);
         var$8 = $rt_createArray(jl_Object, 2);
         var$9 = var$8.data;
         var$10 = $rt_nullCheck(var$2);
@@ -1806589,7 +1806664,7 @@ let cuusm_MultiplayerScreen$createRenameButton$lambda$1$lambda$_37_0_invoke = va
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(13042);
+        var$6 = $rt_s(13043);
         $ptr = 17;
     case 17:
         kji_Intrinsics_checkNotNullParameter(var$1, var$6);
@@ -1807517,7 +1807592,7 @@ cuusc_DetailedStatsPopup_update = $this => {
         $cityView = $tmp;
         cbgssu_Cell_padBottom($rt_nullCheck($cityView), 2.0);
         $stats = $this.$totalTable;
-        $cityView = $rt_s(13045);
+        $cityView = $rt_s(13046);
         $ptr = 17;
     case 17:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($cityView);
@@ -1807584,7 +1807659,7 @@ cuusc_DetailedStatsPopup_update = $this => {
         $cityView = $tmp;
         cbgssu_Cell_padBottom($rt_nullCheck($cityView), 2.0);
         $cityView = $this.$totalTable;
-        $stats = $rt_s(13046);
+        $stats = $rt_s(13047);
         $ptr = 23;
     case 23:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($stats);
@@ -1807652,7 +1807727,7 @@ cuusc_DetailedStatsPopup_update = $this => {
         $cityView = $tmp;
         cbgssu_Cell_padBottom($rt_nullCheck($cityView), 2.0);
         $cityView = $this.$totalTable;
-        $stats = $rt_s(13047);
+        $stats = $rt_s(13048);
         $ptr = 29;
     case 29:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($stats);
@@ -1808472,7 +1808547,7 @@ cuusc_DetailedStatsPopup_traverseTree = ($this, $table, $stats, $statTreeNode, $
         $name = $rt_castToClass(ju_AbstractMap$SimpleEntry_getKey($statTreeNode), jl_String);
         $child = $rt_castToClass(ju_AbstractMap$SimpleEntry_getValue($statTreeNode), culc_StatTreeNode);
         $statTreeNode = jl_StringBuilder__init_();
-        $text = $rt_s(13048);
+        $text = $rt_s(13049);
         $ptr = 5;
     case 5:
         $tmp = kt_StringsKt__StringsJVMKt_repeat($text, $indentation);
@@ -1809571,7 +1809646,7 @@ cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1_invokeSuspend = ($this, $$re
                         k_ResultKt_throwOnFailure($$result);
                         try {
                             $clipboardContentsString = cgxgtbw_WebClipboard_getContents($rt_nullCheck(cgxgtbw_WebApplication_getClipboard($rt_nullCheck(cbg_Gdx_app))));
-                            $$result = $rt_s(12664);
+                            $$result = $rt_s(12665);
                             $ptr = 3;
                             continue main;
                         } catch ($$e) {
@@ -1810071,7 +1810146,7 @@ cuuss_LoadGameScreen$addLoadFromCustomLocationButton$1$1_invoke = ($this, $p1, $
         var$5.$_02427 = var$3;
         var$5.$_1867 = $p1;
         $p1 = $rt_nullCheck($p2);
-        $p1 = $rt_s(13049);
+        $p1 = $rt_s(13050);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter(var$4, $p1);
@@ -1810098,7 +1810173,7 @@ cuuss_LoadGameScreen$addLoadFromCustomLocationButton$1$1_invoke = ($this, $p1, $
         var$3 = new culf_UncivFiles$loadGameFromCustomLocation$lambda$_34_1;
         var$3.$_02420 = var$5;
         $p1 = $rt_nullCheck($p1);
-        var$4 = $rt_s(13049);
+        var$4 = $rt_s(13050);
         $ptr = 7;
     case 7:
         kji_Intrinsics_checkNotNullParameter($p2, var$4);
@@ -1810372,7 +1810447,7 @@ cuuss_SaveGameScreen$addSaveToCustomLocation$1$1_invoke = ($this, $p1, $p2) => {
                 break main;
             }
             $p1 = $tmp;
-            $p2 = $rt_s(13050);
+            $p2 = $rt_s(13051);
             var$11 = $rt_wrapArray(jl_Object, [cul_GameInfo_getGameId(var$8), var$3]);
             $ptr = 15;
         } catch ($$e) {
@@ -1810608,7 +1810683,7 @@ cuusm_MapEditorWesnothImporter_parse = ($this, $$this$parse) => {
             $width = 0;
             if ($width <= 0) {
                 $$this$parse = new cul_UncivShowableException;
-                $lines = $rt_s(13051);
+                $lines = $rt_s(13052);
                 $map = null;
                 $width = 2;
                 $cellCode = null;
@@ -1810653,7 +1810728,7 @@ cuusm_MapEditorWesnothImporter_parse = ($this, $$this$parse) => {
         $width = $width - 2 | 0;
         if ($width <= 0) {
             $$this$parse = new cul_UncivShowableException;
-            $lines = $rt_s(13051);
+            $lines = $rt_s(13052);
             $map = null;
             $width = 2;
             $cellCode = null;
@@ -1810889,9 +1810964,9 @@ cuusm_MapEditorWesnothImporter_paintFromWesnothCode = ($this, $$this$paintFromWe
             $$this$paintFromWesnothCode = new cul_UncivShowableException;
             $map = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($map);
-            jl_AbstractStringBuilder_append($map, $rt_s(13052));
-            jl_AbstractStringBuilder_append($map, $cellCode);
             jl_AbstractStringBuilder_append($map, $rt_s(13053));
+            jl_AbstractStringBuilder_append($map, $cellCode);
+            jl_AbstractStringBuilder_append($map, $rt_s(13054));
             $matches = jl_AbstractStringBuilder_toString($map);
             $cellCode = null;
             var$6 = 2;
@@ -1810911,7 +1810986,7 @@ cuusm_MapEditorWesnothImporter_paintFromWesnothCode = ($this, $$this$paintFromWe
         $cellCode = $tmp;
         $start = $cellCode !== null ? $cellCode.$value20 : null;
         $cellCode = $matches.$groups;
-        $element$iv = $rt_s(13054);
+        $element$iv = $rt_s(13055);
         $ptr = 5;
         continue main;
     case 4:
@@ -1811551,7 +1811626,7 @@ culf_FileChooser__init_ = ($this, $stageToShowOn, $title, $startFile, $resultLis
         $this.$filter3 = culf_FileChooser$_init_$lambda$_0_0__init_0();
         $this.$directoryBrowsingEnabled = 1;
         $resultListener = new cuucw_UncivTextField;
-        var$5 = $rt_s(13055);
+        var$5 = $rt_s(13056);
         var$8 = null;
         var$9 = null;
         var$7 = 6;
@@ -1811563,7 +1811638,7 @@ culf_FileChooser__init_ = ($this, $stageToShowOn, $title, $startFile, $resultLis
             break main;
         }
         $this.$fileNameInput = $resultListener;
-        $resultListener = $rt_s(13056);
+        $resultListener = $rt_s(13057);
         $ptr = 5;
     case 5:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($resultListener);
@@ -1811823,7 +1811898,7 @@ culf_FileChooser__init_ = ($this, $stageToShowOn, $title, $startFile, $resultLis
         $stageToShowOn = $tmp;
         $this.$absoluteLocalPath = $stageToShowOn;
         if (!cgxgtbw_WebFiles_isExternalStorageAvailable($rt_nullCheck(cbg_Gdx_files))) {
-            $this.$absoluteExternalPath = $rt_s(13057);
+            $this.$absoluteExternalPath = $rt_s(13058);
             $this.$filterWithFolders = culf_FileChooser$_init_$lambda$_0_1__init_($this);
             cbgssu_Table_left($rt_nullCheck(cbgssu_Table_top($rt_nullCheck(cuup_Popup_getInnerTable($this)))));
             cbgssu_Selection_setProgrammaticChangeEvents($rt_nullCheck(cbgssu_List_getSelection($rt_nullCheck($this.$fileList))), 0);
@@ -1811964,7 +1812039,7 @@ culf_FileChooser__init_ = ($this, $stageToShowOn, $title, $startFile, $resultLis
         }
         $title = $tmp;
         $title = cbgssu_Cell_growX($rt_nullCheck(cbgssu_Cell_colspan($rt_nullCheck($title), 2)));
-        $resultListener = $rt_s(13034);
+        $resultListener = $rt_s(13035);
         $ptr = 48;
     case 48:
         kji_Intrinsics_checkNotNullExpressionValue($title, $resultListener);
@@ -1812272,7 +1812347,7 @@ culf_FileChooser_reportResult = ($this, $success) => {
             var$6 = $this.$stageToShowOn;
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(13058));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(13059));
             jl_AbstractStringBuilder_append(var$2, $file.$name());
             jl_AbstractStringBuilder_append0(var$2, 63);
             var$7 = jl_AbstractStringBuilder_toString(var$2);
@@ -1812341,7 +1812416,7 @@ culf_FileChooser_makeRelative = ($this, $file) => {
             break main;
         }
         var$4 = $this.$absoluteLocalPath;
-        $file = $rt_s(13059);
+        $file = $rt_s(13060);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullExpressionValue(var$4, $file);
@@ -1812360,7 +1812435,7 @@ culf_FileChooser_makeRelative = ($this, $file) => {
         var$5 = $tmp;
         if (!var$5) {
             $file = $this.$absoluteExternalPath;
-            var$4 = $rt_s(13060);
+            var$4 = $rt_s(13061);
             $ptr = 4;
             continue main;
         }
@@ -1812384,7 +1812459,7 @@ culf_FileChooser_makeRelative = ($this, $file) => {
         if (var$5) {
             $file = cbg_Gdx_files;
             var$4 = $this.$absoluteExternalPath;
-            $file_0 = $rt_s(13060);
+            $file_0 = $rt_s(13061);
             $ptr = 14;
             continue main;
         }
@@ -1812411,7 +1812486,7 @@ culf_FileChooser_makeRelative = ($this, $file) => {
         }
         $file = $tmp;
         var$4 = $this.$absoluteLocalPath;
-        $file_0 = $rt_s(13059);
+        $file_0 = $rt_s(13060);
         $ptr = 9;
     case 9:
         kji_Intrinsics_checkNotNullExpressionValue(var$4, $file_0);
@@ -1812490,7 +1812565,7 @@ culf_FileChooser_makeRelative = ($this, $file) => {
             break main;
         }
         $file = $tmp;
-        $path = $rt_s(13061);
+        $path = $rt_s(13062);
         $ptr = 19;
     case 19:
         kji_Intrinsics_checkNotNullExpressionValue($file, $path);
@@ -1812528,13 +1812603,13 @@ culf_FileChooser_changeDirectory = ($this, $directory) => {
                     case 1:
                         break;
                     case 2:
-                        $relativeFile_0 = k_TuplesKt_to($rt_s(13062), cbgg_Color_TAN);
+                        $relativeFile_0 = k_TuplesKt_to($rt_s(13063), cbgg_Color_TAN);
                         break a;
                     default:
                         $relativeFile_0 = k_TuplesKt_to($rt_s(5), cbgg_Color_WHITE);
                         break a;
                 }
-                $relativeFile_0 = k_TuplesKt_to($rt_s(13063), cbgg_Color_CHARTREUSE);
+                $relativeFile_0 = k_TuplesKt_to($rt_s(13064), cbgg_Color_CHARTREUSE);
             }
             $relativeFile_0 = $rt_nullCheck($relativeFile_0);
             $label = $rt_castToClass($relativeFile_0.$first7, jl_String);
@@ -1812567,13 +1812642,13 @@ culf_FileChooser_changeDirectory = ($this, $directory) => {
                 case 1:
                     break;
                 case 2:
-                    $relativeFile_0 = k_TuplesKt_to($rt_s(13062), cbgg_Color_TAN);
+                    $relativeFile_0 = k_TuplesKt_to($rt_s(13063), cbgg_Color_TAN);
                     break b;
                 default:
                     $relativeFile_0 = k_TuplesKt_to($rt_s(5), cbgg_Color_WHITE);
                     break b;
             }
-            $relativeFile_0 = k_TuplesKt_to($rt_s(13063), cbgg_Color_CHARTREUSE);
+            $relativeFile_0 = k_TuplesKt_to($rt_s(13064), cbgg_Color_CHARTREUSE);
         }
         $relativeFile_0 = $rt_nullCheck($relativeFile_0);
         $label = $rt_castToClass($relativeFile_0.$first7, jl_String);
@@ -1812693,7 +1812768,7 @@ culf_FileChooser_changeDirectory = ($this, $directory) => {
         }
         var$5 = 0;
         $label = new culf_FileChooser$FileListItem;
-        $directory = $rt_s(13064);
+        $directory = $rt_s(13065);
         $ptr = 14;
         continue main;
     case 13:
@@ -1812726,7 +1812801,7 @@ culf_FileChooser_changeDirectory = ($this, $directory) => {
             break main;
         }
         $color = $tmp;
-        $relativeFile_0 = $rt_s(13065);
+        $relativeFile_0 = $rt_s(13066);
         $ptr = 15;
     case 15:
         kji_Intrinsics_checkNotNullExpressionValue($color, $relativeFile_0);
@@ -1813104,7 +1813179,7 @@ culf_FileChooser$Companion_createExtensionFilter = ($this, $extensions) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13066);
+        var$2 = $rt_s(13067);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($extensions, var$2);
@@ -1813314,7 +1813389,7 @@ let cuusd_MajorCivDiplomacyTable$getDenounceButton$lambda$0$lambda$_13_0_invoke 
         }
         var$2 = $tmp;
         if (!(($rt_nullCheck(($rt_nullCheck(var$2)).$denounced)).$nativeString.length > 0 ? 1 : 0)) {
-            var$3 = $rt_s(13067);
+            var$3 = $rt_s(13068);
             var$2 = $rt_s(8081);
             var$1 = $rt_nullCheck(var$1);
             $ptr = 5;
@@ -1813368,7 +1813443,7 @@ let cuusd_MajorCivDiplomacyTable$getDenounceButton$lambda$0$lambda$_13_0_invoke 
         }
         var$3 = $tmp;
         jl_AbstractStringBuilder_append(var$2, ($rt_nullCheck(var$3)).$name1);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13068));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13069));
         var$2 = jl_AbstractStringBuilder_toString(var$2);
         var$1 = $rt_nullCheck(var$1);
         $ptr = 10;
@@ -1813480,7 +1813555,7 @@ let cuusd_DiplomacyScreen$getDeclareWarButton$lambda$0$lambda$_29_0_invoke = var
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append(var$1, var$3.$civName);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13069));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13070));
         var$1 = jl_AbstractStringBuilder_toString(var$1);
         $ptr = 11;
     case 11:
@@ -1813913,7 +1813988,7 @@ cuusc_GreatPersonPointsBreakdownPopup__init_ = ($this, $cityScreen, $gppBreakdow
         if ($rt_suspending()) {
             break main;
         }
-        $gppBreakdown_0 = $rt_s(13070);
+        $gppBreakdown_0 = $rt_s(13071);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($gppBreakdown, $gppBreakdown_0);
@@ -1813934,9 +1814009,9 @@ cuusc_GreatPersonPointsBreakdownPopup__init_ = ($this, $cityScreen, $gppBreakdow
         $lines = ju_ArrayList__init_();
         $gppBreakdown_0 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($gppBreakdown_0);
-        jl_AbstractStringBuilder_append($gppBreakdown_0, $rt_s(13071));
-        jl_AbstractStringBuilder_append($gppBreakdown_0, $greatPerson !== null ? $greatPerson : $rt_s(12943));
         jl_AbstractStringBuilder_append($gppBreakdown_0, $rt_s(13072));
+        jl_AbstractStringBuilder_append($gppBreakdown_0, $greatPerson !== null ? $greatPerson : $rt_s(12944));
+        jl_AbstractStringBuilder_append($gppBreakdown_0, $rt_s(13073));
         $cityScreen_0 = $rt_nullCheck($cityScreen);
         jl_AbstractStringBuilder_append($gppBreakdown_0, cuv_ForeignCityView_getName($rt_nullCheck($cityScreen_0.$cityView)));
         jl_AbstractStringBuilder_append($gppBreakdown_0, $rt_s(7121));
@@ -1814432,7 +1814507,7 @@ cuusn_AcceptModErrorsPopup__init_ = ($this, $screen, $modCheckResult, $action) =
         if ($rt_suspending()) {
             break main;
         }
-        $question = $rt_s(13073);
+        $question = $rt_s(13074);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($modCheckResult, $question);
@@ -1814476,7 +1814551,7 @@ cuusn_AcceptModErrorsPopup__init_ = ($this, $screen, $modCheckResult, $action) =
         }
         $action = $tmp;
         if ($action === null) {
-            $question = $rt_s(13074);
+            $question = $rt_s(13075);
             $label1 = new cuucw_ColorMarkupLabel;
             var$6 = 24;
             $action = null;
@@ -1814494,7 +1814569,7 @@ cuusn_AcceptModErrorsPopup__init_ = ($this, $screen, $modCheckResult, $action) =
         if ($rt_suspending()) {
             break main;
         }
-        $question = $rt_s(13074);
+        $question = $rt_s(13075);
         $label1 = new cuucw_ColorMarkupLabel;
         var$6 = 24;
         $action = null;
@@ -1814550,8 +1814625,8 @@ cuusn_AcceptModErrorsPopup__init_ = ($this, $screen, $modCheckResult, $action) =
         if ($rt_suspending()) {
             break main;
         }
-        $action = $rt_s(13075);
-        $question = $rt_s(13076);
+        $action = $rt_s(13076);
+        $question = $rt_s(13077);
         var$6 = 0;
         var$8 = 4;
         $label1 = null;
@@ -1814585,8 +1814660,8 @@ cuusn_AcceptModErrorsPopup__init_ = ($this, $screen, $modCheckResult, $action) =
         if ($rt_suspending()) {
             break main;
         }
-        $action = $rt_s(13075);
-        $question = $rt_s(13076);
+        $action = $rt_s(13076);
+        $question = $rt_s(13077);
         var$6 = 0;
         var$8 = 4;
         $label1 = null;
@@ -1814597,8 +1814672,8 @@ cuusn_AcceptModErrorsPopup__init_ = ($this, $screen, $modCheckResult, $action) =
             break main;
         }
         $modCheckResult = $tmp;
-        $action = $rt_s(13077);
-        $question = $rt_s(13078);
+        $action = $rt_s(13078);
+        $question = $rt_s(13079);
         var$6 = 0;
         var$8 = 4;
         $label1 = null;
@@ -1814609,8 +1814684,8 @@ cuusn_AcceptModErrorsPopup__init_ = ($this, $screen, $modCheckResult, $action) =
             break main;
         }
         $modCheckResult = $tmp;
-        $action = $rt_s(13079);
-        $question = $rt_s(13080);
+        $action = $rt_s(13080);
+        $question = $rt_s(13081);
         var$6 = 0;
         var$8 = 4;
         $label1 = null;
@@ -1814988,7 +1815063,7 @@ cuusv_VictoryScreenDemographics$RankLabels__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new cuusv_VictoryScreenDemographics$RankLabels;
-        var$2 = $rt_s(13081);
+        var$2 = $rt_s(13082);
         var$3 = 0;
         $ptr = 1;
     case 1:
@@ -1814998,7 +1815073,7 @@ cuusv_VictoryScreenDemographics$RankLabels__clinit_ = () => {
         }
         cuusv_VictoryScreenDemographics$RankLabels_Rank = var$1;
         var$1 = new cuusv_VictoryScreenDemographics$RankLabels;
-        var$2 = $rt_s(13082);
+        var$2 = $rt_s(13083);
         var$3 = 1;
         $ptr = 2;
     case 2:
@@ -1815008,7 +1815083,7 @@ cuusv_VictoryScreenDemographics$RankLabels__clinit_ = () => {
         }
         cuusv_VictoryScreenDemographics$RankLabels_Value = var$1;
         var$1 = new cuusv_VictoryScreenDemographics$RankLabels;
-        var$2 = $rt_s(13083);
+        var$2 = $rt_s(13084);
         var$3 = 2;
         $ptr = 3;
     case 3:
@@ -1815018,7 +1815093,7 @@ cuusv_VictoryScreenDemographics$RankLabels__clinit_ = () => {
         }
         cuusv_VictoryScreenDemographics$RankLabels_Best = var$1;
         var$1 = new cuusv_VictoryScreenDemographics$RankLabels;
-        var$2 = $rt_s(13084);
+        var$2 = $rt_s(13085);
         var$3 = 3;
         $ptr = 4;
     case 4:
@@ -1815028,7 +1815103,7 @@ cuusv_VictoryScreenDemographics$RankLabels__clinit_ = () => {
         }
         cuusv_VictoryScreenDemographics$RankLabels_Average = var$1;
         var$1 = new cuusv_VictoryScreenDemographics$RankLabels;
-        var$2 = $rt_s(13085);
+        var$2 = $rt_s(13086);
         var$3 = 4;
         $ptr = 5;
     case 5:
@@ -1815315,21 +1815390,21 @@ cuusv_VictoryScreenCivGroup__init_0 = ($this, $civ, $separator, $additionalInfo,
         if ($rt_suspending()) {
             break main;
         }
-        $labelText = $rt_s(12633);
+        $labelText = $rt_s(12634);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($additionalInfo, $labelText);
         if ($rt_suspending()) {
             break main;
         }
-        $labelText = $rt_s(12634);
+        $labelText = $rt_s(12635);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($currentPlayer, $labelText);
         if ($rt_suspending()) {
             break main;
         }
-        $labelText = $rt_s(12635);
+        $labelText = $rt_s(12636);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter($defeatedPlayerStyle, $labelText);
@@ -1815496,7 +1815571,7 @@ cuusv_VictoryScreenCivGroup__init_0 = ($this, $civ, $separator, $additionalInfo,
             break main;
         }
         $civ = $tmp;
-        $separator = $rt_s(13086);
+        $separator = $rt_s(13087);
         $additionalInfo = $rt_nullCheck(cuusb_BaseScreen_Companion);
         $ptr = 16;
     case 16:
@@ -1815563,21 +1815638,21 @@ cuusv_VictoryScreenCivGroup__init_1 = ($this, $civEntry, $currentPlayer, $defeat
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(13087);
+        var$4 = $rt_s(13088);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($civEntry, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12634);
+        var$4 = $rt_s(12635);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($currentPlayer, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(12635);
+        var$4 = $rt_s(12636);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($defeatedPlayerStyle, var$4);
@@ -1820370,7 +1820445,7 @@ ksi_PluginExceptionsKt_throwMissingFieldException = ($seen, $goldenMask, $descri
             if ($i >= 32) {
                 var$7 = new ks_MissingFieldException;
                 var$8 = ($rt_nullCheck($descriptor)).$serialName0;
-                $descriptor = $rt_s(13088);
+                $descriptor = $rt_s(13089);
                 $ptr = 2;
                 continue main;
             }
@@ -1820400,17 +1820475,17 @@ ksi_PluginExceptionsKt_throwMissingFieldException = ($seen, $goldenMask, $descri
         if ($descriptor.$size9 != 1) {
             $descriptor = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($descriptor);
-            jl_AbstractStringBuilder_append($descriptor, $rt_s(13089));
+            jl_AbstractStringBuilder_append($descriptor, $rt_s(13090));
             $ptr = 4;
             continue main;
         }
         var$9 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$9);
-        jl_AbstractStringBuilder_append(var$9, $rt_s(13090));
-        jl_AbstractStringBuilder_append(var$9, $rt_castToClass(ju_ArrayList_get($descriptor, 0), jl_String));
         jl_AbstractStringBuilder_append(var$9, $rt_s(13091));
-        jl_AbstractStringBuilder_append(var$9, var$8);
+        jl_AbstractStringBuilder_append(var$9, $rt_castToClass(ju_ArrayList_get($descriptor, 0), jl_String));
         jl_AbstractStringBuilder_append(var$9, $rt_s(13092));
+        jl_AbstractStringBuilder_append(var$9, var$8);
+        jl_AbstractStringBuilder_append(var$9, $rt_s(13093));
         ks_MissingFieldException__init_(var$7, jl_AbstractStringBuilder_toString(var$9), null, $missingFields, var$8);
         $rt_throw(var$7);
     case 4:
@@ -1820420,9 +1820495,9 @@ ksi_PluginExceptionsKt_throwMissingFieldException = ($seen, $goldenMask, $descri
         }
         $descriptor = $tmp;
         $descriptor = $rt_nullCheck($descriptor);
-        jl_AbstractStringBuilder_append($descriptor, $rt_s(13093));
-        jl_AbstractStringBuilder_append($descriptor, var$8);
         jl_AbstractStringBuilder_append($descriptor, $rt_s(13094));
+        jl_AbstractStringBuilder_append($descriptor, var$8);
+        jl_AbstractStringBuilder_append($descriptor, $rt_s(13095));
         ks_MissingFieldException__init_(var$7, jl_AbstractStringBuilder_toString($descriptor), null, $missingFields, var$8);
         $rt_throw(var$7);
     case 5:
@@ -1820436,7 +1820511,7 @@ ksi_PluginExceptionsKt_throwMissingFieldException = ($seen, $goldenMask, $descri
             if ($i >= 32) {
                 var$7 = new ks_MissingFieldException;
                 var$8 = ($rt_nullCheck($descriptor)).$serialName0;
-                $descriptor = $rt_s(13088);
+                $descriptor = $rt_s(13089);
                 $ptr = 2;
                 continue main;
             }
@@ -1820666,7 +1820741,7 @@ ksji_JsonTreeReader$readDeepRecursive$1_invokeSuspend = ($this, $$result) => {
                 if (var$4 != 6) {
                     if (var$4 != 8) {
                         var$3 = ksji_JsonTreeReader_access$getLexer$p($this.$this$081);
-                        var$5 = $rt_s(13095);
+                        var$5 = $rt_s(13096);
                         var$6 = 0;
                         $$result = null;
                         var$4 = 6;
@@ -1822083,7 +1822158,7 @@ let ikcc_ObservableContent_getContent = ($this, $delegate) => {
         }
         var$5 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$5);
-        jl_AbstractStringBuilder_append(var$5, $rt_s(13096));
+        jl_AbstractStringBuilder_append(var$5, $rt_s(13097));
         $delegate = jl_Object_getClass($rt_nullCheck($delegate));
         $ptr = 4;
     case 4:
@@ -1822350,7 +1822425,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $$this$none$iv = $rt_s(13097);
+        $$this$none$iv = $rt_s(13098);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($$this$first$iv, $$this$none$iv);
@@ -1822440,7 +1822515,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
         if (!$this.$separateHeader) {
             if (!1) {
                 $data = new jl_IllegalArgumentException;
-                $$this$first$iv = $rt_nullCheck($rt_s(13098));
+                $$this$first$iv = $rt_nullCheck($rt_s(13099));
                 $ptr = 28;
                 continue main;
             }
@@ -1822520,7 +1822595,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
         if ($separateHeader) {
             if (!(!1 ? 0 : 1)) {
                 $data = new jl_IllegalArgumentException;
-                $$this$first$iv = $rt_nullCheck($rt_s(13098));
+                $$this$first$iv = $rt_nullCheck($rt_s(13099));
                 $ptr = 28;
                 continue main;
             }
@@ -1822596,7 +1822671,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
         cbgssu_Cell_minWidth($rt_nullCheck($$this$first$iv), $iconSize);
         $updateCallback = $this.$sortSymbols;
         $data = jl_Boolean_valueOf(0);
-        $$this$first$iv = $rt_s(12599);
+        $$this$first$iv = $rt_s(12600);
         $ptr = 23;
     case 23:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($$this$first$iv);
@@ -1822613,7 +1822688,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
         }
         $$this$first$iv = $this.$sortSymbols;
         $data = jl_Boolean_valueOf(1);
-        $viewingPlayer = $rt_s(12602);
+        $viewingPlayer = $rt_s(12603);
         $ptr = 25;
     case 25:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($viewingPlayer);
@@ -1822654,7 +1822729,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
         if (!$separateHeader) {
             if (!(!1 ? 0 : 1)) {
                 $data = new jl_IllegalArgumentException;
-                $$this$first$iv = $rt_nullCheck($rt_s(13098));
+                $$this$first$iv = $rt_nullCheck($rt_s(13099));
                 $ptr = 28;
                 continue main;
             }
@@ -1822674,7 +1822749,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
         if (!$separateHeader) {
             if (ju_HashMap_isEmpty($rt_nullCheck($this.$headerElements))) {
                 $$this$first$iv = new jl_IllegalStateException;
-                $data = $rt_s(13099);
+                $data = $rt_s(13100);
                 $ptr = 40;
                 continue main;
             }
@@ -1822702,7 +1822777,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
             if (0) {
                 if (!(!0 ? 0 : 1)) {
                     $data = new jl_IllegalArgumentException;
-                    $$this$first$iv = $rt_nullCheck($rt_s(13098));
+                    $$this$first$iv = $rt_nullCheck($rt_s(13099));
                     $ptr = 28;
                     continue main;
                 }
@@ -1822749,7 +1822824,7 @@ let cuucw_SortableGrid__init_ = ($this, $$this$first$iv, $data, $actionContext, 
         if ($separateHeader ? 1 : 0) {
             if (!(!0 ? 0 : 1)) {
                 $data = new jl_IllegalArgumentException;
-                $$this$first$iv = $rt_nullCheck($rt_s(13098));
+                $$this$first$iv = $rt_nullCheck($rt_s(13099));
                 $ptr = 28;
                 continue main;
             }
@@ -1822972,7 +1823047,7 @@ cuucw_SortableGrid_getHeader = $this => {
     case 0:
         if (!$this.$separateHeader) {
             var$1 = new jl_IllegalStateException;
-            var$2 = $rt_s(13100);
+            var$2 = $rt_s(13101);
             $ptr = 1;
             continue main;
         }
@@ -1823297,7 +1823372,7 @@ cuucw_SortableGrid_updateDetails = $this => {
         }
         $sortedData = $tmp;
         $cellsToEqualize = ju_Comparator_reversed($rt_nullCheck($comparator));
-        $comparator = $rt_s(13101);
+        $comparator = $rt_s(13102);
         $ptr = 9;
     case 9:
         kji_Intrinsics_checkNotNullExpressionValue($cellsToEqualize, $comparator);
@@ -1823717,7 +1823792,7 @@ cuucw_SortableGrid_getHeaderElement = ($this, $column) => {
             if (!($headerActor instanceof cbgssu_Image) && !($headerActor instanceof cuucw_IconCircleGroup)) {
                 if ($rt_isInstance($headerActor, cbgssu_Layout)) {
                     $column = new cuucw_SortableGrid$LayoutHeaderElement;
-                    var$5 = $rt_s(13102);
+                    var$5 = $rt_s(13103);
                     $ptr = 6;
                     continue main;
                 }
@@ -1823767,7 +1823842,7 @@ cuucw_SortableGrid_getHeaderElement = ($this, $column) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13103);
+        var$5 = $rt_s(13104);
         $ptr = 7;
     case 7:
         kji_Intrinsics_checkNotNullParameter($headerActor, var$5);
@@ -1824445,7 +1824520,7 @@ cuuso_CityOverviewTabColumn_getEntryValue0 = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1824664,7 +1824739,7 @@ cuuso_CityOverviewTabColumn__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new cuuso_CityOverviewTabColumn$CityColumn;
-        var$2 = $rt_s(13104);
+        var$2 = $rt_s(13105);
         var$3 = 0;
         var$4 = null;
         $ptr = 1;
@@ -1824687,10 +1824762,10 @@ cuuso_CityOverviewTabColumn__clinit_ = () => {
         if ($rt_suspending()) {
             break main;
         }
-        var$1.$headerTip2 = $rt_s(13105);
+        var$1.$headerTip2 = $rt_s(13106);
         cuuso_CityOverviewTabColumn_Status = var$1;
         var$1 = new cuuso_CityOverviewTabColumn$ConstructionIcon;
-        var$2 = $rt_s(13106);
+        var$2 = $rt_s(13107);
         var$3 = 2;
         var$4 = null;
         $ptr = 3;
@@ -1824810,7 +1824885,7 @@ cuuso_CityOverviewTabColumn__clinit_ = () => {
         var$1.$headerTip3 = $rt_s(1987);
         cuuso_CityOverviewTabColumn_WLTK = var$1;
         var$1 = new cuuso_CityOverviewTabColumn$Garrison;
-        var$2 = $rt_s(13107);
+        var$2 = $rt_s(13108);
         var$3 = 13;
         var$4 = null;
         $ptr = 14;
@@ -1824819,10 +1824894,10 @@ cuuso_CityOverviewTabColumn__clinit_ = () => {
         if ($rt_suspending()) {
             break main;
         }
-        var$1.$headerTip7 = $rt_s(13108);
+        var$1.$headerTip7 = $rt_s(13109);
         cuuso_CityOverviewTabColumn_Garrison = var$1;
         var$1 = new cuuso_CityOverviewTabColumn$CityDefense;
-        var$2 = $rt_s(13109);
+        var$2 = $rt_s(13110);
         var$3 = 14;
         var$4 = null;
         $ptr = 15;
@@ -1824831,7 +1824906,7 @@ cuuso_CityOverviewTabColumn__clinit_ = () => {
         if ($rt_suspending()) {
             break main;
         }
-        var$1.$headerTip4 = $rt_s(13110);
+        var$1.$headerTip4 = $rt_s(13111);
         cuuso_CityOverviewTabColumn_CityDefense = var$1;
         var$1 = new cuuso_CityOverviewTabColumn$Religion;
         var$2 = $rt_s(1637);
@@ -1824843,7 +1824918,7 @@ cuuso_CityOverviewTabColumn__clinit_ = () => {
         if ($rt_suspending()) {
             break main;
         }
-        var$1.$headerTip5 = $rt_s(13111);
+        var$1.$headerTip5 = $rt_s(13112);
         cuuso_CityOverviewTabColumn_Religion = var$1;
         var$5 = $rt_createArray(cuuso_CityOverviewTabColumn, 16);
         var$6 = var$5.data;
@@ -1824904,14 +1824979,14 @@ let cuuso_CityOverviewTab$_init_$lambda$_0_0_invoke = (var$0, var$1, var$2, var$
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13112);
+        var$5 = $rt_s(13113);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$2, var$5);
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13113);
+        var$5 = $rt_s(13114);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$3, var$5);
@@ -1825932,7 +1826007,7 @@ cuuso_UnitOverviewTabColumn_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1825999,7 +1826074,7 @@ cuuso_UnitOverviewTabColumn_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1826020,14 +1826095,14 @@ cuuso_UnitOverviewTabColumn_getEntryActor0 = ($this, $item, $iconSize, $actionCo
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1826285,7 +1826360,7 @@ cuuso_UnitOverviewTabColumn__clinit_ = () => {
         var$1.$fillX4 = 1;
         cuuso_UnitOverviewTabColumn_Name = var$1;
         var$1 = new cuuso_UnitOverviewTabColumn$EditName;
-        var$2 = $rt_s(13115);
+        var$2 = $rt_s(13116);
         var$3 = 1;
         var$4 = $rt_s(5);
         var$5 = null;
@@ -1826317,7 +1826392,7 @@ cuuso_UnitOverviewTabColumn__clinit_ = () => {
         var$1 = new cuuso_UnitOverviewTabColumn$Strength;
         var$2 = $rt_s(1887);
         var$3 = 3;
-        var$4 = $rt_s(13116);
+        var$4 = $rt_s(13117);
         var$5 = $rt_s(1887);
         var$6 = 1;
         var$8 = null;
@@ -1826329,9 +1826404,9 @@ cuuso_UnitOverviewTabColumn__clinit_ = () => {
         }
         cuuso_UnitOverviewTabColumn_Strength = var$1;
         var$1 = new cuuso_UnitOverviewTabColumn$RangedStrength;
-        var$2 = $rt_s(13117);
+        var$2 = $rt_s(13118);
         var$3 = 4;
-        var$4 = $rt_s(13118);
+        var$4 = $rt_s(13119);
         var$5 = $rt_s(1888);
         var$6 = 1;
         var$8 = null;
@@ -1826345,7 +1826420,7 @@ cuuso_UnitOverviewTabColumn__clinit_ = () => {
         var$1 = new cuuso_UnitOverviewTabColumn$Movement;
         var$2 = $rt_s(1889);
         var$3 = 5;
-        var$4 = $rt_s(13119);
+        var$4 = $rt_s(13120);
         var$5 = $rt_s(1889);
         var$6 = 1;
         var$8 = null;
@@ -1826357,9 +1826432,9 @@ cuuso_UnitOverviewTabColumn__clinit_ = () => {
         }
         cuuso_UnitOverviewTabColumn_Movement = var$1;
         var$1 = new cuuso_UnitOverviewTabColumn$ClosestCity;
-        var$2 = $rt_s(13120);
+        var$2 = $rt_s(13121);
         var$3 = 6;
-        var$4 = $rt_s(13121);
+        var$4 = $rt_s(13122);
         var$5 = null;
         var$6 = 0;
         var$7 = 6;
@@ -1826484,14 +1826559,14 @@ let cuuso_UnitOverviewTab$_init_$lambda$_0_0_invoke = (var$0, var$1, var$2, var$
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13112);
+        var$5 = $rt_s(13113);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$2, var$5);
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13113);
+        var$5 = $rt_s(13114);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$3, var$5);
@@ -1826630,7 +1826705,7 @@ cuuso_UnitSupplyTable_create$lambda$2 = ($$stats, $$viewingPlayer, $$deficit, $$
             break main;
         }
         var$9 = $tmp;
-        $penaltyLabel = $rt_s(13122);
+        $penaltyLabel = $rt_s(13123);
         var$10 = null;
         $it = $rt_nullCheck(cuusb_BaseScreen_Companion);
         $ptr = 5;
@@ -1826666,7 +1826741,7 @@ cuuso_UnitSupplyTable_create$lambda$2 = ($$stats, $$viewingPlayer, $$deficit, $$
             break main;
         }
         $it = cuuso_UnitSupplyTable_INSTANCE;
-        $penaltyLabel = $rt_s(13123);
+        $penaltyLabel = $rt_s(13124);
         $$stats = $rt_nullCheck($$stats);
         $ptr = 9;
     case 9:
@@ -1826726,7 +1826801,7 @@ cuuso_UnitSupplyTable_create$lambda$2 = ($$stats, $$viewingPlayer, $$deficit, $$
             break main;
         }
         $it = cuuso_UnitSupplyTable_INSTANCE;
-        $penaltyLabel = $rt_s(13124);
+        $penaltyLabel = $rt_s(13125);
         $ptr = 16;
     case 16:
         $tmp = culct_CivInfoStatsForNextTurn_getUnitSupply($$stats);
@@ -1826742,7 +1826817,7 @@ cuuso_UnitSupplyTable_create$lambda$2 = ($$stats, $$viewingPlayer, $$deficit, $$
             break main;
         }
         $it = cuuso_UnitSupplyTable_INSTANCE;
-        $penaltyLabel = $rt_s(13125);
+        $penaltyLabel = $rt_s(13126);
         var$12 = culcm_UnitManager_getCivUnitsSize($rt_nullCheck(($rt_nullCheck($$viewingPlayer)).$units));
         $$viewingPlayer = $rt_nullCheck($it);
         $ptr = 18;
@@ -1826763,7 +1826838,7 @@ cuuso_UnitSupplyTable_create$lambda$2 = ($$stats, $$viewingPlayer, $$deficit, $$
             break main;
         }
         $$viewingPlayer = cuuso_UnitSupplyTable_INSTANCE;
-        $it = $rt_s(13126);
+        $it = $rt_s(13127);
         $$viewingPlayer = $rt_nullCheck($$viewingPlayer);
         $ptr = 20;
     case 20:
@@ -1826772,7 +1826847,7 @@ cuuso_UnitSupplyTable_create$lambda$2 = ($$stats, $$viewingPlayer, $$deficit, $$
             break main;
         }
         $it = cuuso_UnitSupplyTable_INSTANCE;
-        $penaltyLabel = $rt_s(13127);
+        $penaltyLabel = $rt_s(13128);
         $$viewingPlayer = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($$viewingPlayer);
         $ptr = 21;
@@ -1826825,7 +1826900,7 @@ cuuso_UnitSupplyTable_create$lambda$2 = ($$stats, $$viewingPlayer, $$deficit, $$
             break main;
         }
         if ($$deficit > 0) {
-            $$stats = $rt_s(13128);
+            $$stats = $rt_s(13129);
             $$viewingPlayer = cbgg_Color_FIREBRICK;
             $it = $rt_s(7497);
             $ptr = 27;
@@ -1828720,16 +1828795,16 @@ cbggg_ParticleEmitter$SpawnShape_$VALUES = null,
 cbggg_ParticleEmitter$SpawnShape__clinit_ = () => {
     let var$1, var$2, var$3;
     var$1 = new cbggg_ParticleEmitter$SpawnShape;
-    jl_Enum__init_(var$1, $rt_s(13129), 0);
+    jl_Enum__init_(var$1, $rt_s(13130), 0);
     cbggg_ParticleEmitter$SpawnShape_point = var$1;
     var$1 = new cbggg_ParticleEmitter$SpawnShape;
     jl_Enum__init_(var$1, $rt_s(3102), 1);
     cbggg_ParticleEmitter$SpawnShape_line = var$1;
     var$1 = new cbggg_ParticleEmitter$SpawnShape;
-    jl_Enum__init_(var$1, $rt_s(13130), 2);
+    jl_Enum__init_(var$1, $rt_s(13131), 2);
     cbggg_ParticleEmitter$SpawnShape_square = var$1;
     var$1 = new cbggg_ParticleEmitter$SpawnShape;
-    jl_Enum__init_(var$1, $rt_s(13131), 3);
+    jl_Enum__init_(var$1, $rt_s(13132), 3);
     cbggg_ParticleEmitter$SpawnShape_ellipse = var$1;
     var$2 = $rt_createArray(cbggg_ParticleEmitter$SpawnShape, 4);
     var$3 = var$2.data;
@@ -1828747,7 +1828822,7 @@ cbggg_ParticleEmitter$SpawnEllipseSide_$VALUES = null,
 cbggg_ParticleEmitter$SpawnEllipseSide__clinit_ = () => {
     let var$1, var$2, var$3;
     var$1 = new cbggg_ParticleEmitter$SpawnEllipseSide;
-    jl_Enum__init_(var$1, $rt_s(13132), 0);
+    jl_Enum__init_(var$1, $rt_s(13133), 0);
     cbggg_ParticleEmitter$SpawnEllipseSide_both = var$1;
     var$1 = new cbggg_ParticleEmitter$SpawnEllipseSide;
     jl_Enum__init_(var$1, $rt_s(10014), 1);
@@ -1828788,7 +1828863,7 @@ cumr_Belief$Companion$getCivilopediaBeliefsEntry$lambda$_4_0_invoke = (var$0, va
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13133);
+        var$3 = $rt_s(13134);
         var$2 = null;
         var$4 = null;
         var$5 = null;
@@ -1828810,7 +1828885,7 @@ cumr_Belief$Companion$getCivilopediaBeliefsEntry$lambda$_4_0_invoke = (var$0, va
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13134);
+        var$2 = $rt_s(13135);
         var$4 = null;
         var$5 = null;
         var$11 = null;
@@ -1828979,7 +1829054,7 @@ let cuusmt_MapEditorLoadTab$loadHandler$lambda$_1_0_invoke = var$0 => {
         var$2 = var$0.$_1649;
         var$3 = $rt_nullCheck(var$1);
         var$4 = var$3.$editorScreen5;
-        var$1 = $rt_s(13135);
+        var$1 = $rt_s(13136);
         var$5 = 0;
         var$6 = new cuusmt_MapEditorLoadTab$loadHandler$1$1;
         var$7 = null;
@@ -1829157,7 +1829232,7 @@ cuusmt_MapEditorSaveTab$saveHandler$1_invoke = ($this, $p1, $p2) => {
             break main;
         }
         var$3 = cuu_Log_INSTANCE;
-        var$4 = $rt_s(13136);
+        var$4 = $rt_s(13137);
         $p2 = $p2;
         var$3 = $rt_nullCheck(var$3);
         $ptr = 7;
@@ -1830675,7 +1830750,7 @@ cuuss_SaveGameScreen$copyToClipboardHandler$1_invoke = ($this, $p1, $p2) => {
             break main;
         }
         var$4 = cuu_Log_INSTANCE;
-        var$5 = $rt_s(13040);
+        var$5 = $rt_s(13041);
         var$4 = $rt_nullCheck(var$4);
         $ptr = 9;
     case 9:
@@ -1830779,7 +1830854,7 @@ let cuusc_DetailedStatsPopup$_init_$lambda$_0_0_invoke = (var$0, var$1) => {
                 if (var$2 !== null)
                     break a;
             }
-            var$2 = $rt_s(13137);
+            var$2 = $rt_s(13138);
         }
         var$1 = $rt_nullCheck(var$1);
         $ptr = 7;
@@ -1830937,7 +1831012,7 @@ cuusc_CivilopediaHistoryMenu_createScrollableContent = $this => {
         jl_AbstractStringBuilder_append0(var$2, 123);
         var$8 = $rt_nullCheck(var$9);
         jl_AbstractStringBuilder_append(var$2, ($rt_nullCheck(var$8.$category)).$label169);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13138));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13139));
         jl_AbstractStringBuilder_append(var$2, var$8.$entry);
         jl_AbstractStringBuilder_append0(var$2, 125);
         var$15 = jl_AbstractStringBuilder_toString(var$2);
@@ -1831586,7 +1831661,7 @@ cuusm_MapEditorWesnothImporter$_init_$lambda$_0_1_invoke = var$0 => {
     case 0:
         cuusm_MapEditorWesnothImporter_$callClinit();
         var$1 = new kt_Regex;
-        var$2 = $rt_s(13139);
+        var$2 = $rt_s(13140);
         $ptr = 1;
     case 1:
         kt_RegexOption_$callClinit();
@@ -1831647,7 +1831722,7 @@ cuusm_MapEditorWesnothImporter$_init_$lambda$_0_2_invoke = var$0 => {
             break main;
         }
         var$5 = $tmp;
-        var$4 = $rt_s(13140);
+        var$4 = $rt_s(13141);
         var$5 = $rt_nullCheck(var$5);
         $ptr = 5;
     case 5:
@@ -1831692,7 +1831767,7 @@ let cuusm_MapEditorWesnothImporter$_init_$lambda$_0_3_invoke = var$0 => {
             break main;
         }
         var$2 = $tmp;
-        var$1 = $rt_s(13141);
+        var$1 = $rt_s(13142);
         var$2 = $rt_nullCheck(var$2);
         $ptr = 2;
     case 2:
@@ -1831734,7 +1831809,7 @@ cuusm_MapEditorWesnothImporter$onImportButtonClicked$1_invoke = $this => {
         var$1 = $rt_nullCheck(var$1);
         var$2 = culf_FileChooser_Companion;
         var$3 = ($rt_nullCheck(var$1.$editorScreen8)).$stage;
-        var$4 = $rt_s(13142);
+        var$4 = $rt_s(13143);
         var$5 = cuusm_MapEditorWesnothImporter_lastFileFolder;
         var$6 = new cuusm_MapEditorWesnothImporter$openFileDialog$lambda$_7_0;
         var$6.$_02036 = var$1;
@@ -1831833,7 +1831908,7 @@ cuusm_MapEditorOdImporter$onImportButtonClicked$1_invoke = $this => {
         var$1 = $rt_nullCheck(var$1);
         var$2 = culf_FileChooser_Companion;
         var$3 = ($rt_nullCheck(var$1.$editorScreen7)).$stage;
-        var$4 = $rt_s(13143);
+        var$4 = $rt_s(13144);
         var$5 = cuusm_MapEditorOdImporter_lastFileFolder;
         var$6 = new cuusm_MapEditorOdImporter$openFileDialog$lambda$_6_0;
         var$6.$_01653 = var$1;
@@ -1831847,7 +1831922,7 @@ cuusm_MapEditorOdImporter$onImportButtonClicked$1_invoke = $this => {
         var$1 = $tmp;
         var$2 = culf_FileChooser_Companion;
         var$7 = $rt_createArray(jl_String, 1);
-        var$7.data[0] = $rt_s(12670);
+        var$7.data[0] = $rt_s(12671);
         var$2 = $rt_nullCheck(var$2);
         $ptr = 2;
     case 2:
@@ -1831917,7 +1831992,7 @@ let cuusm_MapEditorOdImporter$onExportButtonClicked$lambda$_4_0_invoke = (var$0,
         var$1 = $tmp;
         cuusm_MapEditorOdImporter_lastFileFolder = var$1;
         var$2 = var$5.$extension();
-        var$1 = $rt_s(12670);
+        var$1 = $rt_s(12671);
         $ptr = 3;
     case 3:
         $tmp = kji_Intrinsics_areEqual(var$2, var$1);
@@ -1831929,7 +1832004,7 @@ let cuusm_MapEditorOdImporter$onExportButtonClicked$lambda$_4_0_invoke = (var$0,
             var$1 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$1);
             jl_AbstractStringBuilder_append(var$1, var$5.$name());
-            jl_AbstractStringBuilder_append(var$1, $rt_s(13144));
+            jl_AbstractStringBuilder_append(var$1, $rt_s(13145));
             var$1 = jl_AbstractStringBuilder_toString(var$1);
             $ptr = 4;
             continue main;
@@ -1831972,11 +1832047,11 @@ let cuusm_MapEditorOdImporter$onExportButtonClicked$lambda$_4_0_invoke = (var$0,
         }
         var$4 = $tmp;
         if (var$4)
-            var$2 = $rt_s(13145);
+            var$2 = $rt_s(13146);
         var$7 = var$2;
         cuu_Concurrency_$callClinit();
         var$2 = cuu_Concurrency_INSTANCE;
-        var$3 = $rt_s(13146);
+        var$3 = $rt_s(13147);
         var$8 = null;
         var$9 = new cuusm_MapEditorOdImporter$startExport$1;
         var$10 = null;
@@ -1832726,7 +1832801,7 @@ let cuusm_ModManagementScreen$installedButtonAction$lambda$_27_0_invoke = var$0 
         }
         var$6 = new cuup_ConfirmPopup;
         var$7 = var$4;
-        var$1 = $rt_s(13147);
+        var$1 = $rt_s(13148);
         var$5 = 0;
         var$8 = new cuusm_ModManagementScreen$installedButtonAction$lambda$0$lambda$_61_0;
         var$8.$_01253 = var$4;
@@ -1833630,7 +1833705,7 @@ cuusv_VictoryScreenCivGroup$DefeatedPlayerStyle__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new cuusv_VictoryScreenCivGroup$DefeatedPlayerStyle;
-        var$2 = $rt_s(13148);
+        var$2 = $rt_s(13149);
         var$3 = 0;
         $ptr = 1;
     case 1:
@@ -1833640,7 +1833715,7 @@ cuusv_VictoryScreenCivGroup$DefeatedPlayerStyle__clinit_ = () => {
         }
         cuusv_VictoryScreenCivGroup$DefeatedPlayerStyle_REGULAR = var$1;
         var$1 = new cuusv_VictoryScreenCivGroup$DefeatedPlayerStyle;
-        var$2 = $rt_s(13149);
+        var$2 = $rt_s(13150);
         var$3 = 1;
         $ptr = 2;
     case 2:
@@ -1834174,7 +1834249,7 @@ let ikcc_DelegatedCallKt = $rt_classWithoutFields(),
 cuusm_MultiplayerHelpers$showDropboxWarning$lambda$_3_0 = $rt_classWithoutFields(),
 cuusm_MultiplayerHelpers$showDropboxWarning$lambda$_3_0_invoke = var$0 => {
     cuusm_MultiplayerHelpers_$callClinit();
-    cgxgtbw_WebNet_openURI($rt_nullCheck(cbg_Gdx_net), $rt_s(13150));
+    cgxgtbw_WebNet_openURI($rt_nullCheck(cbg_Gdx_net), $rt_s(13151));
     return k_Unit_INSTANCE;
 };
 function cuusm_MultiplayerHelpers$showDropboxWarning$lambda$_3_1() {
@@ -1834393,7 +1834468,7 @@ cuuso_CityOverviewTabColumn$CityWideResourceColumn_getEntryValue = ($this, $item
     main: while (true) { switch ($ptr) {
     case 0:
         $item = $rt_castToClass($item, culc_City);
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1834659,7 +1834734,7 @@ cuucw_SortableGrid$SortDirection__clinit_ = () => {
         }
         cuucw_SortableGrid$SortDirection_None = var$1;
         var$1 = new cuucw_SortableGrid$SortDirection;
-        var$2 = $rt_s(13151);
+        var$2 = $rt_s(13152);
         var$3 = 1;
         $ptr = 2;
     case 2:
@@ -1834669,7 +1834744,7 @@ cuucw_SortableGrid$SortDirection__clinit_ = () => {
         }
         cuucw_SortableGrid$SortDirection_Ascending = var$1;
         var$1 = new cuucw_SortableGrid$SortDirection;
-        var$2 = $rt_s(13152);
+        var$2 = $rt_s(13153);
         var$3 = 2;
         $ptr = 3;
     case 3:
@@ -1834713,7 +1834788,7 @@ let cuuso_StatsOverviewTab$UnhappinessTable$_init_$lambda$_0_0_invoke = (var$0, 
     case 0:
         var$1 = $rt_castToClass(var$1, cumru_UniqueType);
         var$2 = var$0.$_0924;
-        var$3 = $rt_s(13153);
+        var$3 = $rt_s(13154);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$3);
@@ -1835107,7 +1835182,7 @@ cuuso_GlobalPoliticsDiagramGroup__init_ = ($this, $undefeatedCivs, $freeSize) =>
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $clickableArea = $rt_s(13154);
+        $clickableArea = $rt_s(13155);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($undefeatedCivs, $clickableArea);
@@ -1835122,7 +1835197,7 @@ cuuso_GlobalPoliticsDiagramGroup__init_ = ($this, $undefeatedCivs, $freeSize) =>
         }
         $entry = new cuuso_GlobalPoliticsDiagramGroup$WidgetIndex;
         $clickableArea = new cuuso_GlobalPoliticsDiagramGroup$index$1;
-        kji_FunctionReference__init_($clickableArea, 1, $this, $rt_cls(cuuso_GlobalPoliticsDiagramGroup), $rt_s(13155), $rt_s(13156), 0);
+        kji_FunctionReference__init_($clickableArea, 1, $this, $rt_cls(cuuso_GlobalPoliticsDiagramGroup), $rt_s(13156), $rt_s(13157), 0);
         $clickableArea = $clickableArea;
         $ptr = 3;
     case 3:
@@ -1835311,14 +1835386,14 @@ cuuso_GlobalPoliticsDiagramGroup_updateVisibility = $this => {
         var$3 = $this.$selectedCivs;
         var$4 = $this.$selectedRelations;
         $entry = $rt_nullCheck($entry);
-        var$5 = $rt_s(13157);
+        var$5 = $rt_s(13158);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter(var$3, var$5);
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13158);
+        var$5 = $rt_s(13159);
         $ptr = 6;
     case 6:
         kji_Intrinsics_checkNotNullParameter(var$4, var$5);
@@ -1835983,14 +1836058,14 @@ let cuuso_WonderInfo$WonderInfo__init_ = ($this, $name, $category, $groupName, $
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = $rt_s(13159);
+        var$9 = $rt_s(13160);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($groupName, var$9);
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = $rt_s(13160);
+        var$9 = $rt_s(13161);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($groupColor, var$9);
@@ -1836140,9 +1836215,9 @@ cuuso_WonderInfo$WonderStatus__clinit_ = () => {
         }
         cuuso_WonderInfo$WonderStatus_Unknown = var$1;
         var$1 = new cuuso_WonderInfo$WonderStatus;
-        var$2 = $rt_s(13161);
+        var$2 = $rt_s(13162);
         var$3 = 2;
-        var$4 = $rt_s(13162);
+        var$4 = $rt_s(13163);
         $ptr = 3;
     case 3:
         cuuso_WonderInfo$WonderStatus__init_(var$1, var$2, var$3, var$4);
@@ -1836151,9 +1836226,9 @@ cuuso_WonderInfo$WonderStatus__clinit_ = () => {
         }
         cuuso_WonderInfo$WonderStatus_Unbuilt = var$1;
         var$1 = new cuuso_WonderInfo$WonderStatus;
-        var$2 = $rt_s(13163);
+        var$2 = $rt_s(13164);
         var$3 = 3;
-        var$4 = $rt_s(13164);
+        var$4 = $rt_s(13165);
         $ptr = 4;
     case 4:
         cuuso_WonderInfo$WonderStatus__init_(var$1, var$2, var$3, var$4);
@@ -1836802,7 +1836877,7 @@ cuus_UniqueBuilderScreen$updateCurrentUniqueText$lambda$_2_0_invoke = (var$0, va
         }
         var$2 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$2);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13165));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13166));
         jl_AbstractStringBuilder_append(var$2, ($rt_nullCheck(($rt_nullCheck(var$1)).$uniqueTextField)).$text);
         jl_AbstractStringBuilder_append0(var$2, 62);
         return jl_AbstractStringBuilder_toString(var$2);
@@ -1837140,14 +1837215,14 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
         if (!$isBuyingWithFaithForForeignReligion) {
             $stat = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($stat);
-            jl_AbstractStringBuilder_append($stat, $rt_s(13166));
+            jl_AbstractStringBuilder_append($stat, $rt_s(13167));
             $construction_0 = $rt_nullCheck($construction);
             $ptr = 13;
             continue main;
         }
         $stat = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($stat);
-        jl_AbstractStringBuilder_append($stat, $rt_s(13167));
+        jl_AbstractStringBuilder_append($stat, $rt_s(13168));
         $ptr = 24;
         continue main;
     case 12:
@@ -1837283,7 +1837358,7 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
         }
         $cityView = $tmp;
         jl_AbstractStringBuilder_append($stat, $cityView);
-        jl_AbstractStringBuilder_append($stat, $rt_s(13168));
+        jl_AbstractStringBuilder_append($stat, $rt_s(13169));
         $ptr = 25;
     case 25:
         $tmp = cuusc_BuyButtonFactory$ConfirmBuyPopup__init_$getName($majorityReligion);
@@ -1837292,7 +1837367,7 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
         }
         $cityView = $tmp;
         jl_AbstractStringBuilder_append($stat, $cityView);
-        jl_AbstractStringBuilder_append($stat, $rt_s(13169));
+        jl_AbstractStringBuilder_append($stat, $rt_s(13170));
         $majorityReligion = jl_AbstractStringBuilder_toString($stat);
         $balance = 0;
         var$12 = 0;
@@ -1837313,7 +1837388,7 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
         if ($rt_suspending()) {
             break main;
         }
-        $stat = $rt_s(13170);
+        $stat = $rt_s(13171);
         $balance = 24;
         var$12 = 0;
         $cityView = null;
@@ -1837345,7 +1837420,7 @@ let cuusc_BuyButtonFactory$ConfirmBuyPopup__init_ = ($this, $this$0, $constructi
         }
         $stat = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($stat);
-        jl_AbstractStringBuilder_append($stat, $rt_s(13166));
+        jl_AbstractStringBuilder_append($stat, $rt_s(13167));
         $construction_0 = $rt_nullCheck($construction);
         $ptr = 13;
         continue main;
@@ -1838663,7 +1838738,7 @@ culf_FileChooser$FileList_drawItem = ($this, $p0, $p1, $p2, $p3, $p4, $p5, $p6) 
         if ($rt_suspending()) {
             break main;
         }
-        $p3 = $rt_s(12549);
+        $p3 = $rt_s(12550);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$8, $p3);
@@ -1838996,7 +1839071,7 @@ culf_FileChooser$_init_$lambda$_0_7_invoke = var$0 => {
             break main;
         }
         var$2 = $tmp;
-        var$3 = $rt_s(13171);
+        var$3 = $rt_s(13172);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullExpressionValue(var$2, var$3);
@@ -1839159,7 +1839234,7 @@ culf_FileChooser$_init_$lambda$_0_8_invoke = var$0 => {
             break main;
         }
         var$1 = $tmp;
-        var$2 = $rt_s(13171);
+        var$2 = $rt_s(13172);
         $ptr = 13;
     case 13:
         kji_Intrinsics_checkNotNullExpressionValue(var$1, var$2);
@@ -1839461,7 +1839536,7 @@ cuusmt_MapEditorGenerateTab$generate$2_invokeSuspend = ($this, $$result) => {
             break main;
         }
         $$result = cuu_Log_INSTANCE;
-        $newRuleset = $rt_s(13172);
+        $newRuleset = $rt_s(13173);
         $newRuleset_0 = $exception;
         $$result = $rt_nullCheck($$result);
         $ptr = 6;
@@ -1840268,14 +1840343,14 @@ cuusv_VictoryScreenCivGroup$Companion_getCivImageAndColors = ($this, $civ, $curr
         if ($rt_suspending()) {
             break main;
         }
-        $civ_0 = $rt_s(12634);
+        $civ_0 = $rt_s(12635);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($currentPlayer, $civ_0);
         if ($rt_suspending()) {
             break main;
         }
-        $civ_0 = $rt_s(12635);
+        $civ_0 = $rt_s(12636);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($defeatedPlayerStyle, $civ_0);
@@ -1840718,7 +1840793,7 @@ kt_InstantParseResult$Success_toInstant = $this => {
             var$2 = new kt_InstantFormatException;
             var$3 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$3);
-            jl_AbstractStringBuilder_append(var$3, $rt_s(13173));
+            jl_AbstractStringBuilder_append(var$3, $rt_s(13174));
             var$3 = $rt_nullCheck(jl_StringBuilder_append3(var$3, $this.$epochSeconds0));
             jl_AbstractStringBuilder_append0(var$3, 41);
             var$3 = jl_AbstractStringBuilder_toString(var$3);
@@ -1840745,7 +1840820,7 @@ kt_InstantParseResult$Success_toInstant = $this => {
             var$2 = new kt_InstantFormatException;
             var$3 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$3);
-            jl_AbstractStringBuilder_append(var$3, $rt_s(13173));
+            jl_AbstractStringBuilder_append(var$3, $rt_s(13174));
             var$3 = $rt_nullCheck(jl_StringBuilder_append3(var$3, $this.$epochSeconds0));
             jl_AbstractStringBuilder_append0(var$3, 41);
             var$3 = jl_AbstractStringBuilder_toString(var$3);
@@ -1840862,12 +1840937,12 @@ let ikcp_HttpRequestLifecycleKt$attachToClientEngineJob$lambda$_1_0_invoke = (va
             var$3 = ikcp_HttpRequestLifecycleKt_LOGGER;
             var$4 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$4);
-            jl_AbstractStringBuilder_append(var$4, $rt_s(13174));
+            jl_AbstractStringBuilder_append(var$4, $rt_s(13175));
             $ptr = 4;
             continue main;
         }
         var$3 = ikcp_HttpRequestLifecycleKt_LOGGER;
-        var$1 = $rt_s(13175);
+        var$1 = $rt_s(13176);
         var$3 = $rt_nullCheck(var$3);
         $ptr = 2;
     case 2:
@@ -1840898,7 +1840973,7 @@ let ikcp_HttpRequestLifecycleKt$attachToClientEngineJob$lambda$_1_0_invoke = (va
             break main;
         }
         var$2 = var$2;
-        var$3 = $rt_s(13176);
+        var$3 = $rt_s(13177);
         $ptr = 6;
     case 6:
         kc_JobKt_cancel(var$2, var$3, var$1);
@@ -1841211,7 +1841286,7 @@ cuuso_CityOverviewTabColumn$CityColumn_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1841232,14 +1841307,14 @@ cuuso_CityOverviewTabColumn$CityColumn_getEntryActor = ($this, $item, $iconSize,
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1841291,7 +1841366,7 @@ cuuso_CityOverviewTabColumn$CityColumn_getHeaderActor = ($this, $iconSize) => {
             break main;
         }
         var$2 = cuui_ImageGetter_INSTANCE;
-        var$3 = $rt_s(13177);
+        var$3 = $rt_s(13178);
         var$4 = null;
         var$5 = 2;
         var$6 = null;
@@ -1841398,7 +1841473,7 @@ cuuso_CityOverviewTabColumn$CityColumn_getTotalsActor = ($this, $items) => {
         }
         var$2 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$2);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13178));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13179));
         $ptr = 2;
     case 2:
         $tmp = kc_CollectionsKt___CollectionsKt_count($items);
@@ -1841436,7 +1841511,7 @@ cuuso_CityOverviewTabColumn$Status_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1841469,14 +1841544,14 @@ cuuso_CityOverviewTabColumn$Status_getEntryActor = ($this, $item, $iconSize, $ac
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $iconPath = $rt_s(12549);
+        $iconPath = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, $iconPath);
         if ($rt_suspending()) {
             break main;
         }
-        $iconPath = $rt_s(13114);
+        $iconPath = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, $iconPath);
@@ -1841565,7 +1841640,7 @@ cuuso_CityOverviewTabColumn$Status_getHeaderActor = ($this, $iconSize) => {
             break main;
         }
         var$2 = cuui_ImageGetter_INSTANCE;
-        var$3 = $rt_s(13179);
+        var$3 = $rt_s(13180);
         var$4 = null;
         var$5 = 2;
         var$6 = null;
@@ -1841657,7 +1841732,7 @@ cuuso_CityOverviewTabColumn$ConstructionIcon_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $$this$getEntryValue_u24lambda_u240 = $rt_s(12549);
+        $$this$getEntryValue_u24lambda_u240 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, $$this$getEntryValue_u24lambda_u240);
@@ -1841696,14 +1841771,14 @@ cuuso_CityOverviewTabColumn$ConstructionIcon_getEntryActor = ($this, $item, $ico
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $construction = $rt_s(12549);
+        $construction = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, $construction);
         if ($rt_suspending()) {
             break main;
         }
-        $construction = $rt_s(13114);
+        $construction = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, $construction);
@@ -1841891,7 +1841966,7 @@ cuuso_CityOverviewTabColumn$Construction_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1841968,14 +1842043,14 @@ cuuso_CityOverviewTabColumn$Construction_getEntryActor = ($this, $item, $iconSiz
     case 0:
         $item = $rt_castToClass($item, culc_City);
         $actionContext = $rt_castToClass($actionContext, cuuso_EmpireOverviewScreen);
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1842150,7 +1842225,7 @@ cuuso_CityOverviewTabColumn$Population_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1842194,7 +1842269,7 @@ cuuso_CityOverviewTabColumn$Happiness_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1842340,7 +1842415,7 @@ cuuso_CityOverviewTabColumn$WLTK_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1842369,14 +1842444,14 @@ cuuso_CityOverviewTabColumn$WLTK_getEntryActor0 = ($this, $item, $iconSize, $act
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1842681,7 +1842756,7 @@ cuuso_CityOverviewTabColumn$Garrison_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1842710,14 +1842785,14 @@ cuuso_CityOverviewTabColumn$Garrison_getEntryActor = ($this, $item, $iconSize, $
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $unit = $rt_s(12549);
+        $unit = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, $unit);
         if ($rt_suspending()) {
             break main;
         }
-        $unit = $rt_s(13114);
+        $unit = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, $unit);
@@ -1842927,7 +1843002,7 @@ cuuso_CityOverviewTabColumn$CityDefense_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1842973,7 +1843048,7 @@ cuuso_CityOverviewTabColumn$CityDefense_getHeaderActor = ($this, $iconSize) => {
             break main;
         }
         var$2 = cuuc_ISortableGridContentProvider_Companion;
-        var$3 = $rt_s(13180);
+        var$3 = $rt_s(13181);
         var$4 = null;
         var$5 = 4;
         var$6 = null;
@@ -1843022,14 +1843097,14 @@ cuuso_CityOverviewTabColumn$CityDefense_getEntryActor = ($this, $item, $iconSize
     case 0:
         $item = $rt_castToClass($item, culc_City);
         $actionContext = $rt_castToClass($actionContext, cuuso_EmpireOverviewScreen);
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1843135,7 +1843210,7 @@ cuuso_CityOverviewTabColumn$Religion_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $item_0 = $rt_s(12549);
+        $item_0 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, $item_0);
@@ -1843381,14 +1843456,14 @@ cuuso_CityOverviewTabColumn$Religion_getEntryActor = ($this, $item, $iconSize, $
     case 0:
         $item = $rt_castToClass($item, culc_City);
         $actionContext = $rt_castToClass($actionContext, cuuso_EmpireOverviewScreen);
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1843451,7 +1843526,7 @@ cuuso_CityOverviewTabColumn$Religion_getEntryActor = ($this, $item, $iconSize, $
             $iconSize = 0.8999999761581421;
             var$7 = 0.5;
             var$8 = 0.8999999761581421;
-            $item = $rt_s(13181);
+            $item = $rt_s(13182);
             $ptr = 9;
             continue main;
         }
@@ -1843563,7 +1843638,7 @@ cuuso_UnitOverviewTabColumn$Name_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1843603,14 +1843678,14 @@ cuuso_UnitOverviewTabColumn$Name_getEntryActor = ($this, $item, $iconSize, $acti
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1843805,14 +1843880,14 @@ cuuso_UnitOverviewTabColumn$EditName_getEntryActor = ($this, $item, $iconSize, $
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $editIcon = $rt_s(12549);
+        $editIcon = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, $editIcon);
         if ($rt_suspending()) {
             break main;
         }
-        $editIcon = $rt_s(13114);
+        $editIcon = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, $editIcon);
@@ -1843917,7 +1843992,7 @@ cuuso_UnitOverviewTabColumn$Action_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1844082,7 +1844157,7 @@ cuuso_UnitOverviewTabColumn$Action_getEntryString = ($this, $item) => {
         }
         var$2 = $tmp;
         jl_AbstractStringBuilder_append($item, var$2);
-        jl_AbstractStringBuilder_append($item, $rt_s(13182));
+        jl_AbstractStringBuilder_append($item, $rt_s(13183));
         var$2 = jl_AbstractStringBuilder_toString($item);
         if (var$2 !== null) {
             var$5 = 0;
@@ -1844127,7 +1844202,7 @@ cuuso_UnitOverviewTabColumn$Strength_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1844199,7 +1844274,7 @@ cuuso_UnitOverviewTabColumn$RangedStrength_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1844271,7 +1844346,7 @@ cuuso_UnitOverviewTabColumn$Movement_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1844308,7 +1844383,7 @@ cuuso_UnitOverviewTabColumn$ClosestCity_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1844365,14 +1844440,14 @@ cuuso_UnitOverviewTabColumn$ClosestCity_getEntryActor = ($this, $item, $iconSize
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $closestCityTile = $rt_s(12549);
+        $closestCityTile = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, $closestCityTile);
         if ($rt_suspending()) {
             break main;
         }
-        $closestCityTile = $rt_s(13114);
+        $closestCityTile = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, $closestCityTile);
@@ -1844588,7 +1844663,7 @@ cuuso_UnitOverviewTabColumn$Promotions_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1844626,14 +1844701,14 @@ cuuso_UnitOverviewTabColumn$Promotions_getEntryActor = ($this, $item, $iconSize,
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1844654,7 +1844729,7 @@ cuuso_UnitOverviewTabColumn$Promotions_getEntryActor = ($this, $item, $iconSize,
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1844795,18 +1844870,18 @@ cuuso_UnitOverviewTabColumn$Promotions_getEntryActor = ($this, $item, $iconSize,
             if (var$11 != var$11) {
                 $item = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($item);
-                jl_AbstractStringBuilder_append($item, $rt_s(13183));
-                jl_AbstractStringBuilder_append1($item, var$11);
                 jl_AbstractStringBuilder_append($item, $rt_s(13184));
                 jl_AbstractStringBuilder_append1($item, var$11);
                 jl_AbstractStringBuilder_append($item, $rt_s(13185));
+                jl_AbstractStringBuilder_append1($item, var$11);
+                jl_AbstractStringBuilder_append($item, $rt_s(13186));
                 $item = jl_AbstractStringBuilder_toString($item);
             } else {
                 $item = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($item);
-                jl_AbstractStringBuilder_append($item, $rt_s(13186));
+                jl_AbstractStringBuilder_append($item, $rt_s(13187));
                 jl_AbstractStringBuilder_append1($item, var$11);
-                jl_AbstractStringBuilder_append($item, $rt_s(13185));
+                jl_AbstractStringBuilder_append($item, $rt_s(13186));
                 $item = jl_AbstractStringBuilder_toString($item);
             }
             $actionContext = new jl_IllegalArgumentException;
@@ -1844870,7 +1844945,7 @@ cuuso_UnitOverviewTabColumn$Promotions_getEntryActor = ($this, $item, $iconSize,
         var$10.$$unitView = var$7;
         var$10.$$actionContext = var$5;
         var$10.$$selectKey = $item;
-        kji_FunctionReferenceImpl__init_(var$10, 0, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13187), $rt_s(13188), 0);
+        kji_FunctionReferenceImpl__init_(var$10, 0, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13188), $rt_s(13189), 0);
         $item = var$10;
         $ptr = 23;
     case 23:
@@ -1845144,7 +1845219,7 @@ cuuso_UnitOverviewTabColumn$Upgrade_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1845179,14 +1845254,14 @@ cuuso_UnitOverviewTabColumn$Upgrade_getEntryActor = ($this, $item, $iconSize, $a
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(12549);
+        var$4 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13114);
+        var$4 = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, var$4);
@@ -1845385,7 +1845460,7 @@ cuuso_UnitOverviewTabColumn$Health_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1845406,7 +1845481,7 @@ cuuso_UnitOverviewTabColumn$Health_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1845567,7 +1845642,7 @@ cuuso_UnitOverviewTabColumn$XP_getEntryValue = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1845588,7 +1845663,7 @@ cuuso_UnitOverviewTabColumn$XP_getEntryString = ($this, $item) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(12549);
+        var$2 = $rt_s(12550);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($item, var$2);
@@ -1845609,7 +1845684,7 @@ cuuso_UnitOverviewTabColumn$XP_getEntryString = ($this, $item) => {
             jl_AbstractStringBuilder_append0(var$2, 123);
             $item_0 = $rt_nullCheck($item);
             jl_AbstractStringBuilder_append1(var$2, cuv_MapUnitView_getXp($item_0));
-            jl_AbstractStringBuilder_append(var$2, $rt_s(13189));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(13190));
             $ptr = 3;
             continue main;
         }
@@ -1845773,7 +1845848,7 @@ cuuso_UnitOverviewTabHelpers_getUpgradeTable = ($this, $unitView, $actionContext
         if ($rt_suspending()) {
             break main;
         }
-        $table = $rt_s(13114);
+        $table = $rt_s(13115);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($actionContext, $table);
@@ -1846193,14 +1846268,14 @@ let cuuso_GlobalPoliticsDiagramGroup$WidgetIndex__init_ = ($this, $undefeatedCiv
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $$this$sortBy$iv = $rt_s(13154);
+        $$this$sortBy$iv = $rt_s(13155);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($undefeatedCivs, $$this$sortBy$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$sortBy$iv = $rt_s(13155);
+        $$this$sortBy$iv = $rt_s(13156);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($toggleSelection, $$this$sortBy$iv);
@@ -1846871,14 +1846946,14 @@ cuuso_GlobalPoliticsDiagramGroup$WidgetIndex_addLine = ($this, $civ, $otherCiv, 
         if ($rt_suspending()) {
             break main;
         }
-        $entry = $rt_s(13190);
+        $entry = $rt_s(13191);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($civWidget, $entry);
         if ($rt_suspending()) {
             break main;
         }
-        $entry = $rt_s(13191);
+        $entry = $rt_s(13192);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($otherCivWidget, $entry);
@@ -1846970,14 +1847045,14 @@ cuuso_GlobalPoliticsDiagramGroup$WidgetIndex_addLine = ($this, $civ, $otherCiv, 
         if ($rt_suspending()) {
             break main;
         }
-        $civWidget = $rt_s(13192);
+        $civWidget = $rt_s(13193);
         $ptr = 16;
     case 16:
         kji_Intrinsics_checkNotNullParameter($civ, $civWidget);
         if ($rt_suspending()) {
             break main;
         }
-        $civWidget = $rt_s(13193);
+        $civWidget = $rt_s(13194);
         $ptr = 17;
     case 17:
         kji_Intrinsics_checkNotNullParameter($otherCiv, $civWidget);
@@ -1847054,7 +1847129,7 @@ let cuuso_GlobalPoliticsDiagramGroup$_init_$lambda$_0_0_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13194);
+        var$5 = $rt_s(13195);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter(var$3, var$5);
@@ -1847520,7 +1847595,7 @@ cuuso_ResourcesOverviewTab$ExtraInfoOrigin__clinit_ = () => {
         var$3 = 0;
         var$4 = $rt_s(9778);
         var$5 = $rt_s(9778);
-        var$6 = $rt_s(13195);
+        var$6 = $rt_s(13196);
         $ptr = 1;
     case 1:
         cuuso_ResourcesOverviewTab$ExtraInfoOrigin__init_(var$1, var$2, var$3, var$4, var$5, var$6);
@@ -1847532,8 +1847607,8 @@ cuuso_ResourcesOverviewTab$ExtraInfoOrigin__clinit_ = () => {
         var$2 = $rt_s(9781);
         var$3 = 1;
         var$4 = $rt_s(1987);
-        var$5 = $rt_s(13196);
-        var$6 = $rt_s(13197);
+        var$5 = $rt_s(13197);
+        var$6 = $rt_s(13198);
         $ptr = 2;
     case 2:
         cuuso_ResourcesOverviewTab$ExtraInfoOrigin__init_(var$1, var$2, var$3, var$4, var$5, var$6);
@@ -1847544,9 +1847619,9 @@ cuuso_ResourcesOverviewTab$ExtraInfoOrigin__clinit_ = () => {
         var$1 = new cuuso_ResourcesOverviewTab$ExtraInfoOrigin;
         var$2 = $rt_s(9780);
         var$3 = 2;
-        var$4 = $rt_s(13198);
-        var$5 = $rt_s(13199);
-        var$6 = $rt_s(13200);
+        var$4 = $rt_s(13199);
+        var$5 = $rt_s(13200);
+        var$6 = $rt_s(13201);
         $ptr = 3;
     case 3:
         cuuso_ResourcesOverviewTab$ExtraInfoOrigin__init_(var$1, var$2, var$3, var$4, var$5, var$6);
@@ -1847557,9 +1847632,9 @@ cuuso_ResourcesOverviewTab$ExtraInfoOrigin__clinit_ = () => {
         var$1 = new cuuso_ResourcesOverviewTab$ExtraInfoOrigin;
         var$2 = $rt_s(9783);
         var$3 = 3;
-        var$4 = $rt_s(13201);
-        var$5 = $rt_s(13201);
-        var$6 = $rt_s(13202);
+        var$4 = $rt_s(13202);
+        var$5 = $rt_s(13202);
+        var$6 = $rt_s(13203);
         $ptr = 4;
     case 4:
         cuuso_ResourcesOverviewTab$ExtraInfoOrigin__init_(var$1, var$2, var$3, var$4, var$5, var$6);
@@ -1847570,9 +1847645,9 @@ cuuso_ResourcesOverviewTab$ExtraInfoOrigin__clinit_ = () => {
         var$1 = new cuuso_ResourcesOverviewTab$ExtraInfoOrigin;
         var$2 = $rt_s(5141);
         var$3 = 4;
-        var$4 = $rt_s(12525);
+        var$4 = $rt_s(12526);
         var$5 = $rt_s(5141);
-        var$6 = $rt_s(13203);
+        var$6 = $rt_s(13204);
         $ptr = 5;
     case 5:
         cuuso_ResourcesOverviewTab$ExtraInfoOrigin__init_(var$1, var$2, var$3, var$4, var$5, var$6);
@@ -1847678,7 +1847753,7 @@ let cuuso_NotificationsOverviewTable$oneTurnTable$lambda$_8_0_invoke = (var$0, v
         var$3 = var$0.$_1109;
         var$4 = var$0.$_278;
         cuuso_NotificationsOverviewTable_$callClinit();
-        var$5 = $rt_s(13204);
+        var$5 = $rt_s(13205);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$5);
@@ -1848017,7 +1848092,7 @@ let cuuso_NotificationsOverviewTable$oneTurnTable$lambda$_8_0_invoke = (var$0, v
             break main;
         }
         var$18 = $tmp;
-        var$14 = $rt_s(13205);
+        var$14 = $rt_s(13206);
         var$9 = $rt_nullCheck(cuusb_BaseScreen_Companion);
         $ptr = 39;
     case 39:
@@ -1848413,14 +1848488,14 @@ let cuusp_PromotionButton_updateColor = ($this, $isSelected, $pathToSelection, $
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(13206);
+        var$4 = $rt_s(13207);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($pathToSelection, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13207);
+        var$4 = $rt_s(13208);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($prerequisites, var$4);
@@ -1848801,7 +1848876,7 @@ let cuusm_ModInfoAndActionPane$update$lambda$_3_1_invoke = var$0 => {
         var$2 = var$0.$_1335;
         cgxgtbw_WebClipboard_setContents($rt_nullCheck(($rt_nullCheck(cbg_Gdx_app)).$clipboard), var$1);
         var$3 = new cuup_ToastPopup;
-        var$1 = $rt_s(13208);
+        var$1 = $rt_s(13209);
         var$4 = ($rt_nullCheck(var$2)).$stage0;
         var$2 = $rt_s(9071);
         $ptr = 1;
@@ -1849106,7 +1849181,7 @@ cuucw_SortableGrid$EmptyHeaderElement_setSortState = ($this, $newSort) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13209);
+        var$2 = $rt_s(13210);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($newSort, var$2);
@@ -1849154,14 +1849229,14 @@ let cuucw_SortableGrid$IconHeaderElement__init_ = ($this, $this$0, $column, $hea
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$4 = $rt_s(13102);
+        var$4 = $rt_s(13103);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($column, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13103);
+        var$4 = $rt_s(13104);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($headerActor, var$4);
@@ -1849305,7 +1849380,7 @@ cuucw_SortableGrid$IconHeaderElement_setSortState = ($this, $newSort) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13209);
+        var$2 = $rt_s(13210);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($newSort, var$2);
@@ -1849334,7 +1849409,7 @@ cuucw_SortableGrid$IconHeaderElement_removeSortSymbol = ($this, $sortSymbol) => 
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13210);
+        var$2 = $rt_s(13211);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($sortSymbol, var$2);
@@ -1849364,7 +1849439,7 @@ cuucw_SortableGrid$IconHeaderElement_showSortSymbol = ($this, $sortSymbol) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13210);
+        var$2 = $rt_s(13211);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($sortSymbol, var$2);
@@ -1849440,7 +1849515,7 @@ cuucw_SortableGrid$LayoutHeaderElement_setSortState = ($this, $newSort) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13209);
+        var$2 = $rt_s(13210);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($newSort, var$2);
@@ -1849469,7 +1849544,7 @@ cuucw_SortableGrid$LayoutHeaderElement_removeSortSymbol = ($this, $sortSymbol) =
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13210);
+        var$2 = $rt_s(13211);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($sortSymbol, var$2);
@@ -1849499,7 +1849574,7 @@ cuucw_SortableGrid$LayoutHeaderElement_showSortSymbol = ($this, $sortSymbol) => 
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$2 = $rt_s(13210);
+        var$2 = $rt_s(13211);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($sortSymbol, var$2);
@@ -1850098,7 +1850173,7 @@ let cuuso_ResourcesOverviewTab$getLabel$lambda$_4_0_invoke = var$0 => {
         var$6 = ($rt_nullCheck(var$3.$viewingPlayer)).$civ1;
         var$1 = new cuuso_ResourcesOverviewTab$getLabel$1$1;
         var$1.$this$0502 = var$3;
-        kji_FunctionReferenceImpl__init_(var$1, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13211), $rt_s(13212), 0);
+        kji_FunctionReferenceImpl__init_(var$1, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13212), $rt_s(13213), 0);
         var$1 = var$1;
         var$7 = 2147483647;
         var$3 = $rt_nullCheck(var$5);
@@ -1850457,14 +1850532,14 @@ let culg_GithubAPI$paginatedRequest$lambda$_3_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13213);
+        var$5 = $rt_s(13214);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$1, var$5);
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(12710);
+        var$5 = $rt_s(12711);
         var$6 = jl_Integer_valueOf(var$2);
         $ptr = 3;
     case 3:
@@ -1850472,7 +1850547,7 @@ let culg_GithubAPI$paginatedRequest$lambda$_3_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13214);
+        var$5 = $rt_s(13215);
         var$6 = jl_Integer_valueOf(var$3);
         $ptr = 4;
     case 4:
@@ -1850483,22 +1850558,22 @@ let culg_GithubAPI$paginatedRequest$lambda$_3_0_invoke = (var$0, var$1) => {
         var$4 = $rt_nullCheck(var$4);
         var$1 = var$1;
         var$4 = var$4.$_0647;
-        var$5 = $rt_s(13215);
+        var$5 = $rt_s(13216);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter(var$1, var$5);
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13216);
+        var$5 = $rt_s(13217);
         $ptr = 6;
     case 6:
         ikcr_HttpRequestKt_url(var$1, var$5);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(13217);
-        var$5 = $rt_s(13218);
+        var$6 = $rt_s(13218);
+        var$5 = $rt_s(13219);
         $ptr = 7;
     case 7:
         ikcr_UtilsKt_parameter(var$1, var$6, var$5);
@@ -1850509,7 +1850584,7 @@ let culg_GithubAPI$paginatedRequest$lambda$_3_0_invoke = (var$0, var$1) => {
         var$6 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$6);
         jl_AbstractStringBuilder_append(var$6, var$4);
-        jl_AbstractStringBuilder_append(var$6, $rt_s(13219));
+        jl_AbstractStringBuilder_append(var$6, $rt_s(13220));
         var$4 = jl_AbstractStringBuilder_toString(var$6);
         $ptr = 8;
     case 8:
@@ -1850839,7 +1850914,7 @@ ikcc_DelegatedResponse_getRawContent = $this => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13220);
+        var$3 = $rt_s(13221);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1851387,7 +1851462,7 @@ kt_RegexOption__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new kt_RegexOption;
-        var$2 = $rt_s(13221);
+        var$2 = $rt_s(13222);
         var$3 = 0;
         var$4 = 2;
         var$5 = 0;
@@ -1851401,7 +1851476,7 @@ kt_RegexOption__clinit_ = () => {
         }
         kt_RegexOption_IGNORE_CASE = var$1;
         var$1 = new kt_RegexOption;
-        var$2 = $rt_s(13222);
+        var$2 = $rt_s(13223);
         var$3 = 1;
         var$4 = 8;
         var$5 = 0;
@@ -1851415,7 +1851490,7 @@ kt_RegexOption__clinit_ = () => {
         }
         kt_RegexOption_MULTILINE = var$1;
         var$1 = new kt_RegexOption;
-        var$2 = $rt_s(13223);
+        var$2 = $rt_s(13224);
         var$3 = 2;
         var$4 = 16;
         var$5 = 0;
@@ -1851429,7 +1851504,7 @@ kt_RegexOption__clinit_ = () => {
         }
         kt_RegexOption_LITERAL = var$1;
         var$1 = new kt_RegexOption;
-        var$2 = $rt_s(13224);
+        var$2 = $rt_s(13225);
         var$3 = 3;
         var$4 = 1;
         var$5 = 0;
@@ -1851443,7 +1851518,7 @@ kt_RegexOption__clinit_ = () => {
         }
         kt_RegexOption_UNIX_LINES = var$1;
         var$1 = new kt_RegexOption;
-        var$2 = $rt_s(13225);
+        var$2 = $rt_s(13226);
         var$3 = 4;
         var$4 = 4;
         var$5 = 0;
@@ -1851457,7 +1851532,7 @@ kt_RegexOption__clinit_ = () => {
         }
         kt_RegexOption_COMMENTS = var$1;
         var$1 = new kt_RegexOption;
-        var$2 = $rt_s(13226);
+        var$2 = $rt_s(13227);
         var$3 = 5;
         var$4 = 32;
         var$5 = 0;
@@ -1851471,7 +1851546,7 @@ kt_RegexOption__clinit_ = () => {
         }
         kt_RegexOption_DOT_MATCHES_ALL = var$1;
         var$1 = new kt_RegexOption;
-        var$2 = $rt_s(13227);
+        var$2 = $rt_s(13228);
         var$3 = 6;
         var$4 = 128;
         var$5 = 0;
@@ -1851820,7 +1851895,7 @@ let cuucw_SortableGrid$initActivationAndTooltip$lambda$_16_0_invoke = var$0 => {
             $ptr = 4;
             continue main;
         }
-        var$3 = $rt_s(13228);
+        var$3 = $rt_s(13229);
         $ptr = 5;
         continue main;
     case 4:
@@ -1851829,7 +1851904,7 @@ let cuucw_SortableGrid$initActivationAndTooltip$lambda$_16_0_invoke = var$0 => {
             break main;
         }
         var$5 = $tmp;
-        var$3 = $rt_s(13228);
+        var$3 = $rt_s(13229);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter(var$2, var$3);
@@ -1852160,7 +1852235,7 @@ ksj_JsonPrimitiveSerializer__clinit_ = () => {
             break main;
         }
         ksj_JsonPrimitiveSerializer_INSTANCE = var$1;
-        var$1 = $rt_s(13229);
+        var$1 = $rt_s(13230);
         var$2 = ksd_PrimitiveKind$STRING_INSTANCE;
         var$3 = $rt_createArray(ksd_SerialDescriptor, 0);
         var$4 = null;
@@ -1852284,7 +1852359,7 @@ ksj_JsonNullSerializer__clinit_ = () => {
             break main;
         }
         ksj_JsonNullSerializer_INSTANCE = var$1;
-        var$1 = $rt_s(13230);
+        var$1 = $rt_s(13231);
         ksd_SerialKind$ENUM_$callClinit();
         var$2 = ksd_SerialKind$ENUM_INSTANCE;
         var$3 = $rt_createArray(ksd_SerialDescriptor, 0);
@@ -1853297,7 +1853372,7 @@ ksji_JsonDecoderForUnsignedTypes_decodeInt = $this => {
     main: while (true) { switch ($ptr) {
     case 0:
         $$this$parseString$iv = $this.$lexer1;
-        $expectedType$iv = $rt_s(13231);
+        $expectedType$iv = $rt_s(13232);
         $$this$parseString$iv_0 = $rt_nullCheck($$this$parseString$iv);
         $ptr = 1;
     case 1:
@@ -1853381,7 +1853456,7 @@ ksji_JsonDecoderForUnsignedTypes_decodeLong = $this => {
     main: while (true) { switch ($ptr) {
     case 0:
         $$this$parseString$iv = $this.$lexer1;
-        $expectedType$iv = $rt_s(13232);
+        $expectedType$iv = $rt_s(13233);
         $$this$parseString$iv_0 = $rt_nullCheck($$this$parseString$iv);
         $ptr = 1;
     case 1:
@@ -1853465,7 +1853540,7 @@ ksji_JsonDecoderForUnsignedTypes_decodeByte = $this => {
     main: while (true) { switch ($ptr) {
     case 0:
         $$this$parseString$iv = $this.$lexer1;
-        $expectedType$iv = $rt_s(13233);
+        $expectedType$iv = $rt_s(13234);
         $$this$parseString$iv_0 = $rt_nullCheck($$this$parseString$iv);
         $ptr = 1;
     case 1:
@@ -1853549,7 +1853624,7 @@ ksji_JsonDecoderForUnsignedTypes_decodeShort = $this => {
     main: while (true) { switch ($ptr) {
     case 0:
         $$this$parseString$iv = $this.$lexer1;
-        $expectedType$iv = $rt_s(13234);
+        $expectedType$iv = $rt_s(13235);
         $$this$parseString$iv_0 = $rt_nullCheck($$this$parseString$iv);
         $ptr = 1;
     case 1:
@@ -1856458,6 +1856533,32 @@ function jt_ParseException() {
     jl_Exception.call(this);
     this.$errorOffset = 0;
 }
+let jt_ParseException__init_ = ($this, $detailMessage, $location) => {
+    let $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();$location = $thread.pop();$detailMessage = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        $ptr = 1;
+    case 1:
+        jl_Throwable__init_($this, $detailMessage);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $this.$errorOffset = $location;
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $detailMessage, $location, $ptr);
+},
+jt_ParseException__init_0 = (var_0, var_1) => {
+    let var_2 = new jt_ParseException();
+    jt_ParseException__init_(var_2, var_0, var_1);
+    return var_2;
+};
 function ksji_JsonPrimitiveDecoder() {
     ksji_AbstractJsonTreeDecoder.call(this);
     this.$value59 = null;
@@ -1856483,7 +1856584,7 @@ ksji_JsonPrimitiveDecoder_currentElement = ($this, $tag) => {
         }
         if (!($tag === $rt_s(11164) ? 1 : 0)) {
             var$2 = new jl_IllegalArgumentException;
-            $tag = $rt_nullCheck($rt_s(13235));
+            $tag = $rt_nullCheck($rt_s(13236));
             $ptr = 2;
             continue main;
         }
@@ -1858659,7 +1858760,7 @@ ksj_JsonArraySerializer$JsonArrayDescriptor__clinit_ = () => {
         var$2 = $tmp;
         var$1.$$$delegate_01 = ($rt_nullCheck(var$2)).$descriptor3;
         ksj_JsonArraySerializer$JsonArrayDescriptor_INSTANCE = var$1;
-        ksj_JsonArraySerializer$JsonArrayDescriptor_serialName = $rt_s(13236);
+        ksj_JsonArraySerializer$JsonArrayDescriptor_serialName = $rt_s(13237);
         return;
     default: $rt_invalidPointer();
     }}
@@ -1858871,7 +1858972,7 @@ ksi_MapEntrySerializer$MapEntry_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13237));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13238));
         var$2 = $this.$key11;
         $ptr = 1;
     case 1:
@@ -1859030,7 +1859131,7 @@ let cuuo_BaseUnitDescriptions$getUpgradeInfoTable$lambda$_10_0_invoke = (var$0, 
         var$10 = 5;
         var$11 = 0;
         var$12 = 0.0;
-        var$13 = $rt_s(13238);
+        var$13 = $rt_s(13239);
         var$14 = 0;
         var$15 = 0;
         var$16 = 0;
@@ -1859565,7 +1859666,7 @@ cuusv_DataPoint_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13239));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13240));
         var$2 = $this.$x6;
         $ptr = 1;
     case 1:
@@ -1859585,7 +1859686,7 @@ cuusv_DataPoint_toString = $this => {
         }
         var$1 = $tmp;
         var$1 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13240));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13241));
         var$2 = $this.$civ4;
         $ptr = 3;
     case 3:
@@ -1860100,7 +1860201,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $$this$sortedByDescending$iv = $rt_s(12752);
+        $$this$sortedByDescending$iv = $rt_s(12753);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($editTab, $$this$sortedByDescending$iv);
@@ -1860186,7 +1860287,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
         $editTab = $rt_castToClass($editTab, cumrt_Terrain);
         if ($editTab !== null) {
             $this.$showOnTerrain = $editTab;
-            $pediaLink = $rt_s(13241);
+            $pediaLink = $rt_s(13242);
             var$5 = $rt_nullCheck($this);
             cbgssu_Table_top(var$5);
             $editTab = var$5.$cellDefaults;
@@ -1860208,7 +1860309,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
         $editTab = $rt_castToClass($editTab, cumrt_Terrain);
         if ($editTab !== null) {
             $this.$showOnTerrain = $editTab;
-            $pediaLink = $rt_s(13241);
+            $pediaLink = $rt_s(13242);
             var$5 = $rt_nullCheck($this);
             cbgssu_Table_top(var$5);
             $editTab = var$5.$cellDefaults;
@@ -1860250,7 +1860351,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
         }
         $editTab = $tmp;
         cbgssu_Cell_padRight($rt_nullCheck($editTab), 10.0);
-        $$this$sortedByDescending$iv = $rt_s(13242);
+        $$this$sortedByDescending$iv = $rt_s(13243);
         var$7 = null;
         var$8 = 32;
         var$9 = 0;
@@ -1860325,7 +1860426,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
         }
         $ruleset = $tmp;
         cbgssu_Cell_padRight($rt_nullCheck($ruleset), 10.0);
-        $$this$sortedByDescending$iv = $rt_s(13243);
+        $$this$sortedByDescending$iv = $rt_s(13244);
         var$7 = null;
         var$9 = 32;
         var$10 = 0;
@@ -1860394,7 +1860495,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
         }
         $ruleset = $tmp;
         cbgssu_Cell_padRight($rt_nullCheck($ruleset), 10.0);
-        $ruleset = $rt_s(13244);
+        $ruleset = $rt_s(13245);
         $$this$sortedByDescending$iv = null;
         var$9 = 32;
         var$10 = 0;
@@ -1860463,7 +1860564,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
         }
         $ruleset = $tmp;
         cbgssu_Cell_padRight($rt_nullCheck($ruleset), 10.0);
-        $ruleset = $rt_s(13245);
+        $ruleset = $rt_s(13246);
         $$this$sortedByDescending$iv = null;
         var$9 = 32;
         var$10 = 0;
@@ -1860532,7 +1860633,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
         }
         $ruleset = $tmp;
         cbgssu_Cell_padRight($rt_nullCheck($ruleset), 10.0);
-        $ruleset = $rt_s(13246);
+        $ruleset = $rt_s(13247);
         $$this$sortedByDescending$iv = null;
         var$9 = 32;
         var$10 = 0;
@@ -1860607,7 +1860708,7 @@ let cuusmt_MapEditorEditRiversTab__init_ = ($this, $editTab, $ruleset) => {
             break main;
         }
         $this.$showOnTerrain = $rt_castToClass($editTab, cumrt_Terrain);
-        $pediaLink = $rt_s(13241);
+        $pediaLink = $rt_s(13242);
         var$5 = $rt_nullCheck($this);
         cbgssu_Table_top(var$5);
         $editTab = var$5.$cellDefaults;
@@ -1860950,7 +1861051,7 @@ let cuusmt_MapEditorEditStartsTab_spectatorToAnyCiv = ($this, $$this$spectatorTo
         }
         var$3 = $tmp;
         if (var$3)
-            $$this$spectatorToAnyCiv = $rt_s(13247);
+            $$this$spectatorToAnyCiv = $rt_s(13248);
         return $$this$spectatorToAnyCiv;
     default: $rt_invalidPointer();
     }}
@@ -1861281,7 +1861382,7 @@ let cuusc_CityScreenTileTable$TileBuyMenu_createContentTable = $this => {
         if (!var$3) {
             $tiles = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($tiles);
-            jl_AbstractStringBuilder_append($tiles, $rt_s(13248));
+            jl_AbstractStringBuilder_append($tiles, $rt_s(13249));
             $ptr = 17;
             continue main;
         }
@@ -1861294,11 +1861395,11 @@ let cuusc_CityScreenTileTable$TileBuyMenu_createContentTable = $this => {
         }
         var$3 = $tmp;
         jl_AbstractStringBuilder_append1($tiles, var$3);
-        jl_AbstractStringBuilder_append($tiles, $rt_s(13249));
+        jl_AbstractStringBuilder_append($tiles, $rt_s(13250));
         jl_AbstractStringBuilder_append1($tiles, $ring);
         jl_AbstractStringBuilder_append($tiles, $rt_s(6333));
         jl_AbstractStringBuilder_append1($tiles, $cost);
-        jl_AbstractStringBuilder_append($tiles, $rt_s(13250));
+        jl_AbstractStringBuilder_append($tiles, $rt_s(13251));
         $ptr = 18;
     case 18:
         cums_Stat_$callClinit();
@@ -1861666,7 +1861767,7 @@ cuusc_CityScreenTileTable$TileBuyMenu_buyRing = ($this, $ring) => {
                 break main;
             }
             $tileView = $tmp;
-            $$this$map$iv = $rt_s(13251);
+            $$this$map$iv = $rt_s(13252);
             $ptr = 5;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1862134,7 +1862235,7 @@ cuusc_CityScreenTileTable$TileBuyMenu_buyRing = ($this, $ring) => {
                 break main;
             }
             $ex = cuu_Log_INSTANCE;
-            $tileView = $rt_s(13252);
+            $tileView = $rt_s(13253);
             var$14 = $rt_wrapArray(jl_Object, [$loggableTiles, $unbought, jl_Integer_valueOf(cuv_ForeignCivView_getGold($rt_nullCheck(cuusc_CityScreenTileTable_access$getCivView($this.$this$034))))]);
             $ex = $rt_nullCheck($ex);
             $ptr = 29;
@@ -1862352,7 +1862453,7 @@ ksj_JsonElementSerializersKt_access$verify = $encoder => {
             var$3 = new jl_IllegalStateException;
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(13253));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(13254));
             $encoder = jl_Object_getClass($rt_nullCheck($encoder));
             $ptr = 2;
             continue main;
@@ -1864492,7 +1864593,7 @@ cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$1_invoke = ($this, $p1, $p2)
         k_ResultKt_throwOnFailure($p2);
         $p2 = $p1.$this$0364;
         var$3 = $p1.$$ex9;
-        $p1 = $rt_s(13254);
+        $p1 = $rt_s(13255);
         $ptr = 3;
     case 3:
         cuuss_LoadGameScreen_access$handleLoadGameException($p2, var$3, $p1);
@@ -1865082,7 +1865183,7 @@ cuuss_SaveGameScreen$copyToClipboardHandler$1$1_invoke = ($this, $p1, $p2) => {
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = new cuup_ToastPopup;
-                $p2 = $rt_s(13255);
+                $p2 = $rt_s(13256);
                 var$4 = $p1.$this$0369;
                 var$5 = 0n;
                 var$6 = 4;
@@ -1865174,7 +1865275,7 @@ cuuss_SaveGameScreen$copyToClipboardHandler$1$2_invoke = ($this, $p1, $p2) => {
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = new cuup_ToastPopup;
-                $p2 = $rt_s(13040);
+                $p2 = $rt_s(13041);
                 var$4 = $p1.$this$0276;
                 var$5 = 0n;
                 var$6 = 4;
@@ -1865809,7 +1865910,7 @@ cuusmt_MapEditorGenerateTab$generate$2$4_invoke = ($this, $p1, $p2) => {
         if ($rt_suspending()) {
             break main;
         }
-        $p1 = $rt_s(13256);
+        $p1 = $rt_s(13257);
         var$4 = 0;
         var$7 = 0;
         var$8 = 3;
@@ -1866002,7 +1866103,7 @@ cuusm_AddMultiplayerGameScreen__init_ = ($this, $multiplayerScreen) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $gameIDTextField = $rt_s(13257);
+        $gameIDTextField = $rt_s(13258);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($multiplayerScreen, $gameIDTextField);
@@ -1866031,7 +1866132,7 @@ cuusm_AddMultiplayerGameScreen__init_ = ($this, $multiplayerScreen) => {
             break main;
         }
         $gameIDTextField = new cuucw_UncivTextField;
-        $pasteGameIDButton = $rt_s(13258);
+        $pasteGameIDButton = $rt_s(13259);
         var$7 = null;
         $gameIDTable = null;
         var$4 = 6;
@@ -1866042,7 +1866143,7 @@ cuusm_AddMultiplayerGameScreen__init_ = ($this, $multiplayerScreen) => {
         if ($rt_suspending()) {
             break main;
         }
-        $pasteGameIDButton = $rt_s(13259);
+        $pasteGameIDButton = $rt_s(13260);
         var$7 = null;
         var$4 = 0;
         var$3 = 3;
@@ -1866064,7 +1866165,7 @@ cuusm_AddMultiplayerGameScreen__init_ = ($this, $multiplayerScreen) => {
             break main;
         }
         var$7 = cuusp_PickerScreen_getTopTable($this);
-        $gameIDTable = $rt_s(13258);
+        $gameIDTable = $rt_s(13259);
         $ptr = 7;
     case 7:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($gameIDTable);
@@ -1866350,7 +1866451,7 @@ let cuusm_ViewFriendsListScreen__init_ = $this => {
             break main;
         }
         $this.$friendsTable = $tab;
-        $helpButton = $rt_s(13260);
+        $helpButton = $rt_s(13261);
         $mainTable = null;
         var$2 = 0;
         var$1 = 3;
@@ -1866363,7 +1866464,7 @@ let cuusm_ViewFriendsListScreen__init_ = $this => {
         }
         $tab = $tmp;
         $this.$addFriendButton = $tab;
-        $tab = $rt_s(13261);
+        $tab = $rt_s(13262);
         $helpButton = null;
         var$1 = 0;
         var$2 = 3;
@@ -1867410,7 +1867511,7 @@ let cuupo_DisplayTab$addResetTutorials$lambda$0$lambda$_33_0_invoke = var$0 => {
         }
         var$1 = $tmp;
         ju_HashSet_clear($rt_nullCheck(($rt_nullCheck(var$1)).$tutorialTasksCompleted));
-        var$1 = $rt_s(12632);
+        var$1 = $rt_s(12633);
         var$4 = 0;
         var$5 = 0;
         var$6 = 3;
@@ -1867701,7 +1867802,7 @@ let cuupo_MultiplayerTab$addMultiplayerServerOptions$lambda$3$lambda$_21_0_invok
         var$7 = $tmp;
         if (!var$7) {
             if (!var$6) {
-                var$2 = $rt_s(13262);
+                var$2 = $rt_s(13263);
                 var$7 = 1;
                 var$1 = $rt_nullCheck(var$3);
                 $ptr = 5;
@@ -1867760,13 +1867861,13 @@ let cuupo_MultiplayerTab$addMultiplayerServerOptions$lambda$3$lambda$_21_0_invok
         }
         var$7 = $tmp;
         if (var$7) {
-            var$2 = $rt_s(13263);
+            var$2 = $rt_s(13264);
             var$7 = 1;
             var$1 = $rt_nullCheck(var$3);
             $ptr = 8;
             continue main;
         }
-        var$2 = $rt_s(13264);
+        var$2 = $rt_s(13265);
         var$7 = 1;
         var$1 = $rt_nullCheck(var$3);
         $ptr = 7;
@@ -1867859,7 +1867960,7 @@ let cuupo_AdvancedTab$addSetUserId$lambda$0$lambda$_34_0_invoke = var$0 => {
             break main;
         }
         var$2 = $tmp;
-        var$3 = $rt_s(13265);
+        var$3 = $rt_s(13266);
         var$4 = 0;
         var$5 = 0;
         var$6 = 3;
@@ -1868085,7 +1868186,7 @@ cuupo_AdvancedTab$addScreenhotGeneration$1$1_invokeSuspend = ($this, $$result) =
                 continue main;
         }
         k_ResultKt_throwOnFailure($$result);
-        $extraImagesLocation = $rt_s(13266);
+        $extraImagesLocation = $rt_s(13267);
         var$4 = $this.$this$0345;
         $$result = $rt_nullCheck(var$4);
         $ptr = 2;
@@ -1868111,7 +1868212,7 @@ cuupo_AdvancedTab$addScreenhotGeneration$1$1_invokeSuspend = ($this, $$result) =
         var$12 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$12);
         jl_AbstractStringBuilder_append(var$12, $extraImagesLocation);
-        jl_AbstractStringBuilder_append(var$12, $rt_s(13267));
+        jl_AbstractStringBuilder_append(var$12, $rt_s(13268));
         var$12 = jl_AbstractStringBuilder_toString(var$12);
         var$13 = culm_HexCoord__init_((-2), 2);
         var$14 = 0;
@@ -1868130,7 +1868231,7 @@ cuupo_AdvancedTab$addScreenhotGeneration$1$1_invokeSuspend = ($this, $$result) =
         var$11 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$11);
         jl_AbstractStringBuilder_append(var$11, $extraImagesLocation);
-        jl_AbstractStringBuilder_append(var$11, $rt_s(13268));
+        jl_AbstractStringBuilder_append(var$11, $rt_s(13269));
         var$16 = jl_AbstractStringBuilder_toString(var$11);
         var$11 = culm_HexCoord__init_((-2), 4);
         var$14 = 0;
@@ -1868151,7 +1868252,7 @@ cuupo_AdvancedTab$addScreenhotGeneration$1$1_invokeSuspend = ($this, $$result) =
         var$11 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$11);
         jl_AbstractStringBuilder_append(var$11, $extraImagesLocation);
-        jl_AbstractStringBuilder_append(var$11, $rt_s(13269));
+        jl_AbstractStringBuilder_append(var$11, $rt_s(13270));
         var$13 = jl_AbstractStringBuilder_toString(var$11);
         $extraImagesLocation = culm_HexCoord__init_((-2), 6);
         var$14 = 0;
@@ -1868169,7 +1868270,7 @@ cuupo_AdvancedTab$addScreenhotGeneration$1$1_invokeSuspend = ($this, $$result) =
         var$9 = 1024;
         var$14 = 500;
         $extraImagesLocation = cumm_GameSettings$ScreenSize_Medium;
-        var$12 = $rt_s(13270);
+        var$12 = $rt_s(13271);
         var$11 = culm_HexCoord__init_((-2), 8);
         var$10 = 0;
         var$15 = 32;
@@ -1868618,7 +1868719,7 @@ let cuusm_ModManagementScreen$onlineButtonAction$lambda$0$lambda$_49_1_invoke = 
         var$1 = var$0.$_0183;
         cuusm_ModManagementScreen_$callClinit();
         var$1 = cuusp_PickerScreen_getRightSideButton($rt_nullCheck(var$1));
-        var$2 = $rt_s(13271);
+        var$2 = $rt_s(13272);
         var$3 = 0;
         var$4 = 0;
         var$5 = 3;
@@ -1868758,7 +1868859,7 @@ let cuusm_ModManagementScreen$installedButtonAction$lambda$0$lambda$_61_1_invoke
         }
         var$2 = $tmp;
         jl_AbstractStringBuilder_append(var$3, var$2);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13272));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13273));
         var$3 = jl_AbstractStringBuilder_toString(var$3);
         var$7 = 0;
         var$8 = 0;
@@ -1869155,7 +1869256,7 @@ let cuuso_GlobalPoliticsDiagramGroup$DiagramLegendPopup_createContentTable = $th
             break main;
         }
         $relation = cuui_ImageGetter_INSTANCE;
-        var$3 = $rt_s(13273);
+        var$3 = $rt_s(13274);
         $relation = $rt_nullCheck($relation);
         $ptr = 3;
     case 3:
@@ -1869172,7 +1869273,7 @@ let cuuso_GlobalPoliticsDiagramGroup$DiagramLegendPopup_createContentTable = $th
             break main;
         }
         var$4 = new cuucw_ShadowedLabel;
-        var$3 = $rt_s(13274);
+        var$3 = $rt_s(13275);
         var$5 = 24;
         $relation = null;
         var$6 = null;
@@ -1869980,7 +1870081,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
                     $ptr = 18;
                     continue main;
                 }
-                $table_0 = $rt_s(13275);
+                $table_0 = $rt_s(13276);
                 $ptr = 11;
                 continue main;
             }
@@ -1869988,7 +1870089,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
             $ptr = 7;
             continue main;
         }
-        $table_0 = $rt_s(13276);
+        $table_0 = $rt_s(13277);
         $ptr = 3;
     case 3:
         cuuci_KeyboardBinding_$callClinit();
@@ -1869997,7 +1870098,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
         }
         var$3 = cuuci_KeyboardBinding_RaisePriority;
         var$4 = new cuup_CityScreenConstructionMenu$createContentTable$1;
-        kji_AdaptedFunctionReference__init_(var$4, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13277), $rt_s(13278), 8);
+        kji_AdaptedFunctionReference__init_(var$4, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13278), $rt_s(13279), 8);
         var$4 = var$4;
         $ptr = 4;
     case 4:
@@ -1870039,7 +1870140,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
                 $ptr = 18;
                 continue main;
             }
-            $table_0 = $rt_s(13275);
+            $table_0 = $rt_s(13276);
             $ptr = 11;
             continue main;
         }
@@ -1870096,7 +1870197,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
                 $ptr = 18;
                 continue main;
             }
-            $table_0 = $rt_s(13275);
+            $table_0 = $rt_s(13276);
             $ptr = 11;
             continue main;
         }
@@ -1870129,7 +1870230,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
                 $ptr = 18;
                 continue main;
             }
-            $table_0 = $rt_s(13275);
+            $table_0 = $rt_s(13276);
             $ptr = 11;
             continue main;
         }
@@ -1870142,7 +1870243,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
         }
         var$3 = cuuci_KeyboardBinding_LowerPriority;
         var$7 = new cuup_CityScreenConstructionMenu$createContentTable$2;
-        kji_AdaptedFunctionReference__init_(var$7, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13279), $rt_s(13280), 8);
+        kji_AdaptedFunctionReference__init_(var$7, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13280), $rt_s(13281), 8);
         var$4 = var$7;
         $ptr = 12;
     case 12:
@@ -1870264,7 +1870365,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
         }
         var$3 = cuuci_KeyboardBinding_AddConstructionTop;
         var$4 = new cuup_CityScreenConstructionMenu$createContentTable$3;
-        kji_AdaptedFunctionReference__init_(var$4, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13281), $rt_s(13282), 8);
+        kji_AdaptedFunctionReference__init_(var$4, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13282), $rt_s(13283), 8);
         var$4 = var$4;
         $ptr = 22;
     case 22:
@@ -1870320,7 +1870421,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
         }
         var$3 = cuuci_KeyboardBinding_AddConstructionAll;
         var$4 = new cuup_CityScreenConstructionMenu$createContentTable$4;
-        kji_FunctionReference__init_(var$4, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13283), $rt_s(13284), 0);
+        kji_FunctionReference__init_(var$4, 0, $this, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13284), $rt_s(13285), 0);
         var$4 = var$4;
         $ptr = 28;
     case 28:
@@ -1870442,7 +1870543,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
             $ptr = 46;
             continue main;
         }
-        $table_0 = $rt_s(13285);
+        $table_0 = $rt_s(13286);
         $ptr = 42;
     case 42:
         cuuci_KeyboardBinding_$callClinit();
@@ -1870485,7 +1870586,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
             $ptr = 51;
             continue main;
         }
-        $table_0 = $rt_s(13286);
+        $table_0 = $rt_s(13287);
         $ptr = 47;
     case 47:
         cuuci_KeyboardBinding_$callClinit();
@@ -1870528,7 +1870629,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
             $ptr = 56;
             continue main;
         }
-        $table_0 = $rt_s(13287);
+        $table_0 = $rt_s(13288);
         $ptr = 52;
     case 52:
         cuuci_KeyboardBinding_$callClinit();
@@ -1870568,7 +1870669,7 @@ cuup_CityScreenConstructionMenu_createContentTable = $this => {
         }
         var$6 = $tmp;
         if (var$6) {
-            $table_0 = $rt_s(13288);
+            $table_0 = $rt_s(13289);
             $ptr = 57;
             continue main;
         }
@@ -1870875,7 +1870976,7 @@ culg_GithubAPI$client$lambda$0$lambda$_30_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13289);
+        var$2 = $rt_s(13290);
         var$1 = $rt_nullCheck(var$1);
         var$3 = $rt_s(4652);
         $ptr = 3;
@@ -1870892,8 +1870993,8 @@ culg_GithubAPI$client$lambda$0$lambda$_30_0_invoke = (var$0, var$1) => {
             break main;
         }
         var$2 = var$1;
-        var$3 = $rt_s(13290);
-        var$1 = $rt_s(13291);
+        var$3 = $rt_s(13291);
+        var$1 = $rt_s(13292);
         $ptr = 5;
     case 5:
         ikcr_UtilsKt_header(var$2, var$3, var$1);
@@ -1870901,7 +1871002,7 @@ culg_GithubAPI$client$lambda$0$lambda$_30_0_invoke = (var$0, var$1) => {
             break main;
         }
         var$1 = $rt_s(5288);
-        var$3 = $rt_s(13292);
+        var$3 = $rt_s(13293);
         $ptr = 6;
     case 6:
         ikcr_UtilsKt_header(var$2, var$1, var$3);
@@ -1870915,7 +1871016,7 @@ culg_GithubAPI$client$lambda$0$lambda$_30_0_invoke = (var$0, var$1) => {
             break main;
         }
         var$1 = cu_UncivGame_Companion;
-        var$3 = $rt_s(13293);
+        var$3 = $rt_s(13294);
         var$1 = $rt_nullCheck(var$1);
         $ptr = 8;
     case 8:
@@ -1870950,7 +1871051,7 @@ culg_GithubAPI$client$lambda$0$lambda$_30_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13294);
+        var$3 = $rt_s(13295);
         $ptr = 12;
     case 12:
         kji_Intrinsics_checkNotNullParameter(var$1, var$3);
@@ -1870960,7 +1871061,7 @@ culg_GithubAPI$client$lambda$0$lambda$_30_0_invoke = (var$0, var$1) => {
         var$5 = $rt_s(1231);
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13295));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13296));
         jl_AbstractStringBuilder_append(var$3, var$1);
         var$1 = jl_AbstractStringBuilder_toString(var$3);
         $ptr = 13;
@@ -1871162,7 +1871263,7 @@ let cuusmt_MapEditorEditRiversTab$_init_$lambda$_0_1_invoke = var$0 => {
             break main;
         }
         var$1 = cuusmt_MapEditorEditTab$BrushHandlerType_River;
-        var$5 = $rt_s(13242);
+        var$5 = $rt_s(13243);
         $ptr = 2;
     case 2:
         $tmp = cuusmt_MapEditorEditRiversTab_getRemoveRiverIcon(var$3);
@@ -1871335,7 +1871436,7 @@ let cuusmt_MapEditorEditRiversTab$_init_$lambda$_0_2_invoke = var$0 => {
             break main;
         }
         var$1 = cuusmt_MapEditorEditTab$BrushHandlerType_Direct;
-        var$5 = $rt_s(13243);
+        var$5 = $rt_s(13244);
         $ptr = 2;
     case 2:
         cuusmt_MapEditorEditRiversTab$RiverEdge_$callClinit();
@@ -1871389,7 +1871490,7 @@ let cuusmt_MapEditorEditRiversTab$_init_$lambda$_0_3_invoke = var$0 => {
             break main;
         }
         var$1 = cuusmt_MapEditorEditTab$BrushHandlerType_Direct;
-        var$5 = $rt_s(13244);
+        var$5 = $rt_s(13245);
         $ptr = 2;
     case 2:
         cuusmt_MapEditorEditRiversTab$RiverEdge_$callClinit();
@@ -1871443,7 +1871544,7 @@ let cuusmt_MapEditorEditRiversTab$_init_$lambda$_0_4_invoke = var$0 => {
             break main;
         }
         var$1 = cuusmt_MapEditorEditTab$BrushHandlerType_Direct;
-        var$5 = $rt_s(13245);
+        var$5 = $rt_s(13246);
         $ptr = 2;
     case 2:
         cuusmt_MapEditorEditRiversTab$RiverEdge_$callClinit();
@@ -1871497,7 +1871598,7 @@ let cuusmt_MapEditorEditRiversTab$_init_$lambda$_0_5_invoke = var$0 => {
             break main;
         }
         var$1 = cuusmt_MapEditorEditTab$BrushHandlerType_RiverFromTo;
-        var$5 = $rt_s(13246);
+        var$5 = $rt_s(13247);
         $ptr = 2;
     case 2:
         cuusmt_MapEditorEditRiversTab$RiverEdge_$callClinit();
@@ -1872997,7 +1873098,7 @@ let cuusm_MapEditorWesnothImporter$openFileDialog$lambda$_7_0_invoke = (var$0, v
             if (var$5 === null) {
                 cuu_Concurrency_$callClinit();
                 var$3 = cuu_Concurrency_INSTANCE;
-                var$5 = $rt_s(13296);
+                var$5 = $rt_s(13297);
                 var$6 = null;
                 var$7 = new cuusm_MapEditorWesnothImporter$startImport$1;
                 var$8 = null;
@@ -1873018,7 +1873119,7 @@ let cuusm_MapEditorWesnothImporter$openFileDialog$lambda$_7_0_invoke = (var$0, v
         }
         cuu_Concurrency_$callClinit();
         var$3 = cuu_Concurrency_INSTANCE;
-        var$5 = $rt_s(13296);
+        var$5 = $rt_s(13297);
         var$6 = null;
         var$7 = new cuusm_MapEditorWesnothImporter$startImport$1;
         var$8 = null;
@@ -1873091,7 +1873192,7 @@ let cuusm_MapEditorOdImporter$openFileDialog$lambda$_6_0_invoke = (var$0, var$1,
         }
         cuu_Concurrency_$callClinit();
         var$3 = cuu_Concurrency_INSTANCE;
-        var$5 = $rt_s(13297);
+        var$5 = $rt_s(13298);
         var$6 = null;
         var$7 = new cuusm_MapEditorOdImporter$startImport$1;
         var$8 = null;
@@ -1873306,7 +1873407,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
                     $ruleset = $this.$L$218;
                     $gameInfo = $this.$L$123;
                     k_ResultKt_throwOnFailure($$result);
-                    $$result = $rt_s(13298);
+                    $$result = $rt_s(13299);
                     $it = $this.$this$038;
                     $ptr = 8;
                     continue main;
@@ -1873318,7 +1873419,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
                     $ruleset = $this.$L$218;
                     $gameInfo = $this.$L$123;
                     k_ResultKt_throwOnFailure($$result);
-                    $$result = $rt_s(13299);
+                    $$result = $rt_s(13300);
                     $it = $this.$this$038;
                     $ptr = 11;
                     continue main;
@@ -1873333,7 +1873434,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
             k_ResultKt_throwOnFailure($$result);
             return k_Unit_INSTANCE;
         }
-        $$result = $rt_s(13300);
+        $$result = $rt_s(13301);
         $it = $this.$this$038;
         $ptr = 16;
         continue main;
@@ -1873359,7 +1873460,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
             break main;
         }
         $ruleset = $tmp;
-        $$result = $rt_s(13301);
+        $$result = $rt_s(13302);
         $ruleset = $rt_nullCheck($ruleset);
         $it = $rt_nullCheck(cumr_Ruleset_getReligions($ruleset));
         $ptr = 5;
@@ -1873439,7 +1873540,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
         }
         $$result = $tmp;
         if ($$result !== var$3) {
-            $$result = $rt_s(13299);
+            $$result = $rt_s(13300);
             $it = $this.$this$038;
             $ptr = 11;
             continue main;
@@ -1873535,7 +1873636,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
         }
         $$result = $tmp;
         if ($$result !== var$3) {
-            $$result = $rt_s(13298);
+            $$result = $rt_s(13299);
             $it = $this.$this$038;
             $ptr = 8;
             continue main;
@@ -1873577,7 +1873678,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
         $hideCivCount = $tmp;
         if (!$hideCivCount) {
             $civsAndBase = $base + $rt_doubleToInt($civCount * $multiplier) | 0;
-            $$result = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append4($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13302))), $multiplier)), $rt_s(13303))), $base)), 93))), kcji_Boxing_boxInt($civsAndBase));
+            $$result = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append4($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13303))), $multiplier)), $rt_s(13304))), $base)), 93))), kcji_Boxing_boxInt($civsAndBase));
             $it = $this;
             $this.$L$039 = $$this$sequence;
             $this.$L$123 = kcji_SpillingKt_nullOutSpilledVariable($gameInfo);
@@ -1873603,7 +1873704,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
         }
         $$result = $tmp;
         if ($$result !== var$3) {
-            $$result = $rt_s(13300);
+            $$result = $rt_s(13301);
             $it = $this.$this$038;
             $ptr = 16;
             continue main;
@@ -1873658,7 +1873759,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
             $knownCivs = $civsAndBase + $count$iv | 0;
             $estimatedCivCount = (((kr_RangesKt___RangesKt_coerceAtLeast(cumm_GameParameters_getMinNumberOfPlayers($rt_nullCheck(cul_GameInfo_getGameParameters($gameInfo))), $knownCivs) + cumm_GameParameters_getMaxNumberOfPlayers($rt_nullCheck(cul_GameInfo_getGameParameters($gameInfo))) | 0) - 1 | 0) / 2 | 0) + 1 | 0;
             $civsAndBase_0 = $base + $rt_doubleToInt($estimatedCivCount * $multiplier) | 0;
-            $it = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append4($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13304))), $multiplier)), $rt_s(13303))), $base)), 93))), kcji_Boxing_boxInt($civsAndBase_0));
+            $it = k_TuplesKt_to(jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append4($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13305))), $multiplier)), $rt_s(13304))), $base)), 93))), kcji_Boxing_boxInt($civsAndBase_0));
             $$this$count$iv = $this;
             $this.$L$039 = $$this$sequence;
             $this.$L$123 = kcji_SpillingKt_nullOutSpilledVariable($gameInfo);
@@ -1873684,7 +1873785,7 @@ culcm_ReligionManager$remainingFoundableReligionsBreakdown$1_invokeSuspend = ($t
         }
         $$result = $tmp;
         if ($$result !== var$3) {
-            $$result = $rt_s(13300);
+            $$result = $rt_s(13301);
             $it = $this.$this$038;
             $ptr = 16;
             continue main;
@@ -1873933,7 +1874034,7 @@ culf_UncivFiles$saveGameToCustomLocation$3_invoke = ($this, $p1, $p2) => {
                 $p2 = $p2.$_1334;
                 if (!($p1 instanceof culf_PlatformSaverLoader$Cancelled)) {
                     var$3 = var$3;
-                    var$4 = $rt_s(13305);
+                    var$4 = $rt_s(13306);
                     var$5 = null;
                     var$6 = 4;
                     var$7 = null;
@@ -1874102,7 +1874203,7 @@ let culmm_MapGenerator$generateSingleStep$lambda$_10_0_invoke = var$0 => {
                 break;
             case 2:
                 var$1 = new jl_IllegalArgumentException;
-                var$2 = $rt_s(13306);
+                var$2 = $rt_s(13307);
                 $ptr = 2;
                 continue main;
             case 3:
@@ -1874593,7 +1874694,7 @@ culg_Github$getPreviewImageOrNull$resp$1_invokeSuspend = ($this, $$result) => {
             $it = null;
             if ($it === null) {
                 $$result = new ju_NoSuchElementException;
-                $it = $rt_s(13307);
+                $it = $rt_s(13308);
                 $ptr = 20;
                 continue main;
             }
@@ -1874664,7 +1874765,7 @@ culg_Github$getPreviewImageOrNull$resp$1_invokeSuspend = ($this, $$result) => {
         if ($it !== null) {
             if ($it === null) {
                 $$result = new ju_NoSuchElementException;
-                $it = $rt_s(13307);
+                $it = $rt_s(13308);
                 $ptr = 20;
                 continue main;
             }
@@ -1874863,7 +1874964,7 @@ let cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_1_invoke = var$0 => {
         if (var$6 === null) {
             if (!0) {
                 var$1 = new cuup_ToastPopup;
-                var$3 = $rt_s(13308);
+                var$3 = $rt_s(13309);
                 var$2 = var$2;
                 var$7 = 0n;
                 var$8 = 4;
@@ -1874889,7 +1874990,7 @@ let cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_1_invoke = var$0 => {
         var$8 = $tmp;
         if (!(var$8 == 1 ? 1 : 0)) {
             var$1 = new cuup_ToastPopup;
-            var$3 = $rt_s(13308);
+            var$3 = $rt_s(13309);
             var$2 = var$2;
             var$7 = 0n;
             var$8 = 4;
@@ -1874932,7 +1875033,7 @@ let cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_1_invoke = var$0 => {
         }
         cuu_Concurrency_$callClinit();
         var$14 = cuu_Concurrency_INSTANCE;
-        var$15 = $rt_s(13309);
+        var$15 = $rt_s(13310);
         var$1 = null;
         var$5 = new cuusm_AddMultiplayerGameScreen$2$1;
         var$10 = null;
@@ -1874988,7 +1875089,7 @@ let cuusm_ViewFriendsListScreen$_init_$lambda$_0_0_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$1 = $rt_s(13310);
+        var$1 = $rt_s(13311);
         var$5 = 0;
         var$7 = 0;
         var$6 = null;
@@ -1875530,7 +1875631,7 @@ cuupo_DebugTab$loadAsHotseatFromClipboard$1_invokeSuspend = ($this, $$result) =>
                     k_ResultKt_throwOnFailure($$result);
                     try {
                         $clipboardContentsString = cgxgtbw_WebClipboard_getContents($rt_nullCheck(cgxgtbw_WebApplication_getClipboard($rt_nullCheck(cbg_Gdx_app))));
-                        $$result = $rt_s(12664);
+                        $$result = $rt_s(12665);
                         $ptr = 3;
                         continue main;
                     } catch ($$e) {
@@ -1876315,7 +1876416,7 @@ let cuupo_MultiplayerTab$setPassword$lambda$_9_0_invoke = (var$0, var$1, var$2) 
                     jl_AbstractStringBuilder_append(var$1, $rt_s(8592));
                     var$1 = jl_AbstractStringBuilder_toString(var$1);
                 } else
-                    var$1 = $rt_s(13311);
+                    var$1 = $rt_s(13312);
                 var$7 = 1;
                 var$2 = $rt_nullCheck(var$3);
                 $ptr = 4;
@@ -1876334,7 +1876435,7 @@ let cuupo_MultiplayerTab$setPassword$lambda$_9_0_invoke = (var$0, var$1, var$2) 
         }
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13312));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13313));
         jl_AbstractStringBuilder_append(var$1, ($rt_nullCheck(cuupo_MultiplayerTab_getMpSettings($rt_nullCheck(var$4)))).$server);
         jl_AbstractStringBuilder_append0(var$1, 93);
         var$1 = jl_AbstractStringBuilder_toString(var$1);
@@ -1876445,7 +1876546,7 @@ cuusm_ModManagementScreen$downloadMod$2_invokeSuspend = ($this, $$result) => {
                                 continue main;
                             }
                             $$result = new jl_Exception;
-                            $modFolder = $rt_s(13313);
+                            $modFolder = $rt_s(13314);
                             $ptr = 17;
                             continue main;
                         } catch ($$e) {
@@ -1876578,7 +1876679,7 @@ cuusm_ModManagementScreen$downloadMod$2_invokeSuspend = ($this, $$result) => {
                         if ($modFolder !== null)
                             break d;
                         $$result = new jl_Exception;
-                        $modFolder = $rt_s(13313);
+                        $modFolder = $rt_s(13314);
                         $ptr = 17;
                         continue main;
                     } catch ($$e) {
@@ -1876628,7 +1876729,7 @@ cuusm_ModManagementScreen$downloadMod$2_invokeSuspend = ($this, $$result) => {
         $$result = cuu_Log_INSTANCE;
         $modFolder = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($modFolder);
-        jl_AbstractStringBuilder_append($modFolder, $rt_s(13314));
+        jl_AbstractStringBuilder_append($modFolder, $rt_s(13315));
         var$6 = $this.$$repo;
         $ptr = 6;
     case 6:
@@ -1876675,7 +1876776,7 @@ cuusm_ModManagementScreen$downloadMod$2_invokeSuspend = ($this, $$result) => {
         $$result = cuu_Log_INSTANCE;
         $modFolder = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($modFolder);
-        jl_AbstractStringBuilder_append($modFolder, $rt_s(13314));
+        jl_AbstractStringBuilder_append($modFolder, $rt_s(13315));
         var$6 = $this.$$repo;
         $ptr = 11;
     case 11:
@@ -1877122,7 +1877223,7 @@ cuusmt_MapEditorViewTab$tileClickHandler$lambda$_6_0_invoke = (var$0, var$1) => 
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(12567);
+        var$5 = $rt_s(12568);
         $ptr = 2;
     case 2:
         $tmp = kji_Intrinsics_areEqual(var$1, var$5);
@@ -1877592,7 +1877693,7 @@ let cuusmt_MapEditorEditFeaturesTab$addFeatures$lambda$_1_0_invoke = var$0 => {
         var$1 = var$0.$_01861;
         var$2 = var$0.$_1677;
         var$3 = ($rt_nullCheck(var$1)).$editTab3;
-        var$1 = $rt_s(12753);
+        var$1 = $rt_s(12754);
         var$4 = null;
         var$5 = $rt_s(5);
         var$6 = 1;
@@ -1877836,7 +1877937,7 @@ let cuusmt_MapEditorEditResourcesTab$addResources$lambda$_1_0_invoke = var$0 => 
         var$1 = var$0.$_01628;
         var$2 = var$0.$_1601;
         var$3 = ($rt_nullCheck(var$1)).$editTab1;
-        var$1 = $rt_s(12754);
+        var$1 = $rt_s(12755);
         var$4 = null;
         var$5 = $rt_s(5);
         var$6 = 1;
@@ -1877991,7 +1878092,7 @@ let cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_0_invoke = var
         var$2 = var$0.$_1150;
         cuusmt_MapEditorEditImprovementsTab_$callClinit();
         var$3 = ($rt_nullCheck(var$1)).$editTab0;
-        var$1 = $rt_s(12755);
+        var$1 = $rt_s(12756);
         var$4 = null;
         var$5 = $rt_s(5);
         var$6 = 1;
@@ -1878218,7 +1878319,7 @@ let cuusmt_MapEditorEditStartsTab$addNations$lambda$_2_0_invoke = var$0 => {
         var$1 = var$0.$_0614;
         var$2 = var$0.$_1256;
         var$3 = ($rt_nullCheck(var$1)).$editTab2;
-        var$1 = $rt_s(13315);
+        var$1 = $rt_s(13316);
         $ptr = 1;
     case 1:
         cuusmt_MapEditorEditTab$BrushHandlerType_$callClinit();
@@ -1878974,7 +1879075,7 @@ culms_AuthStatus__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new culms_AuthStatus;
-        var$2 = $rt_s(13316);
+        var$2 = $rt_s(13317);
         var$3 = 0;
         $ptr = 1;
     case 1:
@@ -1878984,7 +1879085,7 @@ culms_AuthStatus__clinit_ = () => {
         }
         culms_AuthStatus_UNAUTHORIZED = var$1;
         var$1 = new culms_AuthStatus;
-        var$2 = $rt_s(13317);
+        var$2 = $rt_s(13318);
         var$3 = 1;
         $ptr = 2;
     case 2:
@@ -1878994,7 +1879095,7 @@ culms_AuthStatus__clinit_ = () => {
         }
         culms_AuthStatus_UNREGISTERED = var$1;
         var$1 = new culms_AuthStatus;
-        var$2 = $rt_s(13318);
+        var$2 = $rt_s(13319);
         var$3 = 2;
         $ptr = 3;
     case 3:
@@ -1879004,7 +1879105,7 @@ culms_AuthStatus__clinit_ = () => {
         }
         culms_AuthStatus_VERIFIED = var$1;
         var$1 = new culms_AuthStatus;
-        var$2 = $rt_s(13319);
+        var$2 = $rt_s(13320);
         var$3 = 3;
         $ptr = 4;
     case 4:
@@ -1879172,7 +1879273,7 @@ cuusm_ModManagementScreen$addModInfoFromRepoSearch$1_invoke = ($this, $p1, $p2) 
         }
         $p1 = $tmp;
         $p2 = $rt_nullCheck($p2);
-        var$3 = $rt_s(13320);
+        var$3 = $rt_s(13321);
         $ptr = 7;
     case 7:
         kji_Intrinsics_checkNotNullParameter($p1, var$3);
@@ -1879248,7 +1879349,7 @@ cuusm_ModManagementScreen$addModInfoFromRepoSearch$1_invoke = ($this, $p1, $p2) 
             break main;
         }
         $p2 = cuu_Log_INSTANCE;
-        var$3 = $rt_s(13321);
+        var$3 = $rt_s(13322);
         $p1 = $p1;
         $p2 = $rt_nullCheck($p2);
         $ptr = 13;
@@ -1880091,9 +1880192,9 @@ cuuss_LoadGameScreen$copySaveToClipboard$1_invoke = ($this, $p1, $p2) => {
                 var$3 = new cuup_ToastPopup;
                 $p2 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($p2);
-                jl_AbstractStringBuilder_append($p2, $rt_s(13322));
-                jl_AbstractStringBuilder_append($p2, ($rt_nullCheck($p1.$$file0)).$name());
                 jl_AbstractStringBuilder_append($p2, $rt_s(13323));
+                jl_AbstractStringBuilder_append($p2, ($rt_nullCheck($p1.$$file0)).$name());
+                jl_AbstractStringBuilder_append($p2, $rt_s(13324));
                 $p2 = jl_AbstractStringBuilder_toString($p2);
                 var$4 = $p1.$this$0352;
                 var$5 = 0n;
@@ -1880281,7 +1880382,7 @@ cuuss_LoadGameScreen$copySaveToClipboard$2_invoke = ($this, $p1, $p2) => {
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = new cuup_ToastPopup;
-                $p2 = $rt_s(13040);
+                $p2 = $rt_s(13041);
                 var$4 = $p1.$this$0281;
                 var$5 = 0n;
                 var$6 = 4;
@@ -1880683,7 +1880784,7 @@ cuusn_NewGameScreen$startNewGame$2_invokeSuspend = ($this, $$result) => {
             break main;
         }
         $$result = cuu_Log_INSTANCE;
-        $randomPool = $rt_s(13324);
+        $randomPool = $rt_s(13325);
         $ex = $ex;
         $$result = $rt_nullCheck($$result);
         $ptr = 19;
@@ -1882109,7 +1882210,7 @@ cuusmt_MapEditorSaveTab$saverThread$1_invoke = ($this, $p1, $p2) => {
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = new cuup_ToastPopup;
-                $p2 = $rt_s(13325);
+                $p2 = $rt_s(13326);
                 var$4 = cuusmt_MapEditorSaveTab_access$getEditorScreen$p($p1.$this$0300);
                 var$5 = 0n;
                 var$6 = 4;
@@ -1882219,7 +1882320,7 @@ cuusmt_MapEditorSaveTab$saverThread$2_invoke = ($this, $p1, $p2) => {
         if ($rt_suspending()) {
             break main;
         }
-        $p2 = $rt_s(13326);
+        $p2 = $rt_s(13327);
         var$7 = 0;
         var$8 = 0;
         var$3 = null;
@@ -1882299,7 +1882400,7 @@ let culg_GithubAPI$fetchReleaseZip$Unciv_core$lambda$_7_0_invoke = (var$0, var$1
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13213);
+        var$3 = $rt_s(13214);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$1, var$3);
@@ -1882308,10 +1882409,10 @@ let culg_GithubAPI$fetchReleaseZip$Unciv_core$lambda$_7_0_invoke = (var$0, var$1
         }
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13327));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13328));
         var$4 = $rt_nullCheck(var$2);
         jl_AbstractStringBuilder_append(var$3, var$4.$full_name);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13328));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13329));
         jl_AbstractStringBuilder_append(var$3, var$4.$default_branch);
         var$2 = jl_AbstractStringBuilder_toString(var$3);
         $ptr = 3;
@@ -1882320,7 +1882421,7 @@ let culg_GithubAPI$fetchReleaseZip$Unciv_core$lambda$_7_0_invoke = (var$0, var$1
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13329);
+        var$2 = $rt_s(13330);
         var$3 = $rt_s(3);
         $ptr = 4;
     case 4:
@@ -1883474,10 +1883575,10 @@ let ikcp_HttpRequestTimeoutException__init_ = ($this, $url, $timeoutMillis, $cau
         }
         var$5 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$5);
-        jl_AbstractStringBuilder_append(var$5, $rt_s(13330));
-        jl_AbstractStringBuilder_append(var$5, $url);
         jl_AbstractStringBuilder_append(var$5, $rt_s(13331));
-        var$4 = $timeoutMillis !== null ? $timeoutMillis : $rt_s(13332);
+        jl_AbstractStringBuilder_append(var$5, $url);
+        jl_AbstractStringBuilder_append(var$5, $rt_s(13332));
+        var$4 = $timeoutMillis !== null ? $timeoutMillis : $rt_s(13333);
         $ptr = 2;
     case 2:
         $tmp = jl_StringBuilder_append0(var$5, var$4);
@@ -1883486,7 +1883587,7 @@ let ikcp_HttpRequestTimeoutException__init_ = ($this, $url, $timeoutMillis, $cau
         }
         var$4 = $tmp;
         var$4 = $rt_nullCheck(var$4);
-        jl_AbstractStringBuilder_append(var$4, $rt_s(13333));
+        jl_AbstractStringBuilder_append(var$4, $rt_s(13334));
         jl_Throwable__init_1($this, jl_AbstractStringBuilder_toString(var$4), $cause);
         $this.$url6 = $url;
         $this.$timeoutMillis0 = $timeoutMillis;
@@ -1883993,7 +1884094,7 @@ cuusmt_MapEditorEditResourcesTab$getResources$1_invokeSuspend = ($this, $$result
         var$12 = 0;
         var$13 = 0;
         var$14 = 0.0;
-        var$21 = $rt_s(13334);
+        var$21 = $rt_s(13335);
         var$20 = 1;
         var$19 = 0;
         var$16 = 0;
@@ -1884388,7 +1884489,7 @@ cuusmt_MapEditorEditImprovementsTab$getImprovements$1_invokeSuspend = ($this, $$
                 var$13 = 0;
                 var$14 = 0;
                 var$15 = 0.0;
-                var$22 = $rt_s(13334);
+                var$22 = $rt_s(13335);
                 var$16 = 1;
                 $group = 0;
                 var$17 = 0;
@@ -1884449,7 +1884550,7 @@ cuusmt_MapEditorEditImprovementsTab$getImprovements$1_invokeSuspend = ($this, $$
                 var$13 = 0;
                 var$14 = 0;
                 var$15 = 0.0;
-                var$22 = $rt_s(13334);
+                var$22 = $rt_s(13335);
                 var$16 = 1;
                 $group = 0;
                 var$17 = 0;
@@ -1884523,7 +1884624,7 @@ cuusmt_MapEditorEditImprovementsTab$getImprovements$1_invokeSuspend = ($this, $$
                 var$13 = 0;
                 var$14 = 0;
                 var$15 = 0.0;
-                var$22 = $rt_s(13334);
+                var$22 = $rt_s(13335);
                 var$16 = 1;
                 $group = 0;
                 var$17 = 0;
@@ -1884593,7 +1884694,7 @@ cuusmt_MapEditorEditImprovementsTab$getImprovements$1_invokeSuspend = ($this, $$
         var$13 = 0;
         var$14 = 0;
         var$15 = 0.0;
-        var$22 = $rt_s(13334);
+        var$22 = $rt_s(13335);
         var$16 = 1;
         $group = 0;
         var$17 = 0;
@@ -1884642,7 +1884743,7 @@ cuusmt_MapEditorEditImprovementsTab$getImprovements$1_invokeSuspend = ($this, $$
         var$13 = 0;
         var$14 = 0;
         var$15 = 0.0;
-        var$22 = $rt_s(13334);
+        var$22 = $rt_s(13335);
         var$16 = 1;
         $group = 0;
         var$17 = 0;
@@ -1885005,7 +1885106,7 @@ let cuusmt_MapEditorEditStartsTab$getNations$lambda$_4_0_invoke = (var$0, var$1)
         }
         var$2 = $tmp;
         jl_AbstractStringBuilder_append(var$3, var$2);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13335));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13336));
         var$6 = jl_AbstractStringBuilder_toString(var$3);
         var$5 = var$1.$name1;
         var$2 = new jl_StringBuilder;
@@ -1885406,7 +1885507,7 @@ culg_Github$trySaveAvatarAsPreview$1_invokeSuspend = ($this, $$result) => {
         }
         $type = $tmp;
         if ($type !== null) {
-            $$result = $rt_s(13336);
+            $$result = $rt_s(13337);
             $ptr = 8;
             continue main;
         }
@@ -1885421,14 +1885522,14 @@ culg_Github$trySaveAvatarAsPreview$1_invokeSuspend = ($this, $$result) => {
             $$result = $this.$$modFolder;
             $fileHandle = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($fileHandle);
-            jl_AbstractStringBuilder_append($fileHandle, $rt_s(13337));
+            jl_AbstractStringBuilder_append($fileHandle, $rt_s(13338));
             jl_AbstractStringBuilder_append($fileHandle, $rt_s(11353));
             $fileHandle = jl_AbstractStringBuilder_toString($fileHandle);
             $$result = $rt_nullCheck($$result);
             $ptr = 10;
             continue main;
         }
-        $$result = $rt_s(13338);
+        $$result = $rt_s(13339);
         $ptr = 9;
     case 9:
         $tmp = kji_Intrinsics_areEqual($type, $$result);
@@ -1885440,8 +1885541,8 @@ culg_Github$trySaveAvatarAsPreview$1_invokeSuspend = ($this, $$result) => {
             $$result = $this.$$modFolder;
             $fileHandle = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($fileHandle);
-            jl_AbstractStringBuilder_append($fileHandle, $rt_s(13337));
-            jl_AbstractStringBuilder_append($fileHandle, $rt_s(12673));
+            jl_AbstractStringBuilder_append($fileHandle, $rt_s(13338));
+            jl_AbstractStringBuilder_append($fileHandle, $rt_s(12674));
             $fileHandle = jl_AbstractStringBuilder_toString($fileHandle);
             $$result = $rt_nullCheck($$result);
             $ptr = 10;
@@ -1885538,7 +1885639,7 @@ cuusc_CityConstructionsTable$highlightConstructionButton$lambda$_22_0_invoke = v
             break main;
         }
         var$2 = $tmp;
-        var$1 = $rt_s(13339);
+        var$1 = $rt_s(13340);
         var$3 = null;
         $ptr = 3;
     case 3:
@@ -1885814,7 +1885915,7 @@ ikcp_HttpTimeoutKt_timeout = ($$this$timeout, $block) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$5 = $rt_s(13340);
+        var$5 = $rt_s(13341);
         $ptr = 6;
     case 6:
         kji_Intrinsics_checkNotNullParameter($block, var$5);
@@ -1885850,7 +1885951,7 @@ ikcp_HttpTimeoutKt__clinit_ = () => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        var$1 = $rt_s(13341);
+        var$1 = $rt_s(13342);
         $ptr = 1;
     case 1:
         $tmp = ikul_KtorSimpleLoggerJvmKt_KtorSimpleLogger(var$1);
@@ -1885859,7 +1885960,7 @@ ikcp_HttpTimeoutKt__clinit_ = () => {
         }
         var$1 = $tmp;
         ikcp_HttpTimeoutKt_LOGGER = var$1;
-        var$2 = $rt_s(13342);
+        var$2 = $rt_s(13343);
         ikcp_HttpTimeoutKt$HttpTimeout$2_$callClinit();
         var$1 = ikcp_HttpTimeoutKt$HttpTimeout$2_INSTANCE;
         var$3 = new ikcp_HttpTimeoutKt$_clinit_$lambda$_21_0;
@@ -1886042,7 +1886143,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         var$5 = $tmp;
         if (var$5) {
             $$result = new cul_UncivShowableException;
-            $resp = $rt_s(13343);
+            $resp = $rt_s(13344);
             var$3 = null;
             var$5 = 2;
             $disposition = null;
@@ -1886074,7 +1886175,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         var$5 = $tmp;
         if (var$5) {
             $$result = $resp.$getHeaders();
-            $disposition = $rt_s(13344);
+            $disposition = $rt_s(13345);
             $$result = $rt_nullCheck($$result);
             $ptr = 15;
             continue main;
@@ -1886156,7 +1886257,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         var$5 = $tmp;
         if (401 <= var$5 ? (var$5 < 404 ? 1 : 0) : 0) {
             $disposition = new cul_UncivShowableException;
-            $$result = $rt_s(13345);
+            $$result = $rt_s(13346);
             $resp = null;
             var$5 = 2;
             var$3 = null;
@@ -1886175,7 +1886276,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         $$result = $tmp;
         if ($$result !== null) {
             $$result = $resp.$getHeaders();
-            $disposition = $rt_s(13346);
+            $disposition = $rt_s(13347);
             $$result = $rt_nullCheck($$result);
             $ptr = 20;
             continue main;
@@ -1886315,7 +1886416,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         $$result = $tmp;
         if ($$result === null)
             $$result = $rt_s(5);
-        $disposition = $rt_s(13347);
+        $disposition = $rt_s(13348);
         $ptr = 25;
         continue main;
     case 21:
@@ -1886345,7 +1886446,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         var$5 = $tmp;
         if (var$5) {
             $disposition = new cul_UncivShowableException;
-            $$result = $rt_s(13345);
+            $$result = $rt_s(13346);
             $resp = null;
             var$5 = 2;
             var$3 = null;
@@ -1886363,7 +1886464,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         var$5 = $tmp;
         if (var$5) {
             $$result = new cul_UncivShowableException;
-            $resp = $rt_s(13348);
+            $resp = $rt_s(13349);
             var$3 = null;
             var$5 = 2;
             $disposition = null;
@@ -1886380,7 +1886481,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         }
         var$5 = $tmp;
         if (300 <= var$5 ? (var$5 < 500 ? 1 : 0) : 0) {
-            $disposition = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13349));
+            $disposition = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13350));
             $$result = null;
             var$6 = $this;
             var$5 = 1;
@@ -1886407,7 +1886508,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         }
         var$5 = $tmp;
         if (500 <= var$5 ? (var$5 < 600 ? 1 : 0) : 0) {
-            $disposition = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13350));
+            $disposition = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13351));
             $$result = null;
             var$6 = $this;
             var$5 = 1;
@@ -1886444,14 +1886545,14 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
         }
         var$5 = $tmp;
         if (!var$5) {
-            $$result = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13351));
+            $$result = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13352));
             $disposition = $resp.$getStatus();
             $$result = $rt_nullCheck($$result);
             $ptr = 36;
             continue main;
         }
         $$result = $resp.$getHeaders();
-        $disposition = $rt_s(13352);
+        $disposition = $rt_s(13353);
         $$result = $rt_nullCheck($$result);
         $ptr = 32;
         continue main;
@@ -1886521,7 +1886622,7 @@ culg_GithubAPI$downloadAndExtract$3_invokeSuspend = ($this, $$result) => {
             break main;
         }
         $$result = $tmp;
-        $disposition = jl_StringBuilder_append($rt_nullCheck($$result), $rt_s(13353));
+        $disposition = jl_StringBuilder_append($rt_nullCheck($$result), $rt_s(13354));
         $$result = null;
         var$6 = $this;
         var$5 = 1;
@@ -1886664,7 +1886765,7 @@ culg_GithubAPI$downloadAndExtract$2$2_onProgress = ($this, $p0, $p1, $$completio
     $rt_nativeThread().push($this, $p0, $p1, $$completion, var$4, var$5, $ptr);
 },
 culg_GithubAPI$downloadAndExtract$2$2_getFunctionDelegate = $this => {
-    return kji_AdaptedFunctionReference__init_1(3, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13354), $rt_s(13355), 4);
+    return kji_AdaptedFunctionReference__init_1(3, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13355), $rt_s(13356), 4);
 },
 culg_GithubAPI$downloadAndExtract$2$2_equals = ($this, $other) => {
     let var$2, var$3, $ptr, $tmp;
@@ -1886919,7 +1887020,7 @@ ikcp_HttpTimeoutKt$HttpTimeout$2__clinit_ = () => {
     let var$1;
     var$1 = new ikcp_HttpTimeoutKt$HttpTimeout$2;
     ikcp_HttpTimeoutKt$HttpTimeout$2_$callClinit();
-    kji_AdaptedFunctionReference__init_0(var$1, 0, $rt_cls(ikcp_HttpTimeoutConfig), $rt_s(10), $rt_s(13356), 0);
+    kji_AdaptedFunctionReference__init_0(var$1, 0, $rt_cls(ikcp_HttpTimeoutConfig), $rt_s(10), $rt_s(13357), 0);
     ikcp_HttpTimeoutKt$HttpTimeout$2_INSTANCE = var$1;
 },
 ikcp_HttpTimeoutKt$_clinit_$lambda$_21_0 = $rt_classWithoutFields(),
@@ -1887424,7 +1887525,7 @@ let cuuso_UnitOverviewTabColumn$getComparator$$inlined$compareBy$1_compare = ($t
         }
         $it = $tmp;
         if ($it === null) {
-            $a = $rt_s(13357);
+            $a = $rt_s(13358);
             $it = $rt_castToClass($b, cuv_MapUnitView);
             $b = $rt_nullCheck($this.$this$0240);
             $ptr = 3;
@@ -1887442,7 +1887543,7 @@ let cuuso_UnitOverviewTabColumn$getComparator$$inlined$compareBy$1_compare = ($t
         }
         $a = $tmp;
         if ($a === null)
-            $a = $rt_s(13357);
+            $a = $rt_s(13358);
         $it = $rt_castToClass($b, cuv_MapUnitView);
         $b = $rt_nullCheck($this.$this$0240);
         $ptr = 3;
@@ -1887460,7 +1887561,7 @@ let cuuso_UnitOverviewTabColumn$getComparator$$inlined$compareBy$1_compare = ($t
             $ptr = 4;
             continue main;
         }
-        $it = $rt_s(13357);
+        $it = $rt_s(13358);
         $b = $rt_nullCheck(var$3);
         $ptr = 5;
         continue main;
@@ -1887471,7 +1887572,7 @@ let cuuso_UnitOverviewTabColumn$getComparator$$inlined$compareBy$1_compare = ($t
         }
         $it = $tmp;
         if ($it === null)
-            $it = $rt_s(13357);
+            $it = $rt_s(13358);
         $b = $rt_nullCheck(var$3);
         $ptr = 5;
     case 5:
@@ -1887749,7 +1887850,7 @@ cuup_CityScreenConstructionMenu$createContentTable$4_invoke = $this => {
 },
 cuup_CityScreenConstructionMenu$createContentTable$5 = $rt_classWithoutFields(kji_FunctionReferenceImpl),
 cuup_CityScreenConstructionMenu$createContentTable$5__init_ = ($this, $receiver0) => {
-    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13358), $rt_s(13359), 0);
+    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13359), $rt_s(13360), 0);
 },
 cuup_CityScreenConstructionMenu$createContentTable$5__init_0 = var_0 => {
     let var_1 = new cuup_CityScreenConstructionMenu$createContentTable$5();
@@ -1887781,7 +1887882,7 @@ cuup_CityScreenConstructionMenu$createContentTable$5_invoke = $this => {
 },
 cuup_CityScreenConstructionMenu$createContentTable$6 = $rt_classWithoutFields(kji_FunctionReferenceImpl),
 cuup_CityScreenConstructionMenu$createContentTable$6__init_ = ($this, $receiver0) => {
-    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13360), $rt_s(13361), 0);
+    kji_FunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13361), $rt_s(13362), 0);
 },
 cuup_CityScreenConstructionMenu$createContentTable$6__init_0 = var_0 => {
     let var_1 = new cuup_CityScreenConstructionMenu$createContentTable$6();
@@ -1887813,7 +1887914,7 @@ cuup_CityScreenConstructionMenu$createContentTable$6_invoke = $this => {
 },
 cuup_CityScreenConstructionMenu$createContentTable$7 = $rt_classWithoutFields(kji_AdaptedFunctionReference),
 cuup_CityScreenConstructionMenu$createContentTable$7__init_ = ($this, $receiver0) => {
-    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13362), $rt_s(13363), 8);
+    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13363), $rt_s(13364), 8);
 },
 cuup_CityScreenConstructionMenu$createContentTable$7__init_0 = var_0 => {
     let var_1 = new cuup_CityScreenConstructionMenu$createContentTable$7();
@@ -1887865,7 +1887966,7 @@ cuup_CityScreenConstructionMenu$createContentTable$7_invoke = $this => {
 },
 cuup_CityScreenConstructionMenu$createContentTable$8 = $rt_classWithoutFields(kji_AdaptedFunctionReference),
 cuup_CityScreenConstructionMenu$createContentTable$8__init_ = ($this, $receiver0) => {
-    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13364), $rt_s(13365), 8);
+    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13365), $rt_s(13366), 8);
 },
 cuup_CityScreenConstructionMenu$createContentTable$8__init_0 = var_0 => {
     let var_1 = new cuup_CityScreenConstructionMenu$createContentTable$8();
@@ -1887944,7 +1888045,7 @@ cuup_CityScreenConstructionMenu$createContentTable$8_invoke = $this => {
 },
 cuup_CityScreenConstructionMenu$createContentTable$9 = $rt_classWithoutFields(kji_AdaptedFunctionReference),
 cuup_CityScreenConstructionMenu$createContentTable$9__init_0 = ($this, $receiver0) => {
-    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13366), $rt_s(13367), 8);
+    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13367), $rt_s(13368), 8);
 },
 cuup_CityScreenConstructionMenu$createContentTable$9__init_ = var_0 => {
     let var_1 = new cuup_CityScreenConstructionMenu$createContentTable$9();
@@ -1887996,7 +1888097,7 @@ cuup_CityScreenConstructionMenu$createContentTable$9_invoke = $this => {
 },
 cuup_CityScreenConstructionMenu$createContentTable$10 = $rt_classWithoutFields(kji_AdaptedFunctionReference),
 cuup_CityScreenConstructionMenu$createContentTable$10__init_0 = ($this, $receiver0) => {
-    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13368), $rt_s(13369), 8);
+    kji_AdaptedFunctionReference__init_($this, 0, $receiver0, $rt_cls(cuup_CityScreenConstructionMenu), $rt_s(13369), $rt_s(13370), 8);
 },
 cuup_CityScreenConstructionMenu$createContentTable$10__init_ = var_0 => {
     let var_1 = new cuup_CityScreenConstructionMenu$createContentTable$10();
@@ -1888575,7 +1888676,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = $rt_s(13370);
+        $$this$forEach$iv = $rt_s(13371);
         $element$iv = null;
         $it = null;
         $terrainName = null;
@@ -1888679,7 +1888780,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
         var$11 = $tmp;
         if (var$11 != 1) {
             $resource = new cuusc_FormattedLine;
-            $$this$forEach$iv = $rt_s(13371);
+            $$this$forEach$iv = $rt_s(13372);
             $element$iv = null;
             $it = null;
             $terrainName = null;
@@ -1888747,7 +1888848,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
         $resource = $tmp;
         $terrainName = $rt_castToClass($resource, jl_String);
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13372))), $terrainName)), 125)));
+        $$this$forEach$iv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13373))), $terrainName)), 125)));
         $element$iv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(6423))), $terrainName)));
         $it = null;
         $terrainName = null;
@@ -1888840,7 +1888941,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13373))), $improvement)), 93)));
+        $$this$forEach$iv = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13374))), $improvement)), 93)));
         $it = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(4607))), $improvement)));
         $terrainName = null;
         $improvement = null;
@@ -1888917,7 +1889018,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
         var$11 = $tmp;
         if (!var$11) {
             $it = new cuusc_FormattedLine;
-            $resource = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13374));
+            $resource = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13375));
             $$this$forEach$iv = cumrt_TileResource_getImprovementStats($resource_0);
             $resource = $rt_nullCheck($resource);
             $ptr = 52;
@@ -1889138,7 +1889239,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = $rt_s(13375);
+        $$this$forEach$iv = $rt_s(13376);
         $element$iv = null;
         $it = null;
         $terrainName = null;
@@ -1889467,7 +1889568,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = $rt_s(13376);
+        $$this$forEach$iv = $rt_s(13377);
         $element$iv = null;
         $it = null;
         $terrainName = null;
@@ -1889796,7 +1889897,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = $rt_s(13377);
+        $$this$forEach$iv = $rt_s(13378);
         $element$iv = null;
         $it = null;
         $terrainName = null;
@@ -1890117,7 +1890218,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = $rt_s(13378);
+        $$this$forEach$iv = $rt_s(13379);
         $element$iv = null;
         $terrainName = null;
         $improvement = null;
@@ -1890362,7 +1890463,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = $rt_s(13379);
+        $$this$forEach$iv = $rt_s(13380);
         $element$iv = null;
         $it = null;
         $terrainName = null;
@@ -1890586,7 +1890687,7 @@ cuuo_ResourceDescriptions_getCivilopediaTextLines = ($this, $resource, $ruleset)
             break main;
         }
         $resource = new cuusc_FormattedLine;
-        $$this$forEach$iv = $rt_s(13380);
+        $$this$forEach$iv = $rt_s(13381);
         $element$iv = null;
         $it = null;
         $terrainName = null;
@@ -1891743,7 +1891844,7 @@ kc_SlidingWindowKt$windowedIterator$1_invokeSuspend = ($this, $$result) => {
         var$11 = $tmp;
         if (var$11) {
             $$result = new jl_IllegalStateException;
-            $$this$iterator = $rt_s(13381);
+            $$this$iterator = $rt_s(13382);
             $ptr = 17;
             continue main;
         }
@@ -1892319,7 +1892420,7 @@ let cuuo_BaseUnitDescriptions$getUnitTypeCivilopediaTextLines$lambda$_6_0_invoke
         }
         var$7 = $tmp;
         if (var$7) {
-            var$4 = $rt_s(13382);
+            var$4 = $rt_s(13383);
             var$6 = null;
             var$9 = null;
             var$10 = null;
@@ -1892957,7 +1893058,7 @@ jn_URLEncoder_encode = ($s, $enc) => {
         jl_AbstractStringBuilder__init_0($buf, $s.$nativeString.length + 16 | 0);
         $start = (-1);
         $i = 0;
-        var$6 = $rt_s(13383);
+        var$6 = $rt_s(13384);
         while (true) {
             if ($i >= $s.$nativeString.length) {
                 if ($start >= 0) {
@@ -1893878,7 +1893979,7 @@ cuusm_MultiplayerScreen$setupRightSideButton$1$1$1$1_invoke = ($this, $p1, $p2) 
                 jl_AbstractStringBuilder__init_($p2);
                 jl_AbstractStringBuilder_append0($p2, 91);
                 jl_AbstractStringBuilder_append($p2, $p1.$$it0);
-                jl_AbstractStringBuilder_append($p2, $rt_s(13384));
+                jl_AbstractStringBuilder_append($p2, $rt_s(13385));
                 $p2 = jl_AbstractStringBuilder_toString($p2);
                 var$4 = $p1.$this$0328;
                 var$5 = 0n;
@@ -1894143,7 +1894244,7 @@ ikcp_HttpTimeoutKt$HttpTimeout$3$1_invokeSuspend = ($this, $$result) => {
         if (var$8 !== null && var$8.$value6 !== 9223372036854775807n) {
             $configuration = $request.$executionContext;
             var$10 = new kc_CoroutineName;
-            $$result = $rt_s(13385);
+            $$result = $rt_s(13386);
             $ptr = 13;
             continue main;
         }
@@ -1895004,7 +1895105,7 @@ cuupo_SoundTab$addDownloadMusic$1$1$3_invoke = ($this, $p1, $p2) => {
             break main;
         }
         var$4 = $p1.$$errorTable0;
-        $p1 = $rt_s(13386);
+        $p1 = $rt_s(13387);
         $p2 = cbgg_Color_RED;
         var$3 = $rt_s(1210);
         $ptr = 4;
@@ -1895202,7 +1895303,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $it = $rt_s(13387);
+        $it = $rt_s(13388);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($modSelection, $it);
@@ -1895315,7 +1895416,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
                     if (!$allSelected) {
                         if (!$modSelected) {
                             $it = jl_StringBuilder__init_();
-                            $$this$any$iv = $rt_s(13388);
+                            $$this$any$iv = $rt_s(13389);
                             $backup = 0;
                             $allSelected = 0;
                             $modSelected = 3;
@@ -1895381,7 +1895482,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
             break main;
         }
         $modSelection = cuu_Log_INSTANCE;
-        $it = $rt_s(13389);
+        $it = $rt_s(13390);
         $modSelection = $rt_nullCheck($modSelection);
         $ptr = 10;
     case 10:
@@ -1895415,7 +1895516,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
                 if (!$allSelected) {
                     if (!$modSelected) {
                         $it = jl_StringBuilder__init_();
-                        $$this$any$iv = $rt_s(13388);
+                        $$this$any$iv = $rt_s(13389);
                         $backup = 0;
                         $allSelected = 0;
                         $modSelected = 3;
@@ -1895506,7 +1895607,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
                 if (!$allSelected) {
                     if (!$modSelected) {
                         $it = jl_StringBuilder__init_();
-                        $$this$any$iv = $rt_s(13388);
+                        $$this$any$iv = $rt_s(13389);
                         $backup = 0;
                         $allSelected = 0;
                         $modSelected = 3;
@@ -1895592,7 +1895693,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
             if (!$allSelected) {
                 if (!$modSelected) {
                     $it = jl_StringBuilder__init_();
-                    $$this$any$iv = $rt_s(13388);
+                    $$this$any$iv = $rt_s(13389);
                     $backup = 0;
                     $allSelected = 0;
                     $modSelected = 3;
@@ -1895740,7 +1895841,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
                 break main;
             }
             $it = jl_StringBuilder__init_();
-            $$this$any$iv = $rt_s(13388);
+            $$this$any$iv = $rt_s(13389);
             $backup = 0;
             $allSelected = 0;
             $modSelected = 3;
@@ -1895791,7 +1895892,7 @@ cumt_TranslationFileWriter_writeNewTranslationFiles = ($this, $modSelection, $ba
                 break main;
             }
             $it = jl_StringBuilder__init_();
-            $$this$any$iv = $rt_s(13388);
+            $$this$any$iv = $rt_s(13389);
             $backup = 0;
             $allSelected = 0;
             $modSelected = 3;
@@ -1895971,7 +1896072,7 @@ cumt_TranslationFileWriter_generateTranslationFiles = ($this, $translations, $mo
         if ($rt_suspending()) {
             break main;
         }
-        kji_FunctionReference__init_($countOfTranslatedLines, 1, cumt_TranslationFileWriter_INSTANCE, $rt_cls(cumt_TranslationFileWriter), $rt_s(13390), $rt_s(13391), 0);
+        kji_FunctionReference__init_($countOfTranslatedLines, 1, cumt_TranslationFileWriter_INSTANCE, $rt_cls(cumt_TranslationFileWriter), $rt_s(13391), $rt_s(13392), 0);
         $languages = $countOfTranslatedLines;
         $ptr = 7;
     case 7:
@@ -1896000,7 +1896101,7 @@ cumt_TranslationFileWriter_generateTranslationFiles = ($this, $translations, $mo
             break main;
         }
         $translations = cbg_Gdx_files;
-        $languages = $rt_s(13392);
+        $languages = $rt_s(13393);
         $translations = $rt_nullCheck($translations);
         $ptr = 10;
     case 10:
@@ -1896294,7 +1896395,7 @@ cumt_TranslationFileWriter_generateTranslationFiles = ($this, $translations, $mo
             break main;
         }
         $parsedLines = $item$iv$iv;
-        $countOfTranslatedLines = $rt_s(13393);
+        $countOfTranslatedLines = $rt_s(13394);
         $translations = ju_LinkedHashMap_sequencedValues($languages);
         $languages = $rt_s(302);
         $ptr = 35;
@@ -1896369,7 +1896470,7 @@ cumt_TranslationFileWriter_generateTranslationFiles = ($this, $translations, $mo
             break main;
         }
         $result = $tmp;
-        $translations = $rt_s(13394);
+        $translations = $rt_s(13395);
         $ptr = 44;
     case 44:
         kji_Intrinsics_checkNotNullExpressionValue($result, $translations);
@@ -1896377,7 +1896478,7 @@ cumt_TranslationFileWriter_generateTranslationFiles = ($this, $translations, $mo
             break main;
         }
         $languages = new cumt_TranslationFileWriter$GenerateStringsFromJSONs$1;
-        kji_FunctionReferenceImpl__init_0($languages, 1, cumt_TranslationFileWriter_INSTANCE, $rt_cls(cumt_TranslationFileWriter), $rt_s(13390), $rt_s(13391), 0);
+        kji_FunctionReferenceImpl__init_0($languages, 1, cumt_TranslationFileWriter_INSTANCE, $rt_cls(cumt_TranslationFileWriter), $rt_s(13391), $rt_s(13392), 0);
         $translations = $languages;
         $ptr = 45;
     case 45:
@@ -1896551,7 +1896652,7 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $item$iv$iv = $rt_s(13395);
+        $item$iv$iv = $rt_s(13396);
         var$3 = $rt_nullCheck($$this$collectUniqueSystemLines);
         $ptr = 1;
     case 1:
@@ -1896669,9 +1896770,9 @@ cumt_TranslationFileWriter_collectUniqueSystemLines = ($this, $$this$collectUniq
         if (!var$5) {
             $uniqueType = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($uniqueType);
-            jl_AbstractStringBuilder_append($uniqueType, $rt_s(13396));
-            jl_AbstractStringBuilder_append($uniqueType, $uniqueParameterType.$displayName2);
             jl_AbstractStringBuilder_append($uniqueType, $rt_s(13397));
+            jl_AbstractStringBuilder_append($uniqueType, $uniqueParameterType.$displayName2);
+            jl_AbstractStringBuilder_append($uniqueType, $rt_s(13398));
             $item$iv$iv = jl_AbstractStringBuilder_toString($uniqueType);
             $ptr = 15;
             continue main;
@@ -1896805,7 +1896906,7 @@ cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGame
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $countable = $rt_s(13398);
+        $countable = $rt_s(13399);
         var$3 = $rt_nullCheck($$this$collectGameplayDataLines);
         $ptr = 1;
     case 1:
@@ -1896837,7 +1896938,7 @@ cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGame
         }
         var$4 = $tmp;
         if (!var$4) {
-            $$this$collectGameplayDataLines = $rt_s(13399);
+            $$this$collectGameplayDataLines = $rt_s(13400);
             $ptr = 5;
             continue main;
         }
@@ -1896892,7 +1896993,7 @@ cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGame
         }
         var$4 = $tmp;
         if (!var$4) {
-            $$this$collectGameplayDataLines = $rt_s(13400);
+            $$this$collectGameplayDataLines = $rt_s(13401);
             $ptr = 10;
             continue main;
         }
@@ -1896949,7 +1897050,7 @@ cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGame
         }
         var$4 = $tmp;
         if (!var$4) {
-            $$this$collectGameplayDataLines = $rt_s(13401);
+            $$this$collectGameplayDataLines = $rt_s(13402);
             $ptr = 17;
             continue main;
         }
@@ -1897014,7 +1897115,7 @@ cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGame
         }
         var$4 = $tmp;
         if (!var$4) {
-            $$this$collectGameplayDataLines = $rt_s(13402);
+            $$this$collectGameplayDataLines = $rt_s(13403);
             $ptr = 23;
             continue main;
         }
@@ -1897052,10 +1897153,10 @@ cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGame
         $demand = $rt_castToClass($countable, culcd_Demand);
         $countable = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($countable);
-        jl_AbstractStringBuilder_append($countable, $rt_s(13403));
+        jl_AbstractStringBuilder_append($countable, $rt_s(13404));
         $demand = $rt_nullCheck($demand);
         jl_AbstractStringBuilder_append($countable, $demand.$name2);
-        jl_AbstractStringBuilder_append($countable, $rt_s(13404));
+        jl_AbstractStringBuilder_append($countable, $rt_s(13405));
         $countable = jl_AbstractStringBuilder_toString($countable);
         $ptr = 27;
     case 27:
@@ -1897098,7 +1897199,7 @@ cumt_TranslationFileWriter_collectGameplayDataLines = ($this, $$this$collectGame
         }
         var$4 = $tmp;
         if (!var$4) {
-            $$this$collectGameplayDataLines = $rt_s(13405);
+            $$this$collectGameplayDataLines = $rt_s(13406);
             $ptr = 32;
             continue main;
         }
@@ -1897268,9 +1897369,9 @@ cumt_TranslationFileWriter_appendGeneratedStringsSections = ($this, $$this$appen
         }
         $fileNameToGeneratedStrings = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($fileNameToGeneratedStrings);
-        jl_AbstractStringBuilder_append($fileNameToGeneratedStrings, $rt_s(13406));
-        jl_AbstractStringBuilder_append($fileNameToGeneratedStrings, $key);
         jl_AbstractStringBuilder_append($fileNameToGeneratedStrings, $rt_s(13407));
+        jl_AbstractStringBuilder_append($fileNameToGeneratedStrings, $key);
+        jl_AbstractStringBuilder_append($fileNameToGeneratedStrings, $rt_s(13408));
         $key = jl_AbstractStringBuilder_toString($fileNameToGeneratedStrings);
         $fileNameToGeneratedStrings = $rt_nullCheck($$this$appendGeneratedStringsSections);
         $ptr = 3;
@@ -1897783,7 +1897884,7 @@ cumt_TranslationFileWriter_writeLanguageFile = ($this, $language, $parsedLines, 
         }
         var$15 = $tmp;
         if (!var$15) {
-            $parsedLines = $rt_s(13408);
+            $parsedLines = $rt_s(13409);
             var$16 = $rt_createArray(jl_Object, 1);
             var$17 = var$16.data;
             var$17[0] = $language;
@@ -1897838,7 +1897939,7 @@ cumt_TranslationFileWriter_writeLanguageFile = ($this, $language, $parsedLines, 
         $parsedLine = $rt_nullCheck($rt_castToClass($parsedLines, cumt_TranslationFileWriter$ParsedLine));
         if (!$parsedLine.$isTranslatable) {
             $entry = $parsedLine.$raw0;
-            $parsedLines_0 = $rt_s(13409);
+            $parsedLines_0 = $rt_s(13410);
             var$15 = 0;
             var$10 = 2;
             $parsedLines = null;
@@ -1897884,7 +1897985,7 @@ cumt_TranslationFileWriter_writeLanguageFile = ($this, $language, $parsedLines, 
             if ($resolution.$isTranslated)
                 $translationsOfThisLanguage = $translationsOfThisLanguage + 1 | 0;
             else if ($resolution.$countsTowardTotal) {
-                jl_AbstractStringBuilder_append($stringBuilder, $rt_s(13410));
+                jl_AbstractStringBuilder_append($stringBuilder, $rt_s(13411));
                 jl_AbstractStringBuilder_append0($stringBuilder, 10);
             }
             $parsedLines = $parsedLine.$translationKey;
@@ -1897934,7 +1898035,7 @@ cumt_TranslationFileWriter_writeLanguageFile = ($this, $language, $parsedLines, 
         }
         $translations = $parsedLines;
         $parsedLines = cumt_TranslationFileWriter_multipleNewlinesRegex;
-        $baseTranslations = $rt_s(13411);
+        $baseTranslations = $rt_s(13412);
         $parsedLines = $rt_nullCheck($parsedLines);
         $ptr = 16;
     case 16:
@@ -1897944,7 +1898045,7 @@ cumt_TranslationFileWriter_writeLanguageFile = ($this, $language, $parsedLines, 
         }
         $finalFileText = $tmp;
         if ($backup) {
-            $parsedLines = $rt_s(13412);
+            $parsedLines = $rt_s(13413);
             var$16 = $rt_createArray(jl_Object, 1);
             var$17 = var$16.data;
             var$17[0] = $language;
@@ -1898242,9 +1898343,9 @@ cumt_TranslationFileWriter_appendUnusedOldTranslations = ($this, $stringBuilder,
     case 0:
         $stringBuilder_0 = $rt_nullCheck($stringBuilder);
         jl_AbstractStringBuilder_append0($stringBuilder_0, 10);
-        jl_AbstractStringBuilder_append($stringBuilder_0, $rt_s(13413));
-        jl_AbstractStringBuilder_append0($stringBuilder_0, 10);
         jl_AbstractStringBuilder_append($stringBuilder_0, $rt_s(13414));
+        jl_AbstractStringBuilder_append0($stringBuilder_0, 10);
+        jl_AbstractStringBuilder_append($stringBuilder_0, $rt_s(13415));
         jl_AbstractStringBuilder_append0($stringBuilder_0, 10);
         jl_AbstractStringBuilder_append0($stringBuilder_0, 10);
         $ptr = 1;
@@ -1898438,7 +1898539,7 @@ cumt_TranslationFileWriter_appendTranslation = ($this, $$this$appendTranslation,
         jl_AbstractStringBuilder_append($$this$appendTranslation_0, $key);
         jl_AbstractStringBuilder_append($$this$appendTranslation_0, $rt_s(7144));
         if ($isTranslated && (!($rt_nullCheck($value)).$nativeString.length ? 1 : 0)) {
-            jl_AbstractStringBuilder_append($$this$appendTranslation_0, $rt_s(13415));
+            jl_AbstractStringBuilder_append($$this$appendTranslation_0, $rt_s(13416));
             return;
         }
         $ptr = 2;
@@ -1898466,8 +1898567,8 @@ cumt_TranslationFileWriter_writeLanguagePercentages = ($this, $percentages, $mod
     case 0:
         $$this$sortedBy$iv = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($$this$sortedBy$iv);
-        jl_AbstractStringBuilder_append($$this$sortedBy$iv, $rt_s(13416));
-        jl_AbstractStringBuilder_append($$this$sortedBy$iv, $modFolder === null ? $rt_s(13417) : $rt_s(13418));
+        jl_AbstractStringBuilder_append($$this$sortedBy$iv, $rt_s(13417));
+        jl_AbstractStringBuilder_append($$this$sortedBy$iv, $modFolder === null ? $rt_s(13418) : $rt_s(13419));
         jl_AbstractStringBuilder_append($$this$sortedBy$iv, $rt_s(7728));
         $comment = jl_AbstractStringBuilder_toString($$this$sortedBy$iv);
         $percentages = $percentages;
@@ -1898721,8 +1898822,8 @@ cumt_TranslationFileWriter_writeTranslatedFastlaneFiles = ($this, $translations)
     main: while (true) { switch ($ptr) {
     case 0:
         try {
-            $ex = $rt_s(13419);
-            var$3 = $rt_s(13420);
+            $ex = $rt_s(13420);
+            var$3 = $rt_s(13421);
             $translations_0 = $rt_nullCheck($translations);
             $ptr = 1;
             continue main;
@@ -1898762,8 +1898863,8 @@ cumt_TranslationFileWriter_writeTranslatedFastlaneFiles = ($this, $translations)
             if ($rt_suspending()) {
                 break main;
             }
-            $translations = $rt_s(13421);
-            $ex = $rt_s(13422);
+            $translations = $rt_s(13422);
+            $ex = $rt_s(13423);
             $ptr = 3;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1898818,7 +1898919,7 @@ cumt_TranslationFileWriter_writeTranslatedFastlaneFiles = ($this, $translations)
             if ($rt_suspending()) {
                 break main;
             }
-            $ex = $rt_s(13423);
+            $ex = $rt_s(13424);
             var$5 = 0;
             var$6 = 0;
             var$7 = 3;
@@ -1898857,7 +1898958,7 @@ cumt_TranslationFileWriter_writeTranslatedFastlaneFiles = ($this, $translations)
             break main;
         }
         $translations = cuu_Log_INSTANCE;
-        var$3 = $rt_s(13424);
+        var$3 = $rt_s(13425);
         $translations = $rt_nullCheck($translations);
         $ptr = 8;
     case 8:
@@ -1898926,7 +1899027,7 @@ cumt_TranslationFileWriter_writeFastlaneFiles = ($this, $fileName, $translationE
                 if ($endWithNewline) {
                     var$6 = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_(var$6);
-                    jl_AbstractStringBuilder_append(var$6, $rt_s(13425));
+                    jl_AbstractStringBuilder_append(var$6, $rt_s(13426));
                     $ptr = 4;
                     continue main;
                 }
@@ -1898970,7 +1899071,7 @@ cumt_TranslationFileWriter_writeFastlaneFiles = ($this, $fileName, $translationE
         }
         var$6 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$6);
-        jl_AbstractStringBuilder_append(var$6, $rt_s(13425));
+        jl_AbstractStringBuilder_append(var$6, $rt_s(13426));
         $ptr = 4;
         continue main;
     case 3:
@@ -1898982,7 +1899083,7 @@ cumt_TranslationFileWriter_writeFastlaneFiles = ($this, $fileName, $translationE
         if (!var$7) {
             var$6 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$6);
-            jl_AbstractStringBuilder_append(var$6, $rt_s(13425));
+            jl_AbstractStringBuilder_append(var$6, $rt_s(13426));
             $ptr = 4;
             continue main;
         }
@@ -1899034,7 +1899135,7 @@ cumt_TranslationFileWriter_writeFastlaneFiles = ($this, $fileName, $translationE
         $fileContent = $tmp;
         var$6 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$6);
-        jl_AbstractStringBuilder_append(var$6, $rt_s(13425));
+        jl_AbstractStringBuilder_append(var$6, $rt_s(13426));
         $ptr = 4;
         continue main;
     case 8:
@@ -1899078,7 +1899179,7 @@ cumt_TranslationFileWriter_writeFastlaneFiles = ($this, $fileName, $translationE
                 if ($endWithNewline) {
                     var$6 = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_(var$6);
-                    jl_AbstractStringBuilder_append(var$6, $rt_s(13425));
+                    jl_AbstractStringBuilder_append(var$6, $rt_s(13426));
                     $ptr = 4;
                     continue main;
                 }
@@ -1899106,7 +1899207,7 @@ cumt_TranslationFileWriter_writeFastlaneFiles = ($this, $fileName, $translationE
         }
         $language = $tmp;
         $path = ($rt_nullCheck($language)).$languageCode;
-        $language = $rt_s(13426);
+        $language = $rt_s(13427);
         $ptr = 13;
     case 13:
         kji_Intrinsics_checkNotNullExpressionValue($path, $language);
@@ -1899134,7 +1899235,7 @@ cumt_TranslationFileWriter_updateFastlaneChangelog = $this => {
     main: while (true) { switch ($ptr) {
     case 0:
         $changelogFile = new ji_File;
-        $latestVersionRegexGroup = $rt_s(13427);
+        $latestVersionRegexGroup = $rt_s(13428);
         $ptr = 1;
     case 1:
         ji_File__init_($changelogFile, $latestVersionRegexGroup);
@@ -1899152,7 +1899253,7 @@ cumt_TranslationFileWriter_updateFastlaneChangelog = $this => {
         }
         $changelogFile = $tmp;
         $latestVersionRegexGroup = new kt_Regex;
-        $buildConfigFile = $rt_s(13428);
+        $buildConfigFile = $rt_s(13429);
         $ptr = 3;
     case 3:
         kt_Regex__init_($latestVersionRegexGroup, $buildConfigFile);
@@ -1899202,7 +1899303,7 @@ cumt_TranslationFileWriter_updateFastlaneChangelog = $this => {
         $changelogFile = $tmp;
         $versionChangelog = $rt_nullCheck($changelogFile);
         $changelogFile = new ji_File;
-        $latestVersionRegexGroup = $rt_s(13429);
+        $latestVersionRegexGroup = $rt_s(13430);
         $ptr = 9;
     case 9:
         ji_File__init_($changelogFile, $latestVersionRegexGroup);
@@ -1899220,7 +1899321,7 @@ cumt_TranslationFileWriter_updateFastlaneChangelog = $this => {
         }
         $buildConfigFile = $tmp;
         $changelogFile = new kt_Regex;
-        $latestVersionRegexGroup = $rt_s(13430);
+        $latestVersionRegexGroup = $rt_s(13431);
         $ptr = 11;
     case 11:
         kt_Regex__init_($changelogFile, $latestVersionRegexGroup);
@@ -1899263,9 +1899364,9 @@ cumt_TranslationFileWriter_updateFastlaneChangelog = $this => {
         $versionNumber = ($rt_nullCheck($changelogFile)).$value20;
         $changelogFile = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($changelogFile);
-        jl_AbstractStringBuilder_append($changelogFile, $rt_s(13431));
-        jl_AbstractStringBuilder_append($changelogFile, $versionNumber);
         jl_AbstractStringBuilder_append($changelogFile, $rt_s(13432));
+        jl_AbstractStringBuilder_append($changelogFile, $versionNumber);
+        jl_AbstractStringBuilder_append($changelogFile, $rt_s(13433));
         $fileName = jl_AbstractStringBuilder_toString($changelogFile);
         $changelogFile = new ji_File;
         $ptr = 16;
@@ -1899371,7 +1899472,7 @@ cumt_TranslationFileWriter__clinit_ = () => {
         }
         cumt_TranslationFileWriter_INSTANCE = var$1;
         var$2 = new kt_Regex;
-        var$1 = $rt_s(13433);
+        var$1 = $rt_s(13434);
         $ptr = 2;
     case 2:
         kt_Regex__init_(var$2, var$1);
@@ -1899565,7 +1899666,7 @@ let cuupo_AdvancedTab$ScreenshotConfig__init_0 = ($this, $width, $height, $scree
         if ($rt_suspending()) {
             break main;
         }
-        var$7 = $rt_s(13434);
+        var$7 = $rt_s(13435);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($fileLocation, var$7);
@@ -1899633,11 +1899734,11 @@ cuupo_AdvancedTab$ScreenshotConfig_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13435));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13436));
         jl_AbstractStringBuilder_append1(var$1, $this.$width12);
         jl_AbstractStringBuilder_append(var$1, $rt_s(1251));
         jl_AbstractStringBuilder_append1(var$1, $this.$height16);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13436));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13437));
         var$2 = $this.$screenSize0;
         $ptr = 1;
     case 1:
@@ -1899647,9 +1899748,9 @@ cuupo_AdvancedTab$ScreenshotConfig_toString = $this => {
         }
         var$1 = $tmp;
         var$3 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13437));
-        jl_AbstractStringBuilder_append(var$3, $this.$fileLocation);
         jl_AbstractStringBuilder_append(var$3, $rt_s(13438));
+        jl_AbstractStringBuilder_append(var$3, $this.$fileLocation);
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13439));
         var$1 = $this.$centerTile0;
         $ptr = 2;
     case 2:
@@ -1899659,7 +1899760,7 @@ cuupo_AdvancedTab$ScreenshotConfig_toString = $this => {
         }
         var$1 = $tmp;
         var$1 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13439));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13440));
         var$1 = $rt_nullCheck(jl_StringBuilder_append5(var$1, $this.$attackCity));
         jl_AbstractStringBuilder_append0(var$1, 41);
         return jl_AbstractStringBuilder_toString(var$1);
@@ -1899868,7 +1899969,7 @@ cuusm_ModManagementScreen$getDownloadFromUrlButton$1$2$1$1_invoke = ($this, $p1,
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$4 = new cuup_ToastPopup;
-                $p2 = $rt_s(13440);
+                $p2 = $rt_s(13441);
                 var$5 = $p1.$this$0376;
                 var$6 = 0n;
                 var$7 = 4;
@@ -1899887,7 +1899988,7 @@ cuusm_ModManagementScreen$getDownloadFromUrlButton$1$2$1$1_invoke = ($this, $p1,
             break main;
         }
         var$3 = $p1.$$actualDownloadButton0;
-        var$4 = $rt_s(12680);
+        var$4 = $rt_s(12681);
         var$7 = 0;
         var$8 = 0;
         var$9 = 3;
@@ -1900365,7 +1900466,7 @@ cuusm_ModManagementScreen$downloadMod$2$1_invokeSuspend = ($this, $$result) => {
                 jl_AbstractStringBuilder__init_($$result);
                 jl_AbstractStringBuilder_append0($$result, 91);
                 jl_AbstractStringBuilder_append($$result, $repoName);
-                jl_AbstractStringBuilder_append($$result, $rt_s(13384));
+                jl_AbstractStringBuilder_append($$result, $rt_s(13385));
                 var$4 = jl_AbstractStringBuilder_toString($$result);
                 var$5 = $this.$this$033;
                 var$6 = 0n;
@@ -1900539,7 +1900640,7 @@ cuusm_ModManagementScreen$downloadMod$2$1_invokeSuspend = ($this, $$result) => {
         $toast = $tmp;
         $toast = $rt_castToClass($toast, cuusm_ModDecoratedButton);
         if ($toast !== null) {
-            var$5 = $rt_s(13441);
+            var$5 = $rt_s(13442);
             $ptr = 18;
             continue main;
         }
@@ -1900828,7 +1900929,7 @@ cuusm_ModManagementScreen$downloadMod$2$3_invoke = ($this, $p1, $p2) => {
                 var$3 = new cuup_ToastPopup;
                 $p2 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($p2);
-                jl_AbstractStringBuilder_append($p2, $rt_s(13442));
+                jl_AbstractStringBuilder_append($p2, $rt_s(13443));
                 jl_AbstractStringBuilder_append($p2, ($rt_nullCheck($p1.$$repo3)).$name9);
                 jl_AbstractStringBuilder_append0($p2, 93);
                 var$5 = jl_AbstractStringBuilder_toString($p2);
@@ -1901438,7 +1901539,7 @@ cumrv_UniqueAutoUpdater_autoupdateUniques = ($this, $mod, $replaceableUniques) =
         if ($rt_suspending()) {
             break main;
         }
-        $$this$map$iv = $rt_s(13443);
+        $$this$map$iv = $rt_s(13444);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($replaceableUniques, $$this$map$iv);
@@ -1901695,7 +1901796,7 @@ cumrv_UniqueAutoUpdater_getDeprecatedReplaceableUniques = ($this, $mod, $ruleset
         if ($rt_suspending()) {
             break main;
         }
-        $allUniques = $rt_s(13444);
+        $allUniques = $rt_s(13445);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($rulesetForValidation, $allUniques);
@@ -1901908,7 +1902009,7 @@ cumrv_UniqueAutoUpdater_getDeprecatedReplaceableUniques = ($this, $mod, $ruleset
         $error = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($error);
         jl_AbstractStringBuilder_append($error, $uniqueReplacementText);
-        jl_AbstractStringBuilder_append($error, $rt_s(13165));
+        jl_AbstractStringBuilder_append($error, $rt_s(13166));
         jl_AbstractStringBuilder_append($error, ($rt_nullCheck($conditional)).$text0);
         jl_AbstractStringBuilder_append0($error, 62);
         $uniqueReplacementText = jl_AbstractStringBuilder_toString($error);
@@ -1901996,7 +1902097,7 @@ cumrv_UniqueAutoUpdater_getDeprecatedReplaceableUniques = ($this, $mod, $ruleset
             break main;
         }
         $conditional = cuu_Log_INSTANCE;
-        $deprecatedUniques = $rt_s(13445);
+        $deprecatedUniques = $rt_s(13446);
         var$18 = $rt_createArray(jl_Object, 2);
         var$19 = var$18.data;
         $error = $rt_nullCheck($error);
@@ -1902029,7 +1902130,7 @@ cumrv_UniqueAutoUpdater_getDeprecatedReplaceableUniques = ($this, $mod, $ruleset
             break main;
         }
         $rulesetForValidation = cuu_Log_INSTANCE;
-        $error = $rt_s(13446);
+        $error = $rt_s(13447);
         var$18 = $rt_createArray(jl_Object, 2);
         var$19 = var$18.data;
         var$19[0] = $deprecatedUnique.$text0;
@@ -1902099,7 +1902200,7 @@ let cuupo_ModCheckTab$addModResult$lambda$1$lambda$_25_1_invoke = var$0 => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13447);
+        var$3 = $rt_s(13448);
         var$5 = new cuup_ToastPopup;
         var$6 = 0n;
         var$7 = 4;
@@ -1902253,7 +1902354,7 @@ culg_Github$getPreviewImageOrNull$resp$1$1_invokeSuspend = ($this, $$result) => 
         var$3 = culg_GithubAPI_INSTANCE;
         var$4 = $this.$$modUrl0;
         var$5 = $this.$$defaultBranch1;
-        $$result = $rt_s(12673);
+        $$result = $rt_s(12674);
         var$6 = $this;
         $this.$label305 = 1;
         var$3 = $rt_nullCheck(var$3);
@@ -1902980,7 +1903081,7 @@ cuusn_NewGameScreen$startNewGame$2$5_invoke = ($this, $p1, $p2) => {
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = $p1.$$popup7;
                 var$4 = $p1.$$exception0;
-                $p2 = $rt_s(13256);
+                $p2 = $rt_s(13257);
                 var$6 = 0;
                 var$7 = $rt_nullCheck(var$3);
                 $ptr = 3;
@@ -1903002,7 +1903103,7 @@ cuusn_NewGameScreen$startNewGame$2$5_invoke = ($this, $p1, $p2) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13448);
+        var$3 = $rt_s(13449);
         var$8 = 0;
         var$9 = 0;
         var$5 = null;
@@ -1903290,7 +1903391,7 @@ cuusn_NewGameScreen$startNewGame$2$7_invoke = ($this, $p1, $p2) => {
         }
         k_ResultKt_throwOnFailure($p2);
         var$3 = $p1.$$popup8;
-        $p2 = $rt_s(13449);
+        $p2 = $rt_s(13450);
         var$5 = 1;
         var$3 = $rt_nullCheck(var$3);
         $ptr = 3;
@@ -1903709,7 +1903810,7 @@ ksj_JsonLiteralSerializer__clinit_ = () => {
             break main;
         }
         ksj_JsonLiteralSerializer_INSTANCE = var$1;
-        var$1 = $rt_s(13450);
+        var$1 = $rt_s(13451);
         var$2 = ksd_PrimitiveKind$STRING_INSTANCE;
         var$3 = $rt_s(5299);
         $ptr = 2;
@@ -1903904,9 +1904005,9 @@ ksj_JsonLiteralSerializer__clinit_ = () => {
             var$3 = new jl_IllegalArgumentException;
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(13451));
-            jl_AbstractStringBuilder_append(var$2, var$1);
             jl_AbstractStringBuilder_append(var$2, $rt_s(13452));
+            jl_AbstractStringBuilder_append(var$2, var$1);
+            jl_AbstractStringBuilder_append(var$2, $rt_s(13453));
             var$1 = jl_Object_getClass(var$6);
             $ptr = 23;
             continue main;
@@ -1903929,7 +1904030,7 @@ ksj_JsonLiteralSerializer__clinit_ = () => {
         }
         var$1 = $tmp;
         jl_AbstractStringBuilder_append(var$2, var$1);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13453));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13454));
         var$1 = jl_AbstractStringBuilder_toString(var$2);
         $ptr = 25;
     case 25:
@@ -1905584,7 +1905685,7 @@ let cuusm_ViewFriendsListScreen$_init_$lambda$3$lambda$_6_0_invoke = var$0 => {
             $ptr = 2;
             continue main;
         }
-        var$1 = $rt_s(13454);
+        var$1 = $rt_s(13455);
         $ptr = 1;
     case 1:
         kji_Intrinsics_throwUninitializedPropertyAccessException(var$1);
@@ -1907116,7 +1907217,7 @@ cuusc_CivilopediaSearchPopup$startSearch$6$1_invoke = ($this, $p1, $p2) => {
         if ($p2 !== null) {
             if (cbgu_Array_isEmpty($rt_nullCheck(($rt_nullCheck(($rt_nullCheck($p2)).$innerTable)).$cells))) {
                 var$4 = new cuusc_FormattedLine;
-                $p2 = $rt_s(13455);
+                $p2 = $rt_s(13456);
                 var$3 = null;
                 var$5 = null;
                 var$6 = null;
@@ -1907125,7 +1907226,7 @@ cuusc_CivilopediaSearchPopup$startSearch$6$1_invoke = ($this, $p1, $p2) => {
                 var$9 = 3;
                 var$10 = 0;
                 var$11 = 0.0;
-                var$12 = $rt_s(13456);
+                var$12 = $rt_s(13457);
                 var$13 = 0;
                 var$14 = 0;
                 var$15 = 1;
@@ -1907137,7 +1907238,7 @@ cuusc_CivilopediaSearchPopup$startSearch$6$1_invoke = ($this, $p1, $p2) => {
             }
             return k_Unit_INSTANCE;
         }
-        $p2 = $rt_s(13039);
+        $p2 = $rt_s(13040);
         $ptr = 5;
         continue main;
     case 4:
@@ -1907154,7 +1907255,7 @@ cuusc_CivilopediaSearchPopup$startSearch$6$1_invoke = ($this, $p1, $p2) => {
         $p2 = null;
         if (cbgu_Array_isEmpty($rt_nullCheck(($rt_nullCheck(($rt_nullCheck($p2)).$innerTable)).$cells))) {
             var$4 = new cuusc_FormattedLine;
-            $p2 = $rt_s(13455);
+            $p2 = $rt_s(13456);
             var$3 = null;
             var$5 = null;
             var$6 = null;
@@ -1907163,7 +1907264,7 @@ cuusc_CivilopediaSearchPopup$startSearch$6$1_invoke = ($this, $p1, $p2) => {
             var$9 = 3;
             var$10 = 0;
             var$11 = 0.0;
-            var$12 = $rt_s(13456);
+            var$12 = $rt_s(13457);
             var$13 = 0;
             var$14 = 0;
             var$15 = 1;
@@ -1907196,7 +1907297,7 @@ cuusc_CivilopediaSearchPopup$startSearch$6$1_invoke = ($this, $p1, $p2) => {
             $ptr = 9;
             continue main;
         }
-        $p1 = $rt_s(13039);
+        $p1 = $rt_s(13040);
         $ptr = 8;
     case 8:
         kji_Intrinsics_throwUninitializedPropertyAccessException($p1);
@@ -1907464,19 +1907565,19 @@ juz_ZipInputStream_closeEntry = $this => {
                                 $e = new jl_ArrayIndexOutOfBoundsException;
                                 $e_0 = new jl_StringBuilder;
                                 jl_AbstractStringBuilder__init_($e_0);
-                                var$4 = $rt_s(13457);
+                                var$4 = $rt_s(13458);
                                 $ptr = 6;
                                 continue main;
                             }
                             var$4 = new jl_ArrayIndexOutOfBoundsException;
                             $e = new jl_StringBuilder;
                             jl_AbstractStringBuilder__init_($e);
-                            $e_0 = $rt_s(13458);
+                            $e_0 = $rt_s(13459);
                             $ptr = 4;
                             continue main;
                         }
                         $e = new ji_IOException;
-                        $e_0 = $rt_s(13459);
+                        $e_0 = $rt_s(13460);
                         $ptr = 3;
                         continue main;
                     }
@@ -1907591,19 +1907692,19 @@ juz_ZipInputStream_closeEntry = $this => {
                         $e = new jl_ArrayIndexOutOfBoundsException;
                         $e_0 = new jl_StringBuilder;
                         jl_AbstractStringBuilder__init_($e_0);
-                        var$4 = $rt_s(13457);
+                        var$4 = $rt_s(13458);
                         $ptr = 6;
                         continue main;
                     }
                     var$4 = new jl_ArrayIndexOutOfBoundsException;
                     $e = new jl_StringBuilder;
                     jl_AbstractStringBuilder__init_($e);
-                    $e_0 = $rt_s(13458);
+                    $e_0 = $rt_s(13459);
                     $ptr = 4;
                     continue main;
                 }
                 $e = new ji_IOException;
-                $e_0 = $rt_s(13459);
+                $e_0 = $rt_s(13460);
                 $ptr = 3;
                 continue main;
             }
@@ -1910413,7 +1910514,7 @@ cuusm_MapEditorOdImporter$startExport$1_invoke = ($this, $p1, $p2) => {
             break main;
         }
         var$3 = cuu_Log_INSTANCE;
-        var$4 = $rt_s(13460);
+        var$4 = $rt_s(13461);
         var$5 = $p2;
         var$3 = $rt_nullCheck(var$3);
         $ptr = 8;
@@ -1910450,7 +1910551,7 @@ cuusm_MapEditorOdImporter$startExport$1_invoke = ($this, $p1, $p2) => {
             break main;
         }
         var$3 = cuu_Log_INSTANCE;
-        var$4 = $rt_s(13460);
+        var$4 = $rt_s(13461);
         var$3 = $rt_nullCheck(var$3);
         $ptr = 12;
     case 12:
@@ -1910655,14 +1910756,14 @@ ji_PushbackInputStream_read0 = ($this, $buffer, $offset, $length) => {
                 var$10 = new jl_ArrayIndexOutOfBoundsException;
                 var$11 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_(var$11);
-                var$12 = $rt_s(13457);
+                var$12 = $rt_s(13458);
                 $ptr = 4;
                 continue main;
             }
             var$10 = new jl_ArrayIndexOutOfBoundsException;
             var$11 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$11);
-            var$12 = $rt_s(13458);
+            var$12 = $rt_s(13459);
             $ptr = 2;
             continue main;
         }
@@ -1911341,7 +1911442,7 @@ let kc_AwaitAll$DisposeHandlersOnCancel_disposeAll = $this => {
                 $ptr = 2;
                 continue main;
             }
-            $element$iv = $rt_s(13461);
+            $element$iv = $rt_s(13462);
             $ptr = 1;
             continue main;
         }
@@ -1911366,7 +1911467,7 @@ let kc_AwaitAll$DisposeHandlersOnCancel_disposeAll = $this => {
                 $element$iv = $rt_nullCheck($element$iv);
                 continue main;
             }
-            $element$iv = $rt_s(13461);
+            $element$iv = $rt_s(13462);
             $ptr = 1;
             continue main;
         }
@@ -1911406,7 +1911507,7 @@ kc_AwaitAll$DisposeHandlersOnCancel_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13462));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13463));
         var$2 = $this.$nodes0;
         $ptr = 1;
     case 1:
@@ -1911713,7 +1911814,7 @@ cuusmt_MapEditorLoadTab$loaderThread$2_invokeSuspend = ($this, $$result) => {
         $$result = cuu_Log_INSTANCE;
         $rulesetIncompatibilities = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($rulesetIncompatibilities);
-        jl_AbstractStringBuilder_append($rulesetIncompatibilities, $rt_s(13463));
+        jl_AbstractStringBuilder_append($rulesetIncompatibilities, $rt_s(13464));
         $ruleset = $this.$$mapFile0;
         $ptr = 8;
     case 8:
@@ -1911736,7 +1911837,7 @@ cuusmt_MapEditorLoadTab$loaderThread$2_invokeSuspend = ($this, $$result) => {
         $rulesetIncompatibilities = ($rt_nullCheck(cuusmt_MapEditorLoadTab_access$getEditorScreen$p($this.$this$0104))).$stage;
         ($rt_nullCheck($$result)).$processor = $rulesetIncompatibilities;
         $$result = new cuup_ToastPopup;
-        $message = $rt_s(13464);
+        $message = $rt_s(13465);
         $rulesetIncompatibilities = cuusmt_MapEditorLoadTab_access$getEditorScreen$p($this.$this$0104);
         var$8 = 0n;
         var$5 = 4;
@@ -1911798,7 +1911899,7 @@ cuusmt_MapEditorLoadTab$loaderThread$2_invokeSuspend = ($this, $$result) => {
             if ($rt_suspending()) {
                 break main;
             }
-            $message = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13465));
+            $message = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13466));
             $$result = $rulesetIncompatibilities;
             $ptr = 13;
         } catch ($$e) {
@@ -1911881,7 +1911982,7 @@ cuusmt_MapEditorLoadTab$loaderThread$2_invokeSuspend = ($this, $$result) => {
                 break main;
             }
             $$result = $tmp;
-            $message = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck($message), $$result)), $rt_s(13466))));
+            $message = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck($message), $$result)), $rt_s(13467))));
             $$result = new cuup_ToastPopup;
             $rulesetIncompatibilities = cuusmt_MapEditorLoadTab_access$getEditorScreen$p($this.$this$0104);
             var$8 = 4000n;
@@ -1912075,7 +1912176,7 @@ cuusmt_MapEditorLoadTab$loaderThread$3_invoke = ($this, $p1, $p2) => {
         $p2 = cuu_Log_INSTANCE;
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13467));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13468));
         var$4 = $p1.$$mapFile;
         $ptr = 6;
     case 6:
@@ -1912098,7 +1912199,7 @@ cuusmt_MapEditorLoadTab$loaderThread$3_invoke = ($this, $p1, $p2) => {
         $p2 = new cuup_ToastPopup;
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13468));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13469));
         if (!($p1.$$ex instanceof cul_UncivShowableException)) {
             jl_AbstractStringBuilder_append(var$3, $rt_s(5));
             var$3 = jl_AbstractStringBuilder_toString(var$3);
@@ -1912111,7 +1912212,7 @@ cuusmt_MapEditorLoadTab$loaderThread$3_invoke = ($this, $p1, $p2) => {
         }
         var$4 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$4);
-        jl_AbstractStringBuilder_append(var$4, $rt_s(13469));
+        jl_AbstractStringBuilder_append(var$4, $rt_s(13470));
         var$5 = $rt_nullCheck($rt_castToClass($p1.$$ex, cul_UncivShowableException));
         $ptr = 8;
     case 8:
@@ -1913564,14 +1913665,14 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__init_0 = ($this, $ruleset, 
         if ($rt_suspending()) {
             break main;
         }
-        $uniqueIndexOfNewLine = $rt_s(13470);
+        $uniqueIndexOfNewLine = $rt_s(13471);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($jsonsFolder, $uniqueIndexOfNewLine);
         if ($rt_suspending()) {
             break main;
         }
-        $uniqueIndexOfNewLine = $rt_s(13471);
+        $uniqueIndexOfNewLine = $rt_s(13472);
         $ptr = 4;
     case 4:
         kji_Intrinsics_checkNotNullParameter($fileFilter, $uniqueIndexOfNewLine);
@@ -1913633,7 +1913734,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__init_0 = ($this, $ruleset, 
         var$9 = $tmp;
         if (!var$9) {
             $displayName = cgxgtbw_WebFileHandle_name($fileFilter);
-            $ruleset = $rt_s(13472);
+            $ruleset = $rt_s(13473);
             $$this$sortedBy$iv = $rt_wrapArray(jl_Object, [jl_Long_valueOf(Long_asIntN(64, jl_System_currentTimeMillis() - $startMillis)), $displayName]);
             $ptr = 25;
             continue main;
@@ -1913686,7 +1913787,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__init_0 = ($this, $ruleset, 
         if (!($rt_nullCheck($ruleset)).$nativeString.length ? 1 : 0)
             $ruleset = $rt_s(7070);
         $displayName = $ruleset;
-        $ruleset = $rt_s(13472);
+        $ruleset = $rt_s(13473);
         $$this$sortedBy$iv = $rt_createArray(jl_Object, 2);
         var$13 = $$this$sortedBy$iv.data;
         var$13[0] = jl_Long_valueOf(Long_asIntN(64, jl_System_currentTimeMillis() - $startMillis));
@@ -1913721,7 +1913822,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__init_0 = ($this, $ruleset, 
         if ($rt_suspending()) {
             break main;
         }
-        $ruleset = $rt_s(13473);
+        $ruleset = $rt_s(13474);
         $ptr = 18;
     case 18:
         kji_Intrinsics_checkNotNullParameter($jsonsFolder, $ruleset);
@@ -1913878,14 +1913979,14 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__init_ = ($this, $jsonsFolde
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13470);
+        var$3 = $rt_s(13471);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($jsonsFolder, var$3);
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13471);
+        var$3 = $rt_s(13472);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($fileFilter, var$3);
@@ -1913970,7 +1914071,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs_getResultStrings = $this => 
     case 0:
         var$1 = $this.$resultStrings;
         if (var$1 === null) {
-            var$1 = $rt_s(13474);
+            var$1 = $rt_s(13475);
             $ptr = 1;
             continue main;
         }
@@ -1915023,7 +1915124,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs_serializeElement = ($this, $
                 var$5 = ($rt_nullCheck($element.$fields0)).$clone0();
             } else
                 var$5 = $rt_createArray(jlr_Field, 0);
-            $element = $rt_s(13475);
+            $element = $rt_s(13476);
             $ptr = 3;
             continue main;
         }
@@ -1915206,7 +1915307,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs_serializeElement = ($this, $
         var$5 = $tmp;
         $element.$fields0 = $rt_castToInterface(var$5, $rt_arraycls(jlr_Field));
         var$5 = ($rt_nullCheck($element.$fields0)).$clone0();
-        $element = $rt_s(13475);
+        $element = $rt_s(13476);
         $ptr = 3;
         continue main;
     case 18:
@@ -1915517,7 +1915618,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__init_$addNewLine = ($this$0
         var$3 = $tmp;
         $this$0 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($this$0);
-        jl_AbstractStringBuilder_append($this$0, $rt_s(13476));
+        jl_AbstractStringBuilder_append($this$0, $rt_s(13477));
         $uniqueIndexOfNewLine = $rt_nullCheck($uniqueIndexOfNewLine);
         var$4 = $uniqueIndexOfNewLine.$element;
         $uniqueIndexOfNewLine.$element = var$4 + 1 | 0;
@@ -1915855,8 +1915956,8 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         cumt_TranslationFileWriter$GenerateStringsFromJSONs_Companion = new cumt_TranslationFileWriter$GenerateStringsFromJSONs$Companion;
-        var$1 = $rt_wrapArray(jl_String, [$rt_s(13477), $rt_s(13478), $rt_s(13479), $rt_s(4948), $rt_s(13480), $rt_s(13481), $rt_s(13482), $rt_s(4608), $rt_s(13483), $rt_s(13484), $rt_s(13485), $rt_s(13207), $rt_s(13486), $rt_s(13487), $rt_s(13488), $rt_s(13489), $rt_s(13490), $rt_s(13491), $rt_s(13492), $rt_s(13493), $rt_s(13494), $rt_s(13495), $rt_s(13496), $rt_s(13497), $rt_s(13498), $rt_s(13499), $rt_s(13500), $rt_s(13501), $rt_s(13502), $rt_s(1029), $rt_s(7553), $rt_s(7554), $rt_s(1161), $rt_s(13503), $rt_s(13504),
-        $rt_s(13505), $rt_s(13506), $rt_s(13507), $rt_s(13508), $rt_s(8427)]);
+        var$1 = $rt_wrapArray(jl_String, [$rt_s(13478), $rt_s(13479), $rt_s(13480), $rt_s(4948), $rt_s(13481), $rt_s(13482), $rt_s(13483), $rt_s(4608), $rt_s(13484), $rt_s(13485), $rt_s(13486), $rt_s(13208), $rt_s(13487), $rt_s(13488), $rt_s(13489), $rt_s(13490), $rt_s(13491), $rt_s(13492), $rt_s(13493), $rt_s(13494), $rt_s(13495), $rt_s(13496), $rt_s(13497), $rt_s(13498), $rt_s(13499), $rt_s(13500), $rt_s(13501), $rt_s(13502), $rt_s(13503), $rt_s(1029), $rt_s(7553), $rt_s(7554), $rt_s(1161), $rt_s(13504), $rt_s(13505),
+        $rt_s(13506), $rt_s(13507), $rt_s(13508), $rt_s(13509), $rt_s(8427)]);
         $ptr = 1;
     case 1:
         $tmp = kc_SetsKt__SetsKt_setOf(var$1);
@@ -1915874,7 +1915975,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__clinit_ = () => {
         }
         var$2 = $tmp;
         cumt_TranslationFileWriter$GenerateStringsFromJSONs_preTranslatableFieldSet = var$2;
-        var$2 = $rt_s(13509);
+        var$2 = $rt_s(13510);
         $ptr = 3;
     case 3:
         $tmp = kc_SetsKt__SetsJVMKt_setOf(var$2);
@@ -1915902,7 +1916003,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs__clinit_ = () => {
         }
         var$2 = $tmp;
         cumt_TranslationFileWriter$GenerateStringsFromJSONs_translatableUniqueParameterTypes = var$2;
-        var$1 = $rt_wrapArray(jl_String, [$rt_s(1672), $rt_s(13510), $rt_s(13486), $rt_s(13511), $rt_s(13512)]);
+        var$1 = $rt_wrapArray(jl_String, [$rt_s(1672), $rt_s(13511), $rt_s(13487), $rt_s(13512), $rt_s(13513)]);
         $ptr = 6;
     case 6:
         $tmp = kc_SetsKt__SetsKt_setOf(var$1);
@@ -1916417,21 +1916518,21 @@ culg_GithubAPI$fetchGithubTopics$lambda$_10_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13213);
+        var$2 = $rt_s(13214);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13513);
+        var$2 = $rt_s(13514);
         $ptr = 3;
     case 3:
         ikcr_HttpRequestKt_url(var$1, var$2);
         if ($rt_suspending()) {
             break main;
         }
-        var$3 = $rt_s(13217);
+        var$3 = $rt_s(13218);
         var$2 = $rt_s(344);
         $ptr = 4;
     case 4:
@@ -1916439,8 +1916540,8 @@ culg_GithubAPI$fetchGithubTopics$lambda$_10_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13514);
-        var$3 = $rt_s(13515);
+        var$2 = $rt_s(13515);
+        var$3 = $rt_s(13516);
         $ptr = 5;
     case 5:
         ikcr_UtilsKt_parameter(var$1, var$2, var$3);
@@ -1916448,7 +1916549,7 @@ culg_GithubAPI$fetchGithubTopics$lambda$_10_0_invoke = (var$0, var$1) => {
             break main;
         }
         var$2 = $rt_s(5401);
-        var$3 = $rt_s(13516);
+        var$3 = $rt_s(13517);
         $ptr = 6;
     case 6:
         ikcr_UtilsKt_parameter(var$1, var$2, var$3);
@@ -1916572,14 +1916673,14 @@ let cumt_TranslationFileWriter$ParsedLine__init_ = ($this, $raw, $isTranslatable
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(13517);
+        var$6 = $rt_s(13518);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($translationKey, var$6);
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = $rt_s(13518);
+        var$6 = $rt_s(13519);
         $ptr = 3;
     case 3:
         kji_Intrinsics_checkNotNullParameter($hashMapKey, var$6);
@@ -1916619,15 +1916720,15 @@ cumt_TranslationFileWriter$ParsedLine_toString = $this => {
     case 0:
         var$1 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13519));
-        jl_AbstractStringBuilder_append(var$1, $this.$raw0);
         jl_AbstractStringBuilder_append(var$1, $rt_s(13520));
+        jl_AbstractStringBuilder_append(var$1, $this.$raw0);
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13521));
         var$2 = $rt_nullCheck(jl_StringBuilder_append5(var$1, $this.$isTranslatable));
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13521));
-        jl_AbstractStringBuilder_append(var$2, $this.$translationKey);
         jl_AbstractStringBuilder_append(var$2, $rt_s(13522));
-        jl_AbstractStringBuilder_append(var$2, $this.$hashMapKey);
+        jl_AbstractStringBuilder_append(var$2, $this.$translationKey);
         jl_AbstractStringBuilder_append(var$2, $rt_s(13523));
+        jl_AbstractStringBuilder_append(var$2, $this.$hashMapKey);
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13524));
         jl_AbstractStringBuilder_append(var$2, $this.$defaultValue);
         jl_AbstractStringBuilder_append0(var$2, 41);
         return jl_AbstractStringBuilder_toString(var$2);
@@ -1916945,7 +1917046,7 @@ cuusc_CivilopediaSearchPopup$addResult$1_invoke = ($this, $p1, $p2) => {
                             $ptr = 12;
                             continue main;
                         }
-                        $p2 = $rt_s(13039);
+                        $p2 = $rt_s(13040);
                         $ptr = 11;
                         continue main;
                     }
@@ -1916999,7 +1917100,7 @@ cuusc_CivilopediaSearchPopup$addResult$1_invoke = ($this, $p1, $p2) => {
             $ptr = 8;
             continue main;
         }
-        var$6 = $rt_s(13039);
+        var$6 = $rt_s(13040);
         $ptr = 7;
     case 7:
         kji_Intrinsics_throwUninitializedPropertyAccessException(var$6);
@@ -1917348,7 +1917449,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs$Companion_getJavaClassByName
                         }
                         break b;
                     case 1343576323:
-                        if (jl_String_equals($name_0, $rt_s(13524))) {
+                        if (jl_String_equals($name_0, $rt_s(13525))) {
                             $name = jl_Object_getClass($rt_createArray(cumru_UnitNameGroup, 0));
                             break a;
                         }
@@ -1917517,7 +1917618,7 @@ let culg_GithubAPI$fetchSingleRepo$lambda$_11_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $rt_s(13213);
+        var$4 = $rt_s(13214);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$1, var$4);
@@ -1917526,7 +1917627,7 @@ let culg_GithubAPI$fetchSingleRepo$lambda$_11_0_invoke = (var$0, var$1) => {
         }
         var$4 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$4);
-        jl_AbstractStringBuilder_append(var$4, $rt_s(13327));
+        jl_AbstractStringBuilder_append(var$4, $rt_s(13328));
         jl_AbstractStringBuilder_append(var$4, var$2);
         jl_AbstractStringBuilder_append0(var$4, 47);
         jl_AbstractStringBuilder_append(var$4, var$3);
@@ -1917660,7 +1917761,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_
         if (!(jlr_Field_getModifiers(var$1) & 136)) {
             var$2 = cumt_TranslationFileWriter$GenerateStringsFromJSONs_Companion;
             var$3 = jlr_Field_getType(var$1);
-            var$1 = $rt_s(13525);
+            var$1 = $rt_s(13526);
             $ptr = 2;
             continue main;
         }
@@ -1917787,7 +1917888,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_invokeSuspend = 
                     else {
                         var$4 = $this.$this$0151;
                         var$5 = jl_Class_getSuperclass($rt_nullCheck($this.$$this_allSupers));
-                        $$result = $rt_s(13526);
+                        $$result = $rt_s(13527);
                         $ptr = 5;
                         continue main;
                     }
@@ -1917834,7 +1917935,7 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_invokeSuspend = 
             if (jl_Class_getSuperclass($rt_nullCheck($this.$$this_allSupers)) !== null) {
                 var$4 = $this.$this$0151;
                 var$5 = jl_Class_getSuperclass($rt_nullCheck($this.$$this_allSupers));
-                $$result = $rt_s(13526);
+                $$result = $rt_s(13527);
                 $ptr = 5;
                 continue main;
             }
@@ -1918034,12 +1918135,12 @@ let kcf_FlowKt__TransformKt$onEach$$inlined$unsafeTransform$1$2$1_invokeSuspend 
 kji_InlineMarker = $rt_classWithoutFields(),
 cgxgtbwa_TeaAssetManifest = $rt_classWithoutFields(),
 cgxgtbwa_TeaAssetManifest_getAssets = () => {
-    return $rt_wrapArray(jl_String, [$rt_s(13527), $rt_s(13528), $rt_s(13529), $rt_s(13530), $rt_s(13531), $rt_s(13532), $rt_s(13533), $rt_s(13534), $rt_s(13535), $rt_s(13536), $rt_s(13537), $rt_s(13538), $rt_s(13539), $rt_s(13540), $rt_s(13541), $rt_s(13542), $rt_s(13543), $rt_s(13544), $rt_s(13545), $rt_s(13546), $rt_s(13547), $rt_s(13548), $rt_s(13549), $rt_s(13550), $rt_s(13551), $rt_s(13552), $rt_s(13553), $rt_s(13554), $rt_s(13555), $rt_s(13556), $rt_s(13557), $rt_s(13558), $rt_s(13559), $rt_s(13560),
-    $rt_s(13561), $rt_s(13562), $rt_s(13563), $rt_s(13564), $rt_s(13565), $rt_s(13566), $rt_s(13567), $rt_s(13568), $rt_s(13569), $rt_s(13570), $rt_s(13571), $rt_s(13572), $rt_s(13573), $rt_s(13574), $rt_s(13575), $rt_s(13576), $rt_s(13577), $rt_s(13578), $rt_s(13579), $rt_s(13580), $rt_s(13581), $rt_s(13582), $rt_s(13583), $rt_s(13584), $rt_s(13585), $rt_s(13586), $rt_s(13587), $rt_s(13588), $rt_s(13589), $rt_s(13590), $rt_s(13591), $rt_s(13592), $rt_s(13593), $rt_s(13594), $rt_s(13595), $rt_s(13596), $rt_s(13597),
-    $rt_s(13598), $rt_s(13599), $rt_s(13600), $rt_s(13601), $rt_s(13602), $rt_s(13603), $rt_s(13604), $rt_s(13605), $rt_s(13606), $rt_s(13607), $rt_s(13608), $rt_s(13609), $rt_s(13610), $rt_s(13611), $rt_s(13612), $rt_s(13613), $rt_s(13614), $rt_s(13615), $rt_s(13616), $rt_s(13617), $rt_s(13618), $rt_s(13619), $rt_s(13620), $rt_s(13621), $rt_s(13622), $rt_s(13623), $rt_s(13624), $rt_s(13625), $rt_s(13626), $rt_s(13627), $rt_s(13628), $rt_s(13629), $rt_s(13630), $rt_s(13631), $rt_s(13632), $rt_s(13633), $rt_s(13634),
-    $rt_s(13635), $rt_s(13636), $rt_s(13637), $rt_s(13638), $rt_s(13639), $rt_s(13640), $rt_s(13641), $rt_s(13642), $rt_s(13643), $rt_s(13644), $rt_s(13645), $rt_s(13646), $rt_s(13647), $rt_s(13648), $rt_s(13649), $rt_s(13650), $rt_s(13651), $rt_s(13652), $rt_s(13653), $rt_s(13654), $rt_s(13655), $rt_s(13656), $rt_s(13657), $rt_s(13658), $rt_s(13659), $rt_s(13660), $rt_s(13661), $rt_s(13662), $rt_s(13663), $rt_s(13664), $rt_s(13665), $rt_s(13666), $rt_s(13667), $rt_s(13668), $rt_s(13669), $rt_s(13670), $rt_s(13671),
-    $rt_s(13672), $rt_s(13673), $rt_s(13674), $rt_s(13675), $rt_s(13676), $rt_s(13677), $rt_s(13678), $rt_s(13679), $rt_s(13680), $rt_s(13681), $rt_s(13682), $rt_s(13683), $rt_s(13684), $rt_s(13685), $rt_s(13686), $rt_s(13687), $rt_s(13688), $rt_s(13689), $rt_s(13690), $rt_s(13691), $rt_s(13692), $rt_s(13693), $rt_s(13694), $rt_s(13695), $rt_s(13696), $rt_s(13697), $rt_s(13698), $rt_s(13699), $rt_s(13700), $rt_s(13701), $rt_s(13702), $rt_s(13703), $rt_s(13704), $rt_s(13705), $rt_s(13706), $rt_s(13707), $rt_s(13708),
-    $rt_s(13709), $rt_s(13710), $rt_s(13711), $rt_s(13712), $rt_s(13713), $rt_s(13714), $rt_s(13715), $rt_s(13716), $rt_s(13717), $rt_s(13718), $rt_s(13719), $rt_s(13720), $rt_s(13721), $rt_s(13722), $rt_s(13723), $rt_s(13724), $rt_s(13725), $rt_s(13726), $rt_s(13727), $rt_s(13728), $rt_s(13729), $rt_s(13730), $rt_s(13731), $rt_s(13732), $rt_s(13733), $rt_s(13734)]);
+    return $rt_wrapArray(jl_String, [$rt_s(13528), $rt_s(13529), $rt_s(13530), $rt_s(13531), $rt_s(13532), $rt_s(13533), $rt_s(13534), $rt_s(13535), $rt_s(13536), $rt_s(13537), $rt_s(13538), $rt_s(13539), $rt_s(13540), $rt_s(13541), $rt_s(13542), $rt_s(13543), $rt_s(13544), $rt_s(13545), $rt_s(13546), $rt_s(13547), $rt_s(13548), $rt_s(13549), $rt_s(13550), $rt_s(13551), $rt_s(13552), $rt_s(13553), $rt_s(13554), $rt_s(13555), $rt_s(13556), $rt_s(13557), $rt_s(13558), $rt_s(13559), $rt_s(13560), $rt_s(13561),
+    $rt_s(13562), $rt_s(13563), $rt_s(13564), $rt_s(13565), $rt_s(13566), $rt_s(13567), $rt_s(13568), $rt_s(13569), $rt_s(13570), $rt_s(13571), $rt_s(13572), $rt_s(13573), $rt_s(13574), $rt_s(13575), $rt_s(13576), $rt_s(13577), $rt_s(13578), $rt_s(13579), $rt_s(13580), $rt_s(13581), $rt_s(13582), $rt_s(13583), $rt_s(13584), $rt_s(13585), $rt_s(13586), $rt_s(13587), $rt_s(13588), $rt_s(13589), $rt_s(13590), $rt_s(13591), $rt_s(13592), $rt_s(13593), $rt_s(13594), $rt_s(13595), $rt_s(13596), $rt_s(13597), $rt_s(13598),
+    $rt_s(13599), $rt_s(13600), $rt_s(13601), $rt_s(13602), $rt_s(13603), $rt_s(13604), $rt_s(13605), $rt_s(13606), $rt_s(13607), $rt_s(13608), $rt_s(13609), $rt_s(13610), $rt_s(13611), $rt_s(13612), $rt_s(13613), $rt_s(13614), $rt_s(13615), $rt_s(13616), $rt_s(13617), $rt_s(13618), $rt_s(13619), $rt_s(13620), $rt_s(13621), $rt_s(13622), $rt_s(13623), $rt_s(13624), $rt_s(13625), $rt_s(13626), $rt_s(13627), $rt_s(13628), $rt_s(13629), $rt_s(13630), $rt_s(13631), $rt_s(13632), $rt_s(13633), $rt_s(13634), $rt_s(13635),
+    $rt_s(13636), $rt_s(13637), $rt_s(13638), $rt_s(13639), $rt_s(13640), $rt_s(13641), $rt_s(13642), $rt_s(13643), $rt_s(13644), $rt_s(13645), $rt_s(13646), $rt_s(13647), $rt_s(13648), $rt_s(13649), $rt_s(13650), $rt_s(13651), $rt_s(13652), $rt_s(13653), $rt_s(13654), $rt_s(13655), $rt_s(13656), $rt_s(13657), $rt_s(13658), $rt_s(13659), $rt_s(13660), $rt_s(13661), $rt_s(13662), $rt_s(13663), $rt_s(13664), $rt_s(13665), $rt_s(13666), $rt_s(13667), $rt_s(13668), $rt_s(13669), $rt_s(13670), $rt_s(13671), $rt_s(13672),
+    $rt_s(13673), $rt_s(13674), $rt_s(13675), $rt_s(13676), $rt_s(13677), $rt_s(13678), $rt_s(13679), $rt_s(13680), $rt_s(13681), $rt_s(13682), $rt_s(13683), $rt_s(13684), $rt_s(13685), $rt_s(13686), $rt_s(13687), $rt_s(13688), $rt_s(13689), $rt_s(13690), $rt_s(13691), $rt_s(13692), $rt_s(13693), $rt_s(13694), $rt_s(13695), $rt_s(13696), $rt_s(13697), $rt_s(13698), $rt_s(13699), $rt_s(13700), $rt_s(13701), $rt_s(13702), $rt_s(13703), $rt_s(13704), $rt_s(13705), $rt_s(13706), $rt_s(13707), $rt_s(13708), $rt_s(13709),
+    $rt_s(13710), $rt_s(13711), $rt_s(13712), $rt_s(13713), $rt_s(13714), $rt_s(13715), $rt_s(13716), $rt_s(13717), $rt_s(13718), $rt_s(13719), $rt_s(13720), $rt_s(13721), $rt_s(13722), $rt_s(13723), $rt_s(13724), $rt_s(13725), $rt_s(13726), $rt_s(13727), $rt_s(13728), $rt_s(13729), $rt_s(13730), $rt_s(13731), $rt_s(13732), $rt_s(13733), $rt_s(13734), $rt_s(13735)]);
 },
 cbggg_ParticleEmitter$1 = $rt_classWithoutFields(),
 cbggg_ParticleEmitter$1_$SwitchMap$com$badlogic$gdx$graphics$g2d$ParticleEmitter$SpriteMode = null,
@@ -1918096,7 +1918197,7 @@ let culms_UncivServerFileStorage$authenticate$lambda$_11_0_invoke = (var$0, var$
             break main;
         }
         if (!var$5) {
-            var$1 = $rt_s(13735);
+            var$1 = $rt_s(13736);
             var$6 = $rt_createArray(jl_Object, 1);
             var$6.data[0] = var$2;
             $ptr = 2;
@@ -1918168,7 +1918269,7 @@ let culms_UncivServerFileStorage$setPassword$lambda$_13_0_invoke = (var$0, var$1
             break main;
         }
         if (!var$5) {
-            var$1 = $rt_s(13736);
+            var$1 = $rt_s(13737);
             var$6 = $rt_createArray(jl_Object, 1);
             var$6.data[0] = var$2;
             $ptr = 2;
@@ -1919163,7 +1919264,7 @@ function cuuo_BuildingDescriptions$getBuildingCivilopediaTextLines$1$seeAlso$1()
 }
 let cuuo_BuildingDescriptions$getBuildingCivilopediaTextLines$1$seeAlso$1__init_0 = ($this, $$receiver) => {
     $this.$$this_getBuildingCivilopediaTextLines = $$receiver;
-    kji_FunctionReferenceImpl__init_($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13737), $rt_s(13738), 0);
+    kji_FunctionReferenceImpl__init_($this, 1, $rt_cls(kji_Intrinsics$Kotlin), $rt_s(13738), $rt_s(13739), 0);
 },
 cuuo_BuildingDescriptions$getBuildingCivilopediaTextLines$1$seeAlso$1__init_ = var_0 => {
     let var_1 = new cuuo_BuildingDescriptions$getBuildingCivilopediaTextLines$1$seeAlso$1();
@@ -1919494,7 +1919595,7 @@ culg_DownloadAndExtractState__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new culg_DownloadAndExtractState$Downloading;
-        var$2 = $rt_s(13739);
+        var$2 = $rt_s(13740);
         var$3 = 0;
         var$4 = null;
         $ptr = 1;
@@ -1919505,7 +1919606,7 @@ culg_DownloadAndExtractState__clinit_ = () => {
         }
         culg_DownloadAndExtractState_Downloading = var$1;
         var$1 = new culg_DownloadAndExtractState$Finishing;
-        var$2 = $rt_s(13740);
+        var$2 = $rt_s(13741);
         var$3 = 1;
         var$4 = null;
         $ptr = 2;
@@ -1920115,14 +1920216,14 @@ cuusm_AddFriendScreen__init_ = ($this, $initialName, $initialID) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $pastePlayerIDButton = $rt_s(13741);
+        $pastePlayerIDButton = $rt_s(13742);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($initialName, $pastePlayerIDButton);
         if ($rt_suspending()) {
             break main;
         }
-        $pastePlayerIDButton = $rt_s(13742);
+        $pastePlayerIDButton = $rt_s(13743);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter($initialID, $pastePlayerIDButton);
@@ -1920139,7 +1920240,7 @@ cuusm_AddFriendScreen__init_ = ($this, $initialName, $initialID) => {
             break main;
         }
         $friendNameTextField = new cuucw_UncivTextField;
-        $friendlist = $rt_s(13743);
+        $friendlist = $rt_s(13744);
         $pastePlayerIDButton = null;
         var$5 = 4;
         $playerIDTextField = null;
@@ -1920149,7 +1920250,7 @@ cuusm_AddFriendScreen__init_ = ($this, $initialName, $initialID) => {
         if ($rt_suspending()) {
             break main;
         }
-        $initialName = $rt_s(13744);
+        $initialName = $rt_s(13745);
         $pastePlayerIDButton = null;
         var$5 = 0;
         var$4 = 3;
@@ -1920162,7 +1920263,7 @@ cuusm_AddFriendScreen__init_ = ($this, $initialName, $initialID) => {
         }
         $pastePlayerIDButton = $tmp;
         $playerIDTextField = new cuucw_UncivTextField;
-        $initialName = $rt_s(13745);
+        $initialName = $rt_s(13746);
         $friendlist = null;
         var$5 = 4;
         $gameIDTable = null;
@@ -1920180,7 +1920281,7 @@ cuusm_AddFriendScreen__init_ = ($this, $initialName, $initialID) => {
             break main;
         }
         $initialName = cuusp_PickerScreen_getTopTable($this);
-        $initialID = $rt_s(13746);
+        $initialID = $rt_s(13747);
         $ptr = 8;
     case 8:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($initialID);
@@ -1920252,7 +1920353,7 @@ cuusm_AddFriendScreen__init_ = ($this, $initialName, $initialID) => {
             break main;
         }
         $initialName = cuusp_PickerScreen_getTopTable($this);
-        $pastePlayerIDButton = $rt_s(13747);
+        $pastePlayerIDButton = $rt_s(13748);
         $ptr = 16;
     case 16:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($pastePlayerIDButton);
@@ -1920360,7 +1920461,7 @@ cuusm_AddFriendScreen__init_ = ($this, $initialName, $initialID) => {
             break main;
         }
         $initialName = cuusp_PickerScreen_getRightSideButton($this);
-        $initialID = $rt_s(13260);
+        $initialID = $rt_s(13261);
         var$5 = 0;
         var$4 = 0;
         var$12 = 3;
@@ -1920444,7 +1920545,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
         }
         if (!0) {
             $$playerIDTextField = new cuup_ToastPopup;
-            $$friendNameTextField = $rt_s(13748);
+            $$friendNameTextField = $rt_s(13749);
             $this$0 = $this$0;
             var$8 = 0n;
             var$9 = 4;
@@ -1920465,7 +1920566,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
         var$9 = $tmp;
         if (!(var$9 == 1 ? 1 : 0)) {
             $$playerIDTextField = new cuup_ToastPopup;
-            $$friendNameTextField = $rt_s(13748);
+            $$friendNameTextField = $rt_s(13749);
             $this$0 = $this$0;
             var$8 = 0n;
             var$9 = 4;
@@ -1920514,7 +1920615,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
             break main;
         }
         $$friendlist = $rt_nullCheck($$friendlist);
-        $$playerIDTextField = $rt_s(13749);
+        $$playerIDTextField = $rt_s(13750);
         $ptr = 8;
     case 8:
         kji_Intrinsics_checkNotNullParameter($friend, $$playerIDTextField);
@@ -1920697,7 +1920798,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
         switch (var$12[$rt_checkBounds(var$9, var$12)]) {
             case 1:
                 $$playerIDTextField = new cuup_ToastPopup;
-                $$friendNameTextField = $rt_s(13750);
+                $$friendNameTextField = $rt_s(13751);
                 $$friendlist = $this$0;
                 var$8 = 0n;
                 var$9 = 4;
@@ -1920706,7 +1920807,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
                 continue main;
             case 2:
                 $$playerIDTextField = new cuup_ToastPopup;
-                $$friendNameTextField = $rt_s(13751);
+                $$friendNameTextField = $rt_s(13752);
                 $this$0 = $this$0;
                 var$8 = 0n;
                 var$9 = 4;
@@ -1920715,7 +1920816,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
                 continue main;
             case 3:
                 $$playerIDTextField = new cuup_ToastPopup;
-                $$friendNameTextField = $rt_s(13752);
+                $$friendNameTextField = $rt_s(13753);
                 $this$0 = $this$0;
                 var$8 = 0n;
                 var$9 = 4;
@@ -1920724,7 +1920825,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
                 continue main;
             case 4:
                 $$playerIDTextField = new cuup_ToastPopup;
-                $$friendNameTextField = $rt_s(13753);
+                $$friendNameTextField = $rt_s(13754);
                 $this$0 = $this$0;
                 var$8 = 0n;
                 var$9 = 4;
@@ -1920733,7 +1920834,7 @@ cuusm_AddFriendScreen__init_$lambda$2 = ($$playerIDTextField, $this$0, $$friendN
                 continue main;
             case 5:
                 $$playerIDTextField = new cuup_ToastPopup;
-                $$friendNameTextField = $rt_s(13754);
+                $$friendNameTextField = $rt_s(13755);
                 $this$0 = $this$0;
                 var$8 = 0n;
                 var$9 = 4;
@@ -1920867,7 +1920968,7 @@ cuusm_EditFriendScreen__init_ = ($this, $selectedFriend) => {
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $playerIDTextField = $rt_s(13454);
+        $playerIDTextField = $rt_s(13455);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter($selectedFriend, $playerIDTextField);
@@ -1920884,7 +1920985,7 @@ cuusm_EditFriendScreen__init_ = ($this, $selectedFriend) => {
             break main;
         }
         $friendNameTextField = new cuucw_UncivTextField;
-        $friendlist = $rt_s(13743);
+        $friendlist = $rt_s(13744);
         $selectedFriend_0 = $rt_nullCheck($selectedFriend);
         $deleteFriendButton = $selectedFriend_0.$name12;
         $selectedFriend = null;
@@ -1920909,7 +1921010,7 @@ cuusm_EditFriendScreen__init_ = ($this, $selectedFriend) => {
         }
         $pastePlayerIDButton = $tmp;
         $playerIDTextField = new cuucw_UncivTextField;
-        $deleteFriendButton = $rt_s(13745);
+        $deleteFriendButton = $rt_s(13746);
         $selectedFriend = $selectedFriend_0.$playerID;
         $friendlist = null;
         var$4 = 4;
@@ -1920940,7 +1921041,7 @@ cuusm_EditFriendScreen__init_ = ($this, $selectedFriend) => {
             break main;
         }
         $selectedFriend = cuusp_PickerScreen_getTopTable($this);
-        $gameIDTable = $rt_s(13746);
+        $gameIDTable = $rt_s(13747);
         $ptr = 8;
     case 8:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($gameIDTable);
@@ -1921012,7 +1921113,7 @@ cuusm_EditFriendScreen__init_ = ($this, $selectedFriend) => {
             break main;
         }
         $selectedFriend = cuusp_PickerScreen_getTopTable($this);
-        $gameIDTable = $rt_s(13747);
+        $gameIDTable = $rt_s(13748);
         $ptr = 16;
     case 16:
         $tmp = cuuce_Scene2dExtensionsKt_toLabel($gameIDTable);
@@ -1921306,7 +1921407,7 @@ cuusm_EditFriendScreen__init_$lambda$4 = ($$selectedFriend, $$friendNameTextFiel
         $$friendNameTextField = $tmp;
         if ($$friendNameTextField === culm_FriendList$ErrorType_ALREADYINLIST) {
             $$selectedFriend = new cuup_ToastPopup;
-            $$friendNameTextField = $rt_s(13755);
+            $$friendNameTextField = $rt_s(13756);
             $$playerIDTextField = $this$0;
             var$10 = 0n;
             var$8 = 4;
@@ -1921347,7 +1921448,7 @@ cuusm_EditFriendScreen__init_$lambda$4 = ($$selectedFriend, $$friendNameTextFiel
         }
         if (!0) {
             $$friendNameTextField = new cuup_ToastPopup;
-            $$playerIDTextField = $rt_s(13748);
+            $$playerIDTextField = $rt_s(13749);
             $$friendlist = $this$0;
             var$10 = 0n;
             var$8 = 4;
@@ -1921373,7 +1921474,7 @@ cuusm_EditFriendScreen__init_$lambda$4 = ($$selectedFriend, $$friendNameTextFiel
         $$friendNameTextField = $tmp;
         if ($$friendNameTextField === culm_FriendList$ErrorType_ALREADYINLIST) {
             $$selectedFriend = new cuup_ToastPopup;
-            $$friendNameTextField = $rt_s(13756);
+            $$friendNameTextField = $rt_s(13757);
             $$playerIDTextField = $this$0;
             var$10 = 0n;
             var$8 = 4;
@@ -1921406,7 +1921507,7 @@ cuusm_EditFriendScreen__init_$lambda$4 = ($$selectedFriend, $$friendNameTextFiel
         var$8 = $tmp;
         if (!(var$8 == 1 ? 1 : 0)) {
             $$friendNameTextField = new cuup_ToastPopup;
-            $$playerIDTextField = $rt_s(13748);
+            $$playerIDTextField = $rt_s(13749);
             $$friendlist = $this$0;
             var$10 = 0n;
             var$8 = 4;
@@ -1922157,7 +1922258,7 @@ cuusm_MapEditorWesnothImporter$startImport$1$3_invoke = ($this, $p1, $p2) => {
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = new cuup_ToastPopup;
-                $p2 = $rt_s(12665);
+                $p2 = $rt_s(12666);
                 var$4 = cuusm_MapEditorWesnothImporter_access$getEditorScreen$p($p1.$this$0378);
                 var$5 = 0n;
                 var$6 = 4;
@@ -1922239,7 +1922340,7 @@ culm_OdMapImport_read = ($this, $file, $ruleset, $columns, $rows) => {
             try {
                 var$10 = var$9;
                 $zip = var$8;
-                $file = $rt_s(13757);
+                $file = $rt_s(13758);
                 $zip = $rt_nullCheck($zip);
                 $ptr = 5;
                 continue main;
@@ -1922271,7 +1922372,7 @@ culm_OdMapImport_read = ($this, $file, $ruleset, $columns, $rows) => {
             if ($provinceEntry === null) {
                 var$10 = var$9;
                 $file = new cul_UncivShowableException;
-                $ruleset = $rt_s(13758);
+                $ruleset = $rt_s(13759);
                 $pixmap = null;
                 $columns = 2;
                 $zip = null;
@@ -1922568,7 +1922669,7 @@ culm_OdMapImport_read = ($this, $file, $ruleset, $columns, $rows) => {
                 break main;
             }
             var$10 = var$9;
-            $file = $rt_s(13759);
+            $file = $rt_s(13760);
             $ptr = 16;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1922680,7 +1922781,7 @@ culm_OdMapImport_read = ($this, $file, $ruleset, $columns, $rows) => {
             continue main;
         }
         $ruleset = new cul_UncivShowableException;
-        $pixmap = $rt_s(13760);
+        $pixmap = $rt_s(13761);
         $zip = null;
         $columns = 2;
         $file = null;
@@ -1923080,7 +1923181,7 @@ culm_OdMapImport_read = ($this, $file, $ruleset, $columns, $rows) => {
                 break main;
             }
             $provinceEntry = $tmp;
-            $tableEntry = $rt_s(13761);
+            $tableEntry = $rt_s(13762);
             $id = 0;
             $ptr = 31;
         } catch ($$e) {
@@ -1923372,7 +1923473,7 @@ culm_OdMapImport_build = ($this, $raster, $rasterWidth, $rasterHeight, $province
         $province = $rt_nullCheck($province);
         $feature = $province.$terrain0;
         $stated = $rt_nullCheck($stated);
-        $stated = $rt_s(13294);
+        $stated = $rt_s(13295);
         $ptr = 11;
     case 11:
         kji_Intrinsics_checkNotNullParameter($feature, $stated);
@@ -1923846,7 +1923947,7 @@ cuusm_MapEditorOdImporter$startImport$1$3_invoke = ($this, $p1, $p2) => {
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = new cuup_ToastPopup;
-                $p2 = $rt_s(12665);
+                $p2 = $rt_s(12666);
                 var$4 = cuusm_MapEditorOdImporter_access$getEditorScreen$p($p1.$this$0296);
                 var$5 = 0n;
                 var$6 = 4;
@@ -1923940,7 +1924041,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             continue main;
         }
         $file = new jl_IllegalArgumentException;
-        $map = jl_String_toString($rt_nullCheck($rt_s(13762)));
+        $map = jl_String_toString($rt_nullCheck($rt_s(13763)));
         $ptr = 7;
         continue main;
     case 6:
@@ -1923982,7 +1924083,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
         $capacity$iv = $tmp;
         if ($ci != $capacity$iv) {
             $map = new cul_UncivShowableException;
-            $file = jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13763))), $columns)), 120)), $rows)), $rt_s(13764));
+            $file = jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append1($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck(jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13764))), $columns)), 120)), $rows)), $rt_s(13765));
             $ptr = 12;
             continue main;
         }
@@ -1924007,7 +1924108,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             if ($ri_0 >= $rows) {
                 if (ju_HashMap_isEmpty($provinceOf)) {
                     $map = new cul_UncivShowableException;
-                    $file = $rt_s(13765);
+                    $file = $rt_s(13766);
                     $name = null;
                     $cellSize = 2;
                     $tile = null;
@@ -1924034,7 +1924135,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             break main;
         }
         $cellSize = $tmp;
-        $file = jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck($file), $cellSize)), $rt_s(13766));
+        $file = jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck($file), $cellSize)), $rt_s(13767));
         $ptr = 13;
     case 13:
         $tmp = ju_HashMap_size($byCell);
@@ -1924042,7 +1924143,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             break main;
         }
         $cellSize = $tmp;
-        $file = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck($file), $cellSize)), $rt_s(13767))));
+        $file = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append2($rt_nullCheck($file), $cellSize)), $rt_s(13768))));
         $name = null;
         $cellSize = 2;
         $tile = null;
@@ -1924187,7 +1924288,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             if ($ri_0 >= $rows) {
                 if (ju_HashMap_isEmpty($provinceOf)) {
                     $map = new cul_UncivShowableException;
-                    $file = $rt_s(13765);
+                    $file = $rt_s(13766);
                     $name = null;
                     $cellSize = 2;
                     $tile = null;
@@ -1924284,7 +1924385,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             if ($ri_0 >= $rows) {
                 if (ju_HashMap_isEmpty($provinceOf)) {
                     $map = new cul_UncivShowableException;
-                    $file = $rt_s(13765);
+                    $file = $rt_s(13766);
                     $name = null;
                     $cellSize = 2;
                     $tile = null;
@@ -1924654,7 +1924755,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             break main;
         }
         $countriesJson = $tmp;
-        $map = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13768));
+        $map = jl_StringBuilder_append(jl_StringBuilder__init_(), $rt_s(13769));
         $ptr = 54;
     case 54:
         $tmp = culm_OdMapExport_quote($this, $name);
@@ -1924662,7 +1924763,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
             break main;
         }
         $name = $tmp;
-        $metadata = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck($map), $name)), $rt_s(13769))));
+        $metadata = jl_StringBuilder_toString($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck(jl_StringBuilder_append($rt_nullCheck($map), $name)), $rt_s(13770))));
         $map = new juz_ZipOutputStream;
         $cellSize = 0;
         $file = $rt_nullCheck($file);
@@ -1924687,7 +1924788,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
                 $zip = $rt_nullCheck($map);
                 juz_ZipOutputStream_setLevel($zip, 9);
                 $name = culm_OdMapExport_INSTANCE;
-                $tile = $rt_s(13757);
+                $tile = $rt_s(13758);
                 $name = $rt_nullCheck($name);
                 $ptr = 58;
                 continue main;
@@ -1924745,7 +1924846,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
                 break main;
             }
             $name = culm_OdMapExport_INSTANCE;
-            $tile = $rt_s(13770);
+            $tile = $rt_s(13771);
             $name = $rt_nullCheck($name);
             $ptr = 59;
         } catch ($$e) {
@@ -1924768,7 +1924869,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
                 break main;
             }
             $name = culm_OdMapExport_INSTANCE;
-            $tile = $rt_s(13759);
+            $tile = $rt_s(13760);
             $ptr = 60;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1924855,7 +1924956,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
                 break main;
             }
             $name = culm_OdMapExport_INSTANCE;
-            $tile = $rt_s(13771);
+            $tile = $rt_s(13772);
             $map_0 = kt_Charsets_UTF_8;
             $countriesJson = $rt_nullCheck($countriesJson);
             $ptr = 64;
@@ -1924922,7 +1925023,7 @@ culm_OdMapExport_write = ($this, $map, $file, $name, $cellSize) => {
                 break main;
             }
             $name = culm_OdMapExport_INSTANCE;
-            $tile = $rt_s(13772);
+            $tile = $rt_s(13773);
             $map_0 = kt_Charsets_UTF_8;
             $metadata = $rt_nullCheck($metadata);
             $ptr = 67;
@@ -1925039,7 +1925140,7 @@ culm_OdMapExport_write$default = (var$1, var$2, var$3, var$4, var$5, var$6, var$
     case 0:
         culm_OdMapExport_$callClinit();
         if (var$6 & 4)
-            var$4 = $rt_s(13145);
+            var$4 = $rt_s(13146);
         if (var$6 & 8)
             var$5 = 16;
         var$1 = $rt_nullCheck(var$1);
@@ -1925179,7 +1925280,7 @@ culm_OdMapExport_countryColour = ($this, $country) => {
             break main;
         }
         $b = $tmp;
-        var$7 = $rt_s(13773);
+        var$7 = $rt_s(13774);
         var$12 = $rt_createArray(jl_Object, 3);
         var$13 = var$12.data;
         var$13[0] = jl_Integer_valueOf($rt_doubleToInt($r * 255.0));
@@ -1925322,7 +1925423,7 @@ cuusm_MapEditorOdImporter$startExport$1$1_invoke = ($this, $p1, $p2) => {
                 var$3 = new cuup_ToastPopup;
                 $p2 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($p2);
-                jl_AbstractStringBuilder_append($p2, $rt_s(13774));
+                jl_AbstractStringBuilder_append($p2, $rt_s(13775));
                 jl_AbstractStringBuilder_append($p2, ($rt_nullCheck($p1.$$file3)).$name());
                 jl_AbstractStringBuilder_append0($p2, 93);
                 $p2 = jl_AbstractStringBuilder_toString($p2);
@@ -1925517,7 +1925618,7 @@ cuusm_MapEditorOdImporter$startExport$1$3_invoke = ($this, $p1, $p2) => {
             case 0:
                 k_ResultKt_throwOnFailure($p2);
                 var$3 = new cuup_ToastPopup;
-                $p2 = $rt_s(13775);
+                $p2 = $rt_s(13776);
                 var$4 = cuusm_MapEditorOdImporter_access$getEditorScreen$p($p1.$this$0399);
                 var$5 = 0n;
                 var$6 = 4;
@@ -1925620,7 +1925721,7 @@ cuuss_LoadGameScreen$loadMissingModsAsync$1$invokeSuspend$lambda$_1_0_invoke = (
         jl_AbstractStringBuilder__init_(var$2);
         jl_AbstractStringBuilder_append0(var$2, 91);
         jl_AbstractStringBuilder_append(var$2, var$1);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13384));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13385));
         var$1 = jl_AbstractStringBuilder_toString(var$2);
         var$7 = 0;
         var$6 = 0;
@@ -1925736,7 +1925837,7 @@ cuuss_LoadGameScreen$loadMissingModsAsync$1$3_invoke = ($this, $p1, $p2) => {
         k_ResultKt_throwOnFailure($p2);
         $p2 = $p1.$this$0395;
         var$3 = $p1.$$ex10;
-        $p1 = $rt_s(13776);
+        $p1 = $rt_s(13777);
         $ptr = 3;
     case 3:
         cuuss_LoadGameScreen_access$handleLoadGameException($p2, var$3, $p1);
@@ -1925965,7 +1926066,7 @@ cuuss_LoadGameScreen$redownloadUnupdatedMods$1$2_invoke = ($this, $p1, $p2) => {
                 var$3 = new cuup_ToastPopup;
                 $p2 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($p2);
-                jl_AbstractStringBuilder_append($p2, $rt_s(13777));
+                jl_AbstractStringBuilder_append($p2, $rt_s(13778));
                 jl_AbstractStringBuilder_append($p2, ($rt_nullCheck($p1.$$repo2)).$name9);
                 var$6 = jl_AbstractStringBuilder_toString($p2);
                 var$4 = $p1.$this$0191;
@@ -1925988,7 +1926089,7 @@ cuuss_LoadGameScreen$redownloadUnupdatedMods$1$2_invoke = ($this, $p1, $p2) => {
         $p2 = cuusp_PickerScreen_getDescriptionLabel($rt_nullCheck($p1.$this$0191));
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13778));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13779));
         jl_AbstractStringBuilder_append1(var$3, $p1.$$index + 1 | 0);
         jl_AbstractStringBuilder_append0(var$3, 47);
         jl_AbstractStringBuilder_append1(var$3, ($rt_nullCheck($p1.$$reposToUpdate0)).$size9);
@@ -1926079,7 +1926180,7 @@ cuuss_LoadGameScreen$redownloadUnupdatedMods$1$1_invoke = ($this, $p1, $p2) => {
                 var$3 = new cuup_ToastPopup;
                 $p2 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_($p2);
-                jl_AbstractStringBuilder_append($p2, $rt_s(13779));
+                jl_AbstractStringBuilder_append($p2, $rt_s(13780));
                 var$4 = $p1.$$reposToUpdate;
                 $ptr = 3;
                 continue main;
@@ -1926109,7 +1926210,7 @@ cuuss_LoadGameScreen$redownloadUnupdatedMods$1$1_invoke = ($this, $p1, $p2) => {
         $p2 = cuusp_PickerScreen_getDescriptionLabel($rt_nullCheck($p1.$this$0253));
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13780));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13781));
         jl_AbstractStringBuilder_append1(var$3, ($rt_nullCheck($p1.$$reposToUpdate)).$size9);
         $p1 = jl_AbstractStringBuilder_toString(var$3);
         $p2 = $rt_nullCheck($p2);
@@ -1926159,9 +1926260,9 @@ let kc_RingBuffer__init_ = ($this, $buffer, $filledSize) => {
             if (!($filledSize <= var$4 ? 1 : 0)) {
                 var$3 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_(var$3);
-                jl_AbstractStringBuilder_append(var$3, $rt_s(13781));
-                jl_AbstractStringBuilder_append1(var$3, $filledSize);
                 jl_AbstractStringBuilder_append(var$3, $rt_s(13782));
+                jl_AbstractStringBuilder_append1(var$3, $filledSize);
+                jl_AbstractStringBuilder_append(var$3, $rt_s(13783));
                 jl_AbstractStringBuilder_append1(var$3, ($rt_nullCheck($this.$buffer2)).data.length);
                 var$5 = jl_AbstractStringBuilder_toString(var$3);
                 var$3 = new jl_IllegalArgumentException;
@@ -1926175,7 +1926276,7 @@ let kc_RingBuffer__init_ = ($this, $buffer, $filledSize) => {
         }
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13783));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13784));
         jl_AbstractStringBuilder_append1(var$3, $filledSize);
         var$5 = jl_AbstractStringBuilder_toString(var$3);
         var$3 = new jl_IllegalArgumentException;
@@ -1926462,7 +1926563,7 @@ kc_RingBuffer_removeFirst = ($this, $n) => {
         if (!($n >= 0 ? 1 : 0)) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(13784));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(13785));
             jl_AbstractStringBuilder_append1(var$2, $n);
             var$3 = jl_AbstractStringBuilder_toString(var$2);
             var$2 = new jl_IllegalArgumentException;
@@ -1926497,9 +1926598,9 @@ kc_RingBuffer_removeFirst = ($this, $n) => {
         }
         var$2 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$2);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13785));
-        jl_AbstractStringBuilder_append1(var$2, $n);
         jl_AbstractStringBuilder_append(var$2, $rt_s(13786));
+        jl_AbstractStringBuilder_append1(var$2, $n);
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13787));
         $ptr = 3;
         continue main;
     case 2:
@@ -1927514,7 +1927615,7 @@ let cuuo_TechnologyDescriptions$getSeeAlsoObjects$lambda$_15_0_invoke = (var$0, 
     case 0:
         var$1 = $rt_castToInterface(var$1, cumr_IRulesetObject);
         var$2 = var$0.$_02061;
-        var$3 = $rt_s(13787);
+        var$3 = $rt_s(13788);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$3);
@@ -1927893,14 +1927994,14 @@ culg_GithubAPI$fetchPreviewImageOrNull$lambda$_13_0_invoke = (var$0, var$1) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13788);
+        var$2 = $rt_s(13789);
         $ptr = 2;
     case 2:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
         if ($rt_suspending()) {
             break main;
         }
-        var$2 = $rt_s(13789);
+        var$2 = $rt_s(13790);
         var$3 = $rt_s(180);
         $ptr = 3;
     case 3:
@@ -1927974,7 +1928075,7 @@ let cuusm_EditFriendScreen$_init_$lambda$_0_1_invoke = var$0 => {
         var$3 = var$0.$_2190;
         var$4 = new cuup_ConfirmPopup;
         var$5 = var$1;
-        var$1 = $rt_s(13790);
+        var$1 = $rt_s(13791);
         var$6 = $rt_s(606);
         var$7 = 0;
         var$8 = null;
@@ -1928361,7 +1928462,7 @@ cuupo_AdvancedTab$addFontFamilySelect$loadFonts$1_invokeSuspend = ($this, $$resu
         }
         $font = $tmp;
         $$result = $rt_nullCheck($$result);
-        $$result = $rt_s(13791);
+        $$result = $rt_s(13792);
         $ptr = 12;
     case 12:
         kji_Intrinsics_checkNotNullParameter($font, $$result);
@@ -1928608,7 +1928709,7 @@ cuupo_KeyBindingsTab$onKeyHit$lambda$_5_1_invoke = (var$0, var$1) => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = $rt_castToClass(var$1, ju_LinkedHashMap);
-        var$2 = $rt_s(13792);
+        var$2 = $rt_s(13793);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNullParameter(var$1, var$2);
@@ -1928672,7 +1928773,7 @@ culg_DownloadAndExtractState$Downloading_message = ($this, $progress) => {
         if ($progress !== null) {
             var$2 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$2);
-            jl_AbstractStringBuilder_append(var$2, $rt_s(13793));
+            jl_AbstractStringBuilder_append(var$2, $rt_s(13794));
             var$3 = $progress.$value3;
             var$4 = 0;
             var$5 = 100;
@@ -1928695,7 +1928796,7 @@ culg_DownloadAndExtractState$Downloading_message = ($this, $progress) => {
 },
 culg_DownloadAndExtractState$Finishing = $rt_classWithoutFields(culg_DownloadAndExtractState),
 culg_DownloadAndExtractState$Finishing_message = ($this, $progress) => {
-    return $rt_s(13794);
+    return $rt_s(13795);
 },
 ikcps_SSEClientContent = $rt_classWithoutFields(ikhc_OutgoingContent$ContentWrapper);
 function ikcp_HttpTimeoutKt$applyRequestTimeout$killer$1() {
@@ -1928860,7 +1928961,7 @@ ikcp_HttpTimeoutKt$applyRequestTimeout$killer$1_invokeSuspend = ($this, $$result
         if (var$7) {
             $$this$trace$iv = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($$this$trace$iv);
-            jl_AbstractStringBuilder_append($$this$trace$iv, $rt_s(13795));
+            jl_AbstractStringBuilder_append($$this$trace$iv, $rt_s(13796));
             $$result = ($rt_nullCheck($$result)).$url1;
             $ptr = 15;
             continue main;
@@ -1929885,9 +1929986,9 @@ culm_OdMapExport$write$provincesJson$1_invokeSuspend = ($this, $$result) => {
         jl_AbstractStringBuilder__init_($tile);
         jl_AbstractStringBuilder_append0($tile, 34);
         jl_AbstractStringBuilder_append1($tile, $id);
-        jl_AbstractStringBuilder_append($tile, $rt_s(13796));
-        jl_AbstractStringBuilder_append1($tile, $id);
         jl_AbstractStringBuilder_append($tile, $rt_s(13797));
+        jl_AbstractStringBuilder_append1($tile, $id);
+        jl_AbstractStringBuilder_append($tile, $rt_s(13798));
         jl_AbstractStringBuilder_append1($tile, $country);
         jl_AbstractStringBuilder_append0($tile, 44);
         var$12 = jl_AbstractStringBuilder_toString($tile);
@@ -1929910,7 +1930011,7 @@ culm_OdMapExport$write$provincesJson$1_invokeSuspend = ($this, $$result) => {
             break main;
         }
         jl_AbstractStringBuilder_append($$result, $tile);
-        jl_AbstractStringBuilder_append($$result, $rt_s(13798));
+        jl_AbstractStringBuilder_append($$result, $rt_s(13799));
         $tile = $rt_nullCheck(culm_OdMapExport_INSTANCE);
         $ptr = 9;
     case 9:
@@ -1929920,9 +1930021,9 @@ culm_OdMapExport$write$provincesJson$1_invokeSuspend = ($this, $$result) => {
         }
         $tile = $tmp;
         jl_AbstractStringBuilder_append($$result, $tile);
-        jl_AbstractStringBuilder_append($$result, $rt_s(13799));
-        jl_AbstractStringBuilder_append1($$result, $id);
         jl_AbstractStringBuilder_append($$result, $rt_s(13800));
+        jl_AbstractStringBuilder_append1($$result, $id);
+        jl_AbstractStringBuilder_append($$result, $rt_s(13801));
         $ptr = 10;
     case 10:
         culm_OdTerrain_$callClinit();
@@ -1930224,9 +1930325,9 @@ culm_OdMapExport$write$lambda$_1_0_invoke = (var$0, var$1) => {
         jl_AbstractStringBuilder__init_(var$1);
         jl_AbstractStringBuilder_append0(var$1, 34);
         jl_AbstractStringBuilder_append1(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13796));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13797));
         jl_AbstractStringBuilder_append1(var$1, var$2);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13801));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13802));
         var$3 = $rt_nullCheck(culm_OdMapExport_INSTANCE);
         $ptr = 1;
     case 1:
@@ -1930236,7 +1930337,7 @@ culm_OdMapExport$write$lambda$_1_0_invoke = (var$0, var$1) => {
         }
         var$3 = $tmp;
         jl_AbstractStringBuilder_append(var$1, var$3);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13802));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13803));
         var$3 = $rt_nullCheck(culm_OdMapExport_INSTANCE);
         $ptr = 2;
     case 2:
@@ -1930246,9 +1930347,9 @@ culm_OdMapExport$write$lambda$_1_0_invoke = (var$0, var$1) => {
         }
         var$3 = $tmp;
         jl_AbstractStringBuilder_append(var$1, var$3);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13803));
-        jl_AbstractStringBuilder_append1(var$1, var$2);
         jl_AbstractStringBuilder_append(var$1, $rt_s(13804));
+        jl_AbstractStringBuilder_append1(var$1, var$2);
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13805));
         return jl_AbstractStringBuilder_toString(var$1);
     default: $rt_invalidPointer();
     }}
@@ -1930899,7 +1931000,7 @@ juz_ZipOutputStream_putNextEntry = ($this, $ze) => {
                     var$5 = Long_compare(var$4, (-1n));
                     if (!var$5 && $ze_0.$compressedSize === (-1n)) {
                         $ze = new juz_ZipException;
-                        var$6 = $rt_s(13805);
+                        var$6 = $rt_s(13806);
                         $ptr = 5;
                         continue main;
                     }
@@ -1930911,12 +1931012,12 @@ juz_ZipOutputStream_putNextEntry = ($this, $ze) => {
                     if (!var$5)
                         break a;
                     $ze = new juz_ZipException;
-                    var$6 = $rt_s(13805);
+                    var$6 = $rt_s(13806);
                     $ptr = 9;
                     continue main;
                 }
                 $ze = new juz_ZipException;
-                var$6 = $rt_s(13806);
+                var$6 = $rt_s(13807);
                 $ptr = 2;
                 continue main;
             }
@@ -1930952,7 +1931053,7 @@ juz_ZipOutputStream_putNextEntry = ($this, $ze) => {
                 var$5 = Long_compare(var$4, (-1n));
                 if (!var$5 && $ze_0.$compressedSize === (-1n)) {
                     $ze = new juz_ZipException;
-                    var$6 = $rt_s(13805);
+                    var$6 = $rt_s(13806);
                     $ptr = 5;
                     continue main;
                 }
@@ -1930964,12 +1931065,12 @@ juz_ZipOutputStream_putNextEntry = ($this, $ze) => {
                 if (!var$5)
                     break b;
                 $ze = new juz_ZipException;
-                var$6 = $rt_s(13805);
+                var$6 = $rt_s(13806);
                 $ptr = 9;
                 continue main;
             }
             $ze = new juz_ZipException;
-            var$6 = $rt_s(13806);
+            var$6 = $rt_s(13807);
             $ptr = 2;
             continue main;
         }
@@ -1931021,7 +1931122,7 @@ juz_ZipOutputStream_putNextEntry = ($this, $ze) => {
             $ze = new jl_IllegalArgumentException;
             var$6 = $ze_0.$name14;
             $ze_0 = jl_StringBuilder__init_();
-            var$9 = $rt_s(13807);
+            var$9 = $rt_s(13808);
             $ptr = 11;
             continue main;
         }
@@ -1931029,7 +1931130,7 @@ juz_ZipOutputStream_putNextEntry = ($this, $ze) => {
         var$6 = $ze_0.$name14;
         $ze_0 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_($ze_0);
-        var$9 = $rt_s(13808);
+        var$9 = $rt_s(13809);
         $ptr = 6;
         continue main;
     case 4:
@@ -1931377,7 +1931478,7 @@ juz_ZipOutputStream_write = ($this, $buffer, $off, $nbytes) => {
                 var$6 = $this.$currentEntry;
                 if (var$6 === null) {
                     var$6 = new juz_ZipException;
-                    var$7 = $rt_s(13809);
+                    var$7 = $rt_s(13810);
                     $ptr = 1;
                     continue main;
                 }
@@ -1931519,7 +1931620,7 @@ ktj_RegexExtensionsJDK8Kt_get = ($$this$get, $name) => {
         $namedGroups = $rt_isInstance($$this$get, kt_MatchNamedGroupCollection) ? $$this$get : null;
         if ($namedGroups === null) {
             $name = new jl_UnsupportedOperationException;
-            $$this$get = $rt_s(13810);
+            $$this$get = $rt_s(13811);
             $ptr = 7;
             continue main;
         }
@@ -1931540,7 +1931641,7 @@ ktj_RegexExtensionsJDK8Kt_get = ($$this$get, $name) => {
         $namedGroups = ki_PlatformImplementationsKt_IMPLEMENTATIONS;
         $$this$get = kt_MatcherMatchResult_access$getMatchResult($$this$get.$this$0165);
         $namedGroups = $rt_nullCheck($namedGroups);
-        $namedGroups = $rt_s(13811);
+        $namedGroups = $rt_s(13812);
         $ptr = 5;
     case 5:
         kji_Intrinsics_checkNotNullParameter($$this$get, $namedGroups);
@@ -1931563,7 +1931664,7 @@ ktj_RegexExtensionsJDK8Kt_get = ($$this$get, $name) => {
             continue main;
         }
         $$this$get = new jl_UnsupportedOperationException;
-        $name = $rt_s(13810);
+        $name = $rt_s(13811);
         $ptr = 9;
         continue main;
     case 7:
@@ -1931583,7 +1931684,7 @@ ktj_RegexExtensionsJDK8Kt_get = ($$this$get, $name) => {
             $$this$get = new jl_IllegalArgumentException;
             $namedGroups = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($namedGroups);
-            var$5 = $rt_s(13812);
+            var$5 = $rt_s(13813);
             $ptr = 12;
             continue main;
         }
@@ -1931615,7 +1931716,7 @@ ktj_RegexExtensionsJDK8Kt_get = ($$this$get, $name) => {
             $$this$get = new jl_IllegalArgumentException;
             $namedGroups = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($namedGroups);
-            var$5 = $rt_s(13812);
+            var$5 = $rt_s(13813);
             $ptr = 18;
             continue main;
         }
@@ -1931703,7 +1931804,7 @@ ktj_RegexExtensionsJDK8Kt_get = ($$this$get, $name) => {
             $$this$get = new jl_IllegalArgumentException;
             $namedGroups = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_($namedGroups);
-            var$5 = $rt_s(13812);
+            var$5 = $rt_s(13813);
             $ptr = 25;
             continue main;
         }
@@ -1932016,7 +1932117,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(8497);
         var$3 = 0;
-        var$4 = $rt_s(13813);
+        var$4 = $rt_s(13814);
         var$5 = $rt_s(8497);
         var$6 = null;
         var$7 = 4;
@@ -1932029,9 +1932130,9 @@ culm_OdTerrain__clinit_ = () => {
         }
         culm_OdTerrain_Ocean = var$1;
         var$1 = new culm_OdTerrain;
-        var$2 = $rt_s(13814);
+        var$2 = $rt_s(13815);
         var$3 = 1;
-        var$4 = $rt_s(13815);
+        var$4 = $rt_s(13816);
         var$5 = $rt_s(8496);
         var$6 = null;
         var$7 = 4;
@@ -1932046,7 +1932147,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(9572);
         var$3 = 2;
-        var$4 = $rt_s(13816);
+        var$4 = $rt_s(13817);
         var$5 = $rt_s(9572);
         var$6 = null;
         var$7 = 4;
@@ -1932059,9 +1932160,9 @@ culm_OdTerrain__clinit_ = () => {
         }
         culm_OdTerrain_Lakes = var$1;
         var$1 = new culm_OdTerrain;
-        var$2 = $rt_s(13817);
+        var$2 = $rt_s(13818);
         var$3 = 3;
-        var$4 = $rt_s(13818);
+        var$4 = $rt_s(13819);
         var$5 = $rt_s(9572);
         var$6 = null;
         var$7 = 4;
@@ -1932076,7 +1932177,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(8726);
         var$3 = 4;
-        var$4 = $rt_s(13819);
+        var$4 = $rt_s(13820);
         var$5 = $rt_s(8726);
         var$6 = null;
         var$7 = 4;
@@ -1932089,9 +1932190,9 @@ culm_OdTerrain__clinit_ = () => {
         }
         culm_OdTerrain_Mountain = var$1;
         var$1 = new culm_OdTerrain;
-        var$2 = $rt_s(13820);
+        var$2 = $rt_s(13821);
         var$3 = 5;
-        var$4 = $rt_s(13821);
+        var$4 = $rt_s(13822);
         var$5 = $rt_s(8723);
         var$6 = $rt_s(5470);
         $ptr = 6;
@@ -1932104,7 +1932205,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(8724);
         var$3 = 6;
-        var$4 = $rt_s(13822);
+        var$4 = $rt_s(13823);
         var$5 = $rt_s(8724);
         var$6 = null;
         var$7 = 4;
@@ -1932119,7 +1932220,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(8723);
         var$3 = 7;
-        var$4 = $rt_s(13823);
+        var$4 = $rt_s(13824);
         var$5 = $rt_s(8723);
         var$6 = null;
         var$7 = 4;
@@ -1932134,7 +1932235,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(5044);
         var$3 = 8;
-        var$4 = $rt_s(13824);
+        var$4 = $rt_s(13825);
         var$5 = $rt_s(5468);
         var$6 = $rt_s(5044);
         $ptr = 9;
@@ -1932147,7 +1932248,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(5043);
         var$3 = 9;
-        var$4 = $rt_s(13825);
+        var$4 = $rt_s(13826);
         var$5 = $rt_s(8723);
         var$6 = $rt_s(5043);
         $ptr = 10;
@@ -1932158,11 +1932259,11 @@ culm_OdTerrain__clinit_ = () => {
         }
         culm_OdTerrain_Jungle = var$1;
         var$1 = new culm_OdTerrain;
-        var$2 = $rt_s(13826);
+        var$2 = $rt_s(13827);
         var$3 = 10;
-        var$4 = $rt_s(13827);
+        var$4 = $rt_s(13828);
         var$5 = $rt_s(5468);
-        var$6 = $rt_s(13828);
+        var$6 = $rt_s(13829);
         $ptr = 11;
     case 11:
         culm_OdTerrain__init_0(var$1, var$2, var$3, var$4, var$5, var$6);
@@ -1932173,7 +1932274,7 @@ culm_OdTerrain__clinit_ = () => {
         var$1 = new culm_OdTerrain;
         var$2 = $rt_s(8727);
         var$3 = 11;
-        var$4 = $rt_s(13829);
+        var$4 = $rt_s(13830);
         var$5 = $rt_s(8727);
         var$6 = null;
         var$7 = 4;
@@ -1932186,9 +1932287,9 @@ culm_OdTerrain__clinit_ = () => {
         }
         culm_OdTerrain_Tundra = var$1;
         var$1 = new culm_OdTerrain;
-        var$2 = $rt_s(13830);
+        var$2 = $rt_s(13831);
         var$3 = 12;
-        var$4 = $rt_s(13831);
+        var$4 = $rt_s(13832);
         var$5 = $rt_s(8728);
         var$6 = null;
         var$7 = 4;
@@ -1932669,7 +1932770,7 @@ cuusm_MapEditorWesnothImporter$translateTerrainWML$1_invokeSuspend = ($this, $$r
         if ($rt_suspending()) {
             break main;
         }
-        $$result = $rt_s(13832);
+        $$result = $rt_s(13833);
         $ptr = 6;
     case 6:
         kji_Intrinsics_checkNotNullParameter(var$8, $$result);
@@ -1933561,7 +1933662,7 @@ let kcb_MapBuilder$EntryRef_checkForComodification = $this => {
         var$2 = $tmp;
         if (var$2 != $this.$expectedModCount2) {
             var$3 = new ju_ConcurrentModificationException;
-            var$1 = $rt_s(13833);
+            var$1 = $rt_s(13834);
             $ptr = 2;
             continue main;
         }
@@ -1933804,7 +1933905,7 @@ cuuss_LoadGameScreen$loadMissingModsAsync$1$2$1_invoke = ($this, $p1, $p2) => {
             break main;
         }
         $p2 = new cuup_ToastPopup;
-        var$3 = $rt_s(13834);
+        var$3 = $rt_s(13835);
         var$7 = $p1.$this$0193;
         var$8 = 0n;
         var$4 = 4;
@@ -1934372,7 +1934473,7 @@ cuupo_AdvancedTab$generateScreenshots$1$1$1_invoke = ($this, $p1, $p2) => {
         $p2 = new cbgu_GdxRuntimeException;
         var$3 = new jl_StringBuilder;
         jl_AbstractStringBuilder__init_(var$3);
-        jl_AbstractStringBuilder_append(var$3, $rt_s(13835));
+        jl_AbstractStringBuilder_append(var$3, $rt_s(13836));
         $ptr = 7;
         continue main;
     case 5:
@@ -1934406,7 +1934507,7 @@ cuupo_AdvancedTab$generateScreenshots$1$1$1_invoke = ($this, $p1, $p2) => {
                 $p2 = new cbgu_GdxRuntimeException;
                 var$3 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_(var$3);
-                jl_AbstractStringBuilder_append(var$3, $rt_s(13835));
+                jl_AbstractStringBuilder_append(var$3, $rt_s(13836));
                 $ptr = 7;
             } else {
                 throw $$e;
@@ -1934445,7 +1934546,7 @@ cuupo_AdvancedTab$generateScreenshots$1$1$1_invoke = ($this, $p1, $p2) => {
                 $p2 = new cbgu_GdxRuntimeException;
                 var$3 = new jl_StringBuilder;
                 jl_AbstractStringBuilder__init_(var$3);
-                jl_AbstractStringBuilder_append(var$3, $rt_s(13835));
+                jl_AbstractStringBuilder_append(var$3, $rt_s(13836));
                 $ptr = 7;
                 continue main;
             } else {
@@ -1934693,7 +1934794,7 @@ culm_FriendList$ErrorType__clinit_ = () => {
     main: while (true) { switch ($ptr) {
     case 0:
         var$1 = new culm_FriendList$ErrorType;
-        var$2 = $rt_s(13836);
+        var$2 = $rt_s(13837);
         var$3 = 0;
         $ptr = 1;
     case 1:
@@ -1934703,7 +1934804,7 @@ culm_FriendList$ErrorType__clinit_ = () => {
         }
         culm_FriendList$ErrorType_NOERROR = var$1;
         var$1 = new culm_FriendList$ErrorType;
-        var$2 = $rt_s(13837);
+        var$2 = $rt_s(13838);
         var$3 = 1;
         $ptr = 2;
     case 2:
@@ -1934713,7 +1934814,7 @@ culm_FriendList$ErrorType__clinit_ = () => {
         }
         culm_FriendList$ErrorType_NAME = var$1;
         var$1 = new culm_FriendList$ErrorType;
-        var$2 = $rt_s(13838);
+        var$2 = $rt_s(13839);
         var$3 = 2;
         $ptr = 3;
     case 3:
@@ -1934723,7 +1934824,7 @@ culm_FriendList$ErrorType__clinit_ = () => {
         }
         culm_FriendList$ErrorType_ID = var$1;
         var$1 = new culm_FriendList$ErrorType;
-        var$2 = $rt_s(13839);
+        var$2 = $rt_s(13840);
         var$3 = 3;
         $ptr = 4;
     case 4:
@@ -1934733,7 +1934834,7 @@ culm_FriendList$ErrorType__clinit_ = () => {
         }
         culm_FriendList$ErrorType_NONAME = var$1;
         var$1 = new culm_FriendList$ErrorType;
-        var$2 = $rt_s(13840);
+        var$2 = $rt_s(13841);
         var$3 = 4;
         $ptr = 5;
     case 5:
@@ -1934743,7 +1934844,7 @@ culm_FriendList$ErrorType__clinit_ = () => {
         }
         culm_FriendList$ErrorType_NOID = var$1;
         var$1 = new culm_FriendList$ErrorType;
-        var$2 = $rt_s(13841);
+        var$2 = $rt_s(13842);
         var$3 = 5;
         $ptr = 6;
     case 6:
@@ -1934753,7 +1934854,7 @@ culm_FriendList$ErrorType__clinit_ = () => {
         }
         culm_FriendList$ErrorType_YOURSELF = var$1;
         var$1 = new culm_FriendList$ErrorType;
-        var$2 = $rt_s(13842);
+        var$2 = $rt_s(13843);
         var$3 = 6;
         $ptr = 7;
     case 7:
@@ -1935080,7 +1935181,7 @@ let cuupo_MultiplayerTab$addMultiplayerServerOptions$lambda$3$1$lambda$_20_0_inv
     case 0:
         var$1 = var$1;
         var$2 = var$0.$_01269;
-        var$1 = ($rt_nullCheck(var$1)).$value4 ? $rt_s(13263) : $rt_s(13262);
+        var$1 = ($rt_nullCheck(var$1)).$value4 ? $rt_s(13264) : $rt_s(13263);
         var$3 = 1;
         var$2 = $rt_nullCheck(var$2);
         $ptr = 1;
@@ -1935123,7 +1935224,7 @@ let cuupo_MultiplayerTab$setPassword$lambda$1$lambda$_25_0_invoke = (var$0, var$
         var$4 = var$0.$_2187;
         var$5 = var$0.$_383;
         if (!($rt_nullCheck(var$1)).$value4) {
-            var$1 = $rt_s(13311);
+            var$1 = $rt_s(13312);
             var$6 = 1;
             var$2 = $rt_nullCheck(var$2);
             $ptr = 1;
@@ -1936133,7 +1936234,7 @@ cuaw_WebFont$getModFonts$1_invokeSuspend = ($this, $$result) => {
         switch ($this.$label294) {
             case 0:
                 k_ResultKt_throwOnFailure($$result);
-                var$4 = $rt_wrapArray(jl_String, [$rt_s(13843), $rt_s(13844)]);
+                var$4 = $rt_wrapArray(jl_String, [$rt_s(13844), $rt_s(13845)]);
                 $ptr = 2;
                 continue main;
             case 1:
@@ -1936274,7 +1936375,7 @@ cuaw_WebFont$getModFonts$1_invokeSuspend = ($this, $$result) => {
             continue main;
         }
         $mod_0 = $font.$extension();
-        $$result = $rt_s(13845);
+        $$result = $rt_s(13846);
         $ptr = 10;
     case 10:
         kji_Intrinsics_checkNotNullExpressionValue($mod_0, $$result);
@@ -1936424,7 +1936525,7 @@ cuaw_WebFont$getModFonts$1_invokeSuspend = ($this, $$result) => {
             break main;
         }
         $$result = $tmp;
-        $fileSystemTypes = $rt_s(13846);
+        $fileSystemTypes = $rt_s(13847);
         $$result = $rt_nullCheck($$result);
         $ptr = 22;
     case 22:
@@ -1936461,7 +1936562,7 @@ cuaw_WebFont$getModFonts$1_invokeSuspend = ($this, $$result) => {
             break main;
         }
         $$result = $tmp;
-        $font = $rt_s(13846);
+        $font = $rt_s(13847);
         $$result = $rt_nullCheck($$result);
         $ptr = 26;
     case 26:
@@ -1936781,7 +1936882,7 @@ kcfi_SafeCollectorKt__clinit_ = () => {
     case 0:
         kcfi_SafeCollectorKt$emitFun$1_$callClinit();
         var$1 = kcfi_SafeCollectorKt$emitFun$1_INSTANCE;
-        var$2 = $rt_s(13847);
+        var$2 = $rt_s(13848);
         $ptr = 1;
     case 1:
         kji_Intrinsics_checkNotNull0(var$1, var$2);
@@ -1937593,7 +1937694,7 @@ kcfi_SafeCollectorKt$emitFun$1__clinit_ = () => {
     let var$1;
     var$1 = new kcfi_SafeCollectorKt$emitFun$1;
     kcfi_SafeCollectorKt$emitFun$1_$callClinit();
-    kji_FunctionReferenceImpl__init_(var$1, 3, $rt_cls(kcf_FlowCollector), $rt_s(13848), $rt_s(13849), 0);
+    kji_FunctionReferenceImpl__init_(var$1, 3, $rt_cls(kcf_FlowCollector), $rt_s(13849), $rt_s(13850), 0);
     kcfi_SafeCollectorKt$emitFun$1_INSTANCE = var$1;
 };
 function kcfi_SafeCollector_commonKt$checkContext$lambda$_0_0() {
@@ -1937626,7 +1937727,7 @@ let kcfi_SafeCollector_commonKt$checkContext$lambda$_0_0_invoke = (var$0, var$1,
         kc_Job_$callClinit();
         if (var$1 === kc_Job_Key) {
             var$1 = $rt_castToInterface(var$3, kc_Job);
-            var$3 = $rt_s(13850);
+            var$3 = $rt_s(13851);
             $ptr = 2;
             continue main;
         }
@@ -1937649,7 +1937750,7 @@ let kcfi_SafeCollector_commonKt$checkContext$lambda$_0_0_invoke = (var$0, var$1,
             var$5 = new jl_IllegalStateException;
             var$3 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$3);
-            jl_AbstractStringBuilder_append(var$3, $rt_s(13851));
+            jl_AbstractStringBuilder_append(var$3, $rt_s(13852));
             $ptr = 4;
             continue main;
         }
@@ -1937672,7 +1937773,7 @@ let kcfi_SafeCollector_commonKt$checkContext$lambda$_0_0_invoke = (var$0, var$1,
             var$5 = new jl_IllegalStateException;
             var$3 = new jl_StringBuilder;
             jl_AbstractStringBuilder__init_(var$3);
-            jl_AbstractStringBuilder_append(var$3, $rt_s(13851));
+            jl_AbstractStringBuilder_append(var$3, $rt_s(13852));
             $ptr = 4;
             continue main;
         }
@@ -1937686,7 +1937787,7 @@ let kcfi_SafeCollector_commonKt$checkContext$lambda$_0_0_invoke = (var$0, var$1,
         }
         var$2 = $tmp;
         var$2 = $rt_nullCheck(var$2);
-        jl_AbstractStringBuilder_append(var$2, $rt_s(13852));
+        jl_AbstractStringBuilder_append(var$2, $rt_s(13853));
         $ptr = 5;
     case 5:
         $tmp = jl_StringBuilder_append0(var$2, var$1);
@@ -1937695,7 +1937796,7 @@ let kcfi_SafeCollector_commonKt$checkContext$lambda$_0_0_invoke = (var$0, var$1,
         }
         var$1 = $tmp;
         var$1 = $rt_nullCheck(var$1);
-        jl_AbstractStringBuilder_append(var$1, $rt_s(13853));
+        jl_AbstractStringBuilder_append(var$1, $rt_s(13854));
         var$1 = $rt_nullCheck(jl_AbstractStringBuilder_toString(var$1));
         $ptr = 6;
     case 6:
@@ -1977592,8 +1977693,8 @@ cuusn_AcceptModErrorsPopup, [[k_Metadata$$_impl_create, 1, [2, 4, 0], [1, 0, 3],
 "Lcom/unciv/ui/screens/overviewscreen/GlobalPoliticsDiagramGroup$WidgetEntry$Icon;", "Lcom/unciv/ui/screens/overviewscreen/GlobalPoliticsDiagramGroup$WidgetEntry$Line;", "Unciv:core"], "", "", 48]], cuuso_ResourcesOverviewTab$ExtraInfoOrigin, [[k_Metadata$$_impl_create, 1, [2, 4, 0], [1, 0, 3], ["\u0000\u0012\n\u0002\u0018\u0002\n\u0002\u0010\u0010\n\u0000\n\u0002\u0010\u000e\n\u0002\u0008\u000f\u0008\u0002\u0018\u0000 \u00112\u0008\u0012\u0004\u0012\u00020\u00000\u0001:\u0001\u0011B!\u0008\u0002\u0012\u0006\u0010\u0002\u001a\u00020\u0003\u0012\u0006\u0010\u0004\u001a\u00020\u0003\u0012\u0006\u0010\u0005\u001a\u00020\u0003¢\u0006\u0004\u0008\u0006\u0010\u0007R\u0011\u0010\u0002\u001a\u00020\u0003¢\u0006\u0008\n\u0000\u001a\u0004\u0008\u0008\u0010\tR\u0011\u0010\u0004\u001a\u00020\u0003¢\u0006\u0008\n\u0000\u001a\u0004\u0008\n\u0010\tR\u0011\u0010\u0005\u001a\u00020\u0003¢\u0006\u0008\n\u0000\u001a\u0004\u0008\u000b\u0010\tj\u0002\u0008\u000cj\u0002\u0008\rj\u0002\u0008\u000ej\u0002\u0008\u000fj\u0002\u0008\u0010¨\u0006\u0012"],
 ["Lcom/unciv/ui/screens/overviewscreen/ResourcesOverviewTab$ExtraInfoOrigin;", "", "horizontalCaption", "", "verticalCaption", "tooltip", "<init>", "(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V", "getHorizontalCaption", "()Ljava/lang/String;", "getVerticalCaption", "getTooltip", "Unimproved", "CelebratingWLTK", "DemandingWLTK", "TradeOffer", "Stockpile", "Companion", "Unciv:core"], "", "", 48]], cuusp_PromotionButton, [[k_Metadata$$_impl_create, 1, [2, 4, 0], [1, 0, 3], ["\u0000F\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u000b\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0007\n\u0002\u0008\u0006\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0002\n\u0002\u0008\u0002\n\u0002\u0010\"\n\u0002\u0018\u0002\n\u0002\u0008\u0002\u0008\u0000\u0018\u00002\u00020\u0001B\'\u0012\u0006\u0010\u0002\u001a\u00020\u0003\u0012\u0006\u0010\u0004\u001a\u00020\u0005\u0012\u0006\u0010\u0006\u001a\u00020\u0007\u0012\u0006\u0010\u0008\u001a\u00020\t¢\u0006\u0004\u0008\n\u0010\u000bJ*\u0010\u0015\u001a\u00020\u00162\u0006\u0010\u0017\u001a\u00020\u00052\u000c\u0010\u0018\u001a\u0008\u0012\u0004\u0012\u00020\u001a0\u00192\u000c\u0010\u001b\u001a\u0008\u0012\u0004\u0012\u00020\u00030\u0019R\u0011\u0010\u0002\u001a\u00020\u0003¢\u0006\u0008\n\u0000\u001a\u0004\u0008\u000c\u0010\rR\u0011\u0010\u0004\u001a\u00020\u0005¢\u0006\u0008\n\u0000\u001a\u0004\u0008\u0004\u0010\u000eR\u000e\u0010\u0006\u001a\u00020\u0007X\u0004¢\u0006\u0002\n\u0000R\u000e\u0010\u000f\u001a\u00020\u0010X\u0004¢\u0006\u0002\n\u0000R\u0016\u0010\u0011\u001a\n \u0012*\u0004\u0018\u00010\u00070\u0007X\u0004¢\u0006\u0002\n\u0000R\u0016\u0010\u0013\u001a\n \u0012*\u0004\u0018\u00010\u00140\u0014X\u0004¢\u0006\u0002\n\u0000¨\u0006\u001c"],
 ["Lcom/unciv/ui/screens/pickerscreens/PromotionButton;", "Lcom/unciv/ui/components/widgets/BorderedTable;", "node", "Lcom/unciv/ui/screens/pickerscreens/PromotionTree$PromotionNode;", "isPickable", "", "adoptedLabelStyle", "Lcom/badlogic/gdx/scenes/scene2d/ui/Label$LabelStyle;", "maxWidth", "", "<init>", "(Lcom/unciv/ui/screens/pickerscreens/PromotionTree$PromotionNode;ZLcom/badlogic/gdx/scenes/scene2d/ui/Label$LabelStyle;F)V", "getNode", "()Lcom/unciv/ui/screens/pickerscreens/PromotionTree$PromotionNode;",
-"()Z", "label", "Lcom/badlogic/gdx/scenes/scene2d/ui/Label;", "defaultLabelStyle", "kotlin.jvm.PlatformType", "colors", "Lcom/unciv/ui/screens/pickerscreens/PromotionScreenColors;", "updateColor", "", "isSelected", "pathToSelection", "", "Lcom/unciv/models/ruleset/unit/Promotion;", "prerequisites", "Unciv:core"], "", "", 48]], cuusm_ModInfoAndActionPane$addPreviewImage$1, [[kcji_DebugMetadata$$_impl_create, 2, "ModInfoAndActionPane.kt", [153], [], [], [], "invokeSuspend", "com.unciv.ui.screens.modmanager.ModInfoAndActionPane$addPreviewImage$1",
-[155]], [k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], ["\u0000\n\n\u0000\n\u0002\u0010\u0002\n\u0002\u0018\u0002\u0010\u0000\u001a\u00020\u0001*\u00020\u0002H\n"], ["<anonymous>", "", "Lkotlinx/coroutines/CoroutineScope;"], "", "", 1328]], ikcc_DelegatedRequest, [[k_Metadata$$_impl_create, 1, [2, 3, 0], [1, 0, 3], ["\u0000@\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0008\u0007\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0004\u0008\u0000\u0018\u00002\u00020\u0001B\u0017\u0012\u0006\u0010\u0003\u001a\u00020\u0002\u0012\u0006\u0010\u0004\u001a\u00020\u0001¢\u0006\u0004\u0008\u0005\u0010\u0006R\u001a\u0010\u0003\u001a\u00020\u00028\u0016X\u0004¢\u0006\u000c\n\u0004\u0008\u0003\u0010\u0007\u001a\u0004\u0008\u0008\u0010\tR\u0014\u0010\r\u001a\u00020\n8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u000b\u0010\u000cR\u0014\u0010\u0011\u001a\u00020\u000e8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u000f\u0010\u0010R\u0014\u0010\u0015\u001a\u00020\u00128VX\u0005¢\u0006\u0006\u001a\u0004\u0008\u0013\u0010\u0014R\u0014\u0010\u0019\u001a\u00020\u00168\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u0017\u0010\u0018R\u0014\u0010\u001d\u001a\u00020\u001a8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u001b\u0010\u001cR\u0014\u0010!\u001a\u00020\u001e8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u001f\u0010 ¨\u0006\""],
+"()Z", "label", "Lcom/badlogic/gdx/scenes/scene2d/ui/Label;", "defaultLabelStyle", "kotlin.jvm.PlatformType", "colors", "Lcom/unciv/ui/screens/pickerscreens/PromotionScreenColors;", "updateColor", "", "isSelected", "pathToSelection", "", "Lcom/unciv/models/ruleset/unit/Promotion;", "prerequisites", "Unciv:core"], "", "", 48]], cuusm_ModInfoAndActionPane$addPreviewImage$1, [[kcji_DebugMetadata$$_impl_create, 2, "ModInfoAndActionPane.kt", [155], [], [], [], "invokeSuspend", "com.unciv.ui.screens.modmanager.ModInfoAndActionPane$addPreviewImage$1",
+[157]], [k_Metadata$$_impl_create, 3, [2, 4, 0], [1, 0, 3], ["\u0000\n\n\u0000\n\u0002\u0010\u0002\n\u0002\u0018\u0002\u0010\u0000\u001a\u00020\u0001*\u00020\u0002H\n"], ["<anonymous>", "", "Lkotlinx/coroutines/CoroutineScope;"], "", "", 1328]], ikcc_DelegatedRequest, [[k_Metadata$$_impl_create, 1, [2, 3, 0], [1, 0, 3], ["\u0000@\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0008\u0007\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0004\u0008\u0000\u0018\u00002\u00020\u0001B\u0017\u0012\u0006\u0010\u0003\u001a\u00020\u0002\u0012\u0006\u0010\u0004\u001a\u00020\u0001¢\u0006\u0004\u0008\u0005\u0010\u0006R\u001a\u0010\u0003\u001a\u00020\u00028\u0016X\u0004¢\u0006\u000c\n\u0004\u0008\u0003\u0010\u0007\u001a\u0004\u0008\u0008\u0010\tR\u0014\u0010\r\u001a\u00020\n8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u000b\u0010\u000cR\u0014\u0010\u0011\u001a\u00020\u000e8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u000f\u0010\u0010R\u0014\u0010\u0015\u001a\u00020\u00128VX\u0005¢\u0006\u0006\u001a\u0004\u0008\u0013\u0010\u0014R\u0014\u0010\u0019\u001a\u00020\u00168\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u0017\u0010\u0018R\u0014\u0010\u001d\u001a\u00020\u001a8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u001b\u0010\u001cR\u0014\u0010!\u001a\u00020\u001e8\u0016X\u0005¢\u0006\u0006\u001a\u0004\u0008\u001f\u0010 ¨\u0006\""],
 ["Lio/ktor/client/call/DelegatedRequest;", "Lio/ktor/client/request/HttpRequest;", "Lio/ktor/client/call/HttpClientCall;", "call", "origin", "<init>", "(Lio/ktor/client/call/HttpClientCall;Lio/ktor/client/request/HttpRequest;)V", "Lio/ktor/client/call/HttpClientCall;", "getCall", "()Lio/ktor/client/call/HttpClientCall;", "Lio/ktor/util/Attributes;", "getAttributes", "()Lio/ktor/util/Attributes;", "attributes", "Lio/ktor/http/content/OutgoingContent;", "getContent", "()Lio/ktor/http/content/OutgoingContent;",
 "content", "Lkotlin/coroutines/CoroutineContext;", "getCoroutineContext", "()Lkotlin/coroutines/CoroutineContext;", "coroutineContext", "Lio/ktor/http/Headers;", "getHeaders", "()Lio/ktor/http/Headers;", "headers", "Lio/ktor/http/HttpMethod;", "getMethod", "()Lio/ktor/http/HttpMethod;", "method", "Lio/ktor/http/Url;", "getUrl", "()Lio/ktor/http/Url;", "url", "ktor-client-core"], "", "", 48]], ikcc_DelegatedResponse, [[k_Metadata$$_impl_create, 1, [2, 3, 0], [1, 0, 3], ["\u0000F\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0008\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0008\u000e\n\u0002\u0018\u0002\n\u0002\u0008\u0004\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0018\u0002\n\u0002\u0008\u0006\u0008\u0000\u0018\u00002\u00020\u0001B:\u0012\u0006\u0010\u0003\u001a\u00020\u0002\u0012\u0006\u0010\u0004\u001a\u00020\u0001\u0012\u0017\u0010\u0008\u001a\u0013\u0012\u0004\u0012\u00020\u0001\u0012\u0004\u0012\u00020\u00060\u0005¢\u0006\u0002\u0008\u0007\u0012\u0008\u0008\u0002\u0010\n\u001a\u00020\t¢\u0006\u0004\u0008\u000b\u0010\u000cR\u001a\u0010\u0003\u001a\u00020\u00028\u0016X\u0004¢\u0006\u000c\n\u0004\u0008\u0003\u0010\r\u001a\u0004\u0008\u000e\u0010\u000fR\u0014\u0010\u0004\u001a\u00020\u00018\u0002X\u0004¢\u0006\u0006\n\u0004\u0008\u0004\u0010\u0010R%\u0010\u0008\u001a\u0013\u0012\u0004\u0012\u00020\u0001\u0012\u0004\u0012\u00020\u00060\u0005¢\u0006\u0002\u0008\u00078\u0002X\u0004¢\u0006\u0006\n\u0004\u0008\u0008\u0010\u0011R\u001a\u0010\n\u001a\u00020\t8\u0016X\u0004¢\u0006\u000c\n\u0004\u0008\n\u0010\u0012\u001a\u0004\u0008\u0013\u0010\u0014R\u0014\u0010\u0017\u001a\u00020\u00068VX\u0004¢\u0006\u0006\u001a\u0004\u0008\u0015\u0010\u0016R\u001a\u0010\u0019\u001a\u00020\u00188\u0016X\u0004¢\u0006\u000c\n\u0004\u0008\u0019\u0010\u001a\u001a\u0004\u0008\u001b\u0010\u001cR\u0014\u0010 \u001a\u00020\u001d8VX\u0004¢\u0006\u0006\u001a\u0004\u0008\u001e\u0010\u001fR\u0014\u0010$\u001a\u00020!8VX\u0004¢\u0006\u0006\u001a\u0004\u0008\"\u0010#R\u0014\u0010(\u001a\u00020%8VX\u0004¢\u0006\u0006\u001a\u0004\u0008&\u0010\'R\u0014\u0010*\u001a\u00020%8VX\u0004¢\u0006\u0006\u001a\u0004\u0008)\u0010\'¨\u0006+"],
 ["Lio/ktor/client/call/DelegatedResponse;", "Lio/ktor/client/statement/HttpResponse;", "Lio/ktor/client/call/HttpClientCall;", "call", "origin", "Lkotlin/Function1;", "Lio/ktor/utils/io/ByteReadChannel;", "Lkotlin/ExtensionFunctionType;", "content", "Lio/ktor/http/Headers;", "headers", "<init>", "(Lio/ktor/client/call/HttpClientCall;Lio/ktor/client/statement/HttpResponse;Lkotlin/jvm/functions/Function1;Lio/ktor/http/Headers;)V", "Lio/ktor/client/call/HttpClientCall;", "getCall", "()Lio/ktor/client/call/HttpClientCall;",
@@ -1978420,42 +1978521,42 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 "Your [", "] lost its faith after spending too long inside enemy territory!", "] has attacked our [", "] has attacked an enemy [", "] has destroyed an enemy [", "] took [", "] tile damage", "] tile damage and was destroyed", "UnitTurnManager.startTurn", "] has fully healed", "DiplomacyManager.nextTurn", "One of our trades with [", "] has been cut short", "Your relationship with [", "] is about to degrade", "] degraded", "] is afraid of your military power!", "] will end in [3] turns", "] will end next turn",
 "DiplomacyManager.nextTurnDiplomaticModifiers", "] has made a counteroffer to your trade request", "automateCivilianUnit", "tryHeadTowardsEnemyCity", "closestReachableEnemyCity", "shortestPath", "Game ID copied to clipboard!", "Are you sure you ([", "]) want to resign?", "Are you sure you want to force the current player ([", "]) to resign?", "Are you sure you want to skip the turn of [", "Game name", "UserID copied to clipboard", "To create a multiplayer game, check the \'multiplayer\' toggle in the New Game screen, and for each human player insert that player\'s user ID.",
 "You can assign your own user ID there easily, and other players can copy their user IDs here and send them to you for you to include them in the game.", "Once you\'ve created your game, the Game ID gets automatically copied to your clipboard so you can send it to the other players.", "Players can enter your game by copying the game ID to the clipboard, and clicking on the \'Add multiplayer game\' button", "The symbol of your nation will appear next to the game when it\'s your turn", "tabs", "initStage", "MapEditor/MapEditorToolsDrawer/Handle",
-"mods-scroll", "styleName", "Author: [", "Open Github page", "Unparseable date: ", "{Updated}: ", "Size: [", "] MB", "] kB", "Could not load local preview file %s: %s", "modManagementScreen", "Enter search text", "Sort and Filter", "topic", "Current mods", "Downloadable mods", "ModManagementOptions/ExpanderTab", "Filter:", "Category:", "Sort Current:", "Sort Downloadable:", "Installed", "Copy game to clipboard", "\'-\' (hyphen)", "inputString", "errorDescription", " at index ", ", but was \'", "Buy", "Move unit out of city first",
-"PolicyScreen/Colors/", "ButtonBGPickable", "ButtonBGPickableSelected", "ButtonBGNotPickable", "ButtonBGNotPickableSelected", "ButtonBGAdopted", "ButtonBGAdoptedSelected", "ButtonIconPickable", "ButtonIconPickableSelected", "ButtonIconNotPickable", "ffffff33", "ButtonIconNotPickableSelected", "ButtonIconAdopted", "ButtonIconAdoptedSelected", "BranchBGCompleted", "BranchBGNotAdopted", "BranchBGAdopted", "BranchHeaderBG", "BranchLabelAdopted", "BranchLabelPickable", "BranchLabelNotPickable", "ffffff7f", ".neutralHello",
-".hateHello", "Demands", "Denounce ([30] turns)", "Negotiate Peace", "Offer Declaration of Friendship ([", "Give a Gift", "Pledge to protect", "Revoke Protection", "Demand Tribute", "{Type}:  {", "{Personality}:  {", "{Resources}:  ", "Ally: [", "] Influence", "Unknown civilization", "Reach 30 for friendship.", "{Protected by}: ", "Reach highest influence above 60 for alliance.", "Relationship changes in another [", "] is able to provide [", "] once [", "] researched.", "Gift Improvement", "Diplomatic Marriage ([",
-"] Gold)", "Build [", "] on [", "] (200 Gold)", "Tribute Willingness", "Sum:", "At least 0 to take gold, at least 30 and size 4 city for worker", "Take [", "] gold (-15 Influence)", "Take worker (-50 Influence)", "] (+[", "] influence)", "] turns remaining", "War against [", "We need you to help us defend against [", "]. Killing [", "] of their military units would slow their offensive.", "Currently you have killed [", "You need to find them first!", "] of their military units.", "onOfferClicked", "offersToDisplay",
-"otherSideOffers", "untradableOffers", "Strategic resources", "Stockpiled resources", "Declarations of war", "Peace Proposals", "Trade.", "Neo", "Nova", "Altera", "† {[", "[Gained] ‡ [", "] … [", "[Lost] ‡ [", "‡ {[", "… {[", "➡ {[", "] not required", "or [", "tilesWhereWeWillBeCaptured", " -> found connect road path to destination tile: %s, %s", " -> connect road failed", "Connect road failed!", "Connect road completed", "rulesets", "CivilopediaHistory.push called while navigating inside history", "CivilopediaHistory.navigateTo called with `index` not matching `entry` parameter",
-"item", "openHistory", "_init_$openHistory(Lcom/unciv/ui/screens/civilopediascreen/CivilopediaScreen;)V", "Test", "New map", "Error assigning continents: ", "Area: [", "] tiles, [", "]% water, [", "]% impassable, [", "] continents/islands", "{Natural Wonders} (", "Exit map editor", "{Starting locations} (", "Position: [", "Starting location(s): [", "Continent: [", "] tiles)", "continent", "Resource abundance", "{Resource abundance}:", "Partial", "MapEditor.MapGenerator", "Please don\'t use step \'Landmass\' with map type \'Empty\', create a new empty map instead.",
-"selectFile", "selectFile(Lcom/badlogic/gdx/files/FileHandle;)V", "loadHandler", "loadHandler(Lcom/badlogic/gdx/files/FileHandle;)V", "Delete map", "saveHandler", "saveHandler(Lcom/badlogic/gdx/files/FileHandle;)V", "Save map", "Map Name", "closeEditor", "closeEditor$Unciv_core()V", "MapSaver", "My new map", "Change map ruleset", "Revert to map ruleset", "applyControls", "applyControls()V", "Change the map to use the ruleset selected on this page", "revertControls", "revertControls()V", "Reset the controls to reflect the current map ruleset",
-"Failed to autosave map", "jsons/ModCategories.json", "] new categories", "unciv-mod-", "Name ↑", "↑", "NameDesc", "Name ↓", "↓", "Date ↑", "⌚↑", "DateDesc", "Date ↓", "⌚↓", "Stars", "Stars ↓", "✯↓", "Status ↓", "◉↓", "createDate", "modifyDate", "unciv-mod", "selectBox", "ReligionAutomation.rateBelief", "ReligionAutomation.foundReligion", "WORKABLE", "PURCHASABLE", "BLOCKADED", "clickHandler", "clickHandler()V", "This may result in breaking your promise to [", "move", "move()V", "Do you want to stage a coup in [",
-"] with a [", "]% chance of success?", "Stage Coup", "] Victory", "Done!", "additionalInfo", "currentPlayer", "defeatedPlayerStyle", "Gift [", "] gold (+[", "QuestManager", "] is being invaded by Barbarians! Destroy Barbarians near their territory to earn Influence.", "Turn ", " - civ ", ": workerAutomation tilesOfConnectedCities are:", "\tempty", "destinations", "candidateCities", "tilesWithEnemies", "Entry(category=", ", entry=", ", scroll=", "Paste from clipboard", "Generator steps", "Brush ([", "]):", "TerrainFeatures",
-"Features", "Rivers", "StartingLocations", "Starting locations", "selectAction", "Are you sure you want to delete this map?", "incompatibilities", "onOK", "Change map to fit selected ruleset?", "getContents(...)", "Could not load map!", "usage=map", "border_size=1", "openFileDialog", "openFileDialog()V", "odmap", "An overlay image is incompatible with world wrap and was deactivated.", "Choose an image", "jpg", "jpeg", "drawer", "mod2", " - {Updated}", "OtherIcons/ModUpdate", "Please enter the mod repository -or- archive zip -or- branch -or- release -or- commit url:",
-"Download", "Could not download mod list", "Error parsing emitter: ", "minParticleCount", "maxParticleCount", "- Scale -", "attached", "continuous", "aligned", "additive", "behind", "premultipliedAlpha", "spriteMode", "Missing value: ", "$this$addWltkIcon", "PolicyScreen/PolicyBranchAdoptButton", "Are you sure you want to adopt [", "Denounce [", "VeryNegative", "Insignificant", "VeryPositive", "Revoke protection for [", "Declare Protection of [", "Peace with [", "Buffer is empty", "Buffer contains less bytes then required (byteCount: ",
-") is not within the range [0..2147483647)", "Returned too many bytes", "Returned negative read bytes count", "{Military} {Land}", "page", "TileImprovementRank(tilePriority=", ", improvementPriority=", ", bestImprovement=", ", repairImprovment=", "fromCity", "toCity", "subCategory", "Could not load map generation settings", "Landmass", "Generate landmass", "HumidityAndTemperature", "Humidity and temperature", "Elevation", "Raise mountains and hills", "LakesAndCoast", "Lakes and coastline", "Sprout vegetation",
-"RareFeatures", "Spawn rare features", "Ice", "Distribute ice", "Continents", "Assign continent IDs", "Place Natural Wonders", "Let the rivers flow", "Spread Resources", "AncientRuins", "Create ancient ruins", "-> %s: %.1f (%.1f), %.1f / %.1f", "active", "lowMin", "lowMax", "ParticleEffectData(index=", ", effect=", ", startPoint=", ", endPoint=", ", delay=", ", travelTime=", ", interpolation=", "⚙ ", "counter", "editTab", "Remove features", "Remove resource", "Remove improvement", "Remove starting locations",
-"Use for new game \"Select players\" button:", "] cities need a [", "] to allow construction of [", "Are you sure you want to sell this [", "Tutorial/We Love The King Day", "Reset Citizens", "CityScreen/CitizenManagementTable/ResetCell", "Avoid Growth", "CityScreen/CitizenManagementTable/AvoidCell", "Citizen Focus", "CityScreen/CitizenManagementTable/FocusCell", "Manual Specialists", "Auto Specialists", "roadPlans", "Allowed", "Invalid", "Unpurchasable", "UniqueAllowed", "OtherAllowed", "NotAllowed", "$this$uniquesToDescription",
-"This serializer can be used only with Json format.Expected Decoder to be JsonDecoder, got ", "kotlinx.serialization.json.JsonElement", "gitRepoUrl", "/archive/", ".zip", "/archive/refs/heads/", "https://codeload.github.com/", "/zip/", "/archive/refs/tags/", "x-ratelimit-remaining", "x-ratelimit-reset", "/preview.", "^(.*/(.*)/(.*))/archive/(?:.*/)?heads/([^.]+).zip$", "^(.*/(.*)/(.*))/tree/(.+?)/?$", "^(.*/(.*)/(.*))/archive/(?:.*/)?tags/(.+).zip$", "^(.*/(.*)/(.*))/releases/(?:.*/)?tag/(.+?)/?$", "^(.*/(.*)/(.*))/archive/([0-9a-z]{40})\\.zip$",
-"^.*//.*/(.+)/(.+?)/?$", "-unknown-", "^.*//(?:.*/)*([^/]+\\.zip)$", ".updating", "That is not a valid ZIP file", "ZIP entry points outside the destination", "Invalid Mod archive structure", "-main", "-master", "$this$config", "^https://github\\.com/([^/]+)/([^/]+)/archive/(.+)\\.zip$", "attachment;\\s*filename\\s*=\\s*([\"\'])?(.*?)\\1(;|$)", "Images\\..*", "\\.github", ".*\\.atlas", ".*\\.png", ".*\\.md", "\\.nomedia", "license", "tryLockTile", "tryLockTile(Lcom/unciv/view/TileView;)Z", "tryUnlockTile", "tryUnlockTile(Lcom/unciv/view/TileView;)Z",
-"holder", "newActors", "Background", "Lost", "Won", "showMinimap", "getShowMinimap()Z", "showZoomButtons", "getShowZoomButtons()Z", "forbidPopupClickBehindToClose", "getForbidPopupClickBehindToClose()Z", "useCirclesToIndicateMovableTiles", "getUseCirclesToIndicateMovableTiles()Z", "showUnitMovements", "getShowUnitMovements()Z", "showSettlersSuggestedCityLocations", "getShowSettlersSuggestedCityLocations()Z", "showTileYields", "getShowTileYields()Z", "showWorkedTiles", "getShowWorkedTiles()Z", "showResourcesAndImprovements",
-"getShowResourcesAndImprovements()Z", "showPixelImprovements", "getShowPixelImprovements()Z", "continuousRendering", "getContinuousRendering()Z", "unitMovementButtonAnimation", "getUnitMovementButtonAnimation()Z", "unitActionsTableAnimation", "getUnitActionsTableAnimation()Z", "mapAutoScroll", "getMapAutoScroll()Z", "$this$addWrapped", "Multi-turn AutoPlay amount", "extraCustomServerOptions", "dropboxOptions", "] Attack Sound", " {}", ": {[", "] Attack Sound}", "Notification [1]", "Notification [2]", "Adopt policy",
-"otherGameTurnNotificationSound", "getOtherGameTurnNotificationSound()Lcom/unciv/models/UncivSound;", "getValue()Lcom/unciv/ui/popups/options/MultiplayerSelectBoxHelpers$UncivSoundLabeled;", "soundsProvider", "lateInitialize$soundsProvider(Lcom/unciv/logic/files/IMediaFinder$LabeledSounds;)Lkotlinx/coroutines/flow/Flow;", "useAStarPathfinding", "getUseAStarPathfinding()Z", "VISIBLE_MAP", "getVISIBLE_MAP()Z", "SHOW_TILE_COORDS", "getSHOW_TILE_COORDS()Z", "SHOW_SETTLER_SCORES", "getSHOW_SETTLER_SCORES()Z", "SHOW_TILE_IMAGE_LOCATIONS",
-"getSHOW_TILE_IMAGE_LOCATIONS()Z", "SHOW_FPS", "getSHOW_FPS()Z", "saveZipped", "getSaveZipped()Z", "enableSceneDebug", "getEnableSceneDebug()Lcom/unciv/ui/screens/basescreen/SceneDebugMode;", "showLongPressIndicators", "getShowLongPressIndicators()Lcom/unciv/models/metadata/GameSettings$LongPressIndicatorSetting;", "godMode", "getGodMode()Z", "loadAsHotseatFromClipboard", "loadAsHotseatFromClipboard()V", "sequence1", "sequence2", "Intentional crash", "GithubTopicQuery", "Expected end of the object or comma",
-"Cannot read Json element because of unexpected ", "desc", "AutoPlayEndTurn", "AutoPlayMilitary", "AutoPlayCivilian", "Strategic resource", "Bonus resource", "Luxury resource", "shower", "dazzler", "wagon", "buyTileButton", "kotlinx.serialization.json.JsonObject", "JsonNull", "JsonLiteral", "JsonObject", "JsonArray", "Demographic", "newData", "newSelectedCiv", "sliderChanged", "sliderChanged(F)V", "togglePause", "togglePause()V", "orientation", "Do you want to reset completed tutorials?", "Reset", "MusicDownload",
-" \r\n\t\\", "(?<!:)/{2,}", "URL must start with http:// or https://", "TestIsAlive", "Your current password was rejected from the server", "You userId is unregistered! Set password to secure your userId", "Your current password has been succesfully verified", "Your authentication status could not be determined", "1234567890", "Autosave turns must be larger than 0!", "Autosave turns over 200 may take a lot of space on your device.", "Flow context cannot contain job in it. Had ", "loadFonts", "addFontFamilySelect$loadFonts()Lkotlinx/coroutines/flow/Flow;",
-"Invalid ID!", "Doing this will reset your current user ID to the clipboard contents - are you sure?", "WriteTranslations", "GenerateScreenshot", "An unknown field for index ", "See your stats breakdown", "Convert gold to science", "Great person points", "Current points", "Points per turn", "Pending trades", "Current trades", "OverviewScreen/TradesOverviewTab/OffersTable", "Click an icon to see the stats of this religion", "Religions to be founded: [?]", "Religions to be founded: [", "Minimal Faith required for\nthe next [great prophet equivalent]:",
-"Religious status:", "Pantheon Name:", "Religion Name:", "OverviewScreen/ReligionOverviewTab/BeliefDescription", "Founding Civ:", "Cities following this religion:", "Followers of this religion:", "Holy City:", "Far away", "Somewhere around [", "Near [", "In Progress", "Rewards / Effects:", "closedTurns", "OverviewScreen/NotificationLog/HighlightColor1", "#f0ead6", "OverviewScreen/NotificationLog/HighlightColor2", "#f5c993", "{Current turn} | ", "⏳ {", "} | ", "Current turn", "Mod: [", "#daa520", "Wrong number of repetitions of X pattern at ",
-"highMin", "highMax", "relative", "scalingCount", "scaling", "timelineCount", "timeline", "independent", "The loaded particle effect descriptor file uses an old invalid format. Please download the latest version of the Particle Editor tool and recreate the file by loading and saving it again.", "ParticleEmitter", "Missing value: independent", "colorsCount", "shape", "edges", "side", "single", "animated", "North", "NorthEast", "SouthEast", "South", "SouthWest", "NorthWest", "filterOtherUnit", "getBaseUnitCivilopediaTextLines$lambda$0$filterOtherUnit(Lcom/unciv/models/ruleset/unit/BaseUnit;Lcom/unciv/models/ruleset/unit/BaseUnit;)Z",
-"Pick promotion", "Default promotions for [", "null cannot be cast to non-null type com.badlogic.gdx.scenes.scene2d.ui.Cell<com.badlogic.gdx.scenes.scene2d.Actor?>", "adoptedLabelStyle", "PromotionScreen/PromotionButton", "⏳\n", " - {Path to [", "] is ambiguous}", "imageUpTint", "imageOverTint", "General/KeyCapturingButton", "initialStyle", "null cannot be cast to non-null type com.unciv.ui.components.widgets.KeyCapturingButton.KeyCapturingButtonStyle", "getImage(...)", "Hit the desired key now", "myButton",
-"\\f", "\\u", "General/DisabledBox", "Requirements could not be determined.\nChoose a base to check this Mod.", "Load latest multiplayer state after error", "Authenticate", "Please enter your server password", "complete", "complete(Ljava/lang/Object;)Z", "National Wonders", "pediaScreen", "linkAction", "-Combined-", "Search text:", "Mod filter:", "growX(...)", "Search!", ".*", "Invalid regular expression", "Results", "resultExpander", "Could not save game to clipboard!", "Could not delete game!", "newName",
-"onException", "Changing name of game %s to", "Base values", "Bonuses", "Final", "- ", "onLoaded", "Initiating UI to save GameInfo %s to custom location %s", "That map is invalid!", "{That map is invalid!}\n{(\"[", "]\" does not conform to TerrainCodesWML)}", "base", "Please enter a file name", "File name:", "/\\/\\/", "Do you want to overwrite ", "absoluteLocalPath", "absoluteExternalPath", "external(...)", "Ⓛ", "Ⓔ", "  ..", "parent(...)", "extensions", "We will remember this.", ".denounced", ".attacked", "gppBreakdown",
-"«GOLD»{", "}«» ({", "modCheckResult", "Are you really sure you want to play with the following known problems?", "Error:", "«RED»Error«»:", "Warning:", "«GOLD»Warning«»:", "OK:", "«GREEN»OK«»:", "Rank", "Value", "Best", "Average", "Worst", "VictoryScreen/CivGroup", "civEntry", "missingFields", "Fields ", "Field \'", "\' is required for type with serial name \'", "\', but it was missing", " are required for type with serial name \'", "\', but they were missing", "Can\'t begin reading element, unexpected token",
-"Failed to write body: ", "columns", "SortableGrid currently does not support separateHeader combined with expanding columns", "SortableGrid initialized with all columns hidden", "You can\'t call SortableGrid.getHeader unless you set separateHeader to true", "reversed(...)", "column", "headerActor", "CityColumn", "Status\n(puppet, resistance or being razed)", "ConstructionIcon", "Garrison", "Garrisoned by unit", "CityDefense", "City defense", "Majority Religion", "details", "totals", "actionContext", "EditName",
-"†", "RangedStrength", "‡", "➡", "ClosestCity", "Closest city", "OverviewScreen/UnitOverviewTab/UnitSupplyTable", "Base Supply", "Total Supply", "In Use", "Supply Deficit", "Production Penalty", "Increase your supply or reduce the amount of units to remove the production penalty", "point", "square", "ellipse", "both", "There are four types of beliefs: Pantheon, Founder, Follower and Enhancer beliefs.", "Pantheon and Follower beliefs apply to each city following your religion, while Founder and Enhancer beliefs only apply to the founder of a religion.",
-"MapLoader", "Failed to save map", "0%", "} - {", "^\n                (((?<start>\\d+)|[A-Za-z\\d_]+)\\ )*         # Space-separated prefixes allowed, if numeric it\'s a starting location, others are scenario-specific (we ignore)\n                (?<base>[A-Z_][a-z\\\\|/]{1,3})             # mandatory layer\n                (\\^(?<layer>[A-Z_][a-z\\\\|/]{1,3}))?       # optional layer separated by `^`\n            $", "jsons/WesnothImportMappings.json", "fallback", "Choose a Wesnoth map file", "Choose an Open Doctrines map",
-".odmap", "Unciv map", "Open Doctrines map export", "Are you SURE you want to delete this mod?", "REGULAR", "GREYED_OUT", "https://yairm210.github.io/Unciv/Other/Multiplayer/#hosting-a-multiplayer-server", "Ascending", "Descending", "conditionalType", "undefeatedCivs", "toggleSelection", "toggleSelection(Lcom/unciv/logic/civilization/Civilization;)V", "selectedCivs", "selectedRelations", "groupName", "groupColor", "Unbuilt", "Not built", "NotFound", "Not found", " <", "Would you like to purchase [", "You are buying a religious unit in a city that doesn\'t follow the religion you founded ([",
-"]). This means that the unit is tied to that foreign religion ([", "]) and will be less useful.", "Are you really sure you want to purchase this unit?", "absolute(...)", "Exception while generating map", "The parsed date is outside the range representable by Instant (Unix epoch second ", "Cancelling request because engine Job failed with error: ", "Cancelling request because engine Job completed", "Engine failed", "UnitIcons/Settler", "{Total} ", "OtherIcons/CityStatus", "BuildingIcons/Walls", "ReligionIcons/Holy",
-"] ⛏", "Both size ", " and step ", " must be greater than zero.", "size ", "onPromotionsTableClick", "getPromotionsTable$onPromotionsTableClick(ZLcom/unciv/view/MapUnitView;Lcom/unciv/ui/screens/overviewscreen/UnitOverviewTab;Ljava/lang/String;)V", "}/{", "civWidget", "otherCivWidget", "civ1", "civ2", "diagram", "Number of tiles with this resource\nin your territory, without an\nappropriate improvement to use it", "WLTK+", "Number of your cities celebrating\n\'We Love The King Day\' thanks\nto access to this resource",
-"WLTK demand", "WLTK-", "Number of your cities\ndemanding this resource for\n\'We Love The King Day\'", "Trade offer", "Resources we\'re offering in trades", "The currently accumulated stockpile amount", "turnTable", "OverviewScreen/NotificationOverviewTable/Notification", "pathToSelection", "prerequisites", "Link copied to clipboard", "newSort", "sortSymbol", "isAlliedAndUnimproved", "getLabel$isAlliedAndUnimproved(Lcom/unciv/ui/screens/overviewscreen/ResourcesOverviewTab;Lcom/unciv/logic/map/tile/Tile;)Z",
+"mods-scroll", "styleName", "Author: [", "Branch: [", "Open Github page", "Unparseable date: ", "{Updated}: ", "Size: [", "] MB", "] kB", "Could not load local preview file %s: %s", "modManagementScreen", "Enter search text", "Sort and Filter", "topic", "Current mods", "Downloadable mods", "ModManagementOptions/ExpanderTab", "Filter:", "Category:", "Sort Current:", "Sort Downloadable:", "Installed", "Copy game to clipboard", "\'-\' (hyphen)", "inputString", "errorDescription", " at index ", ", but was \'", "Buy",
+"Move unit out of city first", "PolicyScreen/Colors/", "ButtonBGPickable", "ButtonBGPickableSelected", "ButtonBGNotPickable", "ButtonBGNotPickableSelected", "ButtonBGAdopted", "ButtonBGAdoptedSelected", "ButtonIconPickable", "ButtonIconPickableSelected", "ButtonIconNotPickable", "ffffff33", "ButtonIconNotPickableSelected", "ButtonIconAdopted", "ButtonIconAdoptedSelected", "BranchBGCompleted", "BranchBGNotAdopted", "BranchBGAdopted", "BranchHeaderBG", "BranchLabelAdopted", "BranchLabelPickable", "BranchLabelNotPickable",
+"ffffff7f", ".neutralHello", ".hateHello", "Demands", "Denounce ([30] turns)", "Negotiate Peace", "Offer Declaration of Friendship ([", "Give a Gift", "Pledge to protect", "Revoke Protection", "Demand Tribute", "{Type}:  {", "{Personality}:  {", "{Resources}:  ", "Ally: [", "] Influence", "Unknown civilization", "Reach 30 for friendship.", "{Protected by}: ", "Reach highest influence above 60 for alliance.", "Relationship changes in another [", "] is able to provide [", "] once [", "] researched.", "Gift Improvement",
+"Diplomatic Marriage ([", "] Gold)", "Build [", "] on [", "] (200 Gold)", "Tribute Willingness", "Sum:", "At least 0 to take gold, at least 30 and size 4 city for worker", "Take [", "] gold (-15 Influence)", "Take worker (-50 Influence)", "] (+[", "] influence)", "] turns remaining", "War against [", "We need you to help us defend against [", "]. Killing [", "] of their military units would slow their offensive.", "Currently you have killed [", "You need to find them first!", "] of their military units.", "onOfferClicked",
+"offersToDisplay", "otherSideOffers", "untradableOffers", "Strategic resources", "Stockpiled resources", "Declarations of war", "Peace Proposals", "Trade.", "Neo", "Nova", "Altera", "† {[", "[Gained] ‡ [", "] … [", "[Lost] ‡ [", "‡ {[", "… {[", "➡ {[", "] not required", "or [", "tilesWhereWeWillBeCaptured", " -> found connect road path to destination tile: %s, %s", " -> connect road failed", "Connect road failed!", "Connect road completed", "rulesets", "CivilopediaHistory.push called while navigating inside history",
+"CivilopediaHistory.navigateTo called with `index` not matching `entry` parameter", "item", "openHistory", "_init_$openHistory(Lcom/unciv/ui/screens/civilopediascreen/CivilopediaScreen;)V", "Test", "New map", "Error assigning continents: ", "Area: [", "] tiles, [", "]% water, [", "]% impassable, [", "] continents/islands", "{Natural Wonders} (", "Exit map editor", "{Starting locations} (", "Position: [", "Starting location(s): [", "Continent: [", "] tiles)", "continent", "Resource abundance", "{Resource abundance}:",
+"Partial", "MapEditor.MapGenerator", "Please don\'t use step \'Landmass\' with map type \'Empty\', create a new empty map instead.", "selectFile", "selectFile(Lcom/badlogic/gdx/files/FileHandle;)V", "loadHandler", "loadHandler(Lcom/badlogic/gdx/files/FileHandle;)V", "Delete map", "saveHandler", "saveHandler(Lcom/badlogic/gdx/files/FileHandle;)V", "Save map", "Map Name", "closeEditor", "closeEditor$Unciv_core()V", "MapSaver", "My new map", "Change map ruleset", "Revert to map ruleset", "applyControls", "applyControls()V",
+"Change the map to use the ruleset selected on this page", "revertControls", "revertControls()V", "Reset the controls to reflect the current map ruleset", "Failed to autosave map", "jsons/ModCategories.json", "] new categories", "unciv-mod-", "Name ↑", "↑", "NameDesc", "Name ↓", "↓", "Date ↑", "⌚↑", "DateDesc", "Date ↓", "⌚↓", "Stars", "Stars ↓", "✯↓", "Status ↓", "◉↓", "createDate", "modifyDate", "unciv-mod", "selectBox", "ReligionAutomation.rateBelief", "ReligionAutomation.foundReligion", "WORKABLE", "PURCHASABLE",
+"BLOCKADED", "clickHandler", "clickHandler()V", "This may result in breaking your promise to [", "move", "move()V", "Do you want to stage a coup in [", "] with a [", "]% chance of success?", "Stage Coup", "] Victory", "Done!", "additionalInfo", "currentPlayer", "defeatedPlayerStyle", "Gift [", "] gold (+[", "QuestManager", "] is being invaded by Barbarians! Destroy Barbarians near their territory to earn Influence.", "Turn ", " - civ ", ": workerAutomation tilesOfConnectedCities are:", "\tempty", "destinations",
+"candidateCities", "tilesWithEnemies", "Entry(category=", ", entry=", ", scroll=", "Paste from clipboard", "Generator steps", "Brush ([", "]):", "TerrainFeatures", "Features", "Rivers", "StartingLocations", "Starting locations", "selectAction", "Are you sure you want to delete this map?", "incompatibilities", "onOK", "Change map to fit selected ruleset?", "getContents(...)", "Could not load map!", "usage=map", "border_size=1", "openFileDialog", "openFileDialog()V", "odmap", "An overlay image is incompatible with world wrap and was deactivated.",
+"Choose an image", "jpg", "jpeg", "drawer", "mod2", " - {Updated}", "OtherIcons/ModUpdate", "Please enter the mod repository -or- archive zip -or- branch -or- release -or- commit url:", "Download", "Could not download mod list", "Error parsing emitter: ", "minParticleCount", "maxParticleCount", "- Scale -", "attached", "continuous", "aligned", "additive", "behind", "premultipliedAlpha", "spriteMode", "Missing value: ", "$this$addWltkIcon", "PolicyScreen/PolicyBranchAdoptButton", "Are you sure you want to adopt [",
+"Denounce [", "VeryNegative", "Insignificant", "VeryPositive", "Revoke protection for [", "Declare Protection of [", "Peace with [", "Buffer is empty", "Buffer contains less bytes then required (byteCount: ", ") is not within the range [0..2147483647)", "Returned too many bytes", "Returned negative read bytes count", "{Military} {Land}", "page", "TileImprovementRank(tilePriority=", ", improvementPriority=", ", bestImprovement=", ", repairImprovment=", "fromCity", "toCity", "subCategory", "Could not load map generation settings",
+"Landmass", "Generate landmass", "HumidityAndTemperature", "Humidity and temperature", "Elevation", "Raise mountains and hills", "LakesAndCoast", "Lakes and coastline", "Sprout vegetation", "RareFeatures", "Spawn rare features", "Ice", "Distribute ice", "Continents", "Assign continent IDs", "Place Natural Wonders", "Let the rivers flow", "Spread Resources", "AncientRuins", "Create ancient ruins", "-> %s: %.1f (%.1f), %.1f / %.1f", "active", "lowMin", "lowMax", "ParticleEffectData(index=", ", effect=", ", startPoint=",
+", endPoint=", ", delay=", ", travelTime=", ", interpolation=", "⚙ ", "counter", "editTab", "Remove features", "Remove resource", "Remove improvement", "Remove starting locations", "Use for new game \"Select players\" button:", "] cities need a [", "] to allow construction of [", "Are you sure you want to sell this [", "Tutorial/We Love The King Day", "Reset Citizens", "CityScreen/CitizenManagementTable/ResetCell", "Avoid Growth", "CityScreen/CitizenManagementTable/AvoidCell", "Citizen Focus", "CityScreen/CitizenManagementTable/FocusCell",
+"Manual Specialists", "Auto Specialists", "roadPlans", "Allowed", "Invalid", "Unpurchasable", "UniqueAllowed", "OtherAllowed", "NotAllowed", "$this$uniquesToDescription", "This serializer can be used only with Json format.Expected Decoder to be JsonDecoder, got ", "kotlinx.serialization.json.JsonElement", "gitRepoUrl", "/archive/", ".zip", "/archive/refs/heads/", "https://codeload.github.com/", "/zip/", "/archive/refs/tags/", "x-ratelimit-remaining", "x-ratelimit-reset", "/preview.", "^(.*/(.*)/(.*))/archive/(?:.*/)?heads/([^.]+).zip$",
+"^(.*/(.*)/(.*))/tree/(.+?)/?$", "^(.*/(.*)/(.*))/archive/(?:.*/)?tags/(.+).zip$", "^(.*/(.*)/(.*))/releases/(?:.*/)?tag/(.+?)/?$", "^(.*/(.*)/(.*))/archive/([0-9a-z]{40})\\.zip$", "^.*//.*/(.+)/(.+?)/?$", "-unknown-", "^.*//(?:.*/)*([^/]+\\.zip)$", ".updating", "That is not a valid ZIP file", "ZIP entry points outside the destination", "Invalid Mod archive structure", "-main", "-master", "$this$config", "^https://github\\.com/([^/]+)/([^/]+)/archive/(.+)\\.zip$", "attachment;\\s*filename\\s*=\\s*([\"\'])?(.*?)\\1(;|$)",
+"Images\\..*", "\\.github", ".*\\.atlas", ".*\\.png", ".*\\.md", "\\.nomedia", "license", "tryLockTile", "tryLockTile(Lcom/unciv/view/TileView;)Z", "tryUnlockTile", "tryUnlockTile(Lcom/unciv/view/TileView;)Z", "holder", "newActors", "Background", "Lost", "Won", "showMinimap", "getShowMinimap()Z", "showZoomButtons", "getShowZoomButtons()Z", "forbidPopupClickBehindToClose", "getForbidPopupClickBehindToClose()Z", "useCirclesToIndicateMovableTiles", "getUseCirclesToIndicateMovableTiles()Z", "showUnitMovements",
+"getShowUnitMovements()Z", "showSettlersSuggestedCityLocations", "getShowSettlersSuggestedCityLocations()Z", "showTileYields", "getShowTileYields()Z", "showWorkedTiles", "getShowWorkedTiles()Z", "showResourcesAndImprovements", "getShowResourcesAndImprovements()Z", "showPixelImprovements", "getShowPixelImprovements()Z", "continuousRendering", "getContinuousRendering()Z", "unitMovementButtonAnimation", "getUnitMovementButtonAnimation()Z", "unitActionsTableAnimation", "getUnitActionsTableAnimation()Z", "mapAutoScroll",
+"getMapAutoScroll()Z", "$this$addWrapped", "Multi-turn AutoPlay amount", "extraCustomServerOptions", "dropboxOptions", "] Attack Sound", " {}", ": {[", "] Attack Sound}", "Notification [1]", "Notification [2]", "Adopt policy", "otherGameTurnNotificationSound", "getOtherGameTurnNotificationSound()Lcom/unciv/models/UncivSound;", "getValue()Lcom/unciv/ui/popups/options/MultiplayerSelectBoxHelpers$UncivSoundLabeled;", "soundsProvider", "lateInitialize$soundsProvider(Lcom/unciv/logic/files/IMediaFinder$LabeledSounds;)Lkotlinx/coroutines/flow/Flow;",
+"useAStarPathfinding", "getUseAStarPathfinding()Z", "VISIBLE_MAP", "getVISIBLE_MAP()Z", "SHOW_TILE_COORDS", "getSHOW_TILE_COORDS()Z", "SHOW_SETTLER_SCORES", "getSHOW_SETTLER_SCORES()Z", "SHOW_TILE_IMAGE_LOCATIONS", "getSHOW_TILE_IMAGE_LOCATIONS()Z", "SHOW_FPS", "getSHOW_FPS()Z", "saveZipped", "getSaveZipped()Z", "enableSceneDebug", "getEnableSceneDebug()Lcom/unciv/ui/screens/basescreen/SceneDebugMode;", "showLongPressIndicators", "getShowLongPressIndicators()Lcom/unciv/models/metadata/GameSettings$LongPressIndicatorSetting;",
+"godMode", "getGodMode()Z", "loadAsHotseatFromClipboard", "loadAsHotseatFromClipboard()V", "sequence1", "sequence2", "Intentional crash", "GithubTopicQuery", "Expected end of the object or comma", "Cannot read Json element because of unexpected ", "desc", "AutoPlayEndTurn", "AutoPlayMilitary", "AutoPlayCivilian", "Strategic resource", "Bonus resource", "Luxury resource", "shower", "dazzler", "wagon", "buyTileButton", "kotlinx.serialization.json.JsonObject", "JsonNull", "JsonLiteral", "JsonObject", "JsonArray",
+"Demographic", "newData", "newSelectedCiv", "sliderChanged", "sliderChanged(F)V", "togglePause", "togglePause()V", "orientation", "Do you want to reset completed tutorials?", "Reset", "MusicDownload", " \r\n\t\\", "(?<!:)/{2,}", "URL must start with http:// or https://", "TestIsAlive", "Your current password was rejected from the server", "You userId is unregistered! Set password to secure your userId", "Your current password has been succesfully verified", "Your authentication status could not be determined",
+"1234567890", "Autosave turns must be larger than 0!", "Autosave turns over 200 may take a lot of space on your device.", "Flow context cannot contain job in it. Had ", "loadFonts", "addFontFamilySelect$loadFonts()Lkotlinx/coroutines/flow/Flow;", "Invalid ID!", "Doing this will reset your current user ID to the clipboard contents - are you sure?", "WriteTranslations", "GenerateScreenshot", "An unknown field for index ", "See your stats breakdown", "Convert gold to science", "Great person points", "Current points",
+"Points per turn", "Pending trades", "Current trades", "OverviewScreen/TradesOverviewTab/OffersTable", "Click an icon to see the stats of this religion", "Religions to be founded: [?]", "Religions to be founded: [", "Minimal Faith required for\nthe next [great prophet equivalent]:", "Religious status:", "Pantheon Name:", "Religion Name:", "OverviewScreen/ReligionOverviewTab/BeliefDescription", "Founding Civ:", "Cities following this religion:", "Followers of this religion:", "Holy City:", "Far away", "Somewhere around [",
+"Near [", "In Progress", "Rewards / Effects:", "closedTurns", "OverviewScreen/NotificationLog/HighlightColor1", "#f0ead6", "OverviewScreen/NotificationLog/HighlightColor2", "#f5c993", "{Current turn} | ", "⏳ {", "} | ", "Current turn", "Mod: [", "#daa520", "Wrong number of repetitions of X pattern at ", "highMin", "highMax", "relative", "scalingCount", "scaling", "timelineCount", "timeline", "independent", "The loaded particle effect descriptor file uses an old invalid format. Please download the latest version of the Particle Editor tool and recreate the file by loading and saving it again.",
+"ParticleEmitter", "Missing value: independent", "colorsCount", "shape", "edges", "side", "single", "animated", "North", "NorthEast", "SouthEast", "South", "SouthWest", "NorthWest", "filterOtherUnit", "getBaseUnitCivilopediaTextLines$lambda$0$filterOtherUnit(Lcom/unciv/models/ruleset/unit/BaseUnit;Lcom/unciv/models/ruleset/unit/BaseUnit;)Z", "Pick promotion", "Default promotions for [", "null cannot be cast to non-null type com.badlogic.gdx.scenes.scene2d.ui.Cell<com.badlogic.gdx.scenes.scene2d.Actor?>", "adoptedLabelStyle",
+"PromotionScreen/PromotionButton", "⏳\n", " - {Path to [", "] is ambiguous}", "imageUpTint", "imageOverTint", "General/KeyCapturingButton", "initialStyle", "null cannot be cast to non-null type com.unciv.ui.components.widgets.KeyCapturingButton.KeyCapturingButtonStyle", "getImage(...)", "Hit the desired key now", "myButton", "\\f", "\\u", "General/DisabledBox", "Requirements could not be determined.\nChoose a base to check this Mod.", "Load latest multiplayer state after error", "Authenticate", "Please enter your server password",
+"complete", "complete(Ljava/lang/Object;)Z", "National Wonders", "pediaScreen", "linkAction", "-Combined-", "Search text:", "Mod filter:", "growX(...)", "Search!", ".*", "Invalid regular expression", "Results", "resultExpander", "Could not save game to clipboard!", "Could not delete game!", "newName", "onException", "Changing name of game %s to", "Base values", "Bonuses", "Final", "- ", "onLoaded", "Initiating UI to save GameInfo %s to custom location %s", "That map is invalid!", "{That map is invalid!}\n{(\"[",
+"]\" does not conform to TerrainCodesWML)}", "base", "Please enter a file name", "File name:", "/\\/\\/", "Do you want to overwrite ", "absoluteLocalPath", "absoluteExternalPath", "external(...)", "Ⓛ", "Ⓔ", "  ..", "parent(...)", "extensions", "We will remember this.", ".denounced", ".attacked", "gppBreakdown", "«GOLD»{", "}«» ({", "modCheckResult", "Are you really sure you want to play with the following known problems?", "Error:", "«RED»Error«»:", "Warning:", "«GOLD»Warning«»:", "OK:", "«GREEN»OK«»:", "Rank",
+"Value", "Best", "Average", "Worst", "VictoryScreen/CivGroup", "civEntry", "missingFields", "Fields ", "Field \'", "\' is required for type with serial name \'", "\', but it was missing", " are required for type with serial name \'", "\', but they were missing", "Can\'t begin reading element, unexpected token", "Failed to write body: ", "columns", "SortableGrid currently does not support separateHeader combined with expanding columns", "SortableGrid initialized with all columns hidden", "You can\'t call SortableGrid.getHeader unless you set separateHeader to true",
+"reversed(...)", "column", "headerActor", "CityColumn", "Status\n(puppet, resistance or being razed)", "ConstructionIcon", "Garrison", "Garrisoned by unit", "CityDefense", "City defense", "Majority Religion", "details", "totals", "actionContext", "EditName", "†", "RangedStrength", "‡", "➡", "ClosestCity", "Closest city", "OverviewScreen/UnitOverviewTab/UnitSupplyTable", "Base Supply", "Total Supply", "In Use", "Supply Deficit", "Production Penalty", "Increase your supply or reduce the amount of units to remove the production penalty",
+"point", "square", "ellipse", "both", "There are four types of beliefs: Pantheon, Founder, Follower and Enhancer beliefs.", "Pantheon and Follower beliefs apply to each city following your religion, while Founder and Enhancer beliefs only apply to the founder of a religion.", "MapLoader", "Failed to save map", "0%", "} - {", "^\n                (((?<start>\\d+)|[A-Za-z\\d_]+)\\ )*         # Space-separated prefixes allowed, if numeric it\'s a starting location, others are scenario-specific (we ignore)\n                (?<base>[A-Z_][a-z\\\\|/]{1,3})             # mandatory layer\n                (\\^(?<layer>[A-Z_][a-z\\\\|/]{1,3}))?       # optional layer separated by `^`\n            $",
+"jsons/WesnothImportMappings.json", "fallback", "Choose a Wesnoth map file", "Choose an Open Doctrines map", ".odmap", "Unciv map", "Open Doctrines map export", "Are you SURE you want to delete this mod?", "REGULAR", "GREYED_OUT", "https://yairm210.github.io/Unciv/Other/Multiplayer/#hosting-a-multiplayer-server", "Ascending", "Descending", "conditionalType", "undefeatedCivs", "toggleSelection", "toggleSelection(Lcom/unciv/logic/civilization/Civilization;)V", "selectedCivs", "selectedRelations", "groupName",
+"groupColor", "Unbuilt", "Not built", "NotFound", "Not found", " <", "Would you like to purchase [", "You are buying a religious unit in a city that doesn\'t follow the religion you founded ([", "]). This means that the unit is tied to that foreign religion ([", "]) and will be less useful.", "Are you really sure you want to purchase this unit?", "absolute(...)", "Exception while generating map", "The parsed date is outside the range representable by Instant (Unix epoch second ", "Cancelling request because engine Job failed with error: ",
+"Cancelling request because engine Job completed", "Engine failed", "UnitIcons/Settler", "{Total} ", "OtherIcons/CityStatus", "BuildingIcons/Walls", "ReligionIcons/Holy", "] ⛏", "Both size ", " and step ", " must be greater than zero.", "size ", "onPromotionsTableClick", "getPromotionsTable$onPromotionsTableClick(ZLcom/unciv/view/MapUnitView;Lcom/unciv/ui/screens/overviewscreen/UnitOverviewTab;Ljava/lang/String;)V", "}/{", "civWidget", "otherCivWidget", "civ1", "civ2", "diagram", "Number of tiles with this resource\nin your territory, without an\nappropriate improvement to use it",
+"WLTK+", "Number of your cities celebrating\n\'We Love The King Day\' thanks\nto access to this resource", "WLTK demand", "WLTK-", "Number of your cities\ndemanding this resource for\n\'We Love The King Day\'", "Trade offer", "Resources we\'re offering in trades", "The currently accumulated stockpile amount", "turnTable", "OverviewScreen/NotificationOverviewTable/Notification", "pathToSelection", "prerequisites", "Link copied to clipboard", "newSort", "sortSymbol", "isAlliedAndUnimproved", "getLabel$isAlliedAndUnimproved(Lcom/unciv/ui/screens/overviewscreen/ResourcesOverviewTab;Lcom/unciv/logic/map/tile/Tile;)Z",
 "$this$request", "per_page", "$this$paginatedRequest", "/search/repositories", "sort", "stars", " topic:unciv-mod fork:true", "$this$replaceResponse", "IGNORE_CASE", "MULTILINE", "LITERAL", "UNIX_LINES", "COMMENTS", "DOT_MATCHES_ALL", "CANON_EQ", "sortBy", "kotlinx.serialization.json.JsonPrimitive", "kotlinx.serialization.json.JsonNull", "UInt", "ULong", "UByte", "UShort", "This input can only handle primitives with \'primitive\' tag", "kotlinx.serialization.json.JsonArray", "MapEntry(key=", "#FDA", "DataPoint(x=",
 ", civ=", "Terrain/River", "Remove rivers", "Bottom left river", "Bottom river", "Bottom right river", "Spawn river from/to", "Any Civ", "Buy [", "] tiles in ring [", "][", "NotEnoughGoldToBuyTileException", "TileBuyMenu could not buy all tiles it promised:\n\tTiles to buy = %s\n\tUnbought = %s, rest gold = %s", "This serializer can be used only with Json format.Expected Encoder to be JsonEncoder, got ", "Could not load game from clipboard!", "Current game copied to clipboard!", "It looks like we can\'t make a map with the parameters you requested!",
 "multiplayerScreen", "GameID", "Paste gameID from clipboard", "Add friend", "Edit friend", "Failed!", "Success!", "Auth rejected for unknown reasons, please try again.", "ID successfully set!", "../../extraImages", "/itch.io image.png", "/GithubPreviewImage.png", "/Feature graphic - Google Play.png", "../../fastlane/metadata/android/en-US/images/featureGraphic.png", "Downloaded!", "] was deleted.", "OtherIcons/Politics-diagram-bg", "Diagram line colors", "Move to the end of the queue", "Move to the top of the queue",
@@ -1978471,31 +1978572,31 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 ", screenSize=", ", fileLocation=", ", centerTile=", ", attackCity=", "«RED»{Invalid link!}«»", "newModUIData", "Could not download [", "replaceableUniques", "rulesetForValidation", "ModError: %s - %s", "Replace \"%s\" with \"%s\"", "Uniques updated!", "Maybe you put too many players into too small a map?", "Could not upload game!", "kotlinx.serialization.json.JsonLiteral", "\n                The name of serial descriptor should uniquely identify associated serializer.\n                For serial name ", " there already exists ",
 ".\n                Please refer to SerialDescriptor documentation for additional information.\n            ", "selectedFriend", "Nothing found!", "#f53", "Length out of bounds: ", "Offset out of bounds: ", "Pushback buffer full", "Could not export map", "handle", "DisposeHandlersOnCancel[", "Error displaying map \"", "Error loading map!", "{This map has errors:}\n\n", "\n\n{The incompatible elements have been removed.}", "Error loading map \"", "{Error loading map!}", "\n{", "jsonsFolder", "fileFilter", "Translation writer took %sms for %s",
 "filePath", "resultStrings", "getFields(...)", "# This is an empty line  ", "aiFreeTechs", "aiFreeUnits", "attackSound", "cannotBeBuiltWith", "cultureBuildings", "excludedDifficulties", "improvingTech", "obsoleteTech", "occursOn", "promotions", "providesFreeBuilding", "replaces", "requiredBuilding", "requiredBuildingInAllCities", "requiredNearbyImprovedResources", "requiredResource", "requiredTech", "requires", "revealedBy", "startBias", "techRequired", "terrainsCanBeBuiltOn", "terrainsCanBeFoundOn", "turnsInto",
-"uniqueTo", "upgradesTo", "RuinReward.uniques", "TerrainType.name", "CityStateType.friendBonusUniques", "CityStateType.allyBonusUniques", "Era.citySound", "keyShortcut", "BeliefType", "Promotion.name", "milestones", "FormattedLine.text", "/search/topics", "order", "asc", "unciv-mod repositories:>1", "translationKey", "hashMapKey", "ParsedLine(raw=", ", isTranslatable=", ", translationKey=", ", hashMapKey=", ", defaultValue=", "UnitNameGroups", "getType(...)", "getSuperclass(...)", "i:b:/UnitPromotionIcons.atlas:6074:1",
-"i:b:/Skin.png:5795:1", "i:b:/NationIcons.atlas:5769:1", "i:b:/Atlases.json:132:1", "i:b:/Flags.atlas:5544:1", "i:b:/EasterEggs.png:175142:1", "i:b:/UnitActionIcons.atlas:3617:1", "i:b:/PolicyIcons.atlas:6929:1", "i:b:/Tilesets.atlas:134113:1", "i:b:/Tech.atlas:9607:1", "i:b:/jsons/WesnothImportMappings.json:3309:1", "i:b:/jsons/Civ V - Vanilla/Units.json:38551:1", "i:b:/jsons/Civ V - Vanilla/GlobalUniques.json:2482:1", "i:b:/jsons/Civ V - Vanilla/TileResources.json:18616:1", "i:b:/jsons/Civ V - Vanilla/ModOptions.json:67:1",
-"i:b:/jsons/Civ V - Vanilla/Terrains.json:21484:1", "i:b:/jsons/Civ V - Vanilla/Speeds.json:4121:1", "i:b:/jsons/Civ V - Vanilla/Buildings.json:31178:1", "i:b:/jsons/Civ V - Vanilla/Quests.json:6026:1", "i:b:/jsons/Civ V - Vanilla/UnitPromotions.json:17798:1", "i:b:/jsons/Civ V - Vanilla/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Vanilla/Nations.json:73053:1", "i:b:/jsons/Civ V - Vanilla/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Vanilla/TileImprovements.json:10903:1", "i:b:/jsons/Civ V - Vanilla/Specialists.json:444:1",
-"i:b:/jsons/Civ V - Vanilla/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Vanilla/Techs.json:20474:1", "i:b:/jsons/Civ V - Vanilla/Eras.json:8678:1", "i:b:/jsons/Civ V - Vanilla/CityStateTypes.json:2147:1", "i:b:/jsons/Civ V - Vanilla/Policies.json:22218:1", "i:b:/jsons/Civ V - Vanilla/Ruins.json:2667:1", "i:b:/jsons/Civ V - Gods & Kings/Events.json:8067:1", "i:b:/jsons/Civ V - Gods & Kings/Units.json:49246:1", "i:b:/jsons/Civ V - Gods & Kings/GlobalUniques.json:2547:1", "i:b:/jsons/Civ V - Gods & Kings/TileResources.json:21862:1",
-"i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40191:1", "i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10643:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22308:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1",
-"i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1",
-"i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/Policies.json:24557:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Tutorials.json:67127:1", "i:b:/jsons/ModCategories.json:1067:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/translations/template.properties:68645:1", "i:b:/jsons/translations/Traditional_Chinese.properties:507259:1", "i:b:/jsons/translations/Czech.properties:458622:1",
-"i:b:/jsons/translations/Croatian instructions.md:16366:1", "i:b:/jsons/translations/Ukrainian.properties:689365:1", "i:b:/jsons/translations/Esperanto.properties:519146:1", "i:b:/jsons/translations/Swedish.properties:524590:1", "i:b:/jsons/translations/Korean.properties:553540:1", "i:b:/jsons/translations/Navajo.properties:409006:1", "i:b:/jsons/translations/Latin.properties:463218:1", "i:b:/jsons/translations/Turkish.properties:538153:1", "i:b:/jsons/translations/Bulgarian.properties:477078:1", "i:b:/jsons/translations/Greek.properties:418349:1",
-"i:b:/jsons/translations/Japanese.properties:540539:1", "i:b:/jsons/translations/Belarusian.properties:428375:1", "i:b:/jsons/translations/Italian.properties:546541:1", "i:b:/jsons/translations/completionPercentages.properties:828:1", "i:b:/jsons/translations/Romanian.properties:444725:1", "i:b:/jsons/translations/Croatian.properties:520568:1", "i:b:/jsons/translations/Thai.properties:427793:1", "i:b:/jsons/translations/Toki_Pona.properties:474780:1", "i:b:/jsons/translations/Russian.properties:712895:1", "i:b:/jsons/translations/Indonesian.properties:541768:1",
-"i:b:/jsons/translations/Catalan.properties:547350:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:413639:1", "i:b:/jsons/translations/Zulu.properties:410256:1", "i:b:/jsons/translations/Spanish.properties:540515:1", "i:b:/jsons/translations/Bosnian.properties:409318:1", "i:b:/jsons/translations/Rusyn.properties:452480:1", "i:b:/jsons/translations/Hungarian.properties:564540:1", "i:b:/jsons/translations/Malay.properties:406549:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:541527:1",
-"i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/English.properties:407223:1", "i:b:/jsons/translations/Galician.properties:532605:1", "i:b:/jsons/translations/Bangla.properties:458540:1", "i:b:/jsons/translations/Maltese.properties:537060:1", "i:b:/jsons/translations/Portuguese.properties:532674:1", "i:b:/jsons/translations/French.properties:558714:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:412052:1", "i:b:/jsons/translations/Vietnamese.properties:618465:1",
-"i:b:/jsons/translations/Dutch.properties:533437:1", "i:b:/jsons/translations/Simplified_Chinese.properties:508521:1", "i:b:/jsons/translations/Finnish.properties:412844:1", "i:b:/jsons/translations/Lithuanian.properties:456679:1", "i:b:/jsons/translations/Norwegian.properties:417451:1", "i:b:/jsons/translations/Afrikaans.properties:409741:1", "i:b:/jsons/translations/Hindi.properties:428127:1", "i:b:/jsons/translations/Polish.properties:538372:1", "i:b:/jsons/translations/Filipino.properties:469414:1", "i:b:/jsons/translations/German.properties:558377:1",
-"i:b:/ReligionIcons.png:59511:1", "i:b:/Flags.png:314468:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/AbsoluteUnits.atlas:62730:1", "i:b:/Tilesets.png:976061:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1", "i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1",
-"i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1",
-"i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1", "i:b:/Skin.atlas:1753:1", "i:b:/Skin.json:11757:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/chimes.mp3:29520:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/torpedo.mp3:15792:1",
-"i:b:/sounds/shipguns.mp3:20688:1", "i:b:/sounds/arrow.mp3:8976:1", "i:b:/sounds/cannon.mp3:14736:1", "i:b:/sounds/paper.mp3:5499:1", "i:b:/sounds/choir.mp3:27288:1", "i:b:/sounds/missile.mp3:26946:1", "i:b:/sounds/slider.mp3:2996:1", "i:b:/sounds/metalhit.mp3:6586:1", "i:b:/sounds/policy.mp3:9720:1", "i:b:/sounds/shipCannonVolley.mp3:103704:1", "i:b:/sounds/elephant.mp3:6048:1", "i:b:/sounds/bombard.mp3:36447:1", "i:b:/sounds/notification1.mp3:8949:1", "i:b:/sounds/tankshot.mp3:13752:1", "i:b:/sounds/cavalry.mp3:13824:1",
-"i:b:/sounds/throw.mp3:3912:1", "i:b:/sounds/machinegun.mp3:7680:1", "i:b:/sounds/setup.mp3:5328:1", "i:b:/sounds/crossbow.mp3:16754:1", "i:b:/sounds/cityModern.ogg:159677:1", "i:b:/sounds/notification2.mp3:6504:1", "i:b:/sounds/coin.mp3:15792:1", "i:b:/sounds/nuke.mp3:84234:1", "i:b:/sounds/WLTK.ogg:34496:1", "i:b:/sounds/cityInformation.ogg:138114:1", "i:b:/sounds/cityAncient.ogg:169030:1", "i:b:/sounds/fire.mp3:149277:1", "i:b:/sounds/construction.mp3:7083:1", "i:b:/sounds/wagon.mp3:30093:1", "i:b:/sounds/cityClassical.ogg:103654:1",
-"i:b:/sounds/artillery.mp3:15600:1", "i:b:/sounds/cityIndustrial.ogg:162433:1", "i:b:/sounds/upgrade.mp3:8621:1", "i:b:/sounds/nuke_long.mp3:308769:1", "i:b:/sounds/cityAtomic.ogg:146521:1", "i:b:/sounds/fortify.mp3:22536:1", "i:b:/sounds/cityMedieval.ogg:176251:1", "i:b:/sounds/shot.mp3:3600:1", "i:b:/sounds/click.mp3:2763:1", "i:b:/sounds/swap.mp3:3816:1", "i:b:/sounds/gdrAttack.mp3:18834:1", "i:b:/sounds/jetgun.mp3:19464:1", "i:b:/sounds/bombing.mp3:18312:1", "i:b:/ConstructionIcons.png:933335:1", "i:b:/Icons.png:611377:1",
-"i:b:/EasterEggs.atlas:5996:1", "i:b:/Icons.atlas:27878:1", "i:b:/ReligionIcons.atlas:2255:1", "i:b:/AbsoluteUnits.png:480453:1", "i:b:/ExcludedModAuthors.txt:16:1", "i:b:/effects/fireworks.p:31708:1", "i:b:/Tech.png:210775:1", "i:b:/NationIcons.png:205494:1", "c:b:/com/badlogic/gdx/utils/lsans-15.fnt:17711:1", "c:b:/com/badlogic/gdx/utils/lsans-15.png:10270:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.fragment.glsl:820:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.vertex.glsl:2886:1",
-"c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.fragment.glsl:5874:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.vertex.glsl:9096:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.fragment.glsl:869:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.vertex.glsl:2931:1", "Error from UncivServer during authentication: %s", "Error from UncivServer during password set: %s", "filterOtherBuilding", "getBuildingCivilopediaTextLines$lambda$0$filterOtherBuilding(Lcom/unciv/models/ruleset/Building;Lcom/unciv/models/ruleset/Building;)Z",
-"Downloading", "Finishing", "initialName", "initialID", "Please input a name for your friend!", "Paste player ID from clipboard", "Please input a player ID for your friend!", "Friend name", "Player ID", "Player ID is incorrect", "friendName", "Friend name is already in your friends list!", "Player ID is already in your friends list!", "You have to write a name for your friend!", "You have to write an ID for your friend!", "You cannot add your own player ID in your friend list!", "Player name already used!",
-"Player ID already used!", "provinces.png", "That is not an Open Doctrines map - it has no provinces.png", "provinces.json", "That map\'s provinces.png is empty", "is_sea", "a TileMap with no tiles", "That map\'s declared size [", "] does not match its [", "That map is all water - there is nothing to export", "] tiles - [", "] were found on the grid", "{\"name\":", ",\"description\":\"Exported from Unciv\",\"author\":\"Unciv\",\"map_date\":\"January 2000 AD\",\"license\":\"\",\"has_scripts\":false}", "land_sea.png",
-"countries.json", "metadata.json", "#%02X%02X%02X", "Map exported as [", "Could not save map!", "Could not load the missing mods!", "Downloaded ", "Downloading unupdated mods - ", "Updating mods: ", "Downloading unupdated mods - 0/", "ring buffer filled size: ", " cannot be larger than the buffer size: ", "ring buffer filled size should not be negative but it is ", "n shouldn\'t be negative but it is ", "n shouldn\'t be greater than the buffer size: n = ", ", size = ", "iRulesetObject", "$this$getOrNull", "raw.githubusercontent.com",
-"Are you sure you want to delete this friend?", "modsDir", "scopeMap", "{Downloading...} ", "Finishing...", "Request timeout: ", "\":{\"id\":", ",\"color\":\"#%06X\",\"country_id\":", "\"iso_a3\":\"", "\",\"name\":\"Province ", "\",\"terrain\":\"", ",\"color\":\"", "\",\"iso_a3\":\"", "\",\"name\":\"Continent ", "\",\"treasury\":100.0}", "Size mismatch", "Crc mismatch", "Name too long: ", "Entry already exists: ", "No active entry", "Retrieving groups by name is not supported on this platform.", "matchResult",
-"No group ", "ocean", "CoastalSea", "coastal_sea", "lakes", "InlandSea", "inland_sea", "mountain", "Hills", "hills", "desert", "plains", "forest", "jungle", "Swamp", "swamp", "Marsh", "tundra", "Frozen", "frozen", "indices", "The backing map has been modified after this entry was obtained.", "Missing mods are downloaded successfully.", "Error writing PNG: ", "NOERROR", "NAME", "ID", "NONAME", "NOID", "YOURSELF", "ALREADYINLIST", "ttf", "otf", "extension(...)", "/fonts/", "null cannot be cast to non-null type kotlin.Function3<kotlinx.coroutines.flow.FlowCollector<kotlin.Any?>, kotlin.Any?, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>",
+"uniqueTo", "upgradesTo", "RuinReward.uniques", "TerrainType.name", "CityStateType.friendBonusUniques", "CityStateType.allyBonusUniques", "Era.citySound", "keyShortcut", "BeliefType", "Promotion.name", "milestones", "FormattedLine.text", "/search/topics", "order", "asc", "unciv-mod repositories:>1", "translationKey", "hashMapKey", "ParsedLine(raw=", ", isTranslatable=", ", translationKey=", ", hashMapKey=", ", defaultValue=", "UnitNameGroups", "getType(...)", "getSuperclass(...)", "i:b:/jsons/ModCategories.json:1067:1",
+"i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Quests.json:5524:1", "i:b:/jsons/Civ V - Gods & Kings/UnitNameGroups.json:7077:1", "i:b:/jsons/Civ V - Gods & Kings/Speeds.json:5154:1", "i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/UnitPromotions.json:22308:1", "i:b:/jsons/Civ V - Gods & Kings/GlobalUniques.json:2547:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1",
+"i:b:/jsons/Civ V - Gods & Kings/Buildings.json:40191:1", "i:b:/jsons/Civ V - Gods & Kings/TileResources.json:21862:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/ModOptions.json:30:1", "i:b:/jsons/Civ V - Gods & Kings/Terrains.json:23600:1", "i:b:/jsons/Civ V - Gods & Kings/Beliefs.json:10643:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1",
+"i:b:/jsons/Civ V - Gods & Kings/Policies.json:24557:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1", "i:b:/jsons/Civ V - Gods & Kings/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/Units.json:49246:1", "i:b:/jsons/Civ V - Gods & Kings/Events.json:8067:1", "i:b:/jsons/Civ V - Vanilla/Nations.json:73053:1", "i:b:/jsons/Civ V - Vanilla/Quests.json:6026:1", "i:b:/jsons/Civ V - Vanilla/Speeds.json:4121:1",
+"i:b:/jsons/Civ V - Vanilla/CityStateTypes.json:2147:1", "i:b:/jsons/Civ V - Vanilla/UnitPromotions.json:17798:1", "i:b:/jsons/Civ V - Vanilla/GlobalUniques.json:2482:1", "i:b:/jsons/Civ V - Vanilla/Techs.json:20474:1", "i:b:/jsons/Civ V - Vanilla/Buildings.json:31178:1", "i:b:/jsons/Civ V - Vanilla/TileResources.json:18616:1", "i:b:/jsons/Civ V - Vanilla/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Vanilla/ModOptions.json:67:1", "i:b:/jsons/Civ V - Vanilla/Terrains.json:21484:1", "i:b:/jsons/Civ V - Vanilla/Ruins.json:2667:1",
+"i:b:/jsons/Civ V - Vanilla/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Vanilla/Policies.json:22218:1", "i:b:/jsons/Civ V - Vanilla/Eras.json:8678:1", "i:b:/jsons/Civ V - Vanilla/VictoryTypes.json:3469:1", "i:b:/jsons/Civ V - Vanilla/Specialists.json:444:1", "i:b:/jsons/Civ V - Vanilla/TileImprovements.json:10903:1", "i:b:/jsons/Civ V - Vanilla/Units.json:38551:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/WesnothImportMappings.json:3309:1",
+"i:b:/jsons/translations/Maltese.properties:537060:1", "i:b:/jsons/translations/template.properties:68665:1", "i:b:/jsons/translations/Greek.properties:418349:1", "i:b:/jsons/translations/Bosnian.properties:409318:1", "i:b:/jsons/translations/Catalan.properties:547350:1", "i:b:/jsons/translations/Lithuanian.properties:456679:1", "i:b:/jsons/translations/English.properties:407223:1", "i:b:/jsons/translations/Belarusian.properties:428375:1", "i:b:/jsons/translations/Portuguese.properties:532674:1", "i:b:/jsons/translations/Thai.properties:427793:1",
+"i:b:/jsons/translations/Italian.properties:546541:1", "i:b:/jsons/translations/Vietnamese.properties:618465:1", "i:b:/jsons/translations/Afrikaans.properties:409741:1", "i:b:/jsons/translations/Galician.properties:532605:1", "i:b:/jsons/translations/Turkish.properties:538153:1", "i:b:/jsons/translations/Croatian.properties:520568:1", "i:b:/jsons/translations/Russian.properties:712895:1", "i:b:/jsons/translations/Malay.properties:406549:1", "i:b:/jsons/translations/Hindi.properties:428127:1", "i:b:/jsons/translations/Zulu.properties:410256:1",
+"i:b:/jsons/translations/Hungarian.properties:564540:1", "i:b:/jsons/translations/Romanian.properties:444725:1", "i:b:/jsons/translations/German.properties:558377:1", "i:b:/jsons/translations/Indonesian.properties:541768:1", "i:b:/jsons/translations/Bulgarian.properties:477078:1", "i:b:/jsons/translations/Japanese.properties:540539:1", "i:b:/jsons/translations/Dutch.properties:533437:1", "i:b:/jsons/translations/French.properties:558714:1", "i:b:/jsons/translations/Filipino.properties:469414:1", "i:b:/jsons/translations/completionPercentages.properties:828:1",
+"i:b:/jsons/translations/Norwegian.properties:417451:1", "i:b:/jsons/translations/Bangla.properties:458540:1", "i:b:/jsons/translations/Korean.properties:553540:1", "i:b:/jsons/translations/Toki_Pona.properties:474780:1", "i:b:/jsons/translations/Czech.properties:458622:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:413639:1", "i:b:/jsons/translations/Simplified_Chinese.properties:508521:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:412052:1", "i:b:/jsons/translations/Croatian instructions.md:16366:1",
+"i:b:/jsons/translations/Ukrainian.properties:689365:1", "i:b:/jsons/translations/Swedish.properties:524590:1", "i:b:/jsons/translations/Rusyn.properties:452480:1", "i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/Traditional_Chinese.properties:507259:1", "i:b:/jsons/translations/Spanish.properties:540515:1", "i:b:/jsons/translations/Esperanto.properties:519146:1", "i:b:/jsons/translations/Latin.properties:463218:1", "i:b:/jsons/translations/Polish.properties:538372:1", "i:b:/jsons/translations/Navajo.properties:409006:1",
+"i:b:/jsons/translations/Finnish.properties:412844:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:541527:1", "i:b:/jsons/Tutorials.json:67127:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/NationIcons.atlas:5769:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/ReligionIcons.atlas:2255:1", "i:b:/Flags.atlas:5544:1", "i:b:/Tilesets.atlas:134113:1", "i:b:/Skin.json:11757:1", "i:b:/AbsoluteUnits.atlas:62730:1", "i:b:/ExcludedModAuthors.txt:16:1", "i:b:/EasterEggs.atlas:5996:1", "i:b:/Skin.png:5795:1",
+"i:b:/UnitActionIcons.atlas:3617:1", "i:b:/PolicyIcons.atlas:6929:1", "i:b:/Tilesets.png:976061:1", "i:b:/Skin.atlas:1753:1", "i:b:/NationIcons.png:205494:1", "i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1",
+"i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1", "i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1",
+"i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/AbsoluteUnits.png:480453:1", "i:b:/Atlases.json:132:1", "i:b:/ConstructionIcons.png:933335:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/Tech.png:210775:1", "i:b:/UnitPromotionIcons.atlas:6074:1", "i:b:/Flags.png:314468:1", "i:b:/effects/fireworks.p:31708:1", "i:b:/sounds/bombing.mp3:18312:1", "i:b:/sounds/click.mp3:2763:1", "i:b:/sounds/cityIndustrial.ogg:162433:1", "i:b:/sounds/cannon.mp3:14736:1",
+"i:b:/sounds/WLTK.ogg:34496:1", "i:b:/sounds/cityMedieval.ogg:176251:1", "i:b:/sounds/crossbow.mp3:16754:1", "i:b:/sounds/policy.mp3:9720:1", "i:b:/sounds/torpedo.mp3:15792:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/cityModern.ogg:159677:1", "i:b:/sounds/throw.mp3:3912:1", "i:b:/sounds/gdrAttack.mp3:18834:1", "i:b:/sounds/slider.mp3:2996:1", "i:b:/sounds/upgrade.mp3:8621:1", "i:b:/sounds/shipguns.mp3:20688:1", "i:b:/sounds/setup.mp3:5328:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/metalhit.mp3:6586:1",
+"i:b:/sounds/cityClassical.ogg:103654:1", "i:b:/sounds/notification1.mp3:8949:1", "i:b:/sounds/machinegun.mp3:7680:1", "i:b:/sounds/chimes.mp3:29520:1", "i:b:/sounds/artillery.mp3:15600:1", "i:b:/sounds/nuke.mp3:84234:1", "i:b:/sounds/coin.mp3:15792:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/tankshot.mp3:13752:1", "i:b:/sounds/elephant.mp3:6048:1", "i:b:/sounds/swap.mp3:3816:1", "i:b:/sounds/wagon.mp3:30093:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/jetgun.mp3:19464:1", "i:b:/sounds/fortify.mp3:22536:1",
+"i:b:/sounds/choir.mp3:27288:1", "i:b:/sounds/shipCannonVolley.mp3:103704:1", "i:b:/sounds/cityInformation.ogg:138114:1", "i:b:/sounds/notification2.mp3:6504:1", "i:b:/sounds/construction.mp3:7083:1", "i:b:/sounds/arrow.mp3:8976:1", "i:b:/sounds/paper.mp3:5499:1", "i:b:/sounds/bombard.mp3:36447:1", "i:b:/sounds/nuke_long.mp3:308769:1", "i:b:/sounds/cityAncient.ogg:169030:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/missile.mp3:26946:1", "i:b:/sounds/cityAtomic.ogg:146521:1",
+"i:b:/sounds/shot.mp3:3600:1", "i:b:/sounds/cavalry.mp3:13824:1", "i:b:/sounds/fire.mp3:149277:1", "i:b:/ReligionIcons.png:59511:1", "i:b:/Icons.png:611377:1", "i:b:/EasterEggs.png:175142:1", "i:b:/Tech.atlas:9607:1", "i:b:/Icons.atlas:27878:1", "c:b:/com/badlogic/gdx/utils/lsans-15.fnt:17711:1", "c:b:/com/badlogic/gdx/utils/lsans-15.png:10270:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.fragment.glsl:820:1", "c:b:/com/badlogic/gdx/graphics/g3d/particles/particles.vertex.glsl:2886:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.fragment.glsl:5874:1",
+"c:b:/com/badlogic/gdx/graphics/g3d/shaders/default.vertex.glsl:9096:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.fragment.glsl:869:1", "c:b:/com/badlogic/gdx/graphics/g3d/shaders/depth.vertex.glsl:2931:1", "Error from UncivServer during authentication: %s", "Error from UncivServer during password set: %s", "filterOtherBuilding", "getBuildingCivilopediaTextLines$lambda$0$filterOtherBuilding(Lcom/unciv/models/ruleset/Building;Lcom/unciv/models/ruleset/Building;)Z", "Downloading", "Finishing", "initialName",
+"initialID", "Please input a name for your friend!", "Paste player ID from clipboard", "Please input a player ID for your friend!", "Friend name", "Player ID", "Player ID is incorrect", "friendName", "Friend name is already in your friends list!", "Player ID is already in your friends list!", "You have to write a name for your friend!", "You have to write an ID for your friend!", "You cannot add your own player ID in your friend list!", "Player name already used!", "Player ID already used!", "provinces.png",
+"That is not an Open Doctrines map - it has no provinces.png", "provinces.json", "That map\'s provinces.png is empty", "is_sea", "a TileMap with no tiles", "That map\'s declared size [", "] does not match its [", "That map is all water - there is nothing to export", "] tiles - [", "] were found on the grid", "{\"name\":", ",\"description\":\"Exported from Unciv\",\"author\":\"Unciv\",\"map_date\":\"January 2000 AD\",\"license\":\"\",\"has_scripts\":false}", "land_sea.png", "countries.json", "metadata.json",
+"#%02X%02X%02X", "Map exported as [", "Could not save map!", "Could not load the missing mods!", "Downloaded ", "Downloading unupdated mods - ", "Updating mods: ", "Downloading unupdated mods - 0/", "ring buffer filled size: ", " cannot be larger than the buffer size: ", "ring buffer filled size should not be negative but it is ", "n shouldn\'t be negative but it is ", "n shouldn\'t be greater than the buffer size: n = ", ", size = ", "iRulesetObject", "$this$getOrNull", "raw.githubusercontent.com", "Are you sure you want to delete this friend?",
+"modsDir", "scopeMap", "{Downloading...} ", "Finishing...", "Request timeout: ", "\":{\"id\":", ",\"color\":\"#%06X\",\"country_id\":", "\"iso_a3\":\"", "\",\"name\":\"Province ", "\",\"terrain\":\"", ",\"color\":\"", "\",\"iso_a3\":\"", "\",\"name\":\"Continent ", "\",\"treasury\":100.0}", "Size mismatch", "Crc mismatch", "Name too long: ", "Entry already exists: ", "No active entry", "Retrieving groups by name is not supported on this platform.", "matchResult", "No group ", "ocean", "CoastalSea", "coastal_sea",
+"lakes", "InlandSea", "inland_sea", "mountain", "Hills", "hills", "desert", "plains", "forest", "jungle", "Swamp", "swamp", "Marsh", "tundra", "Frozen", "frozen", "indices", "The backing map has been modified after this entry was obtained.", "Missing mods are downloaded successfully.", "Error writing PNG: ", "NOERROR", "NAME", "ID", "NONAME", "NOID", "YOURSELF", "ALREADYINLIST", "ttf", "otf", "extension(...)", "/fonts/", "null cannot be cast to non-null type kotlin.Function3<kotlinx.coroutines.flow.FlowCollector<kotlin.Any?>, kotlin.Any?, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>",
 "emit", "emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;", "null cannot be cast to non-null type kotlinx.coroutines.Job", "Flow invariant is violated:\n\t\tEmission from another coroutine is detected.\n\t\tChild of ", ", expected child of ", ".\n\t\tFlowCollector is not thread-safe and concurrent emissions are prohibited.\n\t\tTo mitigate this restriction please use \'channelFlow\' builder instead of \'flow\'"]);
 cbgssu_Skin$1_parentFieldName = $rt_s(1198);
 jl_String.prototype.toString = function() {
