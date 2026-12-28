@@ -45,15 +45,14 @@ class InternationalProjectsOverviewTab(
     init {
         headerTable.apply {
             defaults().pad(5f)
-            align(Align.top)
-            add("International Projects".toLabel(fontSize = Constants.headingFontSize)).row()
+            add("International Projects".toLabel(fontSize = Constants.headingFontSize)).padTop(10f).row()
             addSeparator()
         }
 
-        projectsTable.defaults().pad(15f).align(Align.center)
+        projectsTable.defaults().pad(15f).center()
 
         defaults().pad(5f)
-        align(Align.top)
+        top()
         add(projectsTable).growX()
     }
 
