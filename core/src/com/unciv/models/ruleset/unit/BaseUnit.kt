@@ -567,7 +567,12 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
             when (unique.type) {
                 UniqueType.Strength -> {
                     if (unique.params[0].toInt() <= 0) continue
-                    
+                    // Embarked strength bonuses only apply while embarked, not in regular combat
+                    if (unique.modifiers.any {
+                        (it.type == UniqueType.ConditionalOurUnitOnUnit || it.type == UniqueType.ConditionalOurUnit)
+                            && it.params[0] == Constants.embarked
+                    }) continue
+
                     if (unique.hasModifier(UniqueType.ConditionalVsUnits)) { // Bonus vs some units - a quarter of the bonus
                         highestConditionalPowerBonus = (unique.params[0].toInt() / 4f).toPercent()
                     } else if (
