@@ -353,9 +353,8 @@ class ModManagementScreen private constructor(
             }
         }
 
-        Concurrency.run("Cache mod list"){
-            game.files.saveModCache(onlineModInfo.values.toList())
-        }
+        val snapshot = onlineModInfo.values.toTypedArray() // HashMap isn't thread-safe
+        Concurrency.run("Cache mod list") { game.files.saveModCache(snapshot) }
 
         // Now the tasks after the 'page' of search results has been fully processed
         // The search has reached the last page!

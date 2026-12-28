@@ -364,24 +364,23 @@ class UncivFiles(
     //endregion
 
     //region Mod caching
-    fun saveModCache(modDataList: List<ModUIData>) {
+    fun saveModCache(modDataList: Array<ModUIData>) {
+        // Gdx will bork the element type for a List, needlessly increasing size.
+        // Using Array is easier than using the toJson with an element type.
         val file = getLocalFile(MOD_LIST_CACHE_FILE_NAME)
         try {
             json().toJson(modDataList, file)
-        }
-        catch (ex: Exception){ // Not a huge deal if this fails
+        } catch (ex: Exception) { // Not a huge deal if this fails
             Log.error("Error saving mod cache", ex)
         }
     }
-
 
     fun loadModCache(): Iterable<ModUIData> {
         val file = getLocalFile(MOD_LIST_CACHE_FILE_NAME)
         if (!file.exists()) return emptyList()
         try {
             return json().fromJsonFile(Array<ModUIData>::class.java, file).asIterable()
-        }
-        catch (ex: Exception){ // Not a huge deal if this fails
+        } catch (ex: Exception) { // Not a huge deal if this fails
             Log.error("Error loading mod cache", ex)
             return emptyList()
         }
