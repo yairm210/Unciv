@@ -153,8 +153,11 @@ object ScreenReaderUi {
             if (!isShown(actor)) return
             val semantics = actor.semanticsOrNull
             if (actor !== root && semantics != null && (semantics.label ?: semantics.spokenText) != null) {
+                val value = semantics.value?.invoke() ?: (actor as? SelectBox<*>)?.selected?.toString()
                 val spoken = semantics.spokenText?.invoke()
-                    ?: listOfNotNull(semantics.label?.trLabel(), semantics.value?.invoke()).joinToString(" ")
+                    ?: listOfNotNull(semantics.label?.trLabel(), value).joinToString(" ")
+                val caption = semantics.label?.trLabel()?.let(SpokenText::removeMarkup)
+                if (value != null && caption != null) parts.remove(caption)
                 addText(spoken)
                 return
             }
