@@ -44,13 +44,13 @@ value class FixedPointMovement private constructor(val bits: Int) {
     @Pure
     operator fun times(multiplier: Int) = FixedPointMovement(bits * multiplier)
     @Pure
-    operator fun times(multiplier: Float) = fpmFromMovement(bits * multiplier)
+    operator fun times(multiplier: Float) = fpmFromFractionalBits(bits * multiplier)
     @Pure
     operator fun div(other: FixedPointMovement) = FixedPointMovement((bits.toLong() * MOVE_SPEED_BASE / other.bits).toInt())
     @Pure
     operator fun div(divisor: Int) = FixedPointMovement(bits / divisor)
     @Pure
-    operator fun div(divisor: Float) = fpmFromMovement(bits / divisor)
+    operator fun div(divisor: Float) = fpmFromFractionalBits(bits / divisor)
     @Pure
     operator fun compareTo(other: FixedPointMovement) = bits.compareTo(other.bits)
     @Pure
@@ -80,8 +80,11 @@ value class FixedPointMovement private constructor(val bits: Int) {
         @Pure
         fun fpmFromMovement(move: Int) = FixedPointMovement((move * MOVE_SPEED_BASE))
         @Pure
-        fun fpmFromMovement(move: Float): FixedPointMovement { // rounding HALF_UP
-            val plusOneBit = (move * (MOVE_SPEED_BASE * 2)).toInt()
+        fun fpmFromMovement(move: Float) = fpmFromFractionalBits(move * MOVE_SPEED_BASE)
+        /** [bits] is already in 1/30th units, rounding HALF_UP */
+        @Pure
+        private fun fpmFromFractionalBits(bits: Float): FixedPointMovement {
+            val plusOneBit = (bits * 2).toInt()
             return FixedPointMovement((plusOneBit shr 1) + (plusOneBit and 1))
         }
     }

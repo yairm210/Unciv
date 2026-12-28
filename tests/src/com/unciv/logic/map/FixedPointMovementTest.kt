@@ -186,6 +186,35 @@ class FixedPointMovementTest {
     )
 
     @Test
+    fun testMultiplicationByFloat() = runTestParcours(
+        "FPM * Float",
+        { (a: Float, multiplier: Float): Pair<Float, Float> ->
+            (FixedPointMovement.fpmFromMovement(a) * multiplier).toFloat()
+        },
+        1.0f to 2.0f, 2.0f,
+        0.5f to 3.0f, 1.5f,
+        3.0f to 0.5f, 1.5f,
+        0.1f to 3.0f, 0.3f,
+        -1.5f to 2.0f, -3.0f,
+        2.0f to 0.0f, 0.0f,
+        0.03333333f to 0.5f, 0.033333335f // Half of 1/30th rounds HALF_UP to 1/30th
+    )
+
+    @Test
+    fun testDivisionByFloat() = runTestParcours(
+        "FPM / Float",
+        { (dividend: Float, divisor: Float): Pair<Float, Float> ->
+            (FixedPointMovement.fpmFromMovement(dividend) / divisor).toFloat()
+        },
+        1.0f to 2.0f, 0.5f,
+        3.0f to 2.0f, 1.5f,
+        1.5f to 0.5f, 3.0f,
+        0.1f to 0.5f, 0.2f,
+        -3.0f to 2.0f, -1.5f,
+        0.03333333f to 2.0f, 0.033333335f // Half of 1/30th rounds HALF_UP to 1/30th
+    )
+
+    @Test
     fun testRepresentativePrimeBitsFloatRoundtrip() {
         // FPM is squeezed into max. 14 bits in routing nodes; test representatives within that range.
         val parcours =
