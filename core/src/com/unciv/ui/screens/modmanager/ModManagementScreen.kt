@@ -64,7 +64,6 @@ import kotlin.math.max
     - Loading image is dead because it's always immediately replaced with options
         - Remove OR
         - Give it a separate space: wrap both loading spinner and options in a HorizontalGroup and place that
-    - consumeRateLimit looks inverted
     - the `return`s in `addModInfoFromRepoSearch` are suspect - they would abort the rest of the query
 */
 
