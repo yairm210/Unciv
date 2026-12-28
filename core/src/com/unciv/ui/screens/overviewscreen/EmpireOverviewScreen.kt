@@ -52,7 +52,7 @@ class EmpireOverviewScreen(
             pageObject.pad(10f, 0f, 10f, 0f)
             pageObjects[category] = pageObject
             val index = tabbedPager.addPage(
-                caption = category.name,
+                caption = category.name, // If this is changed to a separate label, EmpireOverviewTab.activated *must* be adapted!
                 content = pageObject,
                 icon, iconSize,
                 disabled = tabState != EmpireOverviewTabState.Normal,
