@@ -61,8 +61,10 @@ class MoveHereOverlayButtonData(
             moveHereButton.addActor(numberCircle)
         }
 
-        val turnsText = "${unitToTurnsToDestination.values.max()}${Fonts.turn}"
-        moveHereButton.semantics("Move here", value = { turnsText })
+        moveHereButton.semantics("Move here", value = {
+            val unitNames = unitToTurnsToDestination.keys.joinToString { it.displayName().tr(hideIcons = true) }
+            "$unitNames, ${unitToTurnsToDestination.values.max()}${Fonts.turn}"
+        })
 
         val firstUnit = unitToTurnsToDestination.keys.first()
         val unitIcon = if (unitToTurnsToDestination.size == 1) UnitIconGroup(firstUnit, smallerCircleSizes)

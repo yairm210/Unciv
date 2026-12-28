@@ -463,6 +463,7 @@ class WorldMapHolder(
             }
 
             launchOnGLThread {
+                if (selectedTile != tileView) return@launchOnGLThread // Another tile was clicked in the meantime
                 val unitsWhoCanMoveThere = HashMap(unitToTurnsToTile.filter { it.value != 0 })
                 if (unitsWhoCanMoveThere.isEmpty()) { // give the regular tile overlays with no unit movement
                     addTileOverlays(tileView)

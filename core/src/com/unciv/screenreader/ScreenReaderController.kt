@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.isAltKeyPressed
 import com.unciv.ui.components.extensions.isShiftKeyPressed
+import com.unciv.ui.screens.LoadingScreen
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.mainmenuscreen.MainMenuScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
@@ -51,8 +52,10 @@ object ScreenReaderController {
 
     fun onScreenChanged(newScreen: BaseScreen): InputProcessor {
         screen = newScreen
-        if (newScreen is WorldScreen && newScreen !== worldCursor?.worldScreen) worldCursor = MapCursor(newScreen)
-        if (newScreen is MainMenuScreen) worldCursor = null
+        when (newScreen) {
+            is WorldScreen -> if (newScreen !== worldCursor?.worldScreen) worldCursor = MapCursor(newScreen)
+            is MainMenuScreen, is LoadingScreen -> worldCursor = null // never keep two WorldScreens in memory
+        }
         announcedRoot = newScreen.stage.root
         screenChangeTime = System.currentTimeMillis()
         clearFocus()
@@ -67,7 +70,8 @@ object ScreenReaderController {
         ScreenReader.checkScreenReader(::welcome)
         if (!ScreenReader.enabled) return
         announcePopupChange(screen)
-        mapCursor?.announceChanges()
+        val isPopupOpen = ScreenReaderUi.activeRoot(screen) !== screen.stage.root
+        if (!isPopupOpen) mapCursor?.announceChanges()
     }
 
     private fun welcome() {
@@ -128,6 +132,7 @@ object ScreenReaderController {
                     ScreenReader.focus(before)
                     return true
                 }
+                mapCursor?.isActionJustDone = true
                 val result = ScreenReaderUi.press(target, backwards = Gdx.input.isShiftKeyPressed())
                 ScreenReader.say(result ?: whatChanged(before, activeRoot))
             }

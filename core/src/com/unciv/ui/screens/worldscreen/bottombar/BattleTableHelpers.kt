@@ -232,9 +232,10 @@ object BattleTableHelpers {
 
     /** For players who can't see the numbers of the animation */
     private fun sayDamage(combatant: CombatantView, damage: Int) {
-        if (damage == 0) return
+        if (damage == 0 || !ScreenReader.enabled) return
         val name = combatant.getCombatantName()
-        val text = if (combatant.isDefeated()) "[$name] was defeated" else "[$name] lost [$damage] health"
+        // A city without health left still has to be captured
+        val text = if (combatant is MapUnitCombatantView && combatant.isDefeated()) "[$name] was defeated" else "[$name] lost [$damage] health"
         ScreenReader.say(text.tr(hideIcons = true), interrupt = false, mayRepeat = true) // both can lose the same
     }
 
