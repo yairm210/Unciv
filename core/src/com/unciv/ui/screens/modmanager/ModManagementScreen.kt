@@ -10,7 +10,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
 import com.badlogic.gdx.utils.Align
-import com.badlogic.gdx.utils.SerializationException
 import com.unciv.UncivGame
 import com.unciv.logic.UncivShowableException
 import com.unciv.logic.github.DownloadAndExtractState
@@ -56,17 +55,11 @@ import com.unciv.utils.Log
 import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.launchOnGLThread
 import com.unciv.utils.withGLContext
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.yield
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
-
-/*TODO
-    - the `return`s in `addModInfoFromRepoSearch` are suspect - they would abort the rest of the query
-    - No ensureActive in addModInfoFromRepoSearch because it's decoupled on GL thread???
-*/
 
 /**
  * The Mod Management Screen - constructor for internal use by [resize]
@@ -294,9 +287,8 @@ class ModManagementScreen private constructor(
                 } ?: return@run // not finished, so a resize retries
 
                 incomplete = incomplete || search.incomplete_results
-                val isLast = !search.hasNext ||
-                    search.items.isEmpty() ||
-                    page * amountPerPage >= minOf(search.total_count, GithubAPI.MAX_SEARCH_RESULTS)
+                // Test isEmpty only in case GH breaks the Link:rel=next headers in the future
+                val isLast = !search.hasNext || search.items.isEmpty()
                 withGLContext {
                     addModInfoFromRepoSearch(search)
                     if (isLast) {
@@ -310,9 +302,11 @@ class ModManagementScreen private constructor(
         }
     }
 
-    private fun CoroutineScope.addModInfoFromRepoSearch(repoSearch: GithubAPI.RepoSearch) {
-        for (repo in repoSearch.items) {
-            ensureActive()
+    // Note on cancellability: We're on the GL thread, in a child job of `runningSearchJob`,
+    // So a cancel reaches this - but the benefit is likely tiny. Effort is, too.
+    private suspend fun addModInfoFromRepoSearch(repoSearch: GithubAPI.RepoSearch) {
+        for ((index, repo) in repoSearch.items.withIndex()) {
+            if (index % 10 == 0) yield()
             repo.name = repo.name.repoNameToFolderName()
 
             val installedMod = RulesetCache.values.firstOrNull { it.name == repo.name }
@@ -331,12 +325,11 @@ class ModManagementScreen private constructor(
                 if (installedMod.modOptions.author.isEmpty()) {
                     try {
                         Github.rewriteModOptions(repo, installedMod.folderLocation!!)
-                    } catch (ex: SerializationException) {
-                        Log.error("Error while adding mod info from repo search:", ex)
-                        return
                     } catch (ex: Exception) {
+                        // Note: At this point, a `SerializationException` is wrapped and ends up
+                        // here in `ex.cause`, a catch on the type won't work.
                         Log.error("Error while adding mod info from repo search:", ex)
-                        return
+                        // Move on, stopping would make the screen's state inconsistent
                     }
                     installedMod.modOptions.author = repo.owner.login
                     installedMod.modOptions.modSize = repo.size
@@ -349,8 +342,8 @@ class ModManagementScreen private constructor(
             addOrReplaceOnlineModButton(mod)
         }
 
-        ensureActive()
-        saveModCache()
+        yield()
+        saveModCache() // Since it uses Concurrency.run, a cancel won't preempt this once it's running
 
         onlineModsTable.pack()
         // Shouldn't actor.parent.actor = actor be a no-op? No, it has side effects we need.
