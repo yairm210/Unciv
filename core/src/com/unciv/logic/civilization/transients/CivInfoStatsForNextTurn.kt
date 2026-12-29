@@ -81,8 +81,8 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
         val turnLimit = civInfo.gameInfo.speed.numTotalTurns().toFloat()
         val gameProgress = min(civInfo.gameInfo.turns / turnLimit, 1f)
 
-        var cost = baseUnitCost * numberOfUnitsToPayFor * (1 + gameProgress)
-        cost = cost.pow(1 + gameProgress / 3) // Why 3? To spread 1 to 1.33
+        var cost = baseUnitCost * numberOfUnitsToPayFor * (1 + 8 * gameProgress)
+        cost = cost.pow(1 + gameProgress / 7)
 
         if (!civInfo.isHuman())
             cost *= civInfo.gameInfo.getDifficulty().aiUnitMaintenanceModifier
