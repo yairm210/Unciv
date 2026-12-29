@@ -600,7 +600,7 @@ enum class UniqueParameterType(
 
     /** Implemented by [Technology.matchesFilter][com.unciv.models.ruleset.tech.Technology.matchesFilter] */
     TechFilter("techFilter", "Agriculture") {
-        override val staticKnownValues = Constants.all
+        override val staticKnownValues = Constants.all + "Foreign"
         override fun isKnownValue(parameterText: String, ruleset: Ruleset) = when (parameterText) {
             in staticKnownValues -> true
             in ruleset.technologies -> true

@@ -187,7 +187,7 @@ enum class UniqueType(
 
     /// Tech Cost
     LessTechCostFromCities("Each city founded increases Science cost of Technologies [relativeAmount]% less than normal", UniqueTarget.Global),
-    LessTechCost("[relativeAmount]% Science cost of researching new Technologies", UniqueTarget.Global,
+    LessTechCost("[relativeAmount]% Science cost of researching [techFilter] Technologies", UniqueTarget.Global,
         docDescription = MULTIPLICATIVE_BONUS_EXPLANATION),
 
     /// Natural Wonders
@@ -1150,6 +1150,8 @@ enum class UniqueType(
     // Deprecated uniques should be moved as-is to the DeprecatedUniques.kt file
     @Deprecated("As of 5.0.3", ReplaceWith("Provides [{Military} {Land}] units every ≈[positiveAmount] turns"), DeprecationLevel.WARNING)
     CityStateMilitaryUnitsOld("Provides military units every ≈[positiveAmount] turns", UniqueTarget.CityState),
+    @Deprecated("As of 5.0.12", ReplaceWith("[relativeAmount]% Science cost of researching [all] Technologies"), DeprecationLevel.WARNING)
+    LessTechCostOld("[relativeAmount]% Science cost of researching new Technologies", UniqueTarget.Global),
 
     // Keep the endregion after the semicolon or it won't work
     ;

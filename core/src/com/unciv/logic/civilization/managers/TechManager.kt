@@ -106,7 +106,8 @@ class TechManager : IsPartOfGameInfoSerialization {
 
     @Readonly
     fun costOfTech(techName: String): Int {
-        var techCost = getRuleset().technologies[techName]!!.cost.toFloat()
+        val tech = getRuleset().technologies[techName]!!
+        var techCost = tech.cost.toFloat()
         if (civInfo.isHuman())
             techCost *= civInfo.getDifficulty().researchCostModifier
         techCost *= civInfo.gameInfo.speed.scienceCostModifier
@@ -115,7 +116,10 @@ class TechManager : IsPartOfGameInfoSerialization {
         techCost *= mapSizePredef.techCostMultiplier
         var cityModifier = (civInfo.cities.count { !it.isPuppet } - 1) * mapSizePredef.techCostPerCityModifier
         civInfo.forEachMatchingUnique(UniqueType.LessTechCostFromCities) { unique -> cityModifier *= 1 - unique.params[0].toFloat() / 100 }
-        civInfo.forEachMatchingUnique(UniqueType.LessTechCost) { unique -> techCost *= unique.params[0].toPercent() }
+        civInfo.forEachMatchingUnique(UniqueType.LessTechCost) { unique ->
+            if (tech.matchesFilter(unique.params[1], civInfo.state)) techCost *= unique.params[0].toPercent()
+        }
+        civInfo.forEachMatchingUnique(UniqueType.LessTechCostOld) { unique -> techCost *= unique.params[0].toPercent() }
         techCost *= 1 + cityModifier
         return techCost.toInt()
     }

@@ -60,6 +60,9 @@ class Technology: RulesetObject() {
             in Constants.all -> true
             name -> true
             era() -> true
+            "Foreign" -> state?.gameInfo?.civilizations?.any {
+                it != state.relevantCiv && it.isMajorCiv && it.tech.isResearched(name)
+            } == true
             else -> hasTagUnique(filter, state) ||
                 state?.gameInfo?.ruleset?.eras?.get(era())?.matchesFilter(filter, state, false) == true
         }

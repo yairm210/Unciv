@@ -796,10 +796,10 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global
 
-??? example  "[relativeAmount]% Science cost of researching new Technologies"
+??? example  "[relativeAmount]% Science cost of researching [techFilter] Technologies"
 	Multiple bonuses stack multiplicatively: +50% + +50% = x1.5 * x1.5 = +125%
 
-	Example: "[+20]% Science cost of researching new Technologies"
+	Example: "[+20]% Science cost of researching [Agriculture] Technologies"
 
 	Applicable to: Global
 

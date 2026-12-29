@@ -319,11 +319,12 @@ Allowed values:
 
 ## technologyFilter
 
-At the moment only implemented for [ModOptions.techsToRemove](Mod-file-structure/5-Miscellaneous-JSON-files.md#modoptionsjson).
+Also used by [ModOptions.techsToRemove](Mod-file-structure/5-Miscellaneous-JSON-files.md#modoptionsjson).
 
 Allowed values:
 
 - `All`, `all`
+- `Foreign` - researched by at least one other major Civilization
 - An [eraFilter](#erafilter) matching the technology's era
 - The name of a Technology
 - A unique a Technology has (verbatim, no placeholders)

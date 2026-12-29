@@ -94,7 +94,7 @@
 		"Each city founded increases culture cost of policies [relativeAmount]% less than normal",
 		"[relativeAmount]% Culture cost of adopting new Policies",
 		"Each city founded increases Science cost of Technologies [relativeAmount]% less than normal",
-		"[relativeAmount]% Science cost of researching new Technologies",
+		"[relativeAmount]% Science cost of researching [techFilter] Technologies",
 		"[stats] for every known Natural Wonder",
 		"[stats] for discovering a Natural Wonder (bonus enhanced to [stats] if first to discover it)",
 		"[relativeAmount]% Great Person generation [inCityFilter]",
