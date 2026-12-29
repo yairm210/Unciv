@@ -35,7 +35,7 @@ enum class RulesetErrorSeverity(val color: Color, val iconName: String) {
  */
 @ModifiesInternalStateOnly
 class RulesetErrorList(
-    ruleset: Ruleset? = null
+    val ruleset: Ruleset? = null
 ) : ArrayList<RulesetError>() {
     private val globalSuppressionFilters: Set<String> =
         ruleset?.modOptions

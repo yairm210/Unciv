@@ -29,7 +29,7 @@ object RulesetCache : HashMap<String, Ruleset>() {
     private const val PARALLEL_LOADING = true
 
     /** Returns error lines from loading the rulesets, so we can display the errors to users */
-    fun loadRulesets(consoleMode: Boolean = false, noMods: Boolean = false): List<String> {
+    fun loadRulesets(consoleMode: Boolean = false, noMods: Boolean = false): List<RulesetErrorList> {
         val startTimeMs = System.currentTimeMillis()
         val newRulesets = ConcurrentHashMap<String, Ruleset>()
         fun getBuiltinRulesetFileHandle(ruleset: BaseRuleset): FileHandle {
@@ -54,7 +54,7 @@ object RulesetCache : HashMap<String, Ruleset>() {
 
         this.putAll(newRulesets) // Make base rulesets available while loading other mods
 
-        val errorLines = ArrayList<String>()
+        val errorLines = ArrayList<RulesetErrorList>()
         if (!noMods) {
             val modsHandles = if (consoleMode) FileHandle("mods").list()
                 else UncivGame.Current.files.getModsFolder().list()
@@ -69,7 +69,7 @@ object RulesetCache : HashMap<String, Ruleset>() {
                 }
             }
             Concurrency.parallelize(modRulesetTasks, PARALLEL_LOADING)
-            if (Log.shouldLog()) for (line in errorLines) Log.debug(line)
+            if (Log.shouldLog()) for (line in errorLines.flatten()) Log.debug(line.text)
         }
 
         // We save the 'old' cache values until we're ready to replace everything, so that the cache isn't empty while we try to load ruleset files
@@ -83,7 +83,7 @@ object RulesetCache : HashMap<String, Ruleset>() {
         return errorLines
     }
 
-    private fun loadSingleRuleset(modFolder: FileHandle, errorLines: MutableList<String>): Ruleset? {
+    private fun loadSingleRuleset(modFolder: FileHandle, errorLines: MutableList<RulesetErrorList>): Ruleset? {
         val modRuleset = Ruleset()
         return try {
             modRuleset.name = modFolder.name()
@@ -92,20 +92,27 @@ object RulesetCache : HashMap<String, Ruleset>() {
             Log.debug("Mod loaded successfully: %s", modRuleset.name)
             modRuleset
         } catch (ex: Exception) {
-            errorLines += "Exception loading mod '${modFolder.name()}':"
-            errorLines += "  ${ex.localizedMessage}"
-            val causes = generateSequence(ex as Throwable) { it.cause }
-            val cause = causes.firstOrNull { it.message?.contains("line", true) == true }
-                ?: causes.lastOrNull { it::class.java.name.startsWith("com.badlogic.gdx") }
-            cause?.let { errorLines += "  ${it.localizedMessage}" }
+            val modErrors = RulesetErrorList(modRuleset)
+            modErrors.add(buildString {
+                appendLine("Exception loading mod '${modFolder.name()}':")
+                appendLine("  ${ex.localizedMessage}")
+                val causes = generateSequence(ex as Throwable) { it.cause }
+                val cause = causes.firstOrNull { it.message?.contains("line", true) == true }
+                    ?: causes.lastOrNull { it::class.java.name.startsWith("com.badlogic.gdx") }
+                cause?.let { appendLine("  ${it.localizedMessage}") }
+            })
+            errorLines += modErrors
             modRuleset.takeIf { ex is UncivShowableException }
         }
     }
 
-    fun reloadSingleRuleset(modName: String): List<String> {
+    fun reloadSingleRuleset(modName: String): List<RulesetErrorList> {
+        // String gets no translation template - shouldn't ever happen?
+        fun noSuchMod() = listOf(RulesetErrorList.of("No such mod"))
         val modFolder = UncivGame.Current.files.getModsFolder().child(modName)
-        if (!modFolder.exists() || !modFolder.isDirectory) return listOf("No such mod") // No translation template - shouldn't ever happen?
-        val errorLines = ArrayList<String>()
+        if (!modFolder.exists() || !modFolder.isDirectory)
+            return noSuchMod()
+        val errorLines = ArrayList<RulesetErrorList>()
         Concurrency.parallelize(listOf {
             val newRuleset = loadSingleRuleset(modFolder, errorLines)
             if (newRuleset != null) this@RulesetCache[modName] = newRuleset

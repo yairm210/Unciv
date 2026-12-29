@@ -145,17 +145,25 @@ internal class ModCheckTab(
         modResultTables.clear()
 
         val loadingErrors = RulesetCache.loadRulesets()
-        if (loadingErrors.isNotEmpty()) {
+        val genericErrors = loadingErrors.filter { it.ruleset == null }.flatten()
+        if (genericErrors.isNotEmpty()) {
             val errorTable = Table().apply { defaults().pad(2f) }
-            for (loadingError in loadingErrors)
-                errorTable.add(loadingError.toLabel()).width(stage.width / 2).row()
+            for (loadingError in genericErrors) {
+                val label = loadingError.text.toLabel(fontColor = loadingError.errorSeverityToReport.color)
+                label.wrap = true
+                errorTable.add(label).width(stage.width / 2).row()
+            }
             modCheckResultTable.add(errorTable).row()
         }
 
         runningCheck = Concurrency.run("ModChecker") {
             checkedFilter = searchModsTextField.text
             currentFilter = checkedFilter
-            val modsToCheck = RulesetCache.values
+            val modsBase = (
+                RulesetCache.values.asSequence() +
+                loadingErrors.mapNotNull { it.ruleset }
+                ).distinct()
+            val modsToCheck = modsBase
                 .filter { it.name.filterApplies() }
                 .sortedWith(
                     compareByDescending<Ruleset> { it.name in openedExpanderTitles }
@@ -185,6 +193,7 @@ internal class ModCheckTab(
 
                 if (!isActive) break
 
+                modLinks.addAll(loadingErrors.filter { it.ruleset == mod }.flatten())
                 modLinks.sortByDescending { it.errorSeverityToReport }
                 if (modLinks.isNotEmpty()) modLinks.add("", RulesetErrorSeverity.OK, sourceObject = null)
                 if (!modLinks.isNotOK()) modLinks.add("No problems found.".tr(), RulesetErrorSeverity.OK, sourceObject = null)
