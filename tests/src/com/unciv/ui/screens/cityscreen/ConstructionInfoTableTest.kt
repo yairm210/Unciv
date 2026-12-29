@@ -3,6 +3,7 @@ package com.unciv.ui.screens.cityscreen
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
 import com.badlogic.gdx.utils.viewport.StretchViewport
 import com.unciv.UncivGame
@@ -86,6 +87,44 @@ class ConstructionInfoTableTest {
             val (unexpected, buttons) = showButtons(language, libraryInEveryCity = true)
             assertFalse("$unexpected in $buttons ($language)", buttons.any { it == unexpected || it == "Show cities missing requirements".tr() })
         }
+    }
+
+    @Test
+    fun longUnitDescriptionIsCappedAndScrollable() {
+        // Regression test for #16375: a Great Prophet description in a language
+        // needing more space than English must not make this bottom-anchored
+        // table taller than the stage.
+        val game = TestGame()
+        Fonts.fontImplementation = FontDesktop()
+        ImageGetter.setNewRuleset(game.ruleset)
+        UncivGame.Current.settings.language = "Russian"
+        UncivGame.Current.translations.tryReadTranslationForCurrentLanguage()
+
+        game.makeHexagonalMap(5)
+        val civ = game.addCiv(isPlayer = true)
+        val capital = game.addCity(civ, game.getTile(0, 0))
+
+        val unit = game.ruleset.units.getValue("Great Prophet")
+        val cityView = GameView(game.gameInfo, civ).getCityView(capital)
+        val screen = mock(CityScreen::class.java)
+        doReturn(cityView).`when`(screen).cityView
+        doReturn(UncivStage(StretchViewport(1000f, 700f), mock(Batch::class.java))).`when`(screen).stage
+
+        val table = ConstructionInfoTable(screen)
+        table.update(unit)
+
+        fun scrollPanes(actor: Actor): List<ScrollPane> = when (actor) {
+            is ScrollPane -> listOf(actor)
+            is Group -> actor.children.flatMap { scrollPanes(it) }
+            else -> emptyList()
+        }
+        val panes = scrollPanes(table)
+        assertTrue("description should be in a ScrollPane", panes.isNotEmpty())
+        assertTrue(
+            "description height ${panes.first().height} exceeds cap",
+            panes.first().height <= 700f * 0.65f + 1f
+        )
+        assertTrue("table height ${table.height} exceeds stage height", table.height <= 700f)
     }
 
     @Test

@@ -29,6 +29,7 @@ import com.unciv.ui.components.extensions.toCheckBox
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.onClick
+import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.popups.closeAllPopups
@@ -90,8 +91,6 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
             buildingText += specialConstruction?.let { cityView.getProductionTooltip(it) }
                     ?: cityConstructions.getTurnsToConstructionString(construction)
 
-            add(Label(buildingText, BaseScreen.skin)).expandX().row()  // already translated
-
             val description = when (construction) {
                 is BaseUnit -> cityView.getUnitDescription(construction)
                 is Building -> cityView.getBuildingDescription(construction)
@@ -100,12 +99,33 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
                 else -> ""  // Should never happen
             }
 
+            // Long text (e.g. Great Prophet in Russian/Portuguese) can be taller than
+            // the stage; this table is anchored bottom-right, so uncapped labels push
+            // the portrait off the top of the screen. Scroll the informational text
+            // (name/turns, description, missing-cities button) together, capped at
+            // 65% of stage height, and keep the portrait, buy/sell buttons and the
+            // default-promotions checkbox fixed and always visible.
+            val scrollWidth = cityScreen.stage.width / if (cityScreen.isCrampedPortrait()) 3 else 4
+            val scrollContent = Table()
+            val buildingLabel = Label(buildingText, BaseScreen.skin)  // already translated
+            buildingLabel.wrap = true
+            buildingLabel.setWidth(scrollWidth)
+            scrollContent.add(buildingLabel).width(scrollWidth).row()
+
             val descriptionLabel = Label(description, BaseScreen.skin)  // already translated
             descriptionLabel.wrap = true
-            add(descriptionLabel).colspan(2).width(cityScreen.stage.width / if (cityScreen.isCrampedPortrait()) 3 else 4)
+            descriptionLabel.setWidth(scrollWidth)
+            scrollContent.add(descriptionLabel).width(scrollWidth).row()
 
             if (construction is INonPerpetualConstruction)
-                tryAddShowMissingCities(cityConstructions, construction)
+                scrollContent.tryAddShowMissingCities(cityConstructions, construction)
+
+            scrollContent.pack()
+            val maxScrollHeight = cityScreen.stage.height * 0.65f
+            val scrollPane = AutoScrollPane(scrollContent, BaseScreen.skin)
+            scrollPane.setScrollingDisabled(true, false)
+            add(scrollPane).width(scrollWidth)
+                .height(scrollContent.prefHeight.coerceAtMost(maxScrollHeight)).row()
 
             if (cityConstructions.isBuilt(construction.name)) {
                 showSellButton(construction)
