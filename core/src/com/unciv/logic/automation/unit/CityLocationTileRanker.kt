@@ -10,6 +10,7 @@ import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.utils.DebugUtils
 import com.unciv.view.CivView
 import com.unciv.view.ForeignCityView
+import com.unciv.view.ForeignCivView
 import com.unciv.view.MapUnitView
 import com.unciv.view.getTerrainMatchingUniques
 import com.unciv.view.hasResource
@@ -90,21 +91,28 @@ object CityLocationTileRanker {
         if (!tile.isLand || tile.isImpassible()) return false
         val owner = tile.getOwner()
         if (owner != null && owner != civ) return false
+
+        // If the CITY OWNER knows that the UNIT OWNER agreed not to settle near them
+        fun ForeignCivView.agreedNotToSettleNear() =
+            !(!knows(civ) || isAtWarWith(civ)) && getDiplomacyManagerWith(civ)!!.hasFlag(DiplomacyFlags.AgreedToNotSettleNearUs)
+
+        // Check minimum City distance and Agreements not to settle near by City distance
         for (city in nearbyCities) {
             val distance = city.getCenterTile().aerialDistanceTo(tile)
-            // todo: AgreedToNotSettleNearUs is hardcoded for now but it may be better to softcode it below in getDistanceToCityModifier
-            val cityCiv = city.owningCiv()
-            if (distance <= 6 && civ.knows(cityCiv)
-                && !civ.isAtWarWith(cityCiv)
-                // If the CITY OWNER knows that the UNIT OWNER agreed not to settle near them
-                && cityCiv.getDiplomacyManagerWith(civ)!!
-                    .hasFlag(DiplomacyFlags.AgreedToNotSettleNearUs))
-                return false
             if (tile.getContinent() == city.getCenterTile().getContinent()) {
                 if (distance <= modConstants.minimalCityDistance) return false
             } else {
                 if (distance <= modConstants.minimalCityDistanceOnDifferentContinents) return false
             }
+            // todo: AgreedToNotSettleNearUs is hardcoded for now but it may be better to softcode it below in getDistanceToCityModifier
+            if (distance <= 6 && city.owningCiv().agreedNotToSettleNear())
+                return false
+        }
+        // This civ might not see the city it has agreed not to settle near, but it might see the border it's next to
+        for (neighbor in tile.getNeighbors()) {
+            val otherCiv = neighbor.getOwner() ?: continue
+            if (otherCiv.agreedNotToSettleNear())
+                return false
         }
         return true
     }
