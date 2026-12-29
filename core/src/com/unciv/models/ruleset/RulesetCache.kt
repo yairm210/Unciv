@@ -15,17 +15,21 @@ import com.unciv.utils.Log
 import java.util.concurrent.ConcurrentHashMap
 
 /** Loading mods is expensive, so let's only do it once and
- * save all of the loaded rulesets somewhere for later use
- *  */
+ *  save all of the loaded rulesets somewhere for later use
+ */
+@Suppress("JavaIoSerializableObjectMustHaveReadResolve") // We don't do Java deserialization
 object RulesetCache : HashMap<String, Ruleset>() {
     /** Similarity below which an untyped unique can be considered a potential misspelling.
-     * Roughly corresponds to the fraction of the Unique placeholder text that can be different/misspelled, but with some extra room for [getRelativeTextDistance] idiosyncrasies. */
+     * Roughly corresponds to the fraction of the Unique placeholder text that can be different/misspelled,
+     * but with some extra room for [getRelativeTextDistance] idiosyncrasies. */
     var uniqueMisspellingThreshold = 0.15 // Tweak as needed. Simple misspellings seem to be around 0.025, so would mostly be caught by 0.05. IMO 0.1 would be good, but raising to 0.15 also seemed to catch what may be an outdated Unique.
 
+    /** Parallelize individual ruleset loads.
+     *  set to `false` to debug loading issues more easily */
+    private const val PARALLEL_LOADING = true
 
     /** Returns error lines from loading the rulesets, so we can display the errors to users */
     fun loadRulesets(consoleMode: Boolean = false, noMods: Boolean = false): List<String> {
-        val parallel = true // set to false to debug loading issues more easily
         val startTimeMs = System.currentTimeMillis()
         val newRulesets = ConcurrentHashMap<String, Ruleset>()
         fun getBuiltinRulesetFileHandle(ruleset: BaseRuleset): FileHandle {
@@ -33,7 +37,7 @@ object RulesetCache : HashMap<String, Ruleset>() {
             return if (consoleMode) FileHandle(fileName)
             else Gdx.files.internal(fileName)
         }
-        
+
         fun loadBuiltinRuleset(ruleset: BaseRuleset) {
             val fileHandle = getBuiltinRulesetFileHandle(ruleset)
             newRulesets[ruleset.fullName] = Ruleset().apply {
@@ -46,8 +50,8 @@ object RulesetCache : HashMap<String, Ruleset>() {
         val builtinRulesetTasks = BaseRuleset.entries.map {
             { loadBuiltinRuleset(it) } // return a *function* that loads the ruleset when called
         }
-        Concurrency.parallelize(builtinRulesetTasks, parallel)
-        
+        Concurrency.parallelize(builtinRulesetTasks, PARALLEL_LOADING)
+
         this.putAll(newRulesets) // Make base rulesets available while loading other mods
 
         val errorLines = ArrayList<String>()
@@ -64,7 +68,7 @@ object RulesetCache : HashMap<String, Ruleset>() {
                     if (modRuleset != null) newRulesets[modRuleset.name] = modRuleset
                 }
             }
-            Concurrency.parallelize(modRulesetTasks, parallel)
+            Concurrency.parallelize(modRulesetTasks, PARALLEL_LOADING)
             if (Log.shouldLog()) for (line in errorLines) Log.debug(line)
         }
 
@@ -80,11 +84,11 @@ object RulesetCache : HashMap<String, Ruleset>() {
     }
 
     private fun loadSingleRuleset(modFolder: FileHandle, errorLines: MutableList<String>): Ruleset? {
+        val modRuleset = Ruleset()
         return try {
-            val modRuleset = Ruleset()
             modRuleset.name = modFolder.name()
-            modRuleset.load(modFolder.child("jsons"))
             modRuleset.folderLocation = modFolder
+            modRuleset.load(modFolder.child("jsons"))
             Log.debug("Mod loaded successfully: %s", modRuleset.name)
             modRuleset
         } catch (ex: Exception) {
@@ -94,7 +98,7 @@ object RulesetCache : HashMap<String, Ruleset>() {
             val cause = causes.firstOrNull { it.message?.contains("line", true) == true }
                 ?: causes.lastOrNull { it::class.java.name.startsWith("com.badlogic.gdx") }
             cause?.let { errorLines += "  ${it.localizedMessage}" }
-            null
+            modRuleset.takeIf { ex is UncivShowableException }
         }
     }
 
