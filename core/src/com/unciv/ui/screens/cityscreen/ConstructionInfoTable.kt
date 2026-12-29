@@ -106,16 +106,21 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
             // 65% of stage height, and keep the portrait, buy/sell buttons and the
             // default-promotions checkbox fixed and always visible.
             val scrollWidth = cityScreen.stage.width / if (cityScreen.isCrampedPortrait()) 3 else 4
+            // Keep the text inside the pane's viewport: content as wide as the
+            // pane itself is shifted left by the scrollbar area and clips the
+            // first character of each line.
+            val textWidth = scrollWidth - 15f
             val scrollContent = Table()
+            scrollContent.padLeft(5f)
             val buildingLabel = Label(buildingText, BaseScreen.skin)  // already translated
             buildingLabel.wrap = true
-            buildingLabel.setWidth(scrollWidth)
-            scrollContent.add(buildingLabel).width(scrollWidth).row()
+            buildingLabel.setWidth(textWidth)
+            scrollContent.add(buildingLabel).width(textWidth).row()
 
             val descriptionLabel = Label(description, BaseScreen.skin)  // already translated
             descriptionLabel.wrap = true
-            descriptionLabel.setWidth(scrollWidth)
-            scrollContent.add(descriptionLabel).width(scrollWidth).row()
+            descriptionLabel.setWidth(textWidth)
+            scrollContent.add(descriptionLabel).width(textWidth).row()
 
             if (construction is INonPerpetualConstruction)
                 scrollContent.tryAddShowMissingCities(cityConstructions, construction)
