@@ -6,7 +6,7 @@ The JSON Schema files also enable autocomplete, warnings, and some intellisense 
 
 ## Android Studio
 
-1. Double-click space, search "json schema mappings", enter
+1. Press *SHIFT* twice, search "json schema mappings", enter
 2. Click the small '+' (top, under 'language & frameworks' text)
 3. Put the URL as `https://raw.githubusercontent.com/yairm210/Unciv/master/docs/Modders/schemas/Buildings.schema.json`
 4. Click the '+' under the 'Schema version' text, add 'File pattern', put pattern as `*/Buildings.json`
@@ -151,7 +151,7 @@ If you'd rather not use the VSCode extension, it is possible enable the schemas 
 
 ## Online Tool
 
-If you don't use any of these editors, you can check your file online using [this tool](https://www.jsonschemavalidator.net/). However, it can't handle the missing commas that VSCode and Android Studio handle, so you may need to get your json up to spec to use it.
+If you don't use any of these editors, you can check your file online using [this tool](https://www.jsonschemavalidator.net/). However, it can't handle the missing commas that VSCode and Android Studio handle, so you may need to get your json up to spec to use it. The [Aarrange JSON Validator](https://aarrange.com/json-validator) shows the line where a comma is missing.
 
 The schema you want to validate against is:
 ```json
