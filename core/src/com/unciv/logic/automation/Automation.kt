@@ -214,11 +214,27 @@ object Automation {
 
     fun tryTrainMilitaryUnit(city: City) {
         if (city.isPuppet) return
-        if ((city.cityConstructions.getCurrentConstruction() as? BaseUnit)?.isMilitary == true)
+        val cityConstructions = city.cityConstructions
+        val current = cityConstructions.getCurrentConstruction()
+        if ((current as? BaseUnit)?.isMilitary == true)
             return // already training a military unit
         val chosenUnit = chooseMilitaryUnit(city, city.civ.gameInfo.ruleset.units.values.asSequence())
-        if (chosenUnit != null)
-            city.cityConstructions.setCurrentConstruction(chosenUnit.name)
+            ?: return
+        val currentName = cityConstructions.currentConstructionName()
+        if (current !is PerpetualConstruction
+            && currentName.isNotEmpty()
+            && currentName != chosenUnit.name
+            && cityConstructions.getWorkDone(currentName) > 0
+            && !cityConstructions.isQueueFull()
+        ) {
+            cityConstructions.editQueue {
+                val existingIndex = indexOf(chosenUnit.name)
+                if (existingIndex >= 0) removeAt(existingIndex)
+                add(0, chosenUnit.name)
+            }
+        } else {
+            cityConstructions.setCurrentConstruction(chosenUnit.name)
+        }
     }
 
     @Readonly
