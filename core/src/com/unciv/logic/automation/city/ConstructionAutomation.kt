@@ -2,6 +2,7 @@ package com.unciv.logic.automation.city
 
 import com.unciv.view.GameView
 import com.unciv.view.TileView
+import com.unciv.view.getBaseTerrain
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.automation.Automation
@@ -214,11 +215,28 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
 
         // Search for a tile justifying producing a Workboat
         // todo should workboatAutomationSearchMaxTiles depend on game state?
+        val workBoat = buildableWorkboatUnits.minBy { it.cost }
+        var specificOceanAllowed = false
+        if (civInfo.tech.specificUnitsCanEnterOcean) {
+            civInfo.forEachMatchingUnique(UniqueType.UnitsMayEnterOcean) { unique ->
+                if (!specificOceanAllowed && workBoat.matchesFilter(unique.params[0]))
+                    specificOceanAllowed = true
+            }
+        }
+        val canEnterOcean = civInfo.tech.allUnitsCanEnterOcean
+            || !workBoat.hasUnique(UniqueType.CannotEnterOcean, cityState)
+            || specificOceanAllowed
+        val canPassImpassable = workBoat.hasUnique(UniqueType.CanPassImpassable, cityState)
+        val canEnterIce = workBoat.hasUnique(UniqueType.CanEnterIceTiles, cityState)
+
         @Readonly
         fun findTileWorthImproving(): Boolean {
             val searchMaxTiles = civInfo.gameInfo.ruleset.modOptions.constants.workboatAutomationSearchMaxTiles
             val bfs = BFS(gameView.getTile(city.getCenterTile())) {
-                (it.isWater || it.isCityCenter())
+                val passableWater = it.isWater
+                    && (!it.isImpassible() || canPassImpassable || (canEnterIce && it.getAllTerrains().any { terrain -> terrain.isIce }))
+                    && (canEnterOcean || !it.getBaseTerrain().isOcean)
+                (passableWater || it.isCityCenter())
                     && (it.getOwner() == null || it.isFriendlyTerritory())
                     && it.isExplored()  // Sending WB's through unexplored terrain would be cheating
             }
@@ -231,7 +249,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
 
         if (!findTileWorthImproving()) return
 
-        addChoice(relativeCostEffectiveness, buildableWorkboatUnits.minBy { it.cost }, 6f) // Improving coastal luxuries etc. is quite important
+        addChoice(relativeCostEffectiveness, workBoat, 6f) // Improving coastal luxuries etc. is quite important
     }
 
     private fun addWorkerChoice() {
