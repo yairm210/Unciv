@@ -46,15 +46,14 @@ object NextTurnAutomation {
     fun automateCivMoves(civInfo: Civilization,
                          /** set false for 'forced' automation, such as skip turn */
                          tradeAndChangeState: Boolean = true): Unit = timeThis("automateCivMoves") {
-        if (civInfo.isBarbarian) return BarbarianAutomation(civInfo).automate()
-        if (civInfo.isSpectator) return // When there's a spectator in multiplayer games, it's processed automatically, but shouldn't be able to actually do anything
-
         val civView = GameView(civInfo.gameInfo, civInfo).civView
+        if (civView.isBarbarian()) return BarbarianAutomation(civInfo).automate()
+        if (civView.isSpectator()) return // When there's a spectator in multiplayer games, it's processed automatically, but shouldn't be able to actually do anything
 
         AlertPopupAutomation.respondToPopupAlerts(civView)
         TradeAutomation.respondToTradeRequests(civInfo, tradeAndChangeState)
 
-        if (tradeAndChangeState && civInfo.isMajorCiv) {
+        if (tradeAndChangeState && civView.isMajorCiv()) {
             if (!civView.ruleset.modOptions.hasUnique(UniqueType.DiplomaticRelationshipsCannotChange)) {
                 DiplomacyAutomation.declareWar(civView)
                 DiplomacyAutomation.offerPeaceTreaty(civView)
@@ -91,7 +90,7 @@ object NextTurnAutomation {
         val cache = AutomationCache()
         automateUnits(civView, cache)  // this is the most expensive part
 
-        if (tradeAndChangeState && civInfo.isMajorCiv) {
+        if (tradeAndChangeState && civView.isMajorCiv()) {
             if (civView.isReligionEnabled()) {
                 // Can only be done now, as the prophet first has to decide to found/enhance a religion
                 ReligionAutomation.chooseReligiousBeliefs(civInfo)
@@ -222,7 +221,7 @@ object NextTurnAutomation {
 
         @Readonly
         fun getGroupedResearchableTechs(): List<List<Technology>> {
-            val researchableTechs = civInfo.gameInfo.ruleset.technologies.values
+            val researchableTechs = civView.ruleset.technologies.values
                 .asSequence()
                 .filter { civInfo.tech.canBeResearched(it.name) }
                 .groupBy { it.cost }
@@ -466,7 +465,7 @@ object NextTurnAutomation {
         
         // Air units should do their thing before any of this
         for (unit in ourUnitsInRange(7).filter { it.baseUnit.isAirUnit() })
-            UnitAutomation.automateUnitMoves(GameView(civInfo.gameInfo, civInfo).getMapUnitView(unit), cache)
+            UnitAutomation.automateUnitMoves(civView.gameView.getMapUnitView(unit), cache)
         
         // First off, any siege unit that can attack the city, should - as long as it's not defeated
         if (city.health != 1) {
@@ -564,7 +563,7 @@ object NextTurnAutomation {
 
     fun automateCities(civView: CivView) {
         val civInfo = civView.getCiv()
-        val ownMilitaryStrength = civInfo.getStatForRanking(RankingType.Force)
+        val ownMilitaryStrength = civView.getStatForRanking(RankingType.Force)
         val sumOfEnemiesMilitaryStrength =
                 civInfo.gameInfo.civilizations
                     .filter { it != civInfo && !it.isBarbarian && civInfo.isAtWarWith(it) }
@@ -590,7 +589,7 @@ object NextTurnAutomation {
         val civInfo = civView.getCiv()
         val personality = civInfo.getPersonality()
         if (civView.isCityState) return
-        if (civInfo.isOneCityChallenger()) return
+        if (civView.isOneCityChallenger()) return
         if (civView.cities().isEmpty()) return
         if (civView.getHappiness() <= civView.cities().size) return
         if (CivilianUnitAutomation.isLateGame(civView)){
@@ -624,7 +623,7 @@ object NextTurnAutomation {
         // The "defend them first" gate permanently latches peaceful, happy civs at ~4 cities. Bypass it when
         // we clearly have room to expand safely: at peace, ample happiness, still early, and in a game with
         // other major civs whose presence deters an opportunistic attack (this is a bad idea in a 1v1 duel).
-        val hasSlackToExpandSafely = !civView.isAtWar() && civView.getHappiness() >= 8 && civInfo.gameInfo.turns < 150
+        val hasSlackToExpandSafely = !civView.isAtWar() && civView.getHappiness() >= 8 && civView.gameView.getTurn() < 150
             && civInfo.gameInfo.civilizations.count { it.isMajorCiv && it.isAlive() } >= 3
         if (civView.getUnits().count { it.isMilitary() } < civView.cities().size && !hasSlackToExpandSafely)
             return // We need someone to defend them first
@@ -703,7 +702,7 @@ object NextTurnAutomation {
             }
             // violation before promise
             else -> {
-                val threatLevel = Automation.threatAssessment(civView, GameView(civInfo.gameInfo, civInfo).getForeignCivView(offendingCiv))
+                val threatLevel = Automation.threatAssessment(civView, civView.gameView.getForeignCivView(offendingCiv))
                 if (threatLevel < ThreatLevel.High // don't piss them off for no reason please.
                     || demand == Demand.DoNotAttackUs) 
                     offendingCiv.popupAlerts.add(PopupAlert(demand.demandAlert, civView.civID))
