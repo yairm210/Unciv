@@ -667,20 +667,20 @@ object NextTurnAutomation {
     }
 
     private fun issueRequests(civView: CivView) {
-        val civInfo = civView.getCiv()
-        for (otherCiv in civInfo.getKnownCivs().filter { it.isMajorCiv }) {
-            val diploManager = civInfo.getDiplomacyManager(otherCiv)!!
+        for (otherCiv in civView.getKnownCivs().filter { it.isMajorCiv() }) {
+            val diploManager = civView.getDiplomacyManagerWith(otherCiv)!!
             for (demand in Demand.entries) {
                 if (diploManager.hasFlag(demand.violationOccurred))
                     onDemandViolation(demand, civView, otherCiv)
             }
         }
     }
-    
-    private fun onDemandViolation(demand: Demand, civView: CivView, offendingCiv: Civilization) {
+
+    private fun onDemandViolation(demand: Demand, civView: CivView, offendingCivView: ForeignCivView) {
         val civInfo = civView.getCiv()
+        val offendingCiv = offendingCivView.getCiv()
         // most demand violations are not checked during war
-        if (civInfo.isAtWarWith(offendingCiv) && demand != Demand.DoNotAttackUs)
+        if (civView.isAtWarWith(offendingCivView) && demand != Demand.DoNotAttackUs)
             return
         val diplomacyManager = civInfo.getDiplomacyManager(offendingCiv)!!
         when {
@@ -702,9 +702,9 @@ object NextTurnAutomation {
             }
             // violation before promise
             else -> {
-                val threatLevel = Automation.threatAssessment(civView, civView.gameView.getForeignCivView(offendingCiv))
+                val threatLevel = Automation.threatAssessment(civView, offendingCivView)
                 if (threatLevel < ThreatLevel.High // don't piss them off for no reason please.
-                    || demand == Demand.DoNotAttackUs) 
+                    || demand == Demand.DoNotAttackUs)
                     offendingCiv.popupAlerts.add(PopupAlert(demand.demandAlert, civView.civID))
             }
         }
