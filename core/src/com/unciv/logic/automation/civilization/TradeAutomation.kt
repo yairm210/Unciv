@@ -125,38 +125,17 @@ object TradeAutomation {
         }
 
         // Adjust any gold asked for
-        val goldIndices = counterofferAsks.indices
-            .filter {
-                val type = counterofferAsks[it].first.type
-                type == TradeOfferType.Gold_Per_Turn || type == TradeOfferType.Gold
-            }
-            .sortedByDescending { counterofferAsks[it].first.type.ordinal } // Do GPT first
-        val indicesToRemove = ArrayList<Int>()
-        for (i in goldIndices) {
-            if (deltaInOurFavor <= 0) break
-            val (goldAsk, askValue) = counterofferAsks[i]
-            if (askValue <= deltaInOurFavor) {
-                deltaInOurFavor -= askValue
-                indicesToRemove.add(i)
-                continue
-            }
-            val valueOfOne = evaluation.evaluateBuyCostWithInflation(goldAsk.copy(amount = 1), civInfo, otherCiv, tradeRequest.trade)
-            if (valueOfOne <= 0) continue
-            var amountCanBeRemoved = (deltaInOurFavor / valueOfOne).coerceAtMost(goldAsk.amount - 1)
-            while (amountCanBeRemoved > 0) {
-                val reducedOffer = goldAsk.copy(amount = goldAsk.amount - amountCanBeRemoved)
-                val newValue = evaluation.evaluateBuyCostWithInflation(reducedOffer, civInfo, otherCiv, tradeRequest.trade)
-                val valueLost = askValue - newValue
-                if (valueLost <= deltaInOurFavor) {
-                    deltaInOurFavor -= valueLost
-                    counterofferAsks[i] = reducedOffer to newValue
-                    break
-                }
-                amountCanBeRemoved--
-            }
-        }
-        for (i in indicesToRemove.sortedDescending()) {
-            counterofferAsks.removeAt(i)
+        for (ask in counterofferAsks
+            .filter { it.first.type == TradeOfferType.Gold_Per_Turn || it.first.type == TradeOfferType.Gold }
+            .sortedByDescending { it.first.type.ordinal }) { // Do GPT first
+            val (goldAsk, askValue) = ask
+            // askValue > deltaInOurFavor, otherwise it was already removed en bloc - so at least 1 always remains
+            val amountToRemove = (deltaInOurFavor.toLong() * goldAsk.amount / askValue).toInt()
+            if (amountToRemove <= 0) continue
+            val reducedAsk = goldAsk.copy(amount = goldAsk.amount - amountToRemove)
+            val reducedValue = evaluation.evaluateBuyCostWithInflation(reducedAsk, civInfo, otherCiv, tradeRequest.trade)
+            deltaInOurFavor -= askValue - reducedValue
+            counterofferAsks[counterofferAsks.indexOf(ask)] = reducedAsk to reducedValue
         }
 
         // If the delta is still very in our favor consider sweetening the pot with some gold
