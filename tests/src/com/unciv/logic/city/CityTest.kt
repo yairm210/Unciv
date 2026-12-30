@@ -180,7 +180,7 @@ class CityTest {
         val purchased = secondCity.cityConstructions.purchaseConstruction(
             building,
             queuePosition = -1,
-            automatic = false,
+            autoChooseNextConstruction = false,
             tile = targetTile
         )
 

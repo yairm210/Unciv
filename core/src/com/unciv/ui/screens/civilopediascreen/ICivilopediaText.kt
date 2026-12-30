@@ -104,16 +104,16 @@ interface ICivilopediaText {
     @Readonly fun makeLink(): String
 
     /** Overrides alphabetical sorting in Civilopedia
+     *  - If subcategory labels are needed, override [getSubCategory] instead
      *  @param ruleset The current ruleset in case the function needs to do lookups
      */
-    fun getSortGroup(ruleset: Ruleset): Int = 0
+    fun getSortGroup(ruleset: Ruleset): Int = getSubCategory(ruleset)?.sortGroup ?: 0
 
     /** This can be overridden to add "Subcategory" labels between groups of Civilopedia entries.
-     *  - A new label will be inserted every time this changes and is not null
-     *  - Therefore, in most cases it will be necessary to override [getSortGroup] as well
+     *  - The return value controls the default [getSortGroup], so only override either
      *  @param ruleset The current ruleset in case the function needs to do lookups
      */
-    fun getSubCategory(ruleset: Ruleset): String? = null
+    fun getSubCategory(ruleset: Ruleset): CivilopediaSubCategory? = null
 
     /** Overrides Icon used for Civilopedia entry list (where you select the instance)
      *  This will still be passed to the category-specific image getter.

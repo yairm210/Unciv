@@ -30,6 +30,7 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onDoubleClick
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.BorderedTable
 import com.unciv.ui.components.widgets.ColorMarkupLabel
 import com.unciv.ui.images.ImageGetter
@@ -164,6 +165,7 @@ class PolicyPickerScreen(
     private var selectedPolicyButton: PolicyButton? = null
 
     init {
+        stage.root.semantics("Social policies")
         val branchToGroup = HashMap<String, BranchGroup>()
 
         val policies = viewingCiv.policies

@@ -16,20 +16,17 @@ import com.unciv.logic.automation.unit.EspionageAutomation
 import com.unciv.logic.automation.unit.UnitAutomation
 import com.unciv.logic.battle.*
 import com.unciv.logic.city.City
-import com.unciv.logic.civilization.AlertType
 import com.unciv.logic.civilization.Civilization
-import com.unciv.logic.civilization.NotificationCategory
-import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.civilization.diplomacy.*
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
+import com.unciv.logic.trade.TradeOfferType
 import com.unciv.models.ruleset.MilestoneType
 import com.unciv.models.ruleset.Policy
 import com.unciv.models.ruleset.PolicyBranch
 import com.unciv.models.ruleset.nation.PersonalityValue
 import com.unciv.models.ruleset.tech.Technology
-import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
@@ -38,6 +35,7 @@ import com.unciv.ui.screens.victoryscreen.RankingType
 import com.unciv.utils.randomWeighted
 import com.unciv.view.CivView
 import com.unciv.view.GameView
+import com.unciv.view.ForeignCivView
 import com.unciv.view.MapUnitView
 import org.jetbrains.annotations.VisibleForTesting
 import yairm210.purity.annotations.Readonly
@@ -53,7 +51,7 @@ object NextTurnAutomation {
 
         val civView = GameView(civInfo.gameInfo, civInfo).civView
 
-        respondToPopupAlerts(civView)
+        AlertPopupAutomation.respondToPopupAlerts(civView)
         TradeAutomation.respondToTradeRequests(civInfo, tradeAndChangeState)
 
         if (tradeAndChangeState && civInfo.isMajorCiv) {
@@ -85,7 +83,7 @@ object NextTurnAutomation {
 
         chooseTechToResearch(civView)
         automateCityBombardment(civView)
-        if (tradeAndChangeState) UseGoldAutomation.useGold(civInfo)
+        if (tradeAndChangeState) UseGoldAutomation.useGold(civView)
         if (tradeAndChangeState && !civView.isCityState) {
             protectCityStates(civView)
             bullyCityStates(civView)
@@ -124,58 +122,17 @@ object NextTurnAutomation {
             else -> ((projectedGold - pissPoor) * maxPercent / stinkingRich).coerceAtMost(maxPercent)
         })
     }
-    
-    private fun respondToPopupAlerts(civView: CivView) {
-        val civInfo = civView.getCiv()
-        for (popupAlert in civInfo.popupAlerts.toList()) { // toList because this can trigger other things that give alerts, like Golden Age
-            respondToDemandAlert(civView, popupAlert)
-            if (popupAlert.type == AlertType.DeclarationOfFriendship)
-                respondToDeclarationOfFriendship(civView, popupAlert)
-        }
-        civInfo.popupAlerts.clear() // AIs don't care about popups.
-    }
-
-    private fun respondToDemandAlert(civView: CivView, popupAlert: PopupAlert) {
-        val civInfo = civView.getCiv()
-        for (demand in Demand.entries) {
-            if (popupAlert.type != demand.demandAlert) continue
-            val demandingCiv = civInfo.gameInfo.getCivilization(popupAlert.value)
-            if (demandingCiv.isDefeated()) return
-            val diploManager = civInfo.getDiplomacyManager(demandingCiv)!!
-            if (Automation.threatAssessment(civView, GameView(civInfo.gameInfo, civInfo).getForeignCivView(demandingCiv)) >= ThreatLevel.High
-                || diploManager.isRelationshipLevelGE(RelationshipLevel.Ally))
-                diploManager.agreeToDemand(demand)
-            else diploManager.refuseDemand(demand)
-            return
-        }
-    }
-
-    private fun respondToDeclarationOfFriendship(civView: CivView, popupAlert: PopupAlert) {
-        val civInfo = civView.getCiv()
-        val requestingCiv = civInfo.gameInfo.getCivilization(popupAlert.value)
-        if (requestingCiv.isDefeated()) return
-        val diploManager = civInfo.getDiplomacyManager(requestingCiv)!!
-        if (civInfo.diplomacyFunctions.canSignDeclarationOfFriendshipWith(requestingCiv)
-            && DiplomacyAutomation.wantsToSignDeclarationOfFrienship(civView, requestingCiv)) {
-            diploManager.signDeclarationOfFriendship()
-            requestingCiv.addNotification("We have signed a Declaration of Friendship with [${civView.civName}]!", NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civView.civName)
-        } else {
-            diploManager.otherCivDiplomacy().setFlag(DiplomacyFlags.DeclinedDeclarationOfFriendship, 10)
-            requestingCiv.addNotification("[${civView.civName}] has denied our Declaration of Friendship!", NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civView.civName)
-        }
-    }
 
     @Readonly
-    internal fun valueCityStateAlliance(civView: CivView, cityState: Civilization, includeQuests: Boolean = false): Int {
-        val civInfo = civView.getCiv()
-        if (!cityState.isCityState) return 0
+    internal fun valueCityStateAlliance(civView: CivView, cityStateView: ForeignCivView, includeQuests: Boolean = false): Int {
+        if (!cityStateView.isCityState) return 0
         var value = 0
 
-        val bonuses = CityStateFunctions.getCityStateBonuses(cityState.cityStateType, RelationshipLevel.Ally).toList()
-        
+        val bonuses = CityStateFunctions.getCityStateBonuses(cityStateView.getCityStateType(), RelationshipLevel.Ally).toList()
+
         // Optimized version of canProvideStat so we don't need to fetch bonuses multiple times
         @Readonly fun canProvideStat(stat: Stat) = bonuses.any { it.stats[stat] > 0 }
-        
+
         if (canProvideStat(Stat.Culture)) {
             value += civView.getPersonalityValue(PersonalityValue.Culture).toInt() - 5
         }
@@ -199,12 +156,12 @@ object NextTurnAutomation {
             value += civView.getPersonalityValue(PersonalityValue.Food).toInt() - 5
         }
 
-        if (!cityState.isAlive() || cityState.cities.isEmpty() || civView.cities().isEmpty())
+        if (cityStateView.isDefeated() || cityStateView.cities().isEmpty() || civView.cities().isEmpty())
             return value
 
         // The more we have invested into the city-state the more the alliance is worth
-        val ourInfluence = if (civInfo.knows(cityState))
-            cityState.getDiplomacyManager(civInfo)!!.getInfluence().toInt()
+        val ourInfluence = if (civView.knows(cityStateView))
+            cityStateView.getDiplomacyManagerWith(civView)!!.getInfluence().toInt()
         else 0
         value += minOf(10, ourInfluence / 10) // don't let this spiral out of control
 
@@ -213,21 +170,22 @@ object NextTurnAutomation {
             value -= 5
         }
 
-        if (cityState.allyCiv != null && cityState.allyCiv != civInfo) {
+        val allyCivView = cityStateView.getAllyCiv()
+        if (allyCivView != null && allyCivView.civID != civView.civID) {
             // easier not to compete if a third civ has this locked down
-            val thirdCivInfluence = cityState.getDiplomacyManager(cityState.allyCiv!!)!!.getInfluence().toInt()
+            val thirdCivInfluence = cityStateView.getDiplomacyManagerWith(allyCivView)!!.getInfluence().toInt()
             value -= (thirdCivInfluence - 30) / 10
         }
 
         // Bonus for luxury resources we can get from them
-        value += cityState.detailedCivResources.count {
-            it.resource.resourceType == ResourceType.Luxury
-            && it.resource !in civInfo.detailedCivResources.map { supply -> supply.resource }
-        }
+        val tradeView = civView.getTradeView(cityStateView)
+        val ourResources = civView.getCivResourcesByName().filter { it.value > 0 }.keys
+        value += tradeView.theirAvailableOffers()
+            .count { it.type == TradeOfferType.Luxury_Resource && it.name !in ourResources }
 
         if (includeQuests) {
             // Investing is better if there is an investment bonus quest active.
-            value += (cityState.questManager.getInvestmentMultiplier(civInfo) * 10).toInt() - 10
+            value += (cityStateView.getInvestmentMultiplier(civView) * 10).toInt() - 10
         }
 
         return value
@@ -244,11 +202,12 @@ object NextTurnAutomation {
 
     private fun bullyCityStates(civView: CivView) {
         val civInfo = civView.getCiv()
-        for (state in civInfo.getKnownCivs().filter { !it.isDefeated() && it.isCityState }.toList()) {
+        for (stateView in civView.getKnownCivs().filter { !it.isDefeated() && it.isCityState }.toList()) {
+            val state = stateView.getCiv()
             val diplomacyManager = state.getDiplomacyManager(civInfo)!!
             if (!diplomacyManager.isRelationshipLevelLT(RelationshipLevel.Friend)) continue
             if (diplomacyManager.diplomaticStatus != DiplomaticStatus.Peace) continue
-            if (valueCityStateAlliance(civView, state) > 0) continue
+            if (valueCityStateAlliance(civView, stateView) > 0) continue
             if (state.cityStateFunctions.getTributeWillingness(civInfo) < 0) continue
             if (state.cityStateFunctions.getTributeWillingness(civInfo, demandingWorker = true) > 0)
                 state.cityStateFunctions.tributeWorker(civInfo)

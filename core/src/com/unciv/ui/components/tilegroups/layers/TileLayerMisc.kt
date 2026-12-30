@@ -212,6 +212,7 @@ class TileLayerImprovement(tileGroup: TileGroup, size: Float) : TileLayer(tileGr
             UncivGame.Current.settings.showResourcesAndImprovements else true
 
         updateImprovementIcon(showResourcesAndImprovements)
+        dimImprovement(false)
     }
 
     fun dimImprovement(dim: Boolean) { improvementIcon?.color?.a = if (dim) 0.5f else 1f }

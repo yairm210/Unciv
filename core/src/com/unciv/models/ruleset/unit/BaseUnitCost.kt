@@ -44,7 +44,7 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
                     .any {
                         it.params[2] == stat.name
                                 && baseUnit.matchesFilter(it.params[0], conditionalState)
-                                && city.matchesFilter(it.params[3])
+                                && city.matchesInFilter(it.params[3])
                     }
         ) return true
 
@@ -57,7 +57,7 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
                     .any {
                         it.params[1] == stat.name
                                 && baseUnit.matchesFilter(it.params[0], conditionalState)
-                                && city.matchesFilter(it.params[2])
+                                && city.matchesInFilter(it.params[2])
                     }
         )
             return true
@@ -66,7 +66,7 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
                     .any {
                         it.params[2] == stat.name
                                 && baseUnit.matchesFilter(it.params[0], conditionalState)
-                                && city.matchesFilter(it.params[3])
+                                && city.matchesInFilter(it.params[3])
                     }
         )
             return true
@@ -100,7 +100,7 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
                 .filter {
                     it.params[2] == stat.name
                             && baseUnit.matchesFilter(it.params[0], conditionalState)
-                            && city.matchesFilter(it.params[3])
+                            && city.matchesInFilter(it.params[3])
                 }.map {
                     baseUnit.getCostForConstructionsIncreasingInPrice(
                         it.params[1].toInt(),
@@ -118,7 +118,7 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
                         .any {
                             it.params[1] == stat.name
                                     && baseUnit.matchesFilter(it.params[0], conditionalState)
-                                    && city.matchesFilter(it.params[2])
+                                    && city.matchesInFilter(it.params[2])
                         }
             ) yield(city.civ.getEra().baseUnitBuyCost * city.civ.gameInfo.speed.statCostModifiers[stat]!!)
 
@@ -126,7 +126,7 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
                 .filter {
                     it.params[2] == stat.name
                             && baseUnit.matchesFilter(it.params[0], conditionalState)
-                            && city.matchesFilter(it.params[3])
+                            && city.matchesInFilter(it.params[3])
                 }.map { it.params[1].toInt() * city.civ.gameInfo.speed.statCostModifiers[stat]!! }
             )
         }

@@ -17,6 +17,7 @@ import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.logic.multiplayer.isUsersTurn
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.IRulesetObject
@@ -67,8 +68,9 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     @Transient @Cache
     private val containedBuildingFiltersCache = HashMap<String, Boolean>()
 
-    @Transient
-    val builtBuildingUniqueMap = UniqueMap()
+    @Transient @Volatile
+    var builtBuildingUniqueMap = UniqueMap()
+        private set
 
     @Readonly fun currentConstructionName(): String {
         val queue = constructionQueue // Single read, the field may be swapped by another thread
@@ -152,7 +154,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         val freeBuildings = city.civ.civConstructions.getFreeBuildingNames(city)
 
         val buildingMaintenanceUniques = city.getMatchingUniques(UniqueType.BuildingMaintenance)
-            .filter { city.matchesFilter(it.params[2]) }.toList()
+            .filter { city.matchesInFilter(it.params[2]) }.toList()
 
         for (building in getBuiltBuildings().filterNot { it.name in freeBuildings }) {
             var maintenanceForThisBuilding = building.maintenance.toFloat()
@@ -171,7 +173,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         val currentConstructionSnapshot = currentConstructionName()
         if (currentConstructionSnapshot.isEmpty()) return FormattedLine()
         val category = when {
-            ruleset.buildings[currentConstructionSnapshot]?.isAnyWonder() == true ->
+            ruleset.buildings[currentConstructionSnapshot]?.let { it.type != BuildingType.Building } == true ->
                 CivilopediaCategories.Wonder.name
             currentConstructionSnapshot in ruleset.buildings ->
                 CivilopediaCategories.Building.name
@@ -226,7 +228,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     @Readonly
     fun isBuildingWonder(): Boolean {
         val currentConstruction = getCurrentConstruction()
-        return currentConstruction is Building && currentConstruction.isWonder
+        return currentConstruction is Building && currentConstruction.type == BuildingType.Wonder
     }
 
     @Readonly
@@ -275,6 +277,13 @@ class CityConstructions : IsPartOfGameInfoSerialization {
 
     @Readonly
     fun getWorkDone(constructionName: String): Int {
+
+        // International projects are contributed to by all cities
+        val construction = getConstruction(constructionName)
+        if (construction is Building && construction.type == BuildingType.InternationalProject) {
+            return city.civ.gameInfo.getInternationalProject(constructionName)?.getTotalContributions() ?: 0
+        }
+
         return if (inProgressConstructions.containsKey(constructionName)) inProgressConstructions[constructionName]!!
             else 0
     }
@@ -331,7 +340,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     fun cheapestStatBuilding(stat: Stat): Building? {
         val queue = constructionQueue
         return city.getRuleset().buildings.values.asSequence()
-            .filter { !it.isAnyWonder() && it.isStatRelated(stat, city) &&
+            .filter { it.type == BuildingType.Building && it.isStatRelated(stat, city) &&
                 (it.isBuildable(this, queue) || it.name in queue) }
             .minByOrNull { it.cost }
     }
@@ -354,6 +363,14 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             productionOverflow += productionToAdd
             return
         }
+        // Track contributions globally for International Projects
+        if (construction is Building && construction.type == BuildingType.InternationalProject) {
+            val project = city.civ.gameInfo.getOrCreateInternationalProject(constructionName)
+            val civID = city.civ.civID
+            project.contributions[civID] = (project.contributions[civID] ?: 0) + productionToAdd
+            return
+        }
+        
         if (!inProgressConstructions.containsKey(constructionName))
             inProgressConstructions[constructionName] = 0
         inProgressConstructions[constructionName] = inProgressConstructions[constructionName]!! + productionToAdd
@@ -367,7 +384,14 @@ class CityConstructions : IsPartOfGameInfoSerialization {
 
         val constructionName = currentConstructionName()
         val construction = getConstruction(constructionName)
-        if (construction is PerpetualConstruction) chooseNextConstruction() // check every turn if we could be doing something better, because this doesn't end by itself
+
+        // Check if this is an international project and the global project threshold has just been met
+        val internationalProject = city.civ.gameInfo.getInternationalProject(constructionName)
+        if ((construction is Building) && (construction.type == BuildingType.InternationalProject) && (internationalProject?.isConstructed() ?: false)){
+            internationalProject.completeConstruction()
+            return@timeThis
+        }
+        else if (construction is PerpetualConstruction) chooseNextConstruction() // check every turn if we could be doing something better, because this doesn't end by itself
         else {
             val productionCost = (construction as INonPerpetualConstruction).getProductionCost(city.civ, city)
             if (inProgressConstructions.containsKey(constructionName)
@@ -403,7 +427,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     }
 
 
-    private fun validateConstructionQueue() {
+    internal fun validateConstructionQueue() {
         // Validate a snapshot without holding a lock (it asks many questions), and publish the result only if nobody
         // replaced the queue meanwhile - otherwise their change would be lost, so validate the new queue instead.
         while (true) {
@@ -490,7 +514,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             val workDone = getWorkDone(constructionName)
             if (construction is Building) {
                 // Production put into wonders gets refunded
-                if (construction.isWonder && workDone != 0) {
+                if (construction.type == BuildingType.Wonder && workDone != 0) {
                     city.civ.addGold(workDone)
                     city.civ.addNotification(
                         "Excess production for [$constructionName] converted to [$workDone] gold",
@@ -601,7 +625,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             else LocationAction(city.location)
         val locationAndPediaActions = listOf(locationAction, pediaAction)
 
-        if (construction is Building && construction.isWonder) {
+        if (construction is Building && construction.type == BuildingType.Wonder) {
             city.civ.popupAlerts.add(PopupAlert(AlertType.WonderBuilt, construction.name))
             for (civ in city.civ.gameInfo.civilizations) {
                 if (civ.hasExplored(city.getCenterTile()))
@@ -717,7 +741,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         }
 
         city.forEachTriggeredUnique(UniqueType.TriggerUponConstructingBuildingCityFilter, stateForConditionals,
-                { building.matchesFilter(it.params[0], stateForConditionals) && city.matchesFilter(it.params[1]) }) { unique ->
+                { building.matchesFilter(it.params[0], stateForConditionals) && city.matchesInFilter(it.params[1]) }) { unique ->
             UniqueTriggerActivation.triggerUnique(unique, city, triggerNotificationText = triggerNotificationText)
         }
     }
@@ -741,11 +765,11 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     }
 
     private fun updateUniques(onLoadGame: Boolean = false) {
-        builtBuildingUniqueMap.clear()
-        containedBuildingFiltersCache.clear()
-
+        val uniqueMap = UniqueMap()
         for (building in getBuiltBuildings())
-            builtBuildingUniqueMap.addUniques(building.uniqueObjects)
+            uniqueMap.addUniques(building.uniqueObjects)
+        builtBuildingUniqueMap = uniqueMap
+        containedBuildingFiltersCache.clear()
         if (!onLoadGame) {
             city.civ.cache.updateCitiesConnectedToCapital(false) // could be a connecting building, like a harbor
             city.cityStats.update()
@@ -761,7 +785,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
      *  @param constructionName What to buy (needed since buying something not queued is allowed)
      *  @param queuePosition    Position in the queue or -1 if not from queue
      *                          Note: -1 does not guarantee queue will remain unchanged (validation)
-     *  @param automatic        Flag whether automation should try to choose what next to build (not coming from UI)
+     *  @param autoChooseNextConstruction  Flag whether automation should try to choose what next to build (not coming from UI)
      *                          Note: settings.autoAssignCityProduction is handled later
      *  @param stat             Stat object of the stat with which was paid for the construction
      *  @param tile             Supports [UniqueType.CreatesOneImprovement] the tile to place the improvement from that unique on.
@@ -771,12 +795,12 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     fun purchaseConstruction(
         constructionName: String,
         queuePosition: Int,
-        automatic: Boolean,
+        autoChooseNextConstruction: Boolean,
         stat: Stat = Stat.Gold,
         tile: Tile? = null
     ): Boolean {
         val construction = getConstruction(constructionName) as? INonPerpetualConstruction ?: return false
-        return purchaseConstruction(construction, queuePosition, automatic, stat, tile)
+        return purchaseConstruction(construction, queuePosition, autoChooseNextConstruction, stat, tile)
     }
 
     /**
@@ -787,7 +811,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
      *  @param construction What to buy (needed since buying something not queued is allowed)
      *  @param queuePosition    Position in the queue or -1 if not from queue
      *                          Note: -1 does not guarantee queue will remain unchanged (validation)
-     *  @param automatic        Flag whether automation should try to choose what next to build (not coming from UI)
+     *  @param autoChooseNextConstruction  Flag whether automation should try to choose what next to build (not coming from UI)
      *                          Note: settings.autoAssignCityProduction is handled later
      *  @param stat             Stat object of the stat with which was paid for the construction
      *  @param tile             Supports [UniqueType.CreatesOneImprovement] the tile to place the improvement from that unique on.
@@ -797,7 +821,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     fun purchaseConstruction(
         construction: INonPerpetualConstruction,
         queuePosition: Int,
-        automatic: Boolean,
+        autoChooseNextConstruction: Boolean,
         stat: Stat = Stat.Gold,
         tile: Tile? = null
     ): Boolean {
@@ -833,7 +857,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
                         construction is BaseUnit && construction.matchesFilter(it.params[0], conditionalState) ||
                         construction is Building && construction.matchesFilter(it.params[0], conditionalState)
                     )
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                     && it.params[2] == stat.name
                 }
             ) {
@@ -849,7 +873,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             }
         }
 
-        if (queuePosition >= 0) removeFromQueue(queuePosition, automatic)
+        if (queuePosition >= 0) removeFromQueue(queuePosition, autoChooseNextConstruction)
         validateConstructionQueue()
 
         // A purchase should never leave the city idle if we invalidated or emptied the queue

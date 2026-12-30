@@ -260,7 +260,8 @@
 		"maintenance": 4,
 		"hurryCostModifier": 50,
 		"uniques": ["Removes extra unhappiness from annexed cities",
-			"Can only be built <in [Annexed] cities>"],
+			"Can only be built <in [Annexed] cities>",
+			"Destroyed when the city is captured"],
 		"requiredTech": "Mathematics"
 	},
 	{

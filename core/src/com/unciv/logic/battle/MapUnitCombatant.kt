@@ -38,7 +38,7 @@ class MapUnitCombatant(val unit: MapUnit) : ICombatant {
     override fun getAttackingStrength(defender: ICombatant?): Int {
         val state = GameContext(this, defender, this.getTile(), CombatAction.Attack)
         var extraStrength = 0
-        unit.forEachMatchingUnique(UniqueType.StrengthAmount, state) { extraStrength += it.params[0].toInt() }
+        unit.forEachMatchingUnique(UniqueType.StrengthAmount, state, checkCivInfoUniques = true) { extraStrength += it.params[0].toInt() }
         return if (isRanged()) unit.baseUnit.rangedStrength + extraStrength
         else unit.baseUnit.strength + extraStrength
     }
@@ -47,7 +47,7 @@ class MapUnitCombatant(val unit: MapUnit) : ICombatant {
         val attackedByRanged = attacker?.isRanged() == true
         val state = GameContext(this, attacker, this.getTile(), CombatAction.Defend)
         var extraStrength = 0
-        unit.forEachMatchingUnique(UniqueType.StrengthAmount, state) { extraStrength += it.params[0].toInt() }
+        unit.forEachMatchingUnique(UniqueType.StrengthAmount, state, checkCivInfoUniques = true) { extraStrength += it.params[0].toInt() }
         return if (unit.isEmbarked() && !isCivilian())
             unit.civ.getEra().embarkDefense
         else if (isRanged() && attackedByRanged)

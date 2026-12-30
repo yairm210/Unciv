@@ -3,6 +3,7 @@ package com.unciv.ui.objectdescriptions
 import com.unciv.logic.city.City
 import com.unciv.models.ruleset.Belief
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueType
@@ -54,8 +55,7 @@ object BuildingDescriptions {
         val isFree = city.civ.civConstructions.hasFreeBuilding(city, this)
         if (uniqueTo != null) translatedLines += if (replaces == null) "Unique to [$uniqueTo]".tr()
         else "Unique to [$uniqueTo], replaces [$replaces]".tr()
-        if (isWonder) translatedLines += "Wonder".tr()
-        if (isNationalWonder) translatedLines += "National Wonder".tr()
+        if (type != BuildingType.Building) translatedLines += type.text.tr()
         if (!isFree) {
             // Consumes
             for ((resourceName, amount) in getResourceRequirementsPerTurn(city.state)) {
@@ -171,8 +171,8 @@ object BuildingDescriptions {
     fun Building.getBuildingCivilopediaTextLines(ruleset: Ruleset): List<FormattedLine> = buildCivilopediaText {
         fun Float.formatSignedInt() = (if (this > 0f) "+" else "") + this.toInt().tr()
 
-        if (isAnyWonder()) {
-            add(if (isWonder) "Wonder" else "National Wonder", color="#CA4", header=3 )
+        if (type != BuildingType.Building) {
+            add(type.text, color="#CA4", header=3 )
         }
 
         if (uniqueTo != null) {
@@ -196,7 +196,7 @@ object BuildingDescriptions {
             add("Required tech: [$requiredTech]",
                 link="Technology/$requiredTech")
         if (requiredBuilding != null) {
-            val linkType = if (ruleset.buildings[requiredBuilding]?.isWonder == true) "Wonder" else "Building"
+            val linkType = if (ruleset.buildings[requiredBuilding]?.type == BuildingType.Wonder) BuildingType.Wonder.text else "Building"
             add(
                 "Requires [$requiredBuilding] to be built in the city",
                 link="$linkType/$requiredBuilding"

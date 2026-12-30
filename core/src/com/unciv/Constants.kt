@@ -102,6 +102,7 @@ object Constants {
 
     const val embarked = "Embarked"
     const val wounded = "Wounded"
+    const val fortified = "Fortified"
 
     const val remove = "Remove "
     const val repair = "Repair"

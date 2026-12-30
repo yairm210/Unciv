@@ -95,8 +95,9 @@ async function getLatestVersionTag(octokit) {
 
 // Returns: [nextVersionString, changelogString]
 async function parseCommits() {
-    // no need to add auth: token since we're only reading from the commit list, which is public anyway
-    const octokit = new Octokit({});
+    // Auth is needed even for public reads: unauthenticated requests are rate-limited to 60/hr (shared per IP),
+    // while authenticated requests get 5000/hr. Without auth, listTags/listCommits can 403 on rate limit.
+    const octokit = new Octokit({ auth: authToken });
 
     const latestVersionTag = await getLatestVersionTag(octokit);
     if (!latestVersionTag) throw new Error("No version tags found on the repo");

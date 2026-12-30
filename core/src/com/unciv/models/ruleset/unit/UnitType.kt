@@ -4,6 +4,7 @@ import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetObject
 import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.ui.objectdescriptions.BaseUnitDescriptions.getUnitTypeCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import yairm210.purity.annotations.Pure
 import yairm210.purity.annotations.Readonly
 
@@ -47,8 +48,7 @@ class UnitType() : RulesetObject() {
     /**
      * Sort by the Domain, while keeping the Domain at the top of the sub-category.
      */
-    override fun getSortGroup(ruleset: Ruleset): Int = (unitMovementType?.ordinal ?: 100) * 2 + (if (name.startsWith("Domain: ")) 0 else 1)
-    override fun getSubCategory(ruleset: Ruleset): String? = unitMovementType?.name ?: "Other"
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byUnitMovementType(unitMovementType, isDomain = name.startsWith("Domain: "))
 
     @Readonly fun isUsed(ruleset: Ruleset) = ruleset.units.values.any { it.unitType == name }
 

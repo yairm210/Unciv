@@ -16,6 +16,8 @@ import com.unciv.ui.components.extensions.getNeedMoreAmountString
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.ui.objectdescriptions.BuildingDescriptions
 import com.unciv.ui.objectdescriptions.BuildingDescriptions.getBuildingCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
+import com.unciv.utils.EnumLookup
 import yairm210.purity.annotations.Cache
 import yairm210.purity.annotations.LocalState
 import yairm210.purity.annotations.Readonly
@@ -35,9 +37,10 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     /** Extra cost percentage when purchasing */
     override var hurryCostModifier = 0
-    var isWonder = false
-    var isNationalWonder = false
-    @Readonly fun isAnyWonder() = isWonder || isNationalWonder
+    @Deprecated("Old boolean for existing mods, use `type` instead")
+    private var isWonder = false
+    @Deprecated("Old boolean for existing mods, use `type` instead")
+    private var isNationalWonder = false
     var requiredBuilding: String? = null
 
     /** A strategic resource that will be consumed by this building */
@@ -49,21 +52,53 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     var cityHealth = 0
     var replaces: String? = null
     var uniqueTo: String? = null
+    var buildingType: String? = null
+
+    /** Indicates whether this is a regular building, a (world) wonder, a national wonder or an international project */
+    enum class BuildingType(val text: String) {
+        Building("Building"),
+        // Buildable once per game
+        Wonder("Wonder"),
+        // Buildable once per nation
+        // They act like wonders for most cases
+        NationalWonder("National Wonder"),
+        // Buildable once per game, can be contributed to by all nations
+        InternationalProject("International Project");
+
+        companion object : EnumLookup<BuildingType>(entries, { it.text })
+    }
+
+    /** [buildingType] if it names a [BuildingType] (matched by [BuildingType.text]), else derived from [isWonder] / [isNationalWonder] */
+    @Suppress("DEPRECATION")
+    val type: BuildingType by lazy {
+        buildingType?.let { BuildingType.safeValueOf(it) }
+            ?: when { // Fallback to old booleans
+                isWonder -> BuildingType.Wonder
+                isNationalWonder -> BuildingType.NationalWonder
+                else -> BuildingType.Building
+            }
+    }
+
     var quote: String = ""
     var replacementTextForUniques = ""
 
     lateinit var ruleset: Ruleset
 
-    override fun getUniqueTarget() = if (isAnyWonder()) UniqueTarget.Wonder else UniqueTarget.Building
+    override fun getUniqueTarget() = when {
+        type == BuildingType.InternationalProject -> UniqueTarget.InternationalProject
+        type == BuildingType.Wonder || type == BuildingType.NationalWonder  -> UniqueTarget.Wonder
+        else -> UniqueTarget.Building
+    }
 
-    override fun makeLink() = if (isAnyWonder()) "Wonder/$name" else "Building/$name"
+    override fun makeLink() = if (type != BuildingType.Building) "Wonder/$name" else "Building/$name"
 
     fun getShortDescription(multiline: Boolean = false, uniqueInclusionFilter: ((Unique) -> Boolean)? = null) = BuildingDescriptions.getShortDescription(this, multiline, uniqueInclusionFilter)
     @Readonly fun getDescription(city: City, showAdditionalInfo: Boolean) = BuildingDescriptions.getDescription(this, city, showAdditionalInfo)
     override fun getCivilopediaTextLines(ruleset: Ruleset) = getBuildingCivilopediaTextLines(ruleset)
 
-    override fun getSortGroup(ruleset: Ruleset): Int = ruleset.technologies[requiredTech]?.era(ruleset)?.eraNumber ?: 100
-    override fun getSubCategory(ruleset: Ruleset): String? = ruleset.technologies[requiredTech]?.era(ruleset)?.name ?: "Other"
+    override fun getSubCategory(ruleset: Ruleset): CivilopediaSubCategory =
+        if (type == BuildingType.InternationalProject) CivilopediaSubCategory.internationalProjects
+        else CivilopediaSubCategory.byConstructionEra(ruleset, this)
 
     override fun isUnavailableBySettings(gameInfo: GameInfo): Boolean {
         if (super<INonPerpetualConstruction>.isUnavailableBySettings(gameInfo)) return true
@@ -73,7 +108,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     
     @Readonly
     private fun isHiddenByStartingEra(gameInfo: GameInfo): Boolean {
-        if (!isWonder) return false
+        if (type != BuildingType.Wonder) return false
         // do not rely on this.ruleset or unit tests break
         val startingEra = gameInfo.ruleset.eras[gameInfo.gameParameters.startingEra] ?: return false
         return name in startingEra.startingObsoleteWonders
@@ -95,7 +130,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
             stats.add(unique.stats)
         }
 
-        if (!isWonder)
+        if (type != BuildingType.Wonder)
             city.forEachMatchingUnique(UniqueType.StatsFromBuildings, city.state, ) { unique: Unique ->
                 if (matchesFilter(unique.params[1], conditionalState))
                     stats.add(unique.stats)
@@ -126,6 +161,12 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     }
 
     override fun getProductionCost(civInfo: Civilization, city: City?): Int {
+        // International projects have a different cost calculation, see
+        // https://civilization.fandom.com/wiki/International_Project_(Civ5)#Strategy
+        if (type == BuildingType.InternationalProject) {
+            return civInfo.gameInfo.getInternationalProject(name)?.getCost() ?: 0
+        }
+        
         var productionCost = cost.toFloat()
         val stateForConditionals = city?.state ?: civInfo.state
 
@@ -144,10 +185,10 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         if (civInfo.isCityState)
             productionCost *= 1.5f
         else if (civInfo.isHuman()) {
-            if (!isWonder)
+            if (type != BuildingType.Wonder)
                 productionCost *= civInfo.getDifficulty().buildingCostModifier
         } else {
-            productionCost *= if (isWonder)
+            productionCost *= if (type == BuildingType.Wonder)
                 civInfo.gameInfo.getDifficulty().aiWonderCostModifier
             else
                 civInfo.gameInfo.getDifficulty().aiBuildingCostModifier
@@ -161,7 +202,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
 
     override fun canBePurchasedWithStat(city: City?, stat: Stat): Boolean {
         val purchaseReason = canBePurchasedWithStatReasons(null, stat)
-        if (purchaseReason != PurchaseReason.UniqueAllowed && stat == Stat.Gold && isAnyWonder()) return false
+        if (purchaseReason != PurchaseReason.UniqueAllowed && stat == Stat.Gold && type != BuildingType.Building) return false
         if (city == null) return purchaseReason.purchasable
 
         val conditionalState = city.state
@@ -170,7 +211,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .any {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }
             || city.getMatchingUniques(UniqueType.BuyBuildingsByProductionCost, conditionalState)
                 .any { it.params[1] == stat.name && matchesFilter(it.params[0], conditionalState) }
@@ -178,13 +219,13 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .any {
                     it.params[1] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[2])
+                    && city.matchesInFilter(it.params[2])
                 }
             || city.getMatchingUniques(UniqueType.BuyBuildingsForAmountStat, conditionalState)
                 .any {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }
             || super.canBePurchasedWithStat(city, stat)
         )
@@ -198,7 +239,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .filter {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }.map {
                     getCostForConstructionsIncreasingInPrice(
                         it.params[1].toInt(),
@@ -215,7 +256,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .any {
                     it.params[1] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[2])
+                    && city.matchesInFilter(it.params[2])
                 }
             ) {
                 yield(city.civ.getEra().baseUnitBuyCost * city.civ.gameInfo.speed.statCostModifiers[stat]!!)
@@ -224,7 +265,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 .filter {
                     it.params[2] == stat.name
                     && matchesFilter(it.params[0], conditionalState)
-                    && city.matchesFilter(it.params[3])
+                    && city.matchesInFilter(it.params[3])
                 }.map { it.params[1].toInt() * city.civ.gameInfo.speed.statCostModifiers[stat]!! }
             )
         }.minOrNull()
@@ -380,7 +421,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 yield(RejectionReasonType.RequiresTech.toInstance("$requiredTech not researched!"))
 
         // All Wonders
-        if(isAnyWonder()) {
+        if(type != BuildingType.Building && type != BuildingType.InternationalProject) {
             if (civ.cities.any { it != cityConstructions.city && it.cityConstructions.isBeingConstructedOrEnqueued(name) })
                 yield(RejectionReasonType.WonderBeingBuiltElsewhere.toInstance())
 
@@ -392,15 +433,23 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         }
 
         // World Wonders
-        if (isWonder) {
+        if (type == BuildingType.Wonder) {
             if (civ.gameInfo.getCities().any { it.cityConstructions.isBuilt(name) })
                 yield(RejectionReasonType.WonderAlreadyBuilt.toInstance())
         }
 
         // National Wonders
-        if (isNationalWonder) {
+        if (type == BuildingType.NationalWonder) {
             if (civ.cities.any { it.cityConstructions.isBuilt(name) })
                 yield(RejectionReasonType.NationalWonderAlreadyBuilt.toInstance())
+        }
+
+        // International Projects
+        if (type == BuildingType.InternationalProject) {
+            // Only reject if completed
+            val project = civ.gameInfo.getInternationalProject(name)
+            if (project?.isConstructed() ?: false && project.isClaimed)
+                yield(RejectionReasonType.InternationalProjectAlreadyBuilt.toInstance())
         }
 
         if (requiredBuilding != null && !cityConstructions.containsBuildingOrEquivalent(requiredBuilding!!)) {
@@ -524,10 +573,11 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         // all cases are constants for performance
         return when (filter) {
             "all", "All" -> true
-            "Building", "Buildings" -> !isAnyWonder()
-            "Wonder", "Wonders" -> isAnyWonder()
-            "National Wonder", "National" -> isNationalWonder
-            "World Wonder", "World" -> isWonder
+            "Building", "Buildings" -> type == BuildingType.Building
+            "Wonder", "Wonders" -> type == BuildingType.Wonder || type == BuildingType.NationalWonder
+            "National Wonder", "National" -> type == BuildingType.NationalWonder
+            "World Wonder", "World" -> type == BuildingType.Wonder
+            "International Project" -> type == BuildingType.InternationalProject
             else -> {
                 if (filter == name) return true
                 if (filter == replaces) return true
@@ -580,7 +630,7 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         return civInfo.getEquivalentTileImprovement(improvement)
     }
 
-    @Readonly fun isSellable() = !isAnyWonder() && !hasUnique(UniqueType.Unsellable)
+    @Readonly fun isSellable() = type == BuildingType.Building && !hasUnique(UniqueType.Unsellable)
 
     @Readonly
     override fun getResourceRequirementsPerTurn(state: GameContext?): Counter<String> {

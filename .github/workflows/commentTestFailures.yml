@@ -1,0 +1,59 @@
+# Posts test failures from "Build and test" as a PR comment.
+# Runs in the base repo's context (write token), so PR runs from forks can be commented on.
+# The artifact comes from PR code and is therefore untrusted: it's only ever read as plain text.
+
+name: Comment test failures
+
+on:
+  workflow_run:
+    workflows: ["Build and test"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read          # download the other run's artifact
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: test-failures
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/github-script@v8.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            const sha = context.payload.workflow_run.head_sha;
+            // workflow_run.pull_requests is empty for fork PRs, so match on head sha
+            const prs = await github.paginate(github.rest.pulls.list,
+              { ...context.repo, state: 'open', per_page: 100 });
+            const pr = prs.find(p => p.head.sha === sha);
+            if (!pr) return;
+
+            // Truncate, and neutralize triple backticks so the text can't break out of the code fence
+            const failures = fs.readFileSync('test_failures.txt', 'utf8')
+              .slice(0, 3000).replaceAll('```', "'''");
+            const runUrl = context.payload.workflow_run.html_url;
+
+            const body = `## ❌ Test Failures Detected
+
+            The following tests failed in this PR:
+
+            \`\`\`
+            ${failures}
+            \`\`\`
+
+            [View full test output](${runUrl})
+            `;
+
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: pr.number,
+              body: body
+            });

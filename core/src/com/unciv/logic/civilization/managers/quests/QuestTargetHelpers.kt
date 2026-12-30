@@ -7,6 +7,7 @@ import com.unciv.logic.civilization.Proximity
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.ruleset.unit.BaseUnit
@@ -71,7 +72,7 @@ internal object QuestTargetHelpers {
         val wonders = gameInfo.ruleset.buildings.values
             .filter { building ->
                 // Buildable wonder
-                building.isWonder
+                building.type == BuildingType.Wonder
                     && challenger.tech.isResearched(building)
                     // Can't be disabled
                     && !building.isUnavailableBySettings(gameInfo)

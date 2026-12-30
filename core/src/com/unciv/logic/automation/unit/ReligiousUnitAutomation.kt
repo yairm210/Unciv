@@ -3,6 +3,7 @@ package com.unciv.logic.automation.unit
 import com.unciv.view.GameView
 import com.unciv.view.MapUnitView
 import com.unciv.view.ForeignCityView
+import com.unciv.view.TileView
 import com.unciv.Constants
 import com.unciv.logic.automation.Automation
 import com.unciv.logic.automation.ThreatLevel
@@ -14,7 +15,8 @@ import yairm210.purity.annotations.Readonly
 
 object ReligiousUnitAutomation {
 
-    fun automateMissionary(unitView: MapUnitView) {
+    /** Tiles in [dangerousTiles] are never chosen as a destination, as for workers and settlers */
+    fun automateMissionary(unitView: MapUnitView, dangerousTiles: Set<TileView>) {
         if (unitView.religion != unitView.civ().getReligion()?.name || unitView.religion == null) {
             unitView.tryDisband()
             return
@@ -49,23 +51,33 @@ object ReligiousUnitAutomation {
         }
 
 
-        val city: ForeignCityView? =
+        val candidateCities: List<ForeignCityView> =
             if (ourCitiesWithoutReligion.any())
-                ourCitiesWithoutReligion.minByOrNull { it.getCenterTile().aerialDistanceTo(unitView.getTile()) }
+                ourCitiesWithoutReligion.sortedBy { it.getCenterTile().aerialDistanceTo(unitView.getTile()) }
             else civ.getKnownCivs().asSequence()
                 .filterNot { it.isAtWarWith(civ) }
                 .flatMap { it.cities() }
                 .filter { it.getMajorityReligion() != civ.getReligion() }
                 .filterNot { isProbablyProtectedByInquisitor(it, unitView.religion) }
                 .filter { isValidSpreadReligionTarget(it) }
-                .minByOrNull { rankCityForReligionSpread(it) }
+                .sortedBy { rankCityForReligionSpread(it) }
+                .toList()
 
-        if (city == null) return
+        // If every reachable tile of a city is dangerous, try the next best city
         val unitTile = unitView.getTile()
-        val destination = city.getTiles()
-            .filter { unitView.canMoveTo(it) || it == unitTile }
-            .sortedBy { it.aerialDistanceTo(unitTile) }
-            .firstOrNull { unitView.canReach(it) } ?: return
+        var city: ForeignCityView? = null
+        var destination: TileView? = null
+        for (candidate in candidateCities.take(5)) {
+            destination = candidate.getTiles()
+                .filter { (unitView.canMoveTo(it) || it == unitTile) && it !in dangerousTiles }
+                .sortedBy { it.aerialDistanceTo(unitTile) }
+                .firstOrNull { unitView.canReach(it) }
+            if (destination != null) {
+                city = candidate
+                break
+            }
+        }
+        if (city == null || destination == null) return
 
         unitView.tryHeadTowards(destination)
 
@@ -86,7 +98,8 @@ object ReligiousUnitAutomation {
                     && unit.hasUnique(UniqueType.PreventSpreadingReligion)
             }
 
-    fun automateInquisitor(unitView: MapUnitView) {
+    /** Tiles in [dangerousTiles] are never chosen as a destination, as for workers and settlers */
+    fun automateInquisitor(unitView: MapUnitView, dangerousTiles: Set<TileView>) {
         val civ = unitView.civ()
         val civReligion = civ.getReligion()
 
@@ -132,7 +145,7 @@ object ReligiousUnitAutomation {
 
         if (destinationCity == null) return
         val destinationTile = destinationCity.getCenterTile().getNeighbors()
-                .filter { unitView.canMoveTo(it) || it == unitTile }
+                .filter { (unitView.canMoveTo(it) || it == unitTile) && it !in dangerousTiles }
                 .sortedBy { it.aerialDistanceTo(unitTile) }
                 .firstOrNull { unitView.canReach(it) }
                 ?: return

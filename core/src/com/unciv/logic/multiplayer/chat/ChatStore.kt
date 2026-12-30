@@ -90,13 +90,13 @@ object ChatStore {
                     return@postRunnable
                 }
 
-                val chat = chatPopup?.chat ?: getChatByGameId(gameId)
+                // The open popup may show the chat of a different game than the one this message is for
+                val popupForThisGame = chatPopup?.takeIf { it.chat.gameId == gameId }
+                val chat = popupForThisGame?.chat ?: getChatByGameId(gameId)
                 chat.addMessage(incomingChatMsg.civName, incomingChatMsg.message)
-                if (gameId.equals(chatPopup?.chat?.gameId)) {
-                    chatPopup?.addMessage(incomingChatMsg.civName, incomingChatMsg.message)
-                }
+                popupForThisGame?.addMessage(incomingChatMsg.civName, incomingChatMsg.message)
 
-                if (chatPopup == null && incomingChatMsg.civName != "System") {
+                if (popupForThisGame == null && incomingChatMsg.civName != "System") {
                     if (!gameId.equals(UncivGame.Current.worldScreen?.gameInfo?.gameId?.toUUIDOrNull())) {
                         // user is out of world screen or
                         // some other game not currently on screen has a message

@@ -29,7 +29,7 @@ import com.unciv.ui.components.widgets.AutoScrollPane as ScrollPane
 /**
  * [Popup] communicating trade offers of others to the player.
  *
- * Called in [WorldScreen].update, which checks if there are any in viewingCiv.tradeRequests.
+ * Opened by [WorldScreen] for the first valid incoming trade request.
  *
  * @param worldScreen The parent screen
  */
@@ -88,20 +88,20 @@ class TradePopup(worldScreen: WorldScreen) : Popup(worldScreen) {
             val tradeLogic = TradeLogic(viewingCiv, requestingCiv)
             tradeLogic.currentTrade.set(trade)
             tradeLogic.acceptTrade()
-            close()
+            finishTradeRequest()
             TradeThanksPopup(leaderIntroTable, worldScreen)
             requestingCiv.addNotification("[${viewingCiv.civName}] has accepted your trade request", NotificationCategory.Trade, viewingCiv.civName, NotificationIcon.Trade)
         }.row()
 
         addButton("Not this time.", 'n') {
             tradeRequest.decline(viewingCiv)
-            close()
+            finishTradeRequest()
             requestingCiv.addNotification("[${viewingCiv.civName}] has denied your trade request", NotificationCategory.Trade, viewingCiv.civName, NotificationIcon.Trade)
             worldScreen.shouldUpdate = true
         }.row()
 
         addButton("How about something else...", 'e') {
-            close()
+            finishTradeRequest()
             worldScreen.game.pushScreen {
                 DiplomacyScreen(
                     worldScreen.selectedGameView.civView,
@@ -111,11 +111,16 @@ class TradePopup(worldScreen: WorldScreen) : Popup(worldScreen) {
             }
             worldScreen.shouldUpdate = true
         }.row()
+
+        addCloseButton("Decide later") {
+            worldScreen.deferTradeRequests = true
+            worldScreen.shouldUpdate = true
+        }
     }
 
-    override fun close() {
+    private fun finishTradeRequest() {
         viewingCiv.tradeRequests.remove(tradeRequest)
-        super.close()
+        close()
     }
 
     class TradeThanksPopup(leaderIntroTable: LeaderIntroTable, worldScreen: WorldScreen) : Popup(worldScreen) {

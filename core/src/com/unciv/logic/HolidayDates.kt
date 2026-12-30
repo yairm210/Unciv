@@ -167,8 +167,9 @@ object HolidayDates {
         } ?: LocalDate.now().month
 
     private fun LocalDate.closestWeekday(day: DayOfWeek): LocalDate {
+        // Number of days since the last occurrence of [day]
         val delta = (7 + dayOfWeek.ordinal - day.ordinal) % 7
-        return if (delta < 4) plusDays(delta.toLong()) else minusDays((7 - delta).toLong())
+        return if (delta < 4) minusDays(delta.toLong()) else plusDays((7 - delta).toLong())
     }
 
     private object Tables {

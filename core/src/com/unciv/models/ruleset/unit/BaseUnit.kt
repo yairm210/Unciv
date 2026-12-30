@@ -24,6 +24,7 @@ import com.unciv.ui.components.extensions.getNeedMoreAmountString
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.ui.objectdescriptions.BaseUnitDescriptions
 import com.unciv.ui.objectdescriptions.BaseUnitDescriptions.getBaseUnitCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.utils.yieldIfNotNull
 import yairm210.purity.annotations.Cache
@@ -102,8 +103,7 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
 
     override fun getCivilopediaTextLines(ruleset: Ruleset): List<FormattedLine> = getBaseUnitCivilopediaTextLines(ruleset)
 
-    override fun getSortGroup(ruleset: Ruleset): Int = ruleset.technologies[requiredTech]?.era(ruleset)?.eraNumber ?: 100
-    override fun getSubCategory(ruleset: Ruleset): String? = ruleset.technologies[requiredTech]?.era(ruleset)?.name ?: "Other"
+    override fun getSubCategory(ruleset: Ruleset): CivilopediaSubCategory = CivilopediaSubCategory.byConstructionEra(ruleset, this)
 
     @Readonly
     override fun isUnavailableBySettings(gameInfo: GameInfo) =
@@ -411,13 +411,13 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
         var XP = 0
 
         cityConstructions.city.forEachMatchingUnique(UniqueType.UnitStartingExperience) { unique ->
-            if (unit.matchesFilter(unique.params[0]) && cityConstructions.city.matchesFilter(unique.params[2]))
+            if (unit.matchesFilter(unique.params[0]) && cityConstructions.city.matchesInFilter(unique.params[2]))
                 XP += unique.params[1].toInt()
         }
         unit.promotions.XP = XP
 
         cityConstructions.city.forEachMatchingUnique(UniqueType.UnitStartingPromotions) { unique ->
-            if (!cityConstructions.city.matchesFilter(unique.params[1])) return@forEachMatchingUnique
+            if (!cityConstructions.city.matchesInFilter(unique.params[1])) return@forEachMatchingUnique
             val filter = unique.params[0]
             val promotion = unique.params.last()
 
@@ -572,7 +572,12 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
             when (unique.type) {
                 UniqueType.Strength -> {
                     if (unique.params[0].toInt() <= 0) continue
-                    
+                    // Embarked strength bonuses only apply while embarked, not in regular combat
+                    if (unique.modifiers.any {
+                        (it.type == UniqueType.ConditionalOurUnitOnUnit || it.type == UniqueType.ConditionalOurUnit)
+                            && it.params[0] == Constants.embarked
+                    }) continue
+
                     if (unique.hasModifier(UniqueType.ConditionalVsUnits)) { // Bonus vs some units - a quarter of the bonus
                         highestConditionalPowerBonus = (unique.params[0].toInt() / 4f).toPercent()
                     } else if (

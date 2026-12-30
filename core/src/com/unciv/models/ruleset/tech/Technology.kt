@@ -11,6 +11,7 @@ import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.ui.objectdescriptions.TechnologyDescriptions
 import com.unciv.ui.objectdescriptions.TechnologyDescriptions.getTechnologyCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import yairm210.purity.annotations.Readonly
 
 class Technology: RulesetObject() {
@@ -23,8 +24,7 @@ class Technology: RulesetObject() {
     var row: Int = 0
     var quote = ""
 
-    override fun getSortGroup(ruleset: Ruleset) = if (column == null) -1 else era(ruleset)?.eraNumber ?: -1
-    override fun getSubCategory(ruleset: Ruleset): String? = if (column == null) null else era(ruleset)?.name
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byEra(era(ruleset))
 
     @Readonly fun era(): String = column!!.era
 

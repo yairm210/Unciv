@@ -47,7 +47,13 @@ object HeadTowardsEnemyCityAutomation {
         var bestAerial = Int.MAX_VALUE
         val unitTile = unitView.getTile()
 
+        // Every station is within this distance of its target
+        val attackRange = if (unitView.getBaseUnit().isMelee()) 1 else unitView.getRange().coerceAtLeast(1)
+
         fun considerTarget(targetTile: TileView) {
+            // No station of this target can be closer than the best one found, so skip its path searches
+            val closestPossibleStation = targetTile.aerialDistanceTo(unitTile) - attackRange
+            if (closestPossibleStation >= bestAerial) return
             val station = findReachableNavalAttackStation(unitView, targetTile) ?: return
             val aerial = station.aerialDistanceTo(unitTile)
             if (aerial < bestAerial) {

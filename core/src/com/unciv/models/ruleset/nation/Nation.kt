@@ -13,6 +13,7 @@ import com.unciv.models.translations.fillPlaceholders
 import com.unciv.ui.components.extensions.colorFromRGB
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.objectdescriptions.NationDescriptions.getNationCivilopediaTextLines
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import yairm210.purity.annotations.Readonly
 
 class Nation : RulesetObject() {
@@ -97,16 +98,7 @@ class Nation : RulesetObject() {
     // region Overrides
     override fun getUniqueTarget() = UniqueTarget.Nation
     override fun makeLink() = "Nation/$name"
-    override fun getSortGroup(ruleset: Ruleset) = when {
-        isCityState -> 1
-        isBarbarian -> 9
-        else -> 0
-    }
-    override fun getSubCategory(ruleset: Ruleset): String? = when {
-        isCityState -> "City-States"
-        isBarbarian -> "Other"
-        else -> "Civilizations"
-    }
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byNationType(this)
     override fun getCivilopediaTextLines(ruleset: Ruleset) = getNationCivilopediaTextLines(ruleset)
     // endregion
 

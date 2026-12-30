@@ -12,6 +12,7 @@ import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.stats.GameResource
 import com.unciv.models.stats.Stats
 import com.unciv.ui.objectdescriptions.ResourceDescriptions
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import yairm210.purity.annotations.Cache
 import yairm210.purity.annotations.Readonly
 
@@ -97,12 +98,7 @@ class TileResource : RulesetStatsObject(), GameResource {
     override fun getCivilopediaTextLines(ruleset: Ruleset) =
         ResourceDescriptions.getCivilopediaTextLines(this, ruleset)
 
-    override fun getSortGroup(ruleset: Ruleset) = resourceType.ordinal
-    override fun getSubCategory(ruleset: Ruleset): String? = when (resourceType) {
-        ResourceType.Luxury -> "Luxury resource"
-        ResourceType.Strategic -> "Strategic resource"
-        ResourceType.Bonus -> "Bonus resource"
-    }
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byResourceType(resourceType)
 
     @Readonly
     fun isImprovedBy(improvementName: String): Boolean {

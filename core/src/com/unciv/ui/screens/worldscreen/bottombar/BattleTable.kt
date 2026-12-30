@@ -147,6 +147,30 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
 
     private val quarterScreen = worldScreen.stage.width / 4
 
+    /**
+     * Compact PC/Android header: nation/unit icon beside a two-line name stack.
+     * Civ name sits above the unit/city name; when they match (typical city-state city),
+     * only one line is shown to avoid wasting vertical space on small screens.
+     */
+    private fun createCombatantHeader(combatantView: CombatantView): Table {
+        val civName = combatantView.getCivInfo().civName
+        val combatantName = combatantView.getCombatantName()
+        val names = Table()
+        if (civName != combatantName) {
+            names.add(
+                civName.toLabel(Color.LIGHT_GRAY, fontSize = 14, hideIcons = true).apply { wrap = true }
+            ).left().growX().row()
+        }
+        names.add(
+            combatantName.toLabel(hideIcons = true).apply { wrap = true }
+        ).left().growX()
+
+        return Table().apply {
+            add(getIcon(combatantView)).padRight(5f)
+            add(names).left().growX().width(quarterScreen)
+        }
+    }
+
     private fun getModifierTable(key: String, value: Int) = Table().apply {
         val description = if (key.startsWith("vs "))
             ("vs [" + key.drop(3) + "]").tr()
@@ -183,18 +207,8 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
     ) {
         clear()
 
-        val attackerNameWrapper = Table()
-        val attackerLabel = attacker.getCombatantName().toLabel(hideIcons = true)
-        attackerNameWrapper.add(getIcon(attacker)).padRight(5f)
-        attackerNameWrapper.add(attackerLabel)
-        add(attackerNameWrapper)
-
-        val defenderNameWrapper = Table()
-        val defenderLabel = Label(defender.getCombatantName().tr(hideIcons = true), skin)
-        defenderNameWrapper.add(getIcon(defender)).padRight(5f)
-
-        defenderNameWrapper.add(defenderLabel)
-        add(defenderNameWrapper).row()
+        add(createCombatantHeader(attacker))
+        add(createCombatantHeader(defender)).row()
 
         addSeparator().pad(0f)
 
@@ -358,11 +372,7 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         val attackerView = attacker.getUnitView().tryGetMapUnitView()!!
         clear()
 
-        val attackerNameWrapper = Table()
-        val attackerLabel = attacker.getCombatantName().toLabel(hideIcons = true)
-        attackerNameWrapper.add(getIcon(attacker)).padRight(5f)
-        attackerNameWrapper.add(attackerLabel)
-        add(attackerNameWrapper)
+        add(createCombatantHeader(attacker))
 
         val canNuke = attackerView.mayUseNuke(targetTileView)
 
@@ -371,12 +381,8 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         // Scrollable, so a huge blast radius can't push the NUKE button off-screen
         val defenderRows = targetTileView.getExploredTilesInDistance(blastRadius)
             .mapNotNull { tryGetDefenderAtTile(it, true) }
-            .map { defender ->
-                Table().apply {
-                    add(getIcon(defender)).padRight(5f)
-                    add(defender.getCombatantName().toLabel(hideIcons = true))
-                }
-            }.toList()
+            .map { createCombatantHeader(it) }
+            .toList()
         val defendersScroll = createModifiersScroll(defenderRows, leftAligned = true)
         // ScrollPane only counts its scrollbar in the preferred width once the bar is showing, which is decided
         // after the height clamp in update() - too late, the bar then eats into the rows. So reserve its width up front.
@@ -427,11 +433,7 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         val attackerView = attacker.getUnitView().tryGetMapUnitView()!!
         clear()
 
-        val attackerNameWrapper = Table()
-        val attackerLabel = attacker.getCombatantName().toLabel(hideIcons = true)
-        attackerNameWrapper.add(getIcon(attacker)).padRight(5f)
-        attackerNameWrapper.add(attackerLabel)
-        add(attackerNameWrapper)
+        add(createCombatantHeader(attacker))
 
         val canAttack = attackerView.canAttack()
 

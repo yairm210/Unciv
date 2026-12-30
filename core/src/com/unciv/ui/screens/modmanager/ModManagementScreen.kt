@@ -35,6 +35,7 @@ import com.unciv.ui.components.input.clearActivationActions
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.components.widgets.ExpanderTab
 import com.unciv.ui.components.widgets.LoadingImage
@@ -53,6 +54,7 @@ import com.unciv.ui.screens.modmanager.ModManagementOptions.SortType
 import com.unciv.ui.screens.pickerscreens.PickerScreen
 import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
+import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.launchOnGLThread
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -142,6 +144,7 @@ class ModManagementScreen private constructor(
 
 
     init {
+        stage.root.semantics("Mods")
         pickerPane.bottomTable.background = skinStrings.getUiBackground("ModManagementScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
         pickerPane.topTable.background = skinStrings.getUiBackground("ModManagementScreen/TopTable", tintColor = skinStrings.skinConfig.clearColor)
         topTable.top()  // So short lists won't vertically center everything including headers
@@ -478,14 +481,21 @@ class ModManagementScreen private constructor(
             else "Download [${cleanModName(repo.name)}]"
         rightSideButton.setText(label.tr())
         rightSideButton.clearActivationActions(ActivationTypes.Tap)
-        rightSideButton.onClick {
-            rightSideButton.setStartingDownload()
-            downloadMod(repo, { state, progress ->
-                rightSideButton.setText(state.message(progress).tr())
-            }) {
-                rightSideButton.setFinishedDownload()
+        if (PlatformSpecific.current.canDownloadFromUrl)
+            rightSideButton.onClick {
+                rightSideButton.setStartingDownload()
+                // If updating an installed mod, download from the branch it was originally installed from
+                val installedRuleset = RulesetCache[repo.name]
+                if (installedRuleset != null && installedRuleset.modOptions.defaultBranch.isNotEmpty())
+                    repo.default_branch = installedRuleset.modOptions.defaultBranch
+                downloadMod(repo, { state, progress ->
+                    rightSideButton.setText(state.message(progress).tr())
+                }) {
+                    rightSideButton.setFinishedDownload()
+                }
             }
-        }
+        else
+            rightSideButton.disable()
 
         selectedMod = repo
         modActionTable.update(repo)
@@ -624,6 +634,9 @@ class ModManagementScreen private constructor(
         updateModButton.onClick {
             updateModButton.setStartingDownload()
             val repo = onlineModInfo[mod.name]!!.repo!!
+            // Use the branch the mod was originally downloaded from, not the repo's current default
+            if (mod.modOptions.defaultBranch.isNotEmpty())
+                repo.default_branch = mod.modOptions.defaultBranch
             downloadMod(repo, { state, progress ->
                 updateModButton.setText(state.message(progress).tr())
             }) {
@@ -723,7 +736,8 @@ class ModManagementScreen private constructor(
         onlineExpanderTab?.setText(newHeaderText)
 
         onlineModsTable.clear()
-        onlineModsTable.add(getDownloadFromUrlButton()).row()
+        if (PlatformSpecific.current.canDownloadFromUrl)
+            onlineModsTable.add(getDownloadFromUrlButton()).row()
 
         val filter = optionsManager.getFilter()
         // Important: sortedMods holds references to the original values, so the referenced buttons stay valid.

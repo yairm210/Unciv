@@ -95,6 +95,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
     private var flagMask: Image? = getBackgroundMaskForUnit()
 
     init {
+        name = unitView.name
         color.a *= UncivGame.Current.settings.unitIconOpacity
 
         val sizeSelectionX = size * 1.6f

@@ -26,6 +26,8 @@ open class ForeignMapUnitView(protected open val unit: MapUnit, viewer: Civiliza
     @Deprecated("Scheduled for removal - views should unwrap() instead")
     @JvmName("getUnitDeprecated") @Readonly fun getUnit(): MapUnit = unit
     @Readonly open fun civ(): ForeignCivView = gameView.getForeignCivView(unit.civ)
+    /** The civ that originally owned this unit, or `null` if it was never captured, as a [ForeignCivView]. */
+    @Readonly fun getOriginalOwningCiv(): ForeignCivView? = unit.originalOwningCiv?.let { gameView.getForeignCivView(it) }
     /** Get from a foreign view to an inner view, if [unit] belongs to [viewer]. */
     @Readonly fun tryGetMapUnitView(): MapUnitView? {
         if (unit.civ != viewer && !viewer.isSpectator) return null

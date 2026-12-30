@@ -2,6 +2,7 @@
 
 package com.unciv.logic.civilization
 
+import com.unciv.models.stats.Stat
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert
@@ -17,6 +18,54 @@ class FreeBuildingTests {
     @Before
     fun setup() {
         testGame.makeHexagonalMap(5)
+    }
+
+    @Test
+    fun `a skipped city keeps its place even after another recipient is lost`() {
+        val civ = testGame.addCiv()
+        val other = testGame.addCiv()
+        testGame.addCity(other, testGame.getTile(-2, -2))
+        val cities = (0..4).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
+        val first = cities.first().cityConstructions
+        first.addBuilding("Aqueduct")
+        first.addBuilding("Monument")
+
+        fun grant() {
+            civ.civConstructions.addFreeBuildings(testGame.ruleset.buildings.getValue("Aqueduct"), 4)
+            civ.civConstructions.addFreeStatBuildings(Stat.Culture, 4)
+        }
+        grant()
+        Assert.assertTrue(civ.civConstructions.getFreeBuildingNames(cities.first()).isEmpty())
+        Assert.assertTrue(cities[1].cityConstructions.isBuilt("Aqueduct"))
+        Assert.assertTrue(cities[1].cityConstructions.isBuilt("Monument"))
+
+        cities[1].moveToCiv(other)
+        civ.tech.addTechnology("Drama and Poetry")
+        grant()
+        Assert.assertFalse(cities.last().cityConstructions.isBuilt("Aqueduct"))
+        Assert.assertFalse(cities.last().cityConstructions.isBuilt("Monument"))
+        Assert.assertTrue(first.isBuilt("Amphitheater"))
+    }
+
+    @Test
+    fun `losing a recipient does not renew first four city grants`() {
+        val civ = testGame.addCiv(
+            "Provides a [Aqueduct] in your first [4] cities for free",
+            "Provides the cheapest [Culture] building in your first [4] cities for free"
+        )
+        val other = testGame.addCiv()
+        testGame.addCity(other, testGame.getTile(-2, -2))
+        for (tech in testGame.ruleset.technologies.keys)
+            civ.tech.addTechnology(tech)
+        val cities = (0..4).map { testGame.addCity(civ, testGame.getTile(it, 1)) }
+        for (city in cities.take(4)) {
+            Assert.assertTrue(city.cityConstructions.isBuilt("Aqueduct"))
+            Assert.assertTrue(city.cityConstructions.isBuilt("Monument"))
+        }
+        cities[1].moveToCiv(other)
+        civ.civConstructions.startTurn()
+        Assert.assertFalse(cities.last().cityConstructions.isBuilt("Aqueduct"))
+        Assert.assertFalse(cities.last().cityConstructions.isBuilt("Monument"))
     }
 
     @Test

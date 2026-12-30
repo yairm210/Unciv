@@ -8,6 +8,7 @@ import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.QuestName
 import com.unciv.models.ruleset.tech.Era
 import com.unciv.models.translations.tr
@@ -165,13 +166,13 @@ class WonderInfo {
         // Maps all World Wonders by name to their era for grouping
         val wonderEraMap: Map<String, Era?> =
             ruleset.buildings.values.asSequence()
-                    .filter { it.isWonder }
+                    .filter { it.type == BuildingType.Wonder }
                     .associate { it.name to it.era(ruleset) }
 
         // Maps all World Wonders by their position in sort order to their name
         val allWonderMap: Map<Int, String> =
             ruleset.buildings.values.asSequence()
-                    .filter { it.isWonder }
+                    .filter { it.type == BuildingType.Wonder }
                         // 100 is so wonders with no era get displayed after all eras, not before
                     .sortedWith(compareBy<Building> { wonderEraMap[it.name]?.eraNumber ?: 100 }.thenBy(collator) { it.name.tr(hideIcons = true) })
                     .withIndex()

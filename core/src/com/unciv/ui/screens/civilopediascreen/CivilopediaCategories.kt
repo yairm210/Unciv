@@ -1,6 +1,7 @@
 package com.unciv.ui.screens.civilopediascreen
 
 import com.badlogic.gdx.scenes.scene2d.Actor
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.logic.GameInfo
 import com.unciv.models.ruleset.Belief as BaseBelief
 import com.unciv.models.ruleset.Ruleset
@@ -26,13 +27,13 @@ enum class CivilopediaCategories (
         CivilopediaImageGetters.construction,
         KeyboardBinding.PediaBuildings,
         "OtherIcons/Cities",
-        { ruleset, _ -> ruleset.buildings.values.filter { !it.isAnyWonder() } }
+        { ruleset, _ -> ruleset.buildings.values.filter { it.type == BuildingType.Building } }
     ),
     Wonder ("Wonders",
         CivilopediaImageGetters.construction,
         KeyboardBinding.PediaWonders,
         "OtherIcons/Wonders",
-        { ruleset, _ -> ruleset.buildings.values.filter { it.isAnyWonder() } }
+        { ruleset, _ -> ruleset.buildings.values.filter { it.type != BuildingType.Building } }
     ),
     Resource ("Resources",
         CivilopediaImageGetters.resource,

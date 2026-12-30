@@ -9,6 +9,7 @@ import com.unciv.ui.components.extensions.colorFromRGB
 import com.unciv.ui.objectdescriptions.FormattedLineListBuilder
 import com.unciv.ui.objectdescriptions.FormattedLineListBuilder.Companion.buildCivilopediaText
 import com.unciv.ui.objectdescriptions.uniquesToDescription
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSubCategory
 import com.unciv.ui.screens.pickerscreens.PromotionPickerScreen
 import yairm210.purity.annotations.Pure
 
@@ -144,12 +145,7 @@ class Promotion : RulesetObject() {
         }
     }
 
-    override fun getSubCategory(ruleset: Ruleset): String = unitTypes.firstOrNull() ?: "Other"
-    override fun getSortGroup(ruleset: Ruleset): Int {
-        val unitTypeName = unitTypes.firstOrNull() ?: return 1000
-        if (!ruleset.unitTypes.contains(unitTypeName)) return 1000
-        return ruleset.unitTypes.keys.indexOf(unitTypeName)
-    }
+    override fun getSubCategory(ruleset: Ruleset) = CivilopediaSubCategory.byUnitTypes(ruleset, unitTypes)
 
     /** For the ability to display invalid available-for entries, so a modder can see mistakes here too */
     private class UnlinkedName(override var name: String) : RulesetObject() {

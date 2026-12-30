@@ -711,13 +711,17 @@ class MapUnit : IsPartOfGameInfoSerialization {
         return when (filter) {
             "other" -> state.unit != this
             Constants.wounded, "wounded units" -> health < 100
+            Constants.fortified -> isFortified()
             Constants.barbarians, "Barbarian" -> civ.isBarbarian
             "City-State" -> civ.isCityState
             Constants.embarked -> isEmbarked()
             "Non-City" -> true
             else -> {
+                // Use the passed state for civ-relative filters (e.g. "Friendly", "Hostile")
+                // when available, so in-radius checks evaluate from the triggering unit's perspective.
+                val stateForCivFilter = if (state.civInfo != null) state else cache.state
                 if (baseUnit.matchesFilter(filter, cache.state, false)) return true
-                if (civ.matchesFilter(filter, cache.state, false)) return true
+                if (civ.matchesFilter(filter, stateForCivFilter, false)) return true
                 if (nonUnitUniquesMap.hasUnique(filter, cache.state)) return true
                 if (promotions.promotions.contains(filter)) return true
                 if (hasStatus(filter)) return true

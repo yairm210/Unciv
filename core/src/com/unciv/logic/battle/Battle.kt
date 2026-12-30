@@ -122,11 +122,17 @@ object Battle {
             if (attacker.isDefeated()) return interceptDamage
         } else interceptDamage = DamageDealt.None
 
-        if (hasWithdrawnFromMelee(attacker, defender, attackedTile)) return DamageDealt.None
+        val extraRangedAttackDamage = tryExtraRangedAttack(attacker, defender, attackedTile)
+
+        // The extra ranged attack happens before combat starts, so it lands even if the defender
+        // withdraws before the melee attack. A defender killed by it cannot withdraw.
+        if (!defender.isDefeated() && hasWithdrawnFromMelee(attacker, defender, attackedTile)) {
+            if (extraRangedAttackDamage != DamageDealt.None)
+                postBattleNotifications(attacker, defender, attackedTile, attacker.getTile(), extraRangedAttackDamage)
+            return extraRangedAttackDamage
+        }
 
         val isAlreadyDefeatedCity = defender is CityCombatant && defender.isDefeated()
-
-        val extraRangedAttackDamage = tryExtraRangedAttack(attacker, defender, attackedTile)
 
         triggerCombatUniques(attacker, defender, attackedTile)
 
@@ -738,7 +744,8 @@ object Battle {
     private fun automateCityConquer(civInfo: Civilization, city: City) {
         if (!city.hasDiplomaticMarriage()) {
             val foundingCiv = city.foundingCivObject!!
-            var valueAlliance = NextTurnAutomation.valueCityStateAlliance(GameView(civInfo.gameInfo, civInfo).civView, foundingCiv)
+            val gameView = GameView(civInfo.gameInfo, civInfo)
+            var valueAlliance = NextTurnAutomation.valueCityStateAlliance(gameView.civView, gameView.getForeignCivView(foundingCiv))
             if (civInfo.getHappiness() < 0)
                 valueAlliance -= civInfo.getHappiness() // put extra weight on liberating if unhappy
             if (foundingCiv.isCityState && city.civ != civInfo && foundingCiv != civInfo
@@ -875,7 +882,7 @@ object Battle {
         override fun getAttackingStrength(defender: ICombatant?): Int {
             val state = GameContext(this, defender, this.getTile(), CombatAction.Attack)
             var extraStrength = 0
-            mapUnitCombatant.unit.forEachMatchingUnique(UniqueType.StrengthAmount, state) {
+            mapUnitCombatant.unit.forEachMatchingUnique(UniqueType.StrengthAmount, state, checkCivInfoUniques = true) {
                 extraStrength += it.params[0].toInt()
             }
             return baseRangedStrength + extraStrength // Is always ranged

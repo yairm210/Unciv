@@ -123,7 +123,7 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
         foodStored -= foodNeededToGrow
         var percentOfFoodCarriedOver = 0
         city.forEachMatchingUnique(UniqueType.CarryOverFood) {
-            if (city.matchesFilter(it.params[1]))
+            if (city.matchesInFilter(it.params[1]))
                 percentOfFoodCarriedOver += it.params[0].toInt()
         }
         percentOfFoodCarriedOver = percentOfFoodCarriedOver.coerceAtMost(95)  // Try to avoid runaway food gain in mods, just in case
@@ -155,9 +155,12 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
 
     /** Only assigns free population */
     internal fun autoAssignPopulation(): Unit = timeThis("CityPopulationManager.autoAssignPopulation") {
-        city.cityStats.update()  // calculate current stats with current assignments
         val freePopulation = getFreePopulation()
-        if (freePopulation <= 0) return
+        if (freePopulation <= 0) {
+            city.cityStats.update()
+            return
+        }
+        city.cityStats.update(updateCivStats = false)  // calculate current stats with current assignments; civ stats updated at end
 
         val cityStats = city.cityStats.currentCityStats
         city.currentGPPBonus = city.getGreatPersonPercentageBonus()  // pre-calculate for use in Automation.rankSpecialist
@@ -173,12 +176,13 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
             .associateWith { it.stats.getTileStats(city, city.civ)}
 
         val maxSpecialists = getMaxSpecialists().asSequence()
+        val rankingContext = Automation.CityWorkRankingContext(city)
 
         repeat(freePopulation) {
             //evaluate tiles
             val bestTileAndRank = tilesToEvaluate
                 .filterNot { it.providesYield() } // Changes with every tile assigned
-                .associateWith { Automation.rankStatsForCityWork(tileStats[it]!!, city, false) }
+                .associateWith { Automation.rankStatsForCityWork(tileStats[it]!!, rankingContext, false) }
                 // We need to make sure that we work the same tiles as last turn on a tile
                 // so that our workers know to prioritize this tile and don't move to the other tile
                 // This was just the easiest way I could think of.
@@ -190,7 +194,7 @@ class CityPopulationManager : IsPartOfGameInfoSerialization {
                 else maxSpecialists
                     .filter { specialistAllocations[it.key] < it.value }
                     .map { it.key }
-                    .associateWith { Automation.rankSpecialist(it, city) }
+                    .associateWith { Automation.rankSpecialist(it, rankingContext) }
                     .maxByOrNull { it.value }
             val bestJob = bestJobAndRank?.key
             val valueBestSpecialist = bestJobAndRank?.value ?: 0f

@@ -4,6 +4,7 @@ import com.unciv.logic.GameInfo
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
 import com.unciv.logic.map.mapgenerator.RiverGenerator
+import com.unciv.models.UnitActionType
 import com.unciv.models.ruleset.tile.TerrainType
 import com.unciv.models.ruleset.unique.UniqueParameterType
 import com.unciv.models.ruleset.unique.UniqueTarget
@@ -48,6 +49,7 @@ internal enum class ConsoleParameterType(
     gpName( { ruleset.units.values.filter { it.isGreatPerson }.map { it.name } } ),
     quest( { ruleset.quests.keys } ),
     cityState( { civilizations.filter { it.isCityState }.map { it.civID } } ),
+    unitAction({ UnitActionType.entries.filter { it != UnitActionType.TriggerUnique }.map { it.name } }),
     ;
 
     private fun getOptions(console: DevConsolePopup) = console.gameInfo.getOptions()

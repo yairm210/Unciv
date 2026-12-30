@@ -23,7 +23,9 @@ import com.unciv.models.ruleset.tile.TerrainType
 import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.stats.Stat
 import com.unciv.models.stats.Stats
+import com.unciv.models.translations.equalsPlaceholderText
 import com.unciv.models.translations.fillPlaceholders
+import com.unciv.models.translations.getPlaceholderParameters
 import com.unciv.models.translations.hasPlaceholderParameters
 import com.unciv.models.translations.tr
 import com.unciv.ui.audio.MusicTrackChooserFlags
@@ -91,7 +93,7 @@ object UniqueTriggerActivation {
         }
         @Readonly fun getApplicableCities(cityFilter: String) =
             if (cityFilter == "in this city") sequenceOf(relevantCity).filterNotNull()
-            else civInfo.cities.asSequence().filter { it.matchesFilter(cityFilter) }
+            else civInfo.cities.asSequence().filter { it.matchesInFilter(cityFilter) }
 
         val timingConditional = unique.getModifiers(UniqueType.ConditionalTimedUnique).firstOrNull()
         if (timingConditional != null) {
@@ -113,6 +115,28 @@ object UniqueTriggerActivation {
             if (tile != null) Random(tile.position.hashCode())
             else Random(-550) // Very random indeed
         val ruleset = civInfo.gameInfo.ruleset
+
+        // Expand the "Every [mapUnitFilter] unit within [nonNegativeAmount] tiles" target form
+        if (unit != null && isUnitTriggerTargetRadiusForm(unique.params.firstOrNull())) {
+            val targetUnits = getUnitsInRadiusForTrigger(unit, unique.params[0])
+            if (targetUnits.isEmpty()) return null
+            val keptModifiers = unique.modifiers.joinToString("") { "<${it.text}>" }
+            val baseUniqueButWithThisUnit = unique.placeholderText.fillPlaceholders(Constants.thisUnit, *unique.params.drop(1).toTypedArray()) 
+            val derivedUnique = Unique( // Single-unit variant of the trigger unique
+                baseUniqueButWithThisUnit + keptModifiers,
+                unique.sourceObjectType, unique.sourceObjectName
+            )
+            val functions = targetUnits.mapNotNull { targetUnit ->
+                getTriggerFunction(derivedUnique, civInfo, city, targetUnit,
+                    tile = targetUnit.currentTile,
+                    notification = notification, triggerNotificationText = triggerNotificationText)
+            }
+            if (functions.isEmpty()) return null
+            return {
+                functions.forEach { it.invoke() }
+                true
+            }
+        }
 
         when (unique.type) {
             UniqueType.TriggerEvent -> {
@@ -1457,7 +1481,7 @@ object UniqueTriggerActivation {
                         // Make a pair of the name and the group instance
                         .map { it to group }
                     }
-                    .shuffled().firstOrNull()
+                    .shuffled(rng).firstOrNull()
                 if (pair == null) return null
 
                 return {
@@ -1483,6 +1507,23 @@ object UniqueTriggerActivation {
 
             else -> return null
         }
+    }
+
+    /** `true` if [param] is the `Every [mapUnitFilter] unit within [nonNegativeAmount] tiles` target form */
+    @Readonly
+    fun isUnitTriggerTargetRadiusForm(param: String?): Boolean =
+        param != null && param.equalsPlaceholderText("Every [] unit within [] tiles")
+
+    /** Units matching the filter of a radius-form [unitTriggerTarget] parameter, within radius of [unit] (including [unit]'s own tile) */
+    @Readonly
+    fun getUnitsInRadiusForTrigger(unit: MapUnit, targetParam: String): List<MapUnit> {
+        val subParams = targetParam.getPlaceholderParameters()
+        val filter = subParams[0]
+        val radius = subParams[1].toInt()
+        return unit.currentTile.getTilesInDistance(radius)
+            .flatMap { it.getUnits() }
+            .filter { it.matchesFilter(filter, state = unit.cache.state) }
+            .toList()
     }
 
     @Readonly

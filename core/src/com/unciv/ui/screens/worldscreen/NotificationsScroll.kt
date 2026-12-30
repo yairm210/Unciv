@@ -257,6 +257,8 @@ class NotificationsScroll(
 
         // Rebuild the notifications list
         notificationsTable.clear()
+        topSpacerCell = null
+        bottomSpacerCell = null
         notificationsTable.pack()  // forget last width!
         if (notifications.isEmpty() && additionalNotification.none()) return true
 
@@ -427,8 +429,18 @@ class NotificationsScroll(
     }
 
     private fun updateSpacers(coveredNotificationsTop: Float, coveredNotificationsBottom: Float) {
-        topSpacerCell?.height(coveredNotificationsTop * inverseScaleFactor)
-        bottomSpacerCell?.height(coveredNotificationsBottom * inverseScaleFactor)
+        val topSpacer = topSpacerCell
+        val bottomSpacer = bottomSpacerCell
+        val topHeight = coveredNotificationsTop * inverseScaleFactor
+        val bottomHeight = coveredNotificationsBottom * inverseScaleFactor
+        if ((topSpacer != null && topSpacer.prefHeight != topHeight)
+            || (bottomSpacer != null && bottomSpacer.prefHeight != bottomHeight)
+        ) {
+            topSpacer?.height(topHeight)
+            bottomSpacer?.height(bottomHeight)
+            // Changing a cell constraint does not invalidate Table's cached preferred size.
+            notificationsTable.invalidate()
+        }
         layout()
     }
 

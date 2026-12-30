@@ -104,7 +104,7 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
             descriptionLabel.wrap = true
             add(descriptionLabel).colspan(2).width(cityScreen.stage.width / if (cityScreen.isCrampedPortrait()) 3 else 4)
 
-            if (construction is INonPerpetualConstruction && "require" in description)
+            if (construction is INonPerpetualConstruction)
                 tryAddShowMissingCities(cityConstructions, construction)
 
             if (cityConstructions.isBuilt(construction.name)) {

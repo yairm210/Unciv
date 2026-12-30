@@ -26,7 +26,8 @@ dependencies {
     implementation(rootProject.libs.gdx)
     implementation(rootProject.libs.coroutines.core)
     testImplementation(rootProject.libs.junit)
-    compileOnly("org.teavm:teavm-extension-spi:0.17.0")
+    val teaVMVersion = providers.gradleProperty("teavmVersion").getOrElse("0.18.0")
+    compileOnly("org.teavm:teavm-extension-spi:$teaVMVersion")
 }
 
 configurations.configureEach {

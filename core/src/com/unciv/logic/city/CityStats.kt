@@ -4,6 +4,7 @@ import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.unique.Unique
@@ -160,9 +161,9 @@ class CityStats(val city: City) {
     @Readonly
     fun getGrowthBonus(totalFood: Float): StatMap {
         val growthSources = StatMap()
-        // "[amount]% growth [cityFilter]"
+        // "[amount]% growth [inCityFilter]"
         city.forEachMatchingUnique(UniqueType.GrowthPercentBonus, city.state) { unique: Unique ->
-            if (!city.matchesFilter(unique.params[1])) return@forEachMatchingUnique
+            if (!city.matchesInFilter(unique.params[1])) return@forEachMatchingUnique
 
             growthSources.add(
                 unique.getSourceNameForUser(),
@@ -184,7 +185,7 @@ class CityStats(val city: City) {
             ?: return Stats()
         @LocalState val stats = specialist.cloneStats()
         city.forEachMatchingUnique(UniqueType.StatsFromSpecialist, city.state) { unique: Unique ->
-            if (city.matchesFilter(unique.params[1]))
+            if (city.matchesInFilter(unique.params[1]))
                 stats.add(unique.stats)
         }
         city.forEachMatchingUnique(UniqueType.StatsFromObject, city.state) { unique: Unique ->
@@ -218,13 +219,13 @@ class CityStats(val city: City) {
         }
 
         city.forEachMatchingUnique(UniqueType.StatsPerCity) { unique ->
-            if (city.matchesFilter(unique.params[1]))
+            if (city.matchesInFilter(unique.params[1]))
                 addUniqueStats(unique)
         }
 
-        // "[stats] per [amount] population [cityFilter]"
+        // "[stats] per [amount] population [inCityFilter]"
         city.forEachMatchingUnique(UniqueType.StatsPerPopulation) { unique ->
-            if (city.matchesFilter(unique.params[2])) {
+            if (city.matchesInFilter(unique.params[2])) {
                 val amountOfEffects = (city.population.population / unique.params[1].toInt()).toFloat()
                 sourceToStats.addStats(unique.stats.times(amountOfEffects), unique.getSourceNameForUser(), unique.sourceObjectName ?: "")
             }
@@ -262,7 +263,7 @@ class CityStats(val city: City) {
 
 
         city.forEachMatchingUnique(UniqueType.StatPercentBonusCities) { unique ->
-            if (city.matchesFilter(unique.params[2]))
+            if (city.matchesInFilter(unique.params[2]))
                 addUniqueStats(unique, Stat.valueOf(unique.params[1]), unique.params[0].toFloat())
         }
 
@@ -270,16 +271,16 @@ class CityStats(val city: City) {
             when {
                 currentConstruction is BaseUnit ->
                     city.getMatchingUniques(UniqueType.PercentProductionUnits)
-                currentConstruction is Building && currentConstruction.isAnyWonder() ->
+                currentConstruction is Building && currentConstruction.type != BuildingType.Building ->
                     city.getMatchingUniques(UniqueType.PercentProductionWonders)
-                currentConstruction is Building && !currentConstruction.isAnyWonder() ->
+                currentConstruction is Building && currentConstruction.type == BuildingType.Building ->
                     city.getMatchingUniques(UniqueType.PercentProductionBuildings)
                 else -> emptySequence() // Science/Gold production
             }
 
         for (unique in uniquesToCheck) {
             if (constructionMatchesFilter(currentConstruction, unique.params[1])
-                && city.matchesFilter(unique.params[2])
+                && city.matchesInFilter(unique.params[2])
             )
                 addUniqueStats(unique, Stat.Production, unique.params[0].toFloat())
         }
@@ -409,18 +410,16 @@ class CityStats(val city: City) {
         var unhappinessFromCitizens = city.population.population.toFloat()
 
         city.forEachMatchingUnique(UniqueType.UnhappinessFromPopulationTypePercentageChange) { unique ->
-            if (city.matchesFilter(unique.params[2]))
+            if (city.matchesInFilter(unique.params[2]))
                 unhappinessFromCitizens += (unique.params[0].toFloat() / 100f) * city.population.getPopulationFilterAmount(unique.params[1])
         }
 
         if (hasExtraAnnexUnhappiness())
-            unhappinessFromCitizens *= 2f
+            unhappinessFromCitizens *= 1.34f // Civ V GlobalDefines: UNHAPPINESS_PER_OCCUPIED_POPULATION
 
         if (unhappinessFromCitizens < 0) unhappinessFromCitizens = 0f
 
         newHappinessList["Population"] = -unhappinessFromCitizens * unhappinessModifier
-
-        if (hasExtraAnnexUnhappiness()) newHappinessList["Occupied City"] = -2f //annexed city
 
         val happinessFromSpecialists = statsFromSpecialists.happiness.toInt().toFloat()
         if (happinessFromSpecialists > 0) newHappinessList["Specialists"] = happinessFromSpecialists
@@ -664,7 +663,7 @@ class CityStats(val city: City) {
         foodEaten += foodEatenBySpecialists
 
         city.forEachMatchingUnique(UniqueType.FoodConsumptionByPopulation) { unique ->
-            if (city.matchesFilter(unique.params[2])) {
+            if (city.matchesInFilter(unique.params[2])) {
                 val foodEatenByPopulationFilter = 2f * city.population.getPopulationFilterAmount(unique.params[1])
                 foodEaten -= foodEatenByPopulationFilter * (1f - unique.params[0].toPercent())
             }
