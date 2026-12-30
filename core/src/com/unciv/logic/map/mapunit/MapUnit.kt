@@ -242,6 +242,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
         toReturn.statusMap = newStatusMap
         toReturn.mostRecentMoveType = mostRecentMoveType
         toReturn.attacksSinceTurnStart = ArrayList(attacksSinceTurnStart)
+        toReturn.savedScienceOfLast8TurnsWhenSpawned = savedScienceOfLast8TurnsWhenSpawned
+        toReturn.savedCultureOfLast8TurnsWhenSpawned = savedCultureOfLast8TurnsWhenSpawned
         return toReturn
     }
 

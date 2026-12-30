@@ -306,10 +306,12 @@ class UnitUniquesTests {
         // Hurry research using the scientist
         Assert.assertTrue(UnitActions.invokeUnitAction(scientist, UnitActionType.HurryResearch))
 
-        val addedScience = civ.tech.researchOfTech(civ.tech.currentTechnologyName()!!) - initialTechProgress
+        val addedScience =
+            civ.tech.researchOfTech(civ.tech.currentTechnologyName()!!) - initialTechProgress
         // Should use saved science (8 * speed modifier), NOT current science (800 * speed modifier)
         val expectedScience = (8 * civ.gameInfo.speed.scienceCostModifier).toInt()
         Assert.assertEquals(expectedScience, addedScience)
+    }
 
     fun `unitTriggerTarget radius form heals all matching units within radius and is consumed`() {
         game.makeHexagonalMap(2)
