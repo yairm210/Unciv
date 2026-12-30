@@ -216,7 +216,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
         color.a = opacity
 
         //If unit is idle, leave actionGroup at 50% opacity when selected
-        if (unitView is MapUnitView && unitView.isIdle()) {
+        if (unitView.tryGetMapUnitView()?.isIdle() == true) {
             actionGroup?.color?.a = opacity * 0.5f
         } else { //Else set to 100% opacity when selected
             actionGroup?.color?.a = opacity
