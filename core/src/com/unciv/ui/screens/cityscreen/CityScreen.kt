@@ -277,6 +277,9 @@ class CityScreen(
         for (tileGroup in tileGroups) {
             tileGroup.update(cityView.viewingCiv())
             tileGroup.layerMisc.removeHexOutline()
+
+            if (fireworks != null && tileGroup.tileView.position() == cityView.location)
+                fireworks.setActorBounds(tileGroup)
             if (isSpying) continue // the rest is only for own cities
 
             if (tileGroup.tileState == CityTileState.BLOCKADED)
@@ -292,9 +295,6 @@ class CityScreen(
                     getPickImprovementColor(tileGroup.tileView).run {
                         tileGroup.layerMisc.addHexOutline(first.cpy().apply { this.a = second }) }
             }
-
-            if (fireworks != null && tileGroup.tileView.position() == cityView.location)
-                fireworks.setActorBounds(tileGroup)
         }
     }
 
