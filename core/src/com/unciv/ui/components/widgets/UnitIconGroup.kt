@@ -21,6 +21,7 @@ import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.view.ForeignMapUnitView
+import com.unciv.view.MapUnitView
 import com.unciv.ui.components.extensions.addToCenter
 import com.unciv.ui.components.extensions.centerX
 import com.unciv.ui.components.extensions.colorFromRGB
@@ -215,7 +216,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
         color.a = opacity
 
         //If unit is idle, leave actionGroup at 50% opacity when selected
-        if (unitView.isIdle()) {
+        if (unitView is MapUnitView && unitView.isIdle()) {
             actionGroup?.color?.a = opacity * 0.5f
         } else { //Else set to 100% opacity when selected
             actionGroup?.color?.a = opacity

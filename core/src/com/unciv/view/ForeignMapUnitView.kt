@@ -61,7 +61,6 @@ open class ForeignMapUnitView(protected open val unit: MapUnit, viewer: Civiliza
         unit.promotions.totalXpProduced() >= unit.civ.gameInfo.ruleset.modOptions.constants.maxXPfromBarbarians
 
     // Rendering (icons/flags) - visible regardless of whether [unit] is ours
-    @Readonly fun isIdle(): Boolean = unit.isIdle()
 }
 
 // Helpers built on top of the view API, rather than being part of it

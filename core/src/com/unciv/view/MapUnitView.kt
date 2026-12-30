@@ -56,6 +56,7 @@ class MapUnitView internal constructor(
     val due: Boolean get() = unit.due
 
     val xp: Int get() = unit.promotions.XP
+    @Readonly fun isIdle(): Boolean = unit.isIdle()
     @Readonly fun isDestroyed(): Boolean = unit.isDestroyed
     @Readonly fun xpForNextPromotion(): Int = unit.promotions.xpForNextPromotion()
     @Readonly fun canBePromoted(): Boolean = unit.promotions.canBePromoted()
