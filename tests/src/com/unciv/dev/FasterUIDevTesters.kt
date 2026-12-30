@@ -4,10 +4,12 @@ import com.badlogic.gdx.Input
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
+import com.unciv.Constants
 import com.unciv.logic.city.CityFlags
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.diplomacy.DiplomacyManager
@@ -19,6 +21,8 @@ import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.tilesets.TileSetCache
 import com.unciv.testing.TestGame
 import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
+import com.unciv.ui.components.extensions.brighten
+import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.input.ActivationTypes
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.clearActivationActions
@@ -28,6 +32,9 @@ import com.unciv.ui.components.input.onChange
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.LoadingImage
 import com.unciv.ui.components.widgets.LoadingImage.Style
+import com.unciv.ui.components.widgets.ShadowedLabel
+import com.unciv.ui.components.widgets.UncivSlider
+import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.AnimatedMenuPopup
 import com.unciv.ui.popups.AnimatedMenuPopup.Companion.addContextMenu
 import com.unciv.ui.popups.ToastPopup
@@ -193,7 +200,110 @@ internal enum class FasterUIDevTesters : IFasterUITester {
             addTooltip('x')
             addContextMenu { Menu(screen, this) }
         }
-    }
+    },
+
+    ShadowedLabel {
+        private val lines = listOf(
+            "Lorem ipsum dolor sit amet,",
+            "consectetur adipiscing elit,",
+            "sed do eiusmod tempor 12345"
+        )
+
+        override fun testCreateExample(screen: BaseScreen): Actor {
+            val patterns = listOf(
+                Color.WHITE to Color.CLEAR,
+                Color.WHITE to Color.WHITE,  // worst case: the white progress bar
+                Color.CLEAR to Color.CLEAR,
+                Color.WHITE to Color.FOREST,
+                Color.LIGHT_GRAY to Color.FIREBRICK,
+                Color.BLACK to Color.BLACK,
+            )
+            val cellSize = 24f
+            val columns = 20
+            val rows = 5
+
+            val group = Group()
+            group.setSize(columns * cellSize, rows * cellSize)
+
+            val cells = (0 until columns * rows).map { index ->
+                val cell = ImageGetter.getWhiteDot()
+                cell.setSize(cellSize, cellSize)
+                cell.setPosition((index % columns) * cellSize, (index / columns) * cellSize)
+                group.addActor(cell)
+                cell
+            }
+
+            var current = 0
+            fun paint() {
+                val (even, odd) = patterns[current]
+                for ((index, cell) in cells.withIndex()) {
+                    val isEven = (index % columns + index / columns) % 2 == 0
+                    cell.color = if (isEven) even else odd
+                }
+            }
+            paint()
+            group.onClick {
+                current = (current + 1) % patterns.size
+                paint()
+            }
+
+            val text = Table()
+            text.setRound(false)
+            text.touchable = Touchable.disabled
+            var size = 20
+            var lightness = 0.7f
+            var offset = 1.1f
+            var radius = 1.8f
+            val labelColor = Color.TAN.brighten(1f)
+            fun update() {
+                text.clear()
+                val shadowColor = Color(.07f, .07f, .07f, 1f - lightness)
+                fun String.lbl() = ShadowedLabel(
+                    this,
+                    fontSize = size,
+                    labelColor = labelColor,
+                    shadowColor = shadowColor,
+                    shadowOffset = offset,
+                    shadowBlurRadius = radius
+                )
+                for (line in lines)
+                    text.add(line.lbl()).row()
+            }
+            update()
+            text.center(group)
+            group.addActor(text)
+
+            val sizeSlider = UncivSlider(12f, 32f, 1f, initial = size.toFloat(), tipType = UncivSlider.TipType.Auto) {
+                size = it.toInt()
+                update()
+            }
+            val lightnessSlider = UncivSlider(0f, 1f, 0.05f, initial = lightness, tipType = UncivSlider.TipType.Auto) {
+                lightness = it
+                update()
+            }
+            val offsetSlider = UncivSlider(0f, 3f, 0.05f, initial = offset, tipType = UncivSlider.TipType.Auto) {
+                offset = it
+                update()
+            }
+            val radiusSlider = UncivSlider(0f, 3f, 0.05f, initial = radius, tipType = UncivSlider.TipType.Auto) {
+                radius = it
+                update()
+            }
+            val wrapper = Table(BaseScreen.skin)
+            wrapper.defaults().pad(10f).center()
+            wrapper.add(group).colspan(2).row()
+            wrapper.add("s:")
+            wrapper.add(sizeSlider).growX().row()
+            wrapper.add("l:")
+            wrapper.add(lightnessSlider).growX().row()
+            wrapper.add("o:")
+            wrapper.add(offsetSlider).growX().row()
+            wrapper.add("r:")
+            wrapper.add(radiusSlider).growX().row()
+            wrapper.pack()
+            return wrapper
+        }
+    },
     ;
     override fun testGetLabel(): String? = name // maybe use unCamelCase in KeyboardBinding?
 }
