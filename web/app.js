@@ -894900,6 +894900,35 @@ cuv_ForeignCivView_getCivsAtWarWith = $this => {
     }}
     $rt_nativeThread().push($this, $$this$map$iv, $destination$iv$iv, var$3, $item$iv$iv, $it, $ptr);
 },
+cuv_ForeignCivView_getStatForRanking = ($this, $category) => {
+    let var$2, var$3, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();var$3 = $thread.pop();var$2 = $thread.pop();$category = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        var$2 = $rt_s(4912);
+        $ptr = 1;
+    case 1:
+        kji_Intrinsics_checkNotNullParameter($category, var$2);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$2 = $rt_nullCheck($this.$civ1);
+        $ptr = 2;
+    case 2:
+        $tmp = culc_Civilization_getStatForRanking(var$2, $category);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$3 = $tmp;
+        return var$3;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $category, var$2, var$3, $ptr);
+},
 cuv_ForeignCivView_getGoldPerTurn = $this => {
     let $ptr, $tmp;
     $ptr = 0;
@@ -984338,11 +984367,11 @@ culac_ThreatManager_getNeighboringCivilizations = ($this, $civ) => {
     $rt_nativeThread().push($this, $civ, $$this$map$iv, $civ_0, $$this$flatMap$iv, $destination$iv$iv, var$6, $$this$filter$iv, $element$iv$iv, var$9, $list$iv$iv, $item$iv$iv, $it, $ptr);
 },
 culac_ThreatManager_getCombinedForceOfWarringCivs = ($this, $civ) => {
-    let $it, var$3, var$4, var$5, var$6, $ptr, $tmp;
+    let $it, var$3, var$4, var$5, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$6 = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();$it = $thread.pop();$civ = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();var$3 = $thread.pop();$it = $thread.pop();$civ = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
@@ -984392,22 +984421,14 @@ culac_ThreatManager_getCombinedForceOfWarringCivs = ($this, $civ) => {
         }
         var$4 = cuusv_RankingType_Force;
         $it = $rt_nullCheck($it);
-        var$5 = $rt_s(4912);
         $ptr = 6;
     case 6:
-        kji_Intrinsics_checkNotNullParameter(var$4, var$5);
+        $tmp = cuv_ForeignCivView_getStatForRanking($it, var$4);
         if ($rt_suspending()) {
             break main;
         }
-        $it = $rt_nullCheck($it.$civ1);
-        $ptr = 7;
-    case 7:
-        $tmp = culc_Civilization_getStatForRanking($it, var$4);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$6 = $tmp;
-        var$3 = var$3 + var$6 | 0;
+        var$5 = $tmp;
+        var$3 = var$3 + var$5 | 0;
         $it = $rt_nullCheck($civ);
         if (ju_AbstractList$1_hasNext($it)) {
             $ptr = 4;
@@ -984416,7 +984437,7 @@ culac_ThreatManager_getCombinedForceOfWarringCivs = ($this, $civ) => {
         return var$3;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $civ, $it, var$3, var$4, var$5, var$6, $ptr);
+    $rt_nativeThread().push($this, $civ, $it, var$3, var$4, var$5, $ptr);
 },
 culac_ThreatManager__clinit_ = () => {
     let var$1;
@@ -1042797,11 +1042818,11 @@ culac_NextTurnAutomation_$callClinit = () => {
     culac_NextTurnAutomation__clinit_();
 },
 culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeState) => {
-    let $this_$iv, $name$iv, $this_$iv$iv, $times$iv$iv, $spanStartTime$iv$iv, $civInfo_0, $answer$iv$iv$iv, var$10, var$11, $civView, $cache, $$this$getOrPut$iv$iv$iv, $endTime$iv$iv, $$je, $ptr, $tmp;
+    let $this_$iv, $name$iv, $this_$iv$iv, $times$iv$iv, $spanStartTime$iv$iv, $civInfo_0, $this_$iv$iv_0, $answer$iv$iv$iv, var$11, var$12, $civView, var$14, $cache, $endTime$iv$iv, $$je, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();$endTime$iv$iv = $thread.pop();$$this$getOrPut$iv$iv$iv = $thread.pop();$cache = $thread.pop();$civView = $thread.pop();var$11 = $thread.pop();var$10 = $thread.pop();$answer$iv$iv$iv = $thread.pop();$civInfo_0 = $thread.pop();$spanStartTime$iv$iv = $thread.pop();$times$iv$iv = $thread.pop();$this_$iv$iv = $thread.pop();$name$iv = $thread.pop();$this_$iv = $thread.pop();$tradeAndChangeState = $thread.pop();$civInfo = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();$endTime$iv$iv = $thread.pop();$cache = $thread.pop();var$14 = $thread.pop();$civView = $thread.pop();var$12 = $thread.pop();var$11 = $thread.pop();$answer$iv$iv$iv = $thread.pop();$this_$iv$iv_0 = $thread.pop();$civInfo_0 = $thread.pop();$spanStartTime$iv$iv = $thread.pop();$times$iv$iv = $thread.pop();$this_$iv$iv = $thread.pop();$name$iv = $thread.pop();$this_$iv = $thread.pop();$tradeAndChangeState = $thread.pop();$civInfo = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
@@ -1042819,24 +1042840,15 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
         if (kt_TimeSource$Monotonic$ValueTimeMark_equals_impl0($this_$iv$iv.$timingEnabledTimestamp, cula_Timers$Companion_getTIMING_DISABLED_z9LOYto($rt_nullCheck(cula_Timers_Companion)))) {
             $times$iv$iv = cula_Timers$Companion_getNO_TIME_DATA($rt_nullCheck(cula_Timers_Companion));
             $spanStartTime$iv$iv = kt_TimeSource$Monotonic$ValueTimeMark_equals_impl0($this_$iv$iv.$timingEnabledTimestamp, cula_Timers$Companion_getTIMING_DISABLED_z9LOYto($rt_nullCheck(cula_Timers_Companion))) ? cula_Timers$Companion_getNO_TIME_POINT_z9LOYto($rt_nullCheck(cula_Timers_Companion)) : kt_TimeSource$Monotonic_markNow_z9LOYto($rt_nullCheck(kt_TimeSource$Monotonic_INSTANCE));
+            $this_$iv = new cuv_GameView;
             $civInfo_0 = $rt_nullCheck($civInfo);
-            if (!$civInfo_0.$isBarbarian0) {
-                if (!$civInfo_0.$isSpectator0) {
-                    $this_$iv = new cuv_GameView;
-                    $ptr = 7;
-                    continue main;
-                }
-                return;
-            }
-            $this_$iv = new culac_BarbarianAutomation;
-            $civInfo = $rt_s(160);
             $ptr = 5;
             continue main;
         }
-        $civInfo_0 = $rt_nullCheck($this_$iv$iv.$spanTimesInMicroseconds);
+        $this_$iv$iv_0 = $rt_nullCheck($this_$iv$iv.$spanTimesInMicroseconds);
         $ptr = 2;
     case 2:
-        jl_Object_monitorEnter($civInfo_0);
+        jl_Object_monitorEnter($this_$iv$iv_0);
         if ($rt_suspending()) {
             break main;
         }
@@ -1042849,7 +1042861,7 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
             $civInfo = $$je;
 
         }
-        jl_Object_monitorExit($civInfo_0);
+        jl_Object_monitorExit($this_$iv$iv_0);
         $rt_throw($civInfo);
     case 3:
         a: {
@@ -1042869,24 +1042881,15 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 $civInfo = $$je;
-                jl_Object_monitorExit($civInfo_0);
+                jl_Object_monitorExit($this_$iv$iv_0);
                 $rt_throw($civInfo);
 
             }
         }
-        jl_Object_monitorExit($civInfo_0);
+        jl_Object_monitorExit($this_$iv$iv_0);
         $spanStartTime$iv$iv = kt_TimeSource$Monotonic$ValueTimeMark_equals_impl0($this_$iv$iv.$timingEnabledTimestamp, cula_Timers$Companion_getTIMING_DISABLED_z9LOYto($rt_nullCheck(cula_Timers_Companion))) ? cula_Timers$Companion_getNO_TIME_POINT_z9LOYto($rt_nullCheck(cula_Timers_Companion)) : kt_TimeSource$Monotonic_markNow_z9LOYto($rt_nullCheck(kt_TimeSource$Monotonic_INSTANCE));
+        $this_$iv = new cuv_GameView;
         $civInfo_0 = $rt_nullCheck($civInfo);
-        if (!$civInfo_0.$isBarbarian0) {
-            if (!$civInfo_0.$isSpectator0) {
-                $this_$iv = new cuv_GameView;
-                $ptr = 7;
-                continue main;
-            }
-            return;
-        }
-        $this_$iv = new culac_BarbarianAutomation;
-        $civInfo = $rt_s(160);
         $ptr = 5;
         continue main;
     case 4:
@@ -1042901,63 +1042904,62 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 $civInfo = $$je;
-                jl_Object_monitorExit($civInfo_0);
+                jl_Object_monitorExit($this_$iv$iv_0);
                 $rt_throw($civInfo);
 
             }
         }
-        jl_Object_monitorExit($civInfo_0);
+        jl_Object_monitorExit($this_$iv$iv_0);
         $spanStartTime$iv$iv = kt_TimeSource$Monotonic$ValueTimeMark_equals_impl0($this_$iv$iv.$timingEnabledTimestamp, cula_Timers$Companion_getTIMING_DISABLED_z9LOYto($rt_nullCheck(cula_Timers_Companion))) ? cula_Timers$Companion_getNO_TIME_POINT_z9LOYto($rt_nullCheck(cula_Timers_Companion)) : kt_TimeSource$Monotonic_markNow_z9LOYto($rt_nullCheck(kt_TimeSource$Monotonic_INSTANCE));
+        $this_$iv = new cuv_GameView;
         $civInfo_0 = $rt_nullCheck($civInfo);
-        if (!$civInfo_0.$isBarbarian0) {
-            if (!$civInfo_0.$isSpectator0) {
-                $this_$iv = new cuv_GameView;
-                $ptr = 7;
+        $ptr = 5;
+    case 5:
+        $tmp = culc_Civilization_getGameInfo($civInfo_0);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $name$iv = $tmp;
+        var$11 = 0;
+        var$12 = 4;
+        $civInfo = null;
+        $ptr = 6;
+    case 6:
+        cuv_GameView__init_($this_$iv, $name$iv, $civInfo_0, var$11, var$12, $civInfo);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $rt_nullCheck($this_$iv.$civView);
+        if (!cuv_ForeignCivView_isBarbarian($civView)) {
+            if (!cuv_CivView_isSpectator($civView)) {
+                $this_$iv$iv_0 = $rt_nullCheck(culac_AlertPopupAutomation_INSTANCE);
+                $civInfo = $rt_s(1426);
+                $ptr = 9;
                 continue main;
             }
             return;
         }
         $this_$iv = new culac_BarbarianAutomation;
         $civInfo = $rt_s(160);
-        $ptr = 5;
-    case 5:
+        $ptr = 7;
+    case 7:
         kji_Intrinsics_checkNotNullParameter($civInfo_0, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
         $this_$iv.$civInfo12 = $civInfo_0;
-        $ptr = 6;
-    case 6:
+        $ptr = 8;
+    case 8:
         culac_BarbarianAutomation_automate($this_$iv);
         if ($rt_suspending()) {
             break main;
         }
         return;
-    case 7:
-        $tmp = culc_Civilization_getGameInfo($civInfo_0);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $name$iv = $tmp;
-        var$10 = 0;
-        var$11 = 4;
-        $civInfo = null;
-        $ptr = 8;
-    case 8:
-        cuv_GameView__init_($this_$iv, $name$iv, $civInfo_0, var$10, var$11, $civInfo);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $this_$iv.$civView;
-        $name$iv = $rt_nullCheck(culac_AlertPopupAutomation_INSTANCE);
-        $civInfo = $rt_s(1426);
-        $ptr = 9;
     case 9:
         kji_Intrinsics_checkNotNullParameter($civView, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
-        $civView = $rt_nullCheck($civView);
         $ptr = 10;
     case 10:
         $tmp = cuv_CivView_getPopupAlerts($civView);
@@ -1042988,8 +1042990,8 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
         if ($rt_suspending()) {
             break main;
         }
-        var$10 = $tmp;
-        if (!var$10) {
+        var$12 = $tmp;
+        if (!var$12) {
             $civInfo = $rt_nullCheck(culac_TradeAutomation_INSTANCE);
             $ptr = 14;
             continue main;
@@ -1043001,18 +1043003,18 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
         if ($rt_suspending()) {
             break main;
         }
-        if ($tradeAndChangeState && $civInfo_0.$isMajorCiv0) {
-            $ptr = 21;
+        if ($tradeAndChangeState && cuv_ForeignCivView_isMajorCiv($civView)) {
+            $ptr = 40;
             continue main;
         }
         if (!cuv_ForeignCivView_isCityState($civView)) {
             culac_NextTurnAutomation_$callClinit();
             $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-            $ptr = 17;
+            $ptr = 36;
             continue main;
         }
         $civInfo = $rt_nullCheck(culc_Civilization_getCityStateFunctions($civInfo_0));
-        $ptr = 19;
+        $ptr = 38;
         continue main;
     case 15:
         $tmp = $civInfo.$next();
@@ -1043020,24 +1043022,238 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
             break main;
         }
         $this_$iv = $tmp;
-        $this_$iv = $rt_castToClass($this_$iv, cuv_PopupAlertView);
+        $name$iv = $rt_nullCheck($rt_castToClass($this_$iv, cuv_PopupAlertView));
+        $this_$iv = $name$iv.$type23;
         $ptr = 16;
     case 16:
-        culac_AlertPopupAutomation_respondToAlert($name$iv, $civView, $this_$iv);
+        culac_AlertPopupAutomation$WhenMappings_$callClinit();
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$14 = culac_AlertPopupAutomation$WhenMappings_$EnumSwitchMapping$0;
+        var$12 = ($rt_nullCheck($this_$iv)).$ordinal0;
+        var$14 = ($rt_nullCheck(var$14)).data;
+        switch (var$14[$rt_checkBounds(var$12, var$14)]) {
+            case 1:
+                $ptr = 17;
+                continue main;
+            case 2:
+                $ptr = 18;
+                continue main;
+            case 3:
+                $ptr = 19;
+                continue main;
+            case 4:
+                $ptr = 20;
+                continue main;
+            case 5:
+                $ptr = 21;
+                continue main;
+            case 6:
+                $ptr = 22;
+                continue main;
+            case 7:
+                $ptr = 23;
+                continue main;
+            case 8:
+                $ptr = 24;
+                continue main;
+            case 9:
+                $ptr = 25;
+                continue main;
+            case 10:
+                $ptr = 26;
+                continue main;
+            case 11:
+                $ptr = 27;
+                continue main;
+            case 12:
+                $ptr = 29;
+                continue main;
+            case 13:
+                $ptr = 31;
+                continue main;
+            case 14:
+                $ptr = 33;
+                continue main;
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+            case 26:
+            case 27:
+            case 28:
+            case 29:
+            case 30:
+                $this_$iv = $name$iv.$name17;
+                $ptr = 35;
+                continue main;
+            default:
+        }
+        $rt_throw(k_NoWhenBranchMatchedException__init_());
+    case 17:
+        culac_AlertPopupAutomation_respondToCityConquered($this_$iv$iv_0, $civView, $name$iv);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck($civInfo);
         $ptr = 13;
         continue main;
-    case 17:
+    case 18:
+        culac_AlertPopupAutomation_respondToCityTraded($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 19:
+        culac_AlertPopupAutomation_respondToDiplomaticMarriage($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 20:
+        culac_AlertPopupAutomation_respondToDeclarationOfFriendship($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 21:
+        culac_AlertPopupAutomation_respondToDenounced($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 22:
+        culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 23:
+        culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 24:
+        culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 25:
+        culac_AlertPopupAutomation_respondToRecapturedCivilian($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 26:
+        culac_AlertPopupAutomation_respondToGameHasBeenWon($this_$iv$iv_0, $civView, $name$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 27:
+        culcd_Demand_$callClinit();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $this_$iv = culcd_Demand_DoNotSettleNearUs;
+        $ptr = 28;
+    case 28:
+        culac_AlertPopupAutomation_respondToDemand($this_$iv$iv_0, $civView, $name$iv, $this_$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 29:
+        culcd_Demand_$callClinit();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $this_$iv = culcd_Demand_DoNotSpreadReligion;
+        $ptr = 30;
+    case 30:
+        culac_AlertPopupAutomation_respondToDemand($this_$iv$iv_0, $civView, $name$iv, $this_$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 31:
+        culcd_Demand_$callClinit();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $this_$iv = culcd_Demand_DontSpyOnUs;
+        $ptr = 32;
+    case 32:
+        culac_AlertPopupAutomation_respondToDemand($this_$iv$iv_0, $civView, $name$iv, $this_$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 33:
+        culcd_Demand_$callClinit();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $this_$iv = culcd_Demand_DoNotAttackUs;
+        $ptr = 34;
+    case 34:
+        culac_AlertPopupAutomation_respondToDemand($this_$iv$iv_0, $civView, $name$iv, $this_$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 35:
+        cuv_CivView_dismissAlert($civView, $this_$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civInfo = $rt_nullCheck($civInfo);
+        $ptr = 13;
+        continue main;
+    case 36:
         culac_NextTurnAutomation_chooseTechToResearch($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 18;
-    case 18:
+        $ptr = 37;
+    case 37:
         culac_NextTurnAutomation_automateCityBombardment($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
@@ -1043045,309 +1043261,285 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
         if (!$tradeAndChangeState) {
             if ($tradeAndChangeState && !cuv_ForeignCivView_isCityState($civView)) {
                 $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-                $name$iv = $rt_nullCheck($civView.$civ1);
-                $ptr = 43;
+                $ptr = 62;
                 continue main;
             }
             $cache = culac_AutomationCache__init_();
             $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-            $ptr = 30;
+            $ptr = 49;
             continue main;
         }
         $civInfo = $rt_nullCheck(culac_UseGoldAutomation_INSTANCE);
-        $ptr = 24;
+        $ptr = 43;
         continue main;
-    case 19:
+    case 38:
         culcd_CityStateFunctions_getFreeTechForCityState($civInfo);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culc_Civilization_getCityStateFunctions($civInfo_0));
-        $ptr = 20;
-    case 20:
+        $ptr = 39;
+    case 39:
         culcd_CityStateFunctions_updateDiplomaticRelationshipForCityState($civInfo);
         if ($rt_suspending()) {
             break main;
         }
         culac_NextTurnAutomation_$callClinit();
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 17;
+        $ptr = 36;
         continue main;
-    case 21:
+    case 40:
         $tmp = cuv_ForeignCivView_getRuleset($civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $tmp;
-        $civInfo = ($rt_nullCheck($civInfo)).$modOptions;
-        $ptr = 22;
-    case 22:
+        $civInfo = cumr_Ruleset_getModOptions($rt_nullCheck($civInfo));
+        $ptr = 41;
+    case 41:
         cumru_UniqueType_$callClinit();
         if ($rt_suspending()) {
             break main;
         }
         $this_$iv = cumru_UniqueType_DiplomaticRelationshipsCannotChange;
         $name$iv = null;
-        var$10 = 2;
-        $$this$getOrPut$iv$iv$iv = null;
-        $ptr = 23;
-    case 23:
-        $tmp = cumru_IHasUniques_hasUnique$default($civInfo, $this_$iv, $name$iv, var$10, $$this$getOrPut$iv$iv$iv);
+        var$12 = 2;
+        $this_$iv$iv_0 = null;
+        $ptr = 42;
+    case 42:
+        $tmp = cumru_IHasUniques_hasUnique$default($civInfo, $this_$iv, $name$iv, var$12, $this_$iv$iv_0);
         if ($rt_suspending()) {
             break main;
         }
-        var$10 = $tmp;
-        if (!var$10) {
+        var$12 = $tmp;
+        if (!var$12) {
             culac_DiplomacyAutomation_$callClinit();
             $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-            $ptr = 26;
+            $ptr = 45;
             continue main;
         }
-        $ptr = 25;
+        $ptr = 44;
         continue main;
-    case 24:
+    case 43:
         culac_UseGoldAutomation_useGold($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         if ($tradeAndChangeState && !cuv_ForeignCivView_isCityState($civView)) {
             $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-            $name$iv = $rt_nullCheck($civView.$civ1);
-            $ptr = 43;
+            $ptr = 62;
             continue main;
         }
         $cache = culac_AutomationCache__init_();
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 30;
+        $ptr = 49;
         continue main;
-    case 25:
+    case 44:
         $tmp = cuv_CivView_isReligionEnabled($civView);
         if ($rt_suspending()) {
             break main;
         }
-        var$10 = $tmp;
-        if (!var$10) {
+        var$12 = $tmp;
+        if (!var$12) {
             culac_DiplomacyAutomation_$callClinit();
             $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-            $ptr = 31;
+            $ptr = 50;
             continue main;
         }
         $civInfo = $rt_nullCheck(culac_ReligionAutomation_INSTANCE);
-        $ptr = 41;
+        $ptr = 60;
         continue main;
-    case 26:
+    case 45:
         culac_DiplomacyAutomation_declareWar$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 27;
-    case 27:
+        $ptr = 46;
+    case 46:
         culac_DiplomacyAutomation_offerPeaceTreaty$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 28;
-    case 28:
+        $ptr = 47;
+    case 47:
         culac_DiplomacyAutomation_askForHelp$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 29;
-    case 29:
+        $ptr = 48;
+    case 48:
         culac_DiplomacyAutomation_offerDeclarationOfFriendship$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 25;
+        $ptr = 44;
         continue main;
-    case 30:
+    case 49:
         culac_NextTurnAutomation_automateUnits($civInfo, $civView, $cache);
         if ($rt_suspending()) {
             break main;
         }
-        if ($tradeAndChangeState && $civInfo_0.$isMajorCiv0) {
-            $ptr = 48;
+        if ($tradeAndChangeState && cuv_ForeignCivView_isMajorCiv($civView)) {
+            $ptr = 66;
             continue main;
         }
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 42;
+        $ptr = 61;
         continue main;
-    case 31:
+    case 50:
         culac_DiplomacyAutomation_denounce$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 32;
-    case 32:
+        $ptr = 51;
+    case 51:
         culac_DiplomacyAutomation_offerToEstablishEmbassy$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 33;
-    case 33:
+        $ptr = 52;
+    case 52:
         culac_DiplomacyAutomation_offerOpenBorders$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 34;
-    case 34:
+        $ptr = 53;
+    case 53:
         culac_DiplomacyAutomation_offerResearchAgreement$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 35;
-    case 35:
+        $ptr = 54;
+    case 54:
         culac_DiplomacyAutomation_offerDefensivePact$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 36;
-    case 36:
+        $ptr = 55;
+    case 55:
         culac_DiplomacyAutomation_checkMilitaryPresenceNearBorder$Unciv_core($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_TradeAutomation_INSTANCE);
-        $ptr = 37;
-    case 37:
+        $ptr = 56;
+    case 56:
         culac_TradeAutomation_exchangeLuxuries($civInfo, $civInfo_0);
         if ($rt_suspending()) {
             break main;
         }
         culac_NextTurnAutomation_$callClinit();
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 38;
-    case 38:
+        $ptr = 57;
+    case 57:
         culac_NextTurnAutomation_issueRequests($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 39;
-    case 39:
+        $ptr = 58;
+    case 58:
         culac_NextTurnAutomation_adoptPolicy($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 40;
-    case 40:
+        $ptr = 59;
+    case 59:
         culac_NextTurnAutomation_freeUpSpaceResources($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         culac_NextTurnAutomation_$callClinit();
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 17;
+        $ptr = 36;
         continue main;
-    case 41:
+    case 60:
         culac_ReligionAutomation_spendFaithOnReligion($civInfo, $civInfo_0);
         if ($rt_suspending()) {
             break main;
         }
         culac_DiplomacyAutomation_$callClinit();
         $civInfo = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 31;
+        $ptr = 50;
         continue main;
-    case 42:
+    case 61:
         culac_NextTurnAutomation_automateCities($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         if ($tradeAndChangeState) {
             $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-            $ptr = 47;
+            $ptr = 65;
             continue main;
         }
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 46;
+        $ptr = 64;
         continue main;
-    case 43:
-        $tmp = culc_Civilization_getKnownCivs($name$iv);
+    case 62:
+        culac_NextTurnAutomation_protectCityStates($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
-        $this_$iv = new culac_NextTurnAutomation$protectCityStates$lambda$_6_0;
-        $ptr = 44;
-    case 44:
-        $tmp = ks_SequencesKt___SequencesKt_filter($civInfo, $this_$iv);
+        $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
+        $ptr = 63;
+    case 63:
+        culac_NextTurnAutomation_bullyCityStates($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
-        $civInfo = $rt_nullCheck($civInfo);
-        $ptr = 45;
-    case 45:
-        $tmp = ks_FilteringSequence_iterator($civInfo);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civInfo = $tmp;
-        $this_$iv = $rt_nullCheck($civInfo);
+        $cache = culac_AutomationCache__init_();
+        $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
         $ptr = 49;
         continue main;
-    case 46:
+    case 64:
         culac_NextTurnAutomation_tryVoteForDiplomaticVictory($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
-        if (!kt_TimeSource$Monotonic$ValueTimeMark_equals_impl0($this_$iv$iv.$timingEnabledTimestamp, cula_Timers$Companion_getTIMING_DISABLED_z9LOYto($rt_nullCheck(cula_Timers_Companion)))) {
+        if (!kt_TimeSource$Monotonic$ValueTimeMark_equals_impl0(cula_Timers_getTimingEnabledTimestamp_z9LOYto($this_$iv$iv), cula_Timers$Companion_getTIMING_DISABLED_z9LOYto($rt_nullCheck(cula_Timers_Companion)))) {
             $endTime$iv$iv = kt_TimeSource$Monotonic_markNow_z9LOYto($rt_nullCheck(kt_TimeSource$Monotonic_INSTANCE));
             $times$iv$iv = $rt_nullCheck($times$iv$iv);
-            $ptr = 50;
+            $ptr = 67;
             continue main;
         }
         return;
-    case 47:
+    case 65:
         culac_NextTurnAutomation_trainSettler($civInfo, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 46;
+        $ptr = 64;
         continue main;
-    case 48:
+    case 66:
         $tmp = cuv_CivView_isReligionEnabled($civView);
         if ($rt_suspending()) {
             break main;
         }
-        var$10 = $tmp;
-        if (var$10) {
+        var$12 = $tmp;
+        if (var$12) {
             $civInfo = $rt_nullCheck(culac_ReligionAutomation_INSTANCE);
-            $ptr = 52;
+            $ptr = 69;
             continue main;
         }
-        $ptr = 51;
+        $ptr = 68;
         continue main;
-    case 49:
-        $tmp = ks_FilteringSequence$iterator$1_hasNext($this_$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$10 = $tmp;
-        if (!var$10) {
-            $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-            $ptr = 53;
-            continue main;
-        }
-        $ptr = 54;
-        continue main;
-    case 50:
+    case 67:
         jl_Object_monitorEnter($times$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         try {
-            $ptr = 56;
+            $ptr = 70;
             continue main;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -1043356,7 +1043548,7 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
         }
         jl_Object_monitorExit($times$iv$iv);
         $rt_throw($civInfo);
-    case 51:
+    case 68:
         $tmp = culc_Civilization_getGameInfo($civInfo_0);
         if ($rt_suspending()) {
             break main;
@@ -1043364,59 +1043556,27 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
         $civInfo = $tmp;
         if (!cul_GameInfo_isEspionageEnabled($rt_nullCheck($civInfo))) {
             $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-            $ptr = 42;
+            $ptr = 61;
             continue main;
         }
         $civInfo = new culau_EspionageAutomation;
-        $ptr = 59;
+        $ptr = 73;
         continue main;
-    case 52:
+    case 69:
         culac_ReligionAutomation_chooseReligiousBeliefs$Unciv_core($civInfo, $civInfo_0);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 51;
+        $ptr = 68;
         continue main;
-    case 53:
-        culac_NextTurnAutomation_bullyCityStates($civInfo, $civView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $cache = culac_AutomationCache__init_();
-        $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 30;
-        continue main;
-    case 54:
-        $tmp = ks_FilteringSequence$iterator$1_next($this_$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $this_$iv = $tmp;
-        $this_$iv = $rt_nullCheck($rt_castToClass($this_$iv, culc_Civilization));
-        $$this$getOrPut$iv$iv$iv = $rt_nullCheck($this_$iv.$cityStateFunctions);
-        $ptr = 55;
-    case 55:
-        $tmp = culcd_CityStateFunctions_otherCivCanPledgeProtection($$this$getOrPut$iv$iv$iv, $name$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$10 = $tmp;
-        if (var$10) {
-            $this_$iv = $rt_nullCheck($this_$iv.$cityStateFunctions);
-            $ptr = 61;
-            continue main;
-        }
-        $this_$iv = $rt_nullCheck($civInfo);
-        $ptr = 49;
-        continue main;
-    case 56:
+    case 70:
         try {
             $tmp = kt_TimeSource$Monotonic$ValueTimeMark_minus_6eNON_k($endTime$iv$iv, $spanStartTime$iv$iv);
             if ($rt_suspending()) {
                 break main;
             }
             $spanStartTime$iv$iv = $tmp;
-            $ptr = 57;
+            $ptr = 71;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
             $civInfo = $$je;
@@ -1043424,7 +1043584,7 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
             $rt_throw($civInfo);
 
         }
-    case 57:
+    case 71:
         try {
             $tmp = kt_Duration_getInWholeMicroseconds_impl($spanStartTime$iv$iv);
             if ($rt_suspending()) {
@@ -1043432,7 +1043592,7 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
             }
             $spanStartTime$iv$iv = $tmp;
             $tradeAndChangeState = Long_lo($spanStartTime$iv$iv);
-            $ptr = 58;
+            $ptr = 72;
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
             $civInfo = $$je;
@@ -1043440,7 +1043600,7 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
             $rt_throw($civInfo);
 
         }
-    case 58:
+    case 72:
         a: {
             try {
                 cbgu_IntArray_add($times$iv$iv, $tradeAndChangeState);
@@ -1043458,31 +1043618,23 @@ culac_NextTurnAutomation_automateCivMoves = ($this, $civInfo, $tradeAndChangeSta
         }
         jl_Object_monitorExit($times$iv$iv);
         return;
-    case 59:
+    case 73:
         culau_EspionageAutomation__init_($civInfo, $civInfo_0);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 60;
-    case 60:
+        $ptr = 74;
+    case 74:
         culau_EspionageAutomation_automateSpies($civInfo);
         if ($rt_suspending()) {
             break main;
         }
         $civInfo = $rt_nullCheck(culac_NextTurnAutomation_INSTANCE);
-        $ptr = 42;
-        continue main;
-    case 61:
-        culcd_CityStateFunctions_addProtectorCiv($this_$iv, $name$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $this_$iv = $rt_nullCheck($civInfo);
-        $ptr = 49;
+        $ptr = 61;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $civInfo, $tradeAndChangeState, $this_$iv, $name$iv, $this_$iv$iv, $times$iv$iv, $spanStartTime$iv$iv, $civInfo_0, $answer$iv$iv$iv, var$10, var$11, $civView, $cache, $$this$getOrPut$iv$iv$iv, $endTime$iv$iv, $ptr);
+    $rt_nativeThread().push($this, $civInfo, $tradeAndChangeState, $this_$iv, $name$iv, $this_$iv$iv, $times$iv$iv, $spanStartTime$iv$iv, $civInfo_0, $this_$iv$iv_0, $answer$iv$iv$iv, var$11, var$12, $civView, var$14, $cache, $endTime$iv$iv, $ptr);
 },
 culac_NextTurnAutomation_automateGoldToSciencePercentage = ($this, $civView) => {
     let var$2, $estimatedIncome, $projectedGold, $pissPoor, $stinkingRich, $ptr, $tmp;
@@ -1044193,6 +1044345,87 @@ culac_NextTurnAutomation_valueCityStateAlliance$Unciv_core$default = (var$1, var
     }}
     $rt_nativeThread().push(var$1, var$2, var$3, var$4, var$5, var$6, $ptr);
 },
+culac_NextTurnAutomation_protectCityStates = ($this, $civView) => {
+    let $civInfo, $state, var$4, var$5, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();$state = $thread.pop();$civInfo = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        $civInfo = $rt_nullCheck(($rt_nullCheck($civView)).$civ1);
+        $ptr = 1;
+    case 1:
+        $tmp = culc_Civilization_getKnownCivs($civInfo);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $tmp;
+        $state = new culac_NextTurnAutomation$protectCityStates$lambda$_6_0;
+        $ptr = 2;
+    case 2:
+        $tmp = ks_SequencesKt___SequencesKt_filter($civView, $state);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $tmp;
+        $civView = $rt_nullCheck($civView);
+        $ptr = 3;
+    case 3:
+        $tmp = ks_FilteringSequence_iterator($civView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $tmp;
+        $state = $rt_nullCheck($civView);
+        $ptr = 4;
+    case 4:
+        $tmp = ks_FilteringSequence$iterator$1_hasNext($state);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$4 = $tmp;
+        if (var$4) {
+            $ptr = 5;
+            continue main;
+        }
+        return;
+    case 5:
+        $tmp = ks_FilteringSequence$iterator$1_next($state);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $state = $tmp;
+        $state = $rt_nullCheck($rt_castToClass($state, culc_Civilization));
+        var$5 = $rt_nullCheck($state.$cityStateFunctions);
+        $ptr = 6;
+    case 6:
+        $tmp = culcd_CityStateFunctions_otherCivCanPledgeProtection(var$5, $civInfo);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$4 = $tmp;
+        if (var$4) {
+            $state = $rt_nullCheck($state.$cityStateFunctions);
+            $ptr = 7;
+            continue main;
+        }
+        $state = $rt_nullCheck($civView);
+        $ptr = 4;
+        continue main;
+    case 7:
+        culcd_CityStateFunctions_addProtectorCiv($state, $civInfo);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $state = $rt_nullCheck($civView);
+        $ptr = 4;
+        continue main;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $civInfo, $state, var$4, var$5, $ptr);
+},
 culac_NextTurnAutomation_bullyCityStates = ($this, $civView) => {
     let $civView_0, var$3, $$this$filter$iv, $destination$iv$iv, var$6, $element$iv$iv, $it, $stateView, $state, $diplomacyManager, var$12, $ptr, $tmp;
     $ptr = 0;
@@ -1044419,24 +1044652,25 @@ culac_NextTurnAutomation_bullyCityStates = ($this, $civView) => {
     $rt_nativeThread().push($this, $civView, $civView_0, var$3, $$this$filter$iv, $destination$iv$iv, var$6, $element$iv$iv, $it, $stateView, $state, $diplomacyManager, var$12, $ptr);
 },
 culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
-    let $civInfo, $costs, var$4, var$5, $rng, $stateForConditionals, $costs_0, $$this$firstOrNull$iv, $iterator$iv, $element$iv, $mostExpensiveTechs, $cheapestTechs, $$this$any$iv, $chosenTech, $element$iv_0, var$17, var$18, $techToResearch, $techsAdvanced, $ptr, $tmp;
+    let $civView_0, $civInfo, $element$iv, var$5, var$6, $rng, $stateForConditionals, $costs, $$this$firstOrNull$iv, $iterator$iv, $mostExpensiveTechs, $cheapestTechs, $$this$any$iv, $chosenTech, $element$iv_0, $it, var$18, $techToResearch, $techsAdvanced, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();$techsAdvanced = $thread.pop();$techToResearch = $thread.pop();var$18 = $thread.pop();var$17 = $thread.pop();$element$iv_0 = $thread.pop();$chosenTech = $thread.pop();$$this$any$iv = $thread.pop();$cheapestTechs = $thread.pop();$mostExpensiveTechs = $thread.pop();$element$iv = $thread.pop();$iterator$iv = $thread.pop();$$this$firstOrNull$iv = $thread.pop();$costs_0 = $thread.pop();$stateForConditionals = $thread.pop();$rng = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();$costs
-        = $thread.pop();$civInfo = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();$techsAdvanced = $thread.pop();$techToResearch = $thread.pop();var$18 = $thread.pop();$it = $thread.pop();$element$iv_0 = $thread.pop();$chosenTech = $thread.pop();$$this$any$iv = $thread.pop();$cheapestTechs = $thread.pop();$mostExpensiveTechs = $thread.pop();$iterator$iv = $thread.pop();$$this$firstOrNull$iv = $thread.pop();$costs = $thread.pop();$stateForConditionals = $thread.pop();$rng = $thread.pop();var$6 = $thread.pop();var$5 = $thread.pop();$element$iv = $thread.pop();$civInfo
+        = $thread.pop();$civView_0 = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $civInfo = $rt_nullCheck(($rt_nullCheck($civView)).$civ1);
-        $costs = $civInfo.$state;
+        $civView_0 = $rt_nullCheck($civView);
+        $civInfo = $rt_nullCheck($civView_0.$civ1);
+        $element$iv = $civInfo.$state;
         $civView = $rt_s(8666);
-        var$4 = 0;
-        var$5 = 2;
+        var$5 = 0;
+        var$6 = 2;
         $rng = null;
         $ptr = 1;
     case 1:
-        $tmp = cumru_GameContext_stateBasedRandom$default($costs, $civView, var$4, var$5, $rng);
+        $tmp = cumru_GameContext_stateBasedRandom$default($element$iv, $civView, var$5, var$6, $rng);
         if ($rt_suspending()) {
             break main;
         }
@@ -1044455,60 +1044689,60 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (var$4) {
+        var$5 = $tmp;
+        if (var$5) {
             $ptr = 5;
             continue main;
         }
         return;
     case 3:
-        $tmp = culac_NextTurnAutomation_chooseTechToResearch$getGroupedResearchableTechs($civInfo);
+        $tmp = culac_NextTurnAutomation_chooseTechToResearch$getGroupedResearchableTechs($civView_0, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
         $costs = $tmp;
-        $costs_0 = $rt_nullCheck($costs);
+        $costs = $rt_nullCheck($costs);
         $ptr = 4;
     case 4:
-        $tmp = $costs_0.$isEmpty();
+        $tmp = $costs.$isEmpty();
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (!var$4) {
+        var$5 = $tmp;
+        if (!var$5) {
             $ptr = 7;
             continue main;
         }
         return;
     case 5:
-        $tmp = culac_NextTurnAutomation_chooseTechToResearch$getGroupedResearchableTechs($civInfo);
+        $tmp = culac_NextTurnAutomation_chooseTechToResearch$getGroupedResearchableTechs($civView_0, $civInfo);
         if ($rt_suspending()) {
             break main;
         }
         $costs = $tmp;
-        $costs_0 = $rt_nullCheck($costs);
+        $costs = $rt_nullCheck($costs);
         $ptr = 6;
     case 6:
-        $tmp = $costs_0.$isEmpty();
+        $tmp = $costs.$isEmpty();
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (!var$4) {
-            $$this$firstOrNull$iv = $rt_nullCheck($costs_0);
+        var$5 = $tmp;
+        if (!var$5) {
+            $$this$firstOrNull$iv = $rt_nullCheck($costs);
             $ptr = 9;
             continue main;
         }
         return;
     case 7:
-        $tmp = $costs_0.$size();
+        $tmp = $costs.$size();
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
+        var$5 = $tmp;
         $ptr = 8;
     case 8:
-        $tmp = $costs_0.$listIterator(var$4);
+        $tmp = $costs.$listIterator(var$5);
         if ($rt_suspending()) {
             break main;
         }
@@ -1044541,8 +1044775,8 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (!var$4) {
+        var$5 = $tmp;
+        if (!var$5) {
             $element$iv = null;
             $cheapestTechs = $rt_castToInterface($element$iv, ju_List);
             if ($cheapestTechs !== null) {
@@ -1044578,7 +1044812,7 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         $element$iv = $tmp;
         $$this$any$iv = $rt_castToInterface($element$iv, ju_List);
         if ($rt_isInstance($$this$any$iv, ju_Collection)) {
-            $costs = $rt_nullCheck($$this$any$iv);
+            $civView_0 = $rt_nullCheck($$this$any$iv);
             $ptr = 16;
             continue main;
         }
@@ -1044599,8 +1044833,8 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (var$4) {
+        var$5 = $tmp;
+        if (var$5) {
             if (!0) {
                 $iterator$iv = $rt_nullCheck($iterator$iv);
                 if ($iterator$iv.$hasPrevious()) {
@@ -1044627,17 +1044861,17 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         if ($rt_suspending()) {
             break main;
         }
-        $$this$firstOrNull$iv = $tmp;
-        $$this$firstOrNull$iv = $rt_nullCheck($$this$firstOrNull$iv);
+        $civView_0 = $tmp;
+        $civView_0 = $rt_nullCheck($civView_0);
         $ptr = 20;
         continue main;
     case 16:
-        $tmp = $costs.$isEmpty();
+        $tmp = $civView_0.$isEmpty();
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (var$4) {
+        var$5 = $tmp;
+        if (var$5) {
             if (0) {
                 $cheapestTechs = $rt_castToInterface($element$iv, ju_List);
                 if ($cheapestTechs !== null) {
@@ -1044656,7 +1044890,7 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         $ptr = 15;
         continue main;
     case 17:
-        $tmp = kc_CollectionsKt___CollectionsKt_last($costs_0);
+        $tmp = kc_CollectionsKt___CollectionsKt_last($costs);
         if ($rt_suspending()) {
             break main;
         }
@@ -1044671,8 +1044905,8 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (!var$4) {
+        var$5 = $tmp;
+        if (!var$5) {
             if (!0) {
                 $iterator$iv = $rt_nullCheck($iterator$iv);
                 if ($iterator$iv.$hasPrevious()) {
@@ -1044694,7 +1044928,7 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         $ptr = 23;
         continue main;
     case 19:
-        $tmp = kc_CollectionsKt___CollectionsKt_first($costs_0);
+        $tmp = kc_CollectionsKt___CollectionsKt_first($costs);
         if ($rt_suspending()) {
             break main;
         }
@@ -1044703,12 +1044937,12 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         $ptr = 25;
         continue main;
     case 20:
-        $tmp = $$this$firstOrNull$iv.$hasNext();
+        $tmp = $civView_0.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (!var$4) {
+        var$5 = $tmp;
+        if (!var$5) {
             if (0) {
                 $cheapestTechs = $rt_castToInterface($element$iv, ju_List);
                 if ($cheapestTechs !== null) {
@@ -1044732,12 +1044966,12 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         }
         $civView = $tmp;
         $chosenTech = $rt_castToClass($civView, cumrt_Technology);
-        $$this$firstOrNull$iv = $civInfo.$tech;
-        $costs = ($rt_nullCheck($chosenTech)).$name1;
-        $civView = $rt_nullCheck($$this$firstOrNull$iv);
+        $civView = $civInfo.$tech;
+        $element$iv = ($rt_nullCheck($chosenTech)).$name1;
+        $civView = $rt_nullCheck($civView);
         $ptr = 22;
     case 22:
-        culcm_TechManager_getFreeTechnology($civView, $costs);
+        culcm_TechManager_getFreeTechnology($civView, $element$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1044755,15 +1044989,15 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
             break main;
         }
         $element$iv_0 = $tmp;
-        $costs = $rt_nullCheck($rt_castToClass($element$iv_0, cumrt_Technology));
+        $it = $rt_nullCheck($rt_castToClass($element$iv_0, cumrt_Technology));
         $ptr = 24;
     case 24:
-        $tmp = cumru_IHasUniques_getWeightForAiDecision($costs, $stateForConditionals);
+        $tmp = cumru_IHasUniques_getWeightForAiDecision($it, $stateForConditionals);
         if ($rt_suspending()) {
             break main;
         }
-        var$17 = $tmp;
-        if (var$17 > 0.0 ? 1 : 0) {
+        var$18 = $tmp;
+        if (var$18 > 0.0 ? 1 : 0) {
             if (!1) {
                 $iterator$iv = $rt_nullCheck($iterator$iv);
                 if ($iterator$iv.$hasPrevious()) {
@@ -1044790,8 +1045024,8 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (var$4 == 1) {
+        var$5 = $tmp;
+        if (var$5 == 1) {
             $civView = new culac_NextTurnAutomation$chooseTechToResearch$lambda$_8_1;
             $civView.$_0129 = $stateForConditionals;
             $ptr = 28;
@@ -1044800,15 +1045034,15 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         $ptr = 29;
         continue main;
     case 26:
-        $tmp = $$this$firstOrNull$iv.$next();
+        $tmp = $civView_0.$next();
         if ($rt_suspending()) {
             break main;
         }
         $element$iv_0 = $tmp;
-        $costs = $rt_nullCheck($rt_castToClass($element$iv_0, cumrt_Technology));
+        $iterator$iv = $rt_nullCheck($rt_castToClass($element$iv_0, cumrt_Technology));
         $ptr = 27;
     case 27:
-        $tmp = cumru_IHasUniques_getWeightForAiDecision($costs, $stateForConditionals);
+        $tmp = cumru_IHasUniques_getWeightForAiDecision($iterator$iv, $stateForConditionals);
         if ($rt_suspending()) {
             break main;
         }
@@ -1044828,7 +1045062,7 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
             $ptr = 10;
             continue main;
         }
-        $$this$firstOrNull$iv = $rt_nullCheck($$this$firstOrNull$iv);
+        $civView_0 = $rt_nullCheck($civView_0);
         $ptr = 20;
         continue main;
     case 28:
@@ -1044844,18 +1045078,18 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         $ptr = 30;
         continue main;
     case 29:
-        $tmp = $costs_0.$size();
+        $tmp = $costs.$size();
         if ($rt_suspending()) {
             break main;
         }
-        var$4 = $tmp;
-        if (var$4 == 1) {
+        var$5 = $tmp;
+        if (var$5 == 1) {
             $civView = new culac_NextTurnAutomation$chooseTechToResearch$lambda$_8_1;
             $civView.$_0129 = $stateForConditionals;
             $ptr = 28;
             continue main;
         }
-        var$4 = 1;
+        var$5 = 1;
         $ptr = 31;
         continue main;
     case 30:
@@ -1044865,26 +1045099,26 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         }
         return;
     case 31:
-        $tmp = $costs_0.$get3(var$4);
+        $tmp = $costs.$get3(var$5);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
         $techsAdvanced = $rt_castToInterface($civView, ju_List);
         $civView = $cheapestTechs;
-        $costs = $techsAdvanced;
+        $civView_0 = $techsAdvanced;
         $ptr = 32;
     case 32:
-        $tmp = kc_CollectionsKt___CollectionsKt_plus($civView, $costs);
+        $tmp = kc_CollectionsKt___CollectionsKt_plus($civView, $civView_0);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
-        $costs = new culac_NextTurnAutomation$chooseTechToResearch$lambda$_8_2;
-        $costs.$_02097 = $stateForConditionals;
+        $civView_0 = new culac_NextTurnAutomation$chooseTechToResearch$lambda$_8_2;
+        $civView_0.$_02097 = $stateForConditionals;
         $ptr = 33;
     case 33:
-        $tmp = cuu_CollectionExtensionsKt_randomWeighted($civView, $rng, $costs);
+        $tmp = cuu_CollectionExtensionsKt_randomWeighted($civView, $rng, $civView_0);
         if ($rt_suspending()) {
             break main;
         }
@@ -1044897,7 +1045131,7 @@ culac_NextTurnAutomation_chooseTechToResearch = ($this, $civView) => {
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $civView, $civInfo, $costs, var$4, var$5, $rng, $stateForConditionals, $costs_0, $$this$firstOrNull$iv, $iterator$iv, $element$iv, $mostExpensiveTechs, $cheapestTechs, $$this$any$iv, $chosenTech, $element$iv_0, var$17, var$18, $techToResearch, $techsAdvanced, $ptr);
+    $rt_nativeThread().push($this, $civView, $civView_0, $civInfo, $element$iv, var$5, var$6, $rng, $stateForConditionals, $costs, $$this$firstOrNull$iv, $iterator$iv, $mostExpensiveTechs, $cheapestTechs, $$this$any$iv, $chosenTech, $element$iv_0, $it, var$18, $techToResearch, $techsAdvanced, $ptr);
 },
 culac_NextTurnAutomation_adoptPolicy = ($this, $civView) => {
     let $civView_0, $civInfo, $rng, var$5, var$6, $civInfo_0, $incompleteBranches, $adoptableBranches, $priorityMap, $candidates, $$this$filterKeys$iv, $$this$filter$iv, $destination$iv$iv, $element$iv$iv, $it, $result$iv, $key, $$this$groupBy$iv, $key$iv$iv, $answer$iv$iv$iv, $list$iv$iv, $targetBranch, $policyToAdopt, $ptr, $tmp;
@@ -1047374,20 +1047608,21 @@ culac_NextTurnAutomation_applyPromotions$Unciv_core = ($this, $unitView) => {
     $rt_nativeThread().push($this, $unitView, $rng, $unitView_0, var$4, var$5, $$this$filter$iv, $destination$iv$iv, $promotions, $$this$any$iv, $$this$filterNot$iv, $element$iv$iv, $availablePromotions, $it, $element$iv, $ptr);
 },
 culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) => {
-    let $civInfo, $maxValue$iv, $$this$filter$iv, $destination$iv$iv, $city_0, $element$iv$iv, $it, $unit, $maxValue$iv_0, $$this$sortedByDescending$iv, var$14, $tilesToTarget, $attackableEnemies, $iterator$iv, $maxElem$iv, $count, $mostSurroundedEnemy, $e$iv, $ptr, $tmp;
+    let $civView_0, $meleeUnits, $maxValue$iv, $$this$filter$iv, $destination$iv$iv, $city_0, $element$iv$iv, $it, $unit, $$this$sortedByDescending$iv, var$14, $maxValue$iv_0, $tilesToTarget, $attackableEnemies, $iterator$iv, $maxElem$iv, $count, $mostSurroundedEnemy, $e$iv, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();$e$iv = $thread.pop();$mostSurroundedEnemy = $thread.pop();$count = $thread.pop();$maxElem$iv = $thread.pop();$iterator$iv = $thread.pop();$attackableEnemies = $thread.pop();$tilesToTarget = $thread.pop();var$14 = $thread.pop();$$this$sortedByDescending$iv = $thread.pop();$maxValue$iv_0 = $thread.pop();$unit = $thread.pop();$it = $thread.pop();$element$iv$iv = $thread.pop();$city_0 = $thread.pop();$destination$iv$iv = $thread.pop();$$this$filter$iv = $thread.pop();$maxValue$iv =
-        $thread.pop();$civInfo = $thread.pop();$cache = $thread.pop();$city = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();$e$iv = $thread.pop();$mostSurroundedEnemy = $thread.pop();$count = $thread.pop();$maxElem$iv = $thread.pop();$iterator$iv = $thread.pop();$attackableEnemies = $thread.pop();$tilesToTarget = $thread.pop();$maxValue$iv_0 = $thread.pop();var$14 = $thread.pop();$$this$sortedByDescending$iv = $thread.pop();$unit = $thread.pop();$it = $thread.pop();$element$iv$iv = $thread.pop();$city_0 = $thread.pop();$destination$iv$iv = $thread.pop();$$this$filter$iv = $thread.pop();$maxValue$iv =
+        $thread.pop();$meleeUnits = $thread.pop();$civView_0 = $thread.pop();$cache = $thread.pop();$city = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
-        $civInfo = ($rt_nullCheck($civView)).$civ1;
+        $civView_0 = $rt_nullCheck($civView);
+        $meleeUnits = $civView_0.$civ1;
         $maxValue$iv = 7;
         $ptr = 1;
     case 1:
-        $tmp = culac_NextTurnAutomation_automateCityConquer$ourUnitsInRange($city, $civInfo, $maxValue$iv);
+        $tmp = culac_NextTurnAutomation_automateCityConquer$ourUnitsInRange($city, $meleeUnits, $maxValue$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1047428,11 +1047663,11 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
             $city_0 = $rt_nullCheck($city);
             if ($city_0.$health0 != 1) {
                 $maxValue$iv = 4;
-                $ptr = 16;
+                $ptr = 14;
                 continue main;
             }
             $maxValue$iv = 5;
-            $ptr = 14;
+            $ptr = 12;
             continue main;
         }
         $ptr = 9;
@@ -1047483,34 +1047718,17 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $unit = $rt_castToClass($$this$filter$iv, culmm_MapUnit);
         culau_UnitAutomation_$callClinit();
         $$this$filter$iv = culau_UnitAutomation_INSTANCE;
-        $destination$iv$iv = new cuv_GameView;
-        $civInfo = $rt_nullCheck($civInfo);
+        $destination$iv$iv = $rt_nullCheck(($rt_nullCheck($civView_0)).$gameView);
         $ptr = 10;
     case 10:
-        $tmp = culc_Civilization_getGameInfo($civInfo);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $element$iv$iv = $tmp;
-        $maxValue$iv = 0;
-        $maxValue$iv_0 = 4;
-        $it = null;
-        $ptr = 11;
-    case 11:
-        cuv_GameView__init_($destination$iv$iv, $element$iv$iv, $civInfo, $maxValue$iv, $maxValue$iv_0, $it);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $ptr = 12;
-    case 12:
         $tmp = cuv_GameView_getMapUnitView($destination$iv$iv, $unit);
         if ($rt_suspending()) {
             break main;
         }
         $destination$iv$iv = $tmp;
         $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
-        $ptr = 13;
-    case 13:
+        $ptr = 11;
+    case 11:
         culau_UnitAutomation_automateUnitMoves($$this$filter$iv, $destination$iv$iv, $cache);
         if ($rt_suspending()) {
             break main;
@@ -1047520,17 +1047738,36 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
             $city_0 = $rt_nullCheck($city);
             if ($city_0.$health0 != 1) {
                 $maxValue$iv = 4;
-                $ptr = 16;
+                $ptr = 14;
                 continue main;
             }
             $maxValue$iv = 5;
-            $ptr = 14;
+            $ptr = 12;
             continue main;
         }
         $ptr = 9;
         continue main;
+    case 12:
+        $tmp = culac_NextTurnAutomation_automateCityConquer$ourUnitsInRange($city_0, $meleeUnits, $maxValue$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $tmp;
+        $$this$filter$iv = $civView;
+        $destination$iv$iv = ju_ArrayList__init_();
+        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
+        $ptr = 13;
+    case 13:
+        $tmp = $$this$filter$iv.$iterator();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $tmp;
+        $civView = $rt_nullCheck($civView);
+        $ptr = 16;
+        continue main;
     case 14:
-        $tmp = culac_NextTurnAutomation_automateCityConquer$ourUnitsInRange($city_0, $civInfo, $maxValue$iv);
+        $tmp = culac_NextTurnAutomation_automateCityConquer$ourUnitsInRange($city_0, $meleeUnits, $maxValue$iv);
         if ($rt_suspending()) {
             break main;
         }
@@ -1047546,28 +1047783,9 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         }
         $civView = $tmp;
         $civView = $rt_nullCheck($civView);
-        $ptr = 18;
+        $ptr = 17;
         continue main;
     case 16:
-        $tmp = culac_NextTurnAutomation_automateCityConquer$ourUnitsInRange($city_0, $civInfo, $maxValue$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $tmp;
-        $$this$filter$iv = $civView;
-        $destination$iv$iv = ju_ArrayList__init_();
-        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
-        $ptr = 17;
-    case 17:
-        $tmp = $$this$filter$iv.$iterator();
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $tmp;
-        $civView = $rt_nullCheck($civView);
-        $ptr = 19;
-        continue main;
-    case 18:
         $tmp = $civView.$hasNext();
         if ($rt_suspending()) {
             break main;
@@ -1047576,12 +1047794,12 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         if (!$maxValue$iv) {
             $$this$sortedByDescending$iv = $destination$iv$iv;
             $civView = new culac_NextTurnAutomation$automateCityConquer$$inlined$sortedByDescending$1;
-            $ptr = 20;
+            $ptr = 18;
             continue main;
         }
-        $ptr = 22;
+        $ptr = 20;
         continue main;
-    case 19:
+    case 17:
         $tmp = $civView.$hasNext();
         if ($rt_suspending()) {
             break main;
@@ -1047589,37 +1047807,37 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $maxValue$iv = $tmp;
         if (!$maxValue$iv) {
             $civView = $rt_nullCheck($destination$iv$iv);
-            $ptr = 24;
+            $ptr = 22;
             continue main;
         }
-        $ptr = 25;
+        $ptr = 23;
         continue main;
-    case 20:
+    case 18:
         $tmp = kc_CollectionsKt___CollectionsKt_sortedWith($$this$sortedByDescending$iv, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
         $civView = $rt_nullCheck($civView);
-        $ptr = 21;
-    case 21:
+        $ptr = 19;
+    case 19:
         $tmp = $civView.$iterator();
         if ($rt_suspending()) {
             break main;
         }
         $$this$filter$iv = $tmp;
         $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
-        $ptr = 28;
+        $ptr = 26;
         continue main;
-    case 22:
+    case 20:
         $tmp = $civView.$next();
         if ($rt_suspending()) {
             break main;
         }
         $element$iv$iv = $tmp;
         $it = $rt_nullCheck($rt_castToClass($element$iv$iv, culmm_MapUnit));
-        $ptr = 23;
-    case 23:
+        $ptr = 21;
+    case 21:
         $tmp = culmm_MapUnit_getBaseUnit($it);
         if ($rt_suspending()) {
             break main;
@@ -1047627,13 +1047845,13 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $city = $tmp;
         if (!cumru_BaseUnit_isMelee($rt_nullCheck($city))) {
             $civView = $rt_nullCheck($civView);
-            $ptr = 18;
+            $ptr = 16;
             continue main;
         }
         $city = $rt_nullCheck($destination$iv$iv);
-        $ptr = 29;
+        $ptr = 27;
         continue main;
-    case 24:
+    case 22:
         $tmp = ju_AbstractList_iterator($civView);
         if ($rt_suspending()) {
             break main;
@@ -1047642,28 +1047860,28 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $city = $rt_nullCheck($civView);
         if (!ju_AbstractList$1_hasNext($city)) {
             $maxValue$iv = 5;
-            $ptr = 14;
+            $ptr = 12;
             continue main;
         }
-        $ptr = 33;
+        $ptr = 31;
         continue main;
-    case 25:
+    case 23:
         $tmp = $civView.$next();
         if ($rt_suspending()) {
             break main;
         }
         $element$iv$iv = $tmp;
         $it = $rt_nullCheck($rt_castToClass($element$iv$iv, culmm_MapUnit));
-        $ptr = 26;
-    case 26:
+        $ptr = 24;
+    case 24:
         $tmp = culmm_MapUnit_getBaseUnit($it);
         if ($rt_suspending()) {
             break main;
         }
         $city = $tmp;
         $city = $rt_nullCheck($city);
-        $ptr = 27;
-    case 27:
+        $ptr = 25;
+    case 25:
         $tmp = cumru_BaseUnit_isProbablySiegeUnit($city);
         if ($rt_suspending()) {
             break main;
@@ -1047671,40 +1047889,40 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $maxValue$iv = $tmp;
         if (!$maxValue$iv) {
             $civView = $rt_nullCheck($civView);
-            $ptr = 19;
+            $ptr = 17;
             continue main;
         }
         $city = $rt_nullCheck($destination$iv$iv);
-        $ptr = 30;
+        $ptr = 28;
         continue main;
-    case 28:
+    case 26:
         $tmp = $$this$filter$iv.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
         $maxValue$iv = $tmp;
         if ($maxValue$iv) {
-            $ptr = 31;
+            $ptr = 29;
             continue main;
         }
         return;
+    case 27:
+        ju_ArrayList_add($city, $element$iv$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $rt_nullCheck($civView);
+        $ptr = 16;
+        continue main;
+    case 28:
+        ju_ArrayList_add($city, $element$iv$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $rt_nullCheck($civView);
+        $ptr = 17;
+        continue main;
     case 29:
-        ju_ArrayList_add($city, $element$iv$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $rt_nullCheck($civView);
-        $ptr = 18;
-        continue main;
-    case 30:
-        ju_ArrayList_add($city, $element$iv$iv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $rt_nullCheck($civView);
-        $ptr = 19;
-        continue main;
-    case 31:
         $tmp = $$this$filter$iv.$next();
         if ($rt_suspending()) {
             break main;
@@ -1047712,28 +1047930,28 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $civView = $tmp;
         $unit = $rt_castToClass($civView, culmm_MapUnit);
         var$14 = $city_0.$health0;
-        $ptr = 32;
-    case 32:
+        $ptr = 30;
+    case 30:
         $tmp = culc_City_getMaxHealth$Unciv_core($city_0);
         if ($rt_suspending()) {
             break main;
         }
         $maxValue$iv = $tmp;
         if (var$14 < ($maxValue$iv / 5 | 0)) {
-            $ptr = 42;
+            $ptr = 40;
             continue main;
         }
-        $ptr = 36;
+        $ptr = 34;
         continue main;
-    case 33:
+    case 31:
         $tmp = ju_AbstractList$1_next($city);
         if ($rt_suspending()) {
             break main;
         }
         $city = $tmp;
         $unit = $rt_castToClass($city, culmm_MapUnit);
-        $ptr = 34;
-    case 34:
+        $ptr = 32;
+    case 32:
         cumru_UniqueType_$callClinit();
         if ($rt_suspending()) {
             break main;
@@ -1047743,21 +1047961,21 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $maxValue$iv = 0;
         $maxValue$iv_0 = 6;
         $$this$filter$iv = null;
-        $ptr = 35;
-    case 35:
+        $ptr = 33;
+    case 33:
         $tmp = culmm_MapUnit_hasUnique$default($unit, $city, $cache, $maxValue$iv, $maxValue$iv_0, $$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
         $maxValue$iv = $tmp;
         if (!$maxValue$iv) {
-            $ptr = 46;
+            $ptr = 44;
             continue main;
         }
         $unit = $rt_nullCheck($unit);
-        $ptr = 44;
+        $ptr = 42;
         continue main;
-    case 36:
+    case 34:
         $tmp = culc_City_getCenterTile($city_0);
         if ($rt_suspending()) {
             break main;
@@ -1047765,15 +1047983,15 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $civView = $tmp;
         $maxValue$iv = 4;
         $civView = $rt_nullCheck($civView);
-        $ptr = 37;
-    case 37:
+        $ptr = 35;
+    case 35:
         $tmp = culmt_Tile_getTilesInDistance($civView, $maxValue$iv);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
-        $ptr = 38;
-    case 38:
+        $ptr = 36;
+    case 36:
         $tmp = ks_SequencesKt___SequencesKt_toList($civView);
         if ($rt_suspending()) {
             break main;
@@ -1047789,8 +1048007,8 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $maxValue$iv_0 = 0;
         var$14 = 15;
         $cache = null;
-        $ptr = 39;
-    case 39:
+        $ptr = 37;
+    case 37:
         $tmp = culmmm_UnitMovement_getDistanceToTiles$default($element$iv$iv, $maxValue$iv, $civView, $city, $maxValue$iv_0, var$14, $cache);
         if ($rt_suspending()) {
             break main;
@@ -1047799,16 +1048017,16 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $maxValue$iv = 0;
         $maxValue$iv_0 = 8;
         $city = null;
-        $ptr = 40;
-    case 40:
+        $ptr = 38;
+    case 38:
         $tmp = culb_TargetHelper_getAttackableEnemies$default($destination$iv$iv, $unit, $civView, $tilesToTarget, $maxValue$iv, $maxValue$iv_0, $city);
         if ($rt_suspending()) {
             break main;
         }
         $attackableEnemies = $tmp;
         $civView = $rt_nullCheck($attackableEnemies);
-        $ptr = 41;
-    case 41:
+        $ptr = 39;
+    case 39:
         $tmp = ju_AbstractCollection_isEmpty($civView);
         if ($rt_suspending()) {
             break main;
@@ -1047816,27 +1048034,27 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $maxValue$iv = $tmp;
         if (!$maxValue$iv) {
             $civView = $rt_nullCheck($attackableEnemies);
-            $ptr = 45;
+            $ptr = 43;
             continue main;
         }
         $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
-        $ptr = 28;
+        $ptr = 26;
         continue main;
-    case 42:
+    case 40:
         $tmp = culc_City_getCenterTile($city_0);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
-        $ptr = 43;
-    case 43:
+        $ptr = 41;
+    case 41:
         culac_NextTurnAutomation_automateCityConquer$attackIfPossible($unit, $civView);
         if ($rt_suspending()) {
             break main;
         }
-        $ptr = 36;
+        $ptr = 34;
         continue main;
-    case 44:
+    case 42:
         $tmp = culmm_MapUnit_isSetUpForSiege($unit);
         if ($rt_suspending()) {
             break main;
@@ -1047846,15 +1048064,15 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
             $city = $rt_nullCheck($civView);
             if (!ju_AbstractList$1_hasNext($city)) {
                 $maxValue$iv = 5;
-                $ptr = 14;
+                $ptr = 12;
                 continue main;
             }
-            $ptr = 33;
+            $ptr = 31;
             continue main;
         }
-        $ptr = 46;
+        $ptr = 44;
         continue main;
-    case 45:
+    case 43:
         $tmp = ju_AbstractList_iterator($civView);
         if ($rt_suspending()) {
             break main;
@@ -1047862,20 +1048080,20 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $iterator$iv = $tmp;
         $city = $rt_nullCheck($iterator$iv);
         if (ju_AbstractList$1_hasNext($city)) {
-            $ptr = 48;
+            $ptr = 46;
             continue main;
         }
         $civView = new ju_NoSuchElementException;
         jl_Throwable__init_0($civView);
         $rt_throw($civView);
-    case 46:
+    case 44:
         $tmp = culc_City_getCenterTile($city_0);
         if ($rt_suspending()) {
             break main;
         }
         $city = $tmp;
-        $ptr = 47;
-    case 47:
+        $ptr = 45;
+    case 45:
         culac_NextTurnAutomation_automateCityConquer$attackIfPossible($unit, $city);
         if ($rt_suspending()) {
             break main;
@@ -1047883,12 +1048101,12 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $city = $rt_nullCheck($civView);
         if (!ju_AbstractList$1_hasNext($city)) {
             $maxValue$iv = 5;
-            $ptr = 14;
+            $ptr = 12;
             continue main;
         }
-        $ptr = 33;
+        $ptr = 31;
         continue main;
-    case 48:
+    case 46:
         $tmp = ju_AbstractList$1_next($city);
         if ($rt_suspending()) {
             break main;
@@ -1047903,23 +1048121,23 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
             $civView.$_0496 = $unit;
             $civView.$_1218 = $count;
             $cache = $rt_nullCheck($cache);
-            $ptr = 49;
+            $ptr = 47;
             continue main;
         }
         $mostSurroundedEnemy = $rt_castToClass($maxElem$iv, culb_AttackableTile);
         culb_Battle_$callClinit();
         $civView = culb_Battle_INSTANCE;
         $city = new culb_MapUnitCombatant;
-        $ptr = 52;
+        $ptr = 50;
         continue main;
-    case 49:
+    case 47:
         culmt_Tile_forEachTileAtDistance($cache, $maxValue$iv, $civView);
         if ($rt_suspending()) {
             break main;
         }
         $maxValue$iv = $count.$element;
-        $ptr = 50;
-    case 50:
+        $ptr = 48;
+    case 48:
         $tmp = ju_AbstractList$1_next($city);
         if ($rt_suspending()) {
             break main;
@@ -1047933,8 +1048151,8 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
         $civView.$_02198 = $unit;
         $civView.$_1785 = $count;
         $cache = $rt_nullCheck($cache);
-        $ptr = 51;
-    case 51:
+        $ptr = 49;
+    case 49:
         culmt_Tile_forEachTileAtDistance($cache, $maxValue$iv_0, $civView);
         if ($rt_suspending()) {
             break main;
@@ -1047950,31 +1048168,31 @@ culac_NextTurnAutomation_automateCityConquer = ($this, $civView, $city, $cache) 
             culb_Battle_$callClinit();
             $civView = culb_Battle_INSTANCE;
             $city = new culb_MapUnitCombatant;
-            $ptr = 52;
+            $ptr = 50;
             continue main;
         }
         $maxElem$iv = $e$iv;
         $maxValue$iv = $maxValue$iv_0;
-        $ptr = 50;
+        $ptr = 48;
         continue main;
-    case 52:
+    case 50:
         culb_MapUnitCombatant__init_($city, $unit);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $rt_nullCheck($civView);
-        $ptr = 53;
-    case 53:
+        $ptr = 51;
+    case 51:
         culb_Battle_moveAndAttack($civView, $city, $mostSurroundedEnemy);
         if ($rt_suspending()) {
             break main;
         }
         $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
-        $ptr = 28;
+        $ptr = 26;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $civView, $city, $cache, $civInfo, $maxValue$iv, $$this$filter$iv, $destination$iv$iv, $city_0, $element$iv$iv, $it, $unit, $maxValue$iv_0, $$this$sortedByDescending$iv, var$14, $tilesToTarget, $attackableEnemies, $iterator$iv, $maxElem$iv, $count, $mostSurroundedEnemy, $e$iv, $ptr);
+    $rt_nativeThread().push($this, $civView, $city, $cache, $civView_0, $meleeUnits, $maxValue$iv, $$this$filter$iv, $destination$iv$iv, $city_0, $element$iv$iv, $it, $unit, $$this$sortedByDescending$iv, var$14, $maxValue$iv_0, $tilesToTarget, $attackableEnemies, $iterator$iv, $maxElem$iv, $count, $mostSurroundedEnemy, $e$iv, $ptr);
 },
 culac_NextTurnAutomation_getUnitPriority = ($this, $unit, $isAtWar, $cache) => {
     let var$4, var$5, var$6, $distance, var$8, var$9, $ptr, $tmp;
@@ -1048293,14 +1048511,14 @@ culac_NextTurnAutomation_automateCities = ($this, $civView) => {
             break main;
         }
         $it = cuusv_RankingType_Force;
-        $civInfo = $rt_nullCheck($civInfo);
         $ptr = 3;
     case 3:
-        $tmp = culc_Civilization_getStatForRanking($civInfo, $it);
+        $tmp = cuv_ForeignCivView_getStatForRanking($civView, $it);
         if ($rt_suspending()) {
             break main;
         }
         $ownMilitaryStrength = $tmp;
+        $civInfo = $rt_nullCheck($civInfo);
         $ptr = 4;
     case 4:
         $tmp = culc_Civilization_getGameInfo($civInfo);
@@ -1048741,7 +1048959,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         }
         return;
     case 2:
-        $tmp = culc_Civilization_isOneCityChallenger($civInfo);
+        $tmp = cuv_CivView_isOneCityChallenger($civView_0);
         if ($rt_suspending()) {
             break main;
         }
@@ -1049118,7 +1049336,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
                 continue main;
             }
             $civView = $rt_nullCheck($destination$iv$iv);
-            $ptr = 44;
+            $ptr = 43;
             continue main;
         }
         $ptr = 38;
@@ -1049137,8 +1049355,8 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             break main;
         }
         $maxSettlersInFlight = $tmp;
-        if (!$maxSettlersInFlight && cuv_CivView_getHappiness($civView_0) >= 8) {
-            $ptr = 43;
+        if (!$maxSettlersInFlight && cuv_CivView_getHappiness($civView_0) >= 8 && cuv_GameView_getTurn($rt_nullCheck(cuv_GameBasedView_getGameView($rt_nullCheck($civView_0)))) < 150) {
+            $ptr = 47;
             continue main;
         }
         $hasSlackToExpandSafely = 0;
@@ -1049157,7 +1049375,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
                 continue main;
             }
             $civView = $rt_nullCheck($destination$iv$iv);
-            $ptr = 44;
+            $ptr = 43;
             continue main;
         }
         $ptr = 39;
@@ -1049185,7 +1049403,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         }
         $it = $tmp;
         $civView = $rt_nullCheck($it);
-        $ptr = 45;
+        $ptr = 44;
         continue main;
     case 42:
         $tmp = cuv_CivView_getUnits($civView_0);
@@ -1049197,26 +1049415,13 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         if (!$rt_isInstance($$this$count$iv, ju_Collection)) {
             $count$iv = 0;
             $$this$count$iv = $rt_nullCheck($$this$count$iv);
-            $ptr = 46;
+            $ptr = 45;
             continue main;
         }
         $civView = $rt_nullCheck($$this$count$iv);
-        $ptr = 47;
+        $ptr = 46;
         continue main;
     case 43:
-        $tmp = culc_Civilization_getGameInfo($civInfo);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $tmp;
-        if (cul_GameInfo_getTurns($rt_nullCheck($civView)) >= 150) {
-            $hasSlackToExpandSafely = 0;
-            $ptr = 42;
-            continue main;
-        }
-        $ptr = 48;
-        continue main;
-    case 44:
         ju_ArrayList_add($civView, $element$iv$iv);
         if ($rt_suspending()) {
             break main;
@@ -1049224,7 +1049429,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $$this$count$iv = $rt_nullCheck($$this$count$iv);
         $ptr = 32;
         continue main;
-    case 45:
+    case 44:
         $tmp = ks_FlatteningSequence$iterator$1_hasNext($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049237,21 +1049442,21 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
                 continue main;
             }
             $civView = $rt_nullCheck($destination$iv$iv);
-            $ptr = 44;
+            $ptr = 43;
             continue main;
         }
-        $ptr = 49;
+        $ptr = 48;
         continue main;
-    case 46:
+    case 45:
         $tmp = $$this$count$iv.$iterator();
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
         $civView = $rt_nullCheck($civView);
-        $ptr = 53;
+        $ptr = 52;
         continue main;
-    case 47:
+    case 46:
         $tmp = $civView.$isEmpty();
         if ($rt_suspending()) {
             break main;
@@ -1049260,13 +1049465,13 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         if (!$maxSettlersInFlight) {
             $count$iv = 0;
             $$this$count$iv = $rt_nullCheck($$this$count$iv);
-            $ptr = 46;
+            $ptr = 45;
             continue main;
         }
         $count$iv = 0;
-        $ptr = 58;
+        $ptr = 57;
         continue main;
-    case 48:
+    case 47:
         $tmp = culc_Civilization_getGameInfo($civInfo);
         if ($rt_suspending()) {
             break main;
@@ -1049276,21 +1049481,21 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         if (!$rt_isInstance($$this$count$iv, ju_Collection)) {
             $count$iv = 0;
             $civView = $rt_nullCheck($$this$count$iv);
-            $ptr = 54;
+            $ptr = 53;
             continue main;
         }
         $civView = $rt_nullCheck($$this$count$iv);
-        $ptr = 55;
+        $ptr = 54;
         continue main;
-    case 49:
+    case 48:
         $tmp = ks_FlatteningSequence$iterator$1_next($civView);
         if ($rt_suspending()) {
             break main;
         }
         $element$iv = $tmp;
         $unique = $rt_castToClass($element$iv, cumru_Unique);
-        $ptr = 50;
-    case 50:
+        $ptr = 49;
+    case 49:
         kji_Intrinsics_checkNotNull($it_0);
         if ($rt_suspending()) {
             break main;
@@ -1049298,8 +1049503,8 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $civView = cumru_Unique_getParams($rt_nullCheck($unique));
         $maxSettlersInFlight = 0;
         $civView = $rt_nullCheck($civView);
-        $ptr = 51;
-    case 51:
+        $ptr = 50;
+    case 50:
         $tmp = $civView.$get3($maxSettlersInFlight);
         if ($rt_suspending()) {
             break main;
@@ -1049310,8 +1049515,8 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $maxSettlersInFlight = 0;
         $count$iv = 4;
         $civView = null;
-        $ptr = 52;
-    case 52:
+        $ptr = 51;
+    case 51:
         $tmp = cumru_BaseUnit_matchesFilter$default($it_0, $element$iv, $currentConstruction, $maxSettlersInFlight, $count$iv, $civView);
         if ($rt_suspending()) {
             break main;
@@ -1049324,25 +1049529,25 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
                 continue main;
             }
             $civView = $rt_nullCheck($destination$iv$iv);
-            $ptr = 44;
+            $ptr = 43;
             continue main;
         }
         $civView = $rt_nullCheck($it);
-        $ptr = 45;
+        $ptr = 44;
         continue main;
-    case 53:
+    case 52:
         $tmp = $civView.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
         $maxSettlersInFlight = $tmp;
         if (!$maxSettlersInFlight) {
-            $ptr = 58;
+            $ptr = 57;
             continue main;
         }
-        $ptr = 56;
+        $ptr = 55;
         continue main;
-    case 54:
+    case 53:
         $tmp = ju_AbstractList_iterator($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049354,9 +1049559,9 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             $ptr = 42;
             continue main;
         }
-        $ptr = 61;
+        $ptr = 60;
         continue main;
-    case 55:
+    case 54:
         $tmp = ju_AbstractCollection_isEmpty($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049370,17 +1049575,17 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         }
         $count$iv = 0;
         $civView = $rt_nullCheck($$this$count$iv);
-        $ptr = 54;
+        $ptr = 53;
         continue main;
-    case 56:
+    case 55:
         $tmp = $civView.$next();
         if ($rt_suspending()) {
             break main;
         }
         $element$iv = $tmp;
         $personality = $rt_castToClass($element$iv, cuv_MapUnitView);
-        $ptr = 57;
-    case 57:
+        $ptr = 56;
+    case 56:
         $tmp = cuv_ForeignMapUnitViewKt_isMilitary($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049389,22 +1049594,22 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         if ($maxSettlersInFlight) {
             $count$iv = $count$iv + 1 | 0;
             if ($count$iv < 0) {
-                $ptr = 62;
+                $ptr = 61;
                 continue main;
             }
         }
         $civView = $rt_nullCheck($civView);
-        $ptr = 53;
+        $ptr = 52;
         continue main;
-    case 58:
+    case 57:
         $tmp = cuv_CivView_cities($civView_0);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
         $civView = $rt_nullCheck($civView);
-        $ptr = 59;
-    case 59:
+        $ptr = 58;
+    case 58:
         $tmp = ju_ArrayList_size($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049415,17 +1049620,17 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $$this$filterNot$iv = culc_Civilization_getCities($civInfo);
         $destination$iv$iv = ju_ArrayList__init_();
         $$this$filterNot$iv = $rt_nullCheck($$this$filterNot$iv);
-        $ptr = 60;
-    case 60:
+        $ptr = 59;
+    case 59:
         $tmp = $$this$filterNot$iv.$iterator();
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
         $civView = $rt_nullCheck($civView);
-        $ptr = 63;
+        $ptr = 62;
         continue main;
-    case 61:
+    case 60:
         $tmp = ju_AbstractList$1_next($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049436,7 +1049641,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             if (0) {
                 $count$iv = $count$iv + 1 | 0;
                 if ($count$iv < 0) {
-                    $ptr = 70;
+                    $ptr = 69;
                     continue main;
                 }
             }
@@ -1049448,17 +1049653,17 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             }
             continue main;
         }
-        $ptr = 64;
+        $ptr = 63;
         continue main;
-    case 62:
+    case 61:
         kc_CollectionsKt__CollectionsKt_throwCountOverflow();
         if ($rt_suspending()) {
             break main;
         }
         $civView = $rt_nullCheck($civView);
-        $ptr = 53;
+        $ptr = 52;
         continue main;
-    case 63:
+    case 62:
         $tmp = $civView.$hasNext();
         if ($rt_suspending()) {
             break main;
@@ -1049468,12 +1049673,12 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             $$this$filterNot$iv = $destination$iv$iv;
             $destination$iv$iv = ju_ArrayList__init_();
             $civView = $rt_nullCheck($$this$filterNot$iv);
-            $ptr = 65;
+            $ptr = 64;
             continue main;
         }
-        $ptr = 66;
+        $ptr = 65;
         continue main;
-    case 64:
+    case 63:
         $tmp = culc_Civilization_isAlive($it);
         if ($rt_suspending()) {
             break main;
@@ -1049482,7 +1049687,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         if ($maxSettlersInFlight ? 1 : 0) {
             $count$iv = $count$iv + 1 | 0;
             if ($count$iv < 0) {
-                $ptr = 70;
+                $ptr = 69;
                 continue main;
             }
         }
@@ -1049492,9 +1049697,9 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             $ptr = 42;
             continue main;
         }
-        $ptr = 61;
+        $ptr = 60;
         continue main;
-    case 65:
+    case 64:
         $tmp = ju_AbstractList_iterator($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049503,12 +1049708,12 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $personality = $rt_nullCheck($civView);
         if (!ju_AbstractList$1_hasNext($personality)) {
             $civView = $rt_nullCheck($destination$iv$iv);
-            $ptr = 67;
+            $ptr = 66;
             continue main;
         }
-        $ptr = 68;
+        $ptr = 67;
         continue main;
-    case 66:
+    case 65:
         $tmp = $civView.$next();
         if ($rt_suspending()) {
             break main;
@@ -1049517,13 +1049722,13 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $it = $rt_nullCheck($rt_castToClass($element$iv$iv, culc_City));
         if (!culc_City_isPuppet($it) && culcm_CityPopulationManager_getPopulation($rt_nullCheck(culc_City_getPopulation($it))) >= 3 ? 0 : 1) {
             $civView = $rt_nullCheck($civView);
-            $ptr = 63;
+            $ptr = 62;
             continue main;
         }
         $personality = $rt_nullCheck($destination$iv$iv);
-        $ptr = 72;
+        $ptr = 71;
         continue main;
-    case 67:
+    case 66:
         $tmp = ju_AbstractList_iterator($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049535,22 +1049740,22 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             $bestCity = $rt_castToClass($maxElem$iv, culc_City);
             if ($bestCity !== null) {
                 $civView = $rt_nullCheck(culc_City_getCityConstructions($bestCity));
-                $ptr = 76;
+                $ptr = 75;
                 continue main;
             }
             return;
         }
-        $ptr = 71;
+        $ptr = 70;
         continue main;
-    case 68:
+    case 67:
         $tmp = ju_AbstractList$1_next($personality);
         if ($rt_suspending()) {
             break main;
         }
         $element$iv$iv = $tmp;
         $personality = $rt_nullCheck(culc_City_getCityConstructions($rt_nullCheck($rt_castToClass($element$iv$iv, culc_City))));
-        $ptr = 69;
-    case 69:
+        $ptr = 68;
+    case 68:
         $tmp = culc_CityConstructions_getCurrentConstruction($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049562,19 +1049767,19 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
                 $personality = $rt_nullCheck($civView);
                 if (!ju_AbstractList$1_hasNext($personality)) {
                     $civView = $rt_nullCheck($destination$iv$iv);
-                    $ptr = 67;
+                    $ptr = 66;
                     continue main;
                 }
-                $ptr = 68;
+                $ptr = 67;
                 continue main;
             }
             $personality = $rt_nullCheck($destination$iv$iv);
-            $ptr = 81;
+            $ptr = 80;
             continue main;
         }
-        $ptr = 78;
+        $ptr = 77;
         continue main;
-    case 70:
+    case 69:
         kc_CollectionsKt__CollectionsKt_throwCountOverflow();
         if ($rt_suspending()) {
             break main;
@@ -1049585,9 +1049790,9 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             $ptr = 42;
             continue main;
         }
-        $ptr = 61;
+        $ptr = 60;
         continue main;
-    case 71:
+    case 70:
         $tmp = ju_AbstractList$1_next($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049595,40 +1049800,40 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $maxElem$iv = $tmp;
         if (ju_AbstractList$1_hasNext($personality)) {
             $civView = $rt_nullCheck(culc_CityStats_getCurrentCityStats($rt_nullCheck(culc_City_getCityStats($rt_nullCheck($rt_castToClass($maxElem$iv, culc_City))))));
-            $ptr = 73;
+            $ptr = 72;
             continue main;
         }
         $bestCity = $rt_castToClass($maxElem$iv, culc_City);
         if ($bestCity !== null) {
             $civView = $rt_nullCheck(culc_City_getCityConstructions($bestCity));
-            $ptr = 76;
+            $ptr = 75;
             continue main;
         }
         return;
-    case 72:
+    case 71:
         ju_ArrayList_add($personality, $element$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $rt_nullCheck($civView);
-        $ptr = 63;
+        $ptr = 62;
         continue main;
-    case 73:
+    case 72:
         $tmp = cums_Stats_getProduction($civView);
         if ($rt_suspending()) {
             break main;
         }
         $maxValue$iv = $tmp;
-        $ptr = 74;
-    case 74:
+        $ptr = 73;
+    case 73:
         $tmp = ju_AbstractList$1_next($personality);
         if ($rt_suspending()) {
             break main;
         }
         $e$iv = $tmp;
         $civView = $rt_nullCheck(culc_CityStats_getCurrentCityStats($rt_nullCheck(culc_City_getCityStats($rt_nullCheck($rt_castToClass($e$iv, culc_City))))));
-        $ptr = 75;
-    case 75:
+        $ptr = 74;
+    case 74:
         $tmp = cums_Stats_getProduction($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049643,23 +1049848,23 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             $bestCity = $rt_castToClass($maxElem$iv, culc_City);
             if ($bestCity !== null) {
                 $civView = $rt_nullCheck(culc_City_getCityConstructions($bestCity));
-                $ptr = 76;
+                $ptr = 75;
                 continue main;
             }
             return;
         }
         $maxElem$iv = $e$iv;
         $maxValue$iv = $maxValue$iv_0;
-        $ptr = 74;
+        $ptr = 73;
         continue main;
-    case 76:
+    case 75:
         $tmp = culc_CityConstructions_getBuiltBuildings($civView);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
-        $ptr = 77;
-    case 77:
+        $ptr = 76;
+    case 76:
         $tmp = ks_SequencesKt___SequencesKt_count($civView);
         if ($rt_suspending()) {
             break main;
@@ -1049668,11 +1049873,11 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         if ($maxSettlersInFlight > 1) {
             $civView = culc_City_getCityConstructions($bestCity);
             $personality = $rt_nullCheck($settlerUnits);
-            $ptr = 79;
+            $ptr = 78;
             continue main;
         }
         return;
-    case 78:
+    case 77:
         $tmp = cumru_BaseUnit_isCityFounder($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049682,16 +1049887,16 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             $personality = $rt_nullCheck($civView);
             if (!ju_AbstractList$1_hasNext($personality)) {
                 $civView = $rt_nullCheck($destination$iv$iv);
-                $ptr = 67;
+                $ptr = 66;
                 continue main;
             }
-            $ptr = 68;
+            $ptr = 67;
             continue main;
         }
         $personality = $rt_nullCheck($destination$iv$iv);
-        $ptr = 81;
+        $ptr = 80;
         continue main;
-    case 79:
+    case 78:
         $tmp = ju_AbstractList_iterator($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049700,11 +1049905,11 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $personality = $rt_nullCheck($iterator$iv);
         if (!ju_AbstractList$1_hasNext($personality)) {
             $minElem$iv = null;
-            $ptr = 82;
+            $ptr = 81;
             continue main;
         }
-        $ptr = 80;
-    case 80:
+        $ptr = 79;
+    case 79:
         $tmp = ju_AbstractList$1_next($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049712,12 +1049917,12 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $minElem$iv = $tmp;
         if (ju_AbstractList$1_hasNext($personality)) {
             $minValue$iv = cumru_BaseUnit_getCost($rt_nullCheck($rt_castToClass($minElem$iv, cumru_BaseUnit)));
-            $ptr = 85;
+            $ptr = 84;
             continue main;
         }
-        $ptr = 82;
+        $ptr = 81;
         continue main;
-    case 81:
+    case 80:
         ju_ArrayList_add($personality, $element$iv$iv);
         if ($rt_suspending()) {
             break main;
@@ -1049725,33 +1049930,33 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
         $personality = $rt_nullCheck($civView);
         if (!ju_AbstractList$1_hasNext($personality)) {
             $civView = $rt_nullCheck($destination$iv$iv);
-            $ptr = 67;
+            $ptr = 66;
             continue main;
         }
-        $ptr = 68;
+        $ptr = 67;
         continue main;
-    case 82:
+    case 81:
         kji_Intrinsics_checkNotNull($minElem$iv);
         if ($rt_suspending()) {
             break main;
         }
         $personality = $rt_nullCheck($rt_castToClass($minElem$iv, cumru_BaseUnit));
-        $ptr = 83;
-    case 83:
+        $ptr = 82;
+    case 82:
         $tmp = cumr_RulesetObject_getName($personality);
         if ($rt_suspending()) {
             break main;
         }
         $personality = $tmp;
         $civView = $rt_nullCheck($civView);
-        $ptr = 84;
-    case 84:
+        $ptr = 83;
+    case 83:
         culc_CityConstructions_setCurrentConstruction($civView, $personality);
         if ($rt_suspending()) {
             break main;
         }
         return;
-    case 85:
+    case 84:
         $tmp = ju_AbstractList$1_next($personality);
         if ($rt_suspending()) {
             break main;
@@ -1049768,7 +1049973,7 @@ culac_NextTurnAutomation_trainSettler = ($this, $civView) => {
             continue main;
         }
         $minElem$iv = $e$iv;
-        $ptr = 82;
+        $ptr = 81;
         continue main;
     default: $rt_invalidPointer();
     }}
@@ -1050022,27 +1050227,28 @@ culac_NextTurnAutomation_tryVoteForDiplomaticVictory = ($this, $civView) => {
     $rt_nativeThread().push($this, $civView, $rng, var$3, $civ, $chosenCiv, var$6, $knownMajorCivs, $highestOpinion, var$9, $it, var$11, $ptr);
 },
 culac_NextTurnAutomation_issueRequests = ($this, $civView) => {
-    let $civView_0, $civInfo, $demand, var$5, $otherCiv, $diploManager, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, $ptr, $tmp;
+    let $civView_0, $$this$filter$iv, $destination$iv$iv, var$5, $element$iv$iv, $otherCiv, $diploManager, var$9, $demand, $it, $demand_0, var$13, var$14, var$15, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$16 = $thread.pop();var$15 = $thread.pop();var$14 = $thread.pop();var$13 = $thread.pop();var$12 = $thread.pop();var$11 = $thread.pop();var$10 = $thread.pop();var$9 = $thread.pop();var$8 = $thread.pop();$diploManager = $thread.pop();$otherCiv = $thread.pop();var$5 = $thread.pop();$demand = $thread.pop();$civInfo = $thread.pop();$civView_0 = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$15 = $thread.pop();var$14 = $thread.pop();var$13 = $thread.pop();$demand_0 = $thread.pop();$it = $thread.pop();$demand = $thread.pop();var$9 = $thread.pop();$diploManager = $thread.pop();$otherCiv = $thread.pop();$element$iv$iv = $thread.pop();var$5 = $thread.pop();$destination$iv$iv = $thread.pop();$$this$filter$iv = $thread.pop();$civView_0 = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
         $civView_0 = $rt_nullCheck($civView);
-        $civInfo = $rt_nullCheck($civView_0.$civ1);
         $ptr = 1;
     case 1:
-        $tmp = culc_Civilization_getKnownCivs($civInfo);
+        $tmp = cuv_CivView_getKnownCivs($civView_0);
         if ($rt_suspending()) {
             break main;
         }
         $civView = $tmp;
-        $demand = new culac_NextTurnAutomation$issueRequests$lambda$_24_0;
+        $$this$filter$iv = $civView;
+        $destination$iv$iv = ju_ArrayList__init_();
+        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
         $ptr = 2;
     case 2:
-        $tmp = ks_SequencesKt___SequencesKt_filter($civView, $demand);
+        $tmp = $$this$filter$iv.$iterator();
         if ($rt_suspending()) {
             break main;
         }
@@ -1050050,349 +1050256,357 @@ culac_NextTurnAutomation_issueRequests = ($this, $civView) => {
         $civView = $rt_nullCheck($civView);
         $ptr = 3;
     case 3:
-        $tmp = ks_FilteringSequence_iterator($civView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $tmp;
-        $demand = $rt_nullCheck($civView);
-        $ptr = 4;
-    case 4:
-        $tmp = ks_FilteringSequence$iterator$1_hasNext($demand);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$5 = $tmp;
-        if (var$5) {
-            $ptr = 5;
-            continue main;
-        }
-        return;
-    case 5:
-        $tmp = ks_FilteringSequence$iterator$1_next($demand);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $demand = $tmp;
-        $otherCiv = $rt_castToClass($demand, culc_Civilization);
-        $ptr = 6;
-    case 6:
-        $tmp = culc_Civilization_getDiplomacyManager($civInfo, $otherCiv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $diploManager = $tmp;
-        $ptr = 7;
-    case 7:
-        kji_Intrinsics_checkNotNull($diploManager);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $ptr = 8;
-    case 8:
-        $tmp = culcd_Demand_getEntries();
-        if ($rt_suspending()) {
-            break main;
-        }
-        $demand = $tmp;
-        $demand = $rt_nullCheck($demand);
-        $ptr = 9;
-    case 9:
-        $tmp = kc_AbstractList_iterator($demand);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$8 = $tmp;
-        $demand = $rt_nullCheck(var$8);
-        $ptr = 10;
-    case 10:
-        $tmp = kc_AbstractList$IteratorImpl_hasNext($demand);
+        $tmp = $civView.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (!var$5) {
-            $demand = $rt_nullCheck($civView);
+            $civView = $rt_nullCheck($destination$iv$iv);
             $ptr = 4;
             continue main;
         }
-        $ptr = 11;
-    case 11:
-        $tmp = kc_AbstractList$IteratorImpl_next($demand);
+        $ptr = 5;
+        continue main;
+    case 4:
+        $tmp = ju_AbstractList_iterator($civView);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = $tmp;
-        $demand = $rt_nullCheck($rt_castToClass($demand, culcd_Demand));
-        var$9 = $demand.$violationOccurred;
-        $diploManager = $rt_nullCheck($diploManager);
+        $civView = $tmp;
+        $$this$filter$iv = $rt_nullCheck($civView);
+        if (ju_AbstractList$1_hasNext($$this$filter$iv)) {
+            $ptr = 7;
+            continue main;
+        }
+        return;
+    case 5:
+        $tmp = $civView.$next();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $element$iv$iv = $tmp;
+        if (!cuv_ForeignCivView_isMajorCiv($rt_nullCheck($rt_castToClass($element$iv$iv, cuv_ForeignCivView)))) {
+            $civView = $rt_nullCheck($civView);
+            $ptr = 3;
+            continue main;
+        }
+        $$this$filter$iv = $rt_nullCheck($destination$iv$iv);
+        $ptr = 6;
+    case 6:
+        ju_ArrayList_add($$this$filter$iv, $element$iv$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $rt_nullCheck($civView);
+        $ptr = 3;
+        continue main;
+    case 7:
+        $tmp = ju_AbstractList$1_next($$this$filter$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$filter$iv = $tmp;
+        $otherCiv = $rt_castToClass($$this$filter$iv, cuv_ForeignCivView);
+        $ptr = 8;
+    case 8:
+        $tmp = cuv_ForeignCivView_getDiplomacyManagerWith($civView_0, $otherCiv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $diploManager = $tmp;
+        $ptr = 9;
+    case 9:
+        kji_Intrinsics_checkNotNull($diploManager);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $ptr = 10;
+    case 10:
+        $tmp = culcd_Demand_getEntries();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$filter$iv = $tmp;
+        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
+        $ptr = 11;
+    case 11:
+        $tmp = kc_AbstractList_iterator($$this$filter$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$9 = $tmp;
+        $$this$filter$iv = $rt_nullCheck(var$9);
         $ptr = 12;
     case 12:
-        $tmp = culcd_DiplomacyManager_hasFlag($diploManager, var$9);
+        $tmp = kc_AbstractList$IteratorImpl_hasNext($$this$filter$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$5 = $tmp;
+        if (!var$5) {
+            $$this$filter$iv = $rt_nullCheck($civView);
+            if (ju_AbstractList$1_hasNext($$this$filter$iv)) {
+                $ptr = 7;
+                continue main;
+            }
+            return;
+        }
+        $ptr = 13;
+    case 13:
+        $tmp = kc_AbstractList$IteratorImpl_next($$this$filter$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$filter$iv = $tmp;
+        $demand = $rt_nullCheck($rt_castToClass($$this$filter$iv, culcd_Demand));
+        $$this$filter$iv = $demand.$violationOccurred;
+        $diploManager = $rt_nullCheck($diploManager);
+        $ptr = 14;
+    case 14:
+        $tmp = cuv_DiplomacyManagerView_hasFlag($diploManager, $$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (var$5) {
-            var$10 = $rt_nullCheck($civView_0.$civ1);
-            $ptr = 13;
+            $it = $civView_0.$civ1;
+            $destination$iv$iv = $rt_nullCheck($otherCiv);
+            $element$iv$iv = $destination$iv$iv.$civ1;
+            $ptr = 15;
             continue main;
         }
-        $demand = $rt_nullCheck(var$8);
-        $ptr = 10;
+        $$this$filter$iv = $rt_nullCheck(var$9);
+        $ptr = 12;
         continue main;
-    case 13:
-        $tmp = culc_Civilization_isAtWarWith(var$10, $otherCiv);
+    case 15:
+        $tmp = cuv_ForeignCivView_isAtWarWith($civView_0, $destination$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (var$5 && $demand !== culcd_Demand_DoNotAttackUs) {
-            $demand = $rt_nullCheck(var$8);
-            $ptr = 10;
+            $$this$filter$iv = $rt_nullCheck(var$9);
+            $ptr = 12;
             continue main;
         }
-        $ptr = 14;
-    case 14:
-        $tmp = culc_Civilization_getDiplomacyManager(var$10, $otherCiv);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$9 = $tmp;
-        $ptr = 15;
-    case 15:
-        kji_Intrinsics_checkNotNull(var$9);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$11 = $rt_nullCheck($demand);
-        $demand = var$11.$willIgnoreViolation;
-        var$12 = $rt_nullCheck(var$9);
+        $$this$filter$iv = $rt_nullCheck($it);
         $ptr = 16;
     case 16:
-        $tmp = culcd_DiplomacyManager_hasFlag(var$12, $demand);
+        $tmp = culc_Civilization_getDiplomacyManager($$this$filter$iv, $element$iv$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $demand_0 = $tmp;
+        $ptr = 17;
+    case 17:
+        kji_Intrinsics_checkNotNull($demand_0);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $it = $rt_nullCheck($demand);
+        $$this$filter$iv = $it.$willIgnoreViolation;
+        $demand = $rt_nullCheck($demand_0);
+        $ptr = 18;
+    case 18:
+        $tmp = culcd_DiplomacyManager_hasFlag($demand, $$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (!var$5) {
-            $demand = var$11.$agreedToDemand;
-            $ptr = 18;
+            $$this$filter$iv = $it.$agreedToDemand;
+            $ptr = 20;
             continue main;
         }
-        $demand = var$11.$violationOccurred;
-        $ptr = 17;
-    case 17:
-        culcd_DiplomacyManager_removeFlag(var$12, $demand);
+        $$this$filter$iv = $it.$violationOccurred;
+        $ptr = 19;
+    case 19:
+        culcd_DiplomacyManager_removeFlag($demand, $$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = $rt_nullCheck(var$8);
-        $ptr = 10;
+        $$this$filter$iv = $rt_nullCheck(var$9);
+        $ptr = 12;
         continue main;
-    case 18:
-        $tmp = culcd_DiplomacyManager_hasFlag(var$12, $demand);
+    case 20:
+        $tmp = culcd_DiplomacyManager_hasFlag($demand, $$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (var$5) {
-            var$13 = $rt_nullCheck($otherCiv);
-            var$10 = var$13.$popupAlerts;
-            $demand = new culc_PopupAlert;
-            var$14 = var$11.$violationDiscoveredAlert;
-            var$9 = cuv_ForeignCivView_getCivID($civView_0);
-            $ptr = 25;
+            var$13 = $rt_nullCheck($element$iv$iv);
+            $demand_0 = var$13.$popupAlerts;
+            $$this$filter$iv = new culc_PopupAlert;
+            $element$iv$iv = $it.$violationDiscoveredAlert;
+            $destination$iv$iv = cuv_ForeignCivView_getCivID($civView_0);
+            $ptr = 24;
             continue main;
         }
         cula_Automation_$callClinit();
-        var$14 = cula_Automation_INSTANCE;
-        $demand = new cuv_GameView;
-        $ptr = 19;
-    case 19:
-        $tmp = culc_Civilization_getGameInfo(var$10);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$13 = $tmp;
-        var$5 = 0;
-        var$15 = 4;
-        var$9 = null;
-        $ptr = 20;
-    case 20:
-        cuv_GameView__init_($demand, var$13, var$10, var$5, var$15, var$9);
-        if ($rt_suspending()) {
-            break main;
-        }
+        $$this$filter$iv = $rt_nullCheck(cula_Automation_INSTANCE);
         $ptr = 21;
     case 21:
-        $tmp = cuv_GameView_getForeignCivView($demand, $otherCiv);
+        $tmp = cula_Automation_threatAssessment($$this$filter$iv, $civView_0, $destination$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = $tmp;
-        var$9 = $rt_nullCheck(var$14);
+        $$this$filter$iv = $tmp;
         $ptr = 22;
     case 22:
-        $tmp = cula_Automation_threatAssessment(var$9, $civView_0, $demand);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $demand = $tmp;
-        $ptr = 23;
-    case 23:
         cula_ThreatLevel_$callClinit();
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = cula_ThreatLevel_High;
-        $demand = $rt_nullCheck($demand);
-        $ptr = 24;
-    case 24:
-        $tmp = jl_Enum_compareTo($demand, var$9);
+        $destination$iv$iv = cula_ThreatLevel_High;
+        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
+        $ptr = 23;
+    case 23:
+        $tmp = jl_Enum_compareTo($$this$filter$iv, $destination$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
-        if (var$5 >= 0 && var$11 !== culcd_Demand_DoNotAttackUs) {
-            $demand = var$11.$violationOccurred;
-            $ptr = 17;
+        if (var$5 >= 0 && $it !== culcd_Demand_DoNotAttackUs) {
+            $$this$filter$iv = $it.$violationOccurred;
+            $ptr = 19;
             continue main;
         }
-        var$13 = ($rt_nullCheck($otherCiv)).$popupAlerts;
-        $demand = new culc_PopupAlert;
-        var$14 = var$11.$demandAlert;
-        var$9 = cuv_ForeignCivView_getCivID($civView_0);
-        $ptr = 29;
+        $demand_0 = ($rt_nullCheck($element$iv$iv)).$popupAlerts;
+        $$this$filter$iv = new culc_PopupAlert;
+        $element$iv$iv = $it.$demandAlert;
+        $destination$iv$iv = cuv_ForeignCivView_getCivID($civView_0);
+        $ptr = 28;
         continue main;
-    case 25:
-        culc_PopupAlert__init_($demand, var$14, var$9);
+    case 24:
+        culc_PopupAlert__init_($$this$filter$iv, $element$iv$iv, $destination$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = $rt_nullCheck(var$10);
+        $destination$iv$iv = $rt_nullCheck($demand_0);
+        $ptr = 25;
+    case 25:
+        $destination$iv$iv.$add($$this$filter$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$filter$iv = $it.$willIgnoreViolation;
+        var$5 = 100;
+        var$14 = 1;
         $ptr = 26;
     case 26:
-        var$9.$add($demand);
+        culcd_DiplomacyManager_setFlag($demand, $$this$filter$iv, var$5, var$14);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = var$11.$willIgnoreViolation;
-        var$5 = 100;
-        var$15 = 1;
+        $$this$filter$iv = $it.$betrayedPromiseDiplomacyModifier;
+        var$15 = (-20.0);
         $ptr = 27;
     case 27:
-        culcd_DiplomacyManager_setFlag(var$12, $demand, var$5, var$15);
+        culcd_DiplomacyManager_addDiminishingModifier($demand, $$this$filter$iv, var$15);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = var$11.$betrayedPromiseDiplomacyModifier;
-        var$16 = (-20.0);
-        $ptr = 28;
-    case 28:
-        culcd_DiplomacyManager_addDiminishingModifier(var$12, $demand, var$16);
-        if ($rt_suspending()) {
-            break main;
-        }
-        if (var$11 !== culcd_Demand_DoNotAttackUs) {
-            $demand = var$11.$agreedToDemand;
-            $ptr = 31;
+        if ($it !== culcd_Demand_DoNotAttackUs) {
+            $$this$filter$iv = $it.$agreedToDemand;
+            $ptr = 30;
             continue main;
         }
-        $ptr = 32;
+        $ptr = 31;
         continue main;
+    case 28:
+        culc_PopupAlert__init_($$this$filter$iv, $element$iv$iv, $destination$iv$iv);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $destination$iv$iv = $rt_nullCheck($demand_0);
+        $ptr = 29;
     case 29:
-        culc_PopupAlert__init_($demand, var$14, var$9);
+        $destination$iv$iv.$add($$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = $rt_nullCheck(var$13);
-        $ptr = 30;
+        $$this$filter$iv = $it.$violationOccurred;
+        $ptr = 19;
+        continue main;
     case 30:
-        var$9.$add($demand);
+        culcd_DiplomacyManager_removeFlag($demand, $$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = var$11.$violationOccurred;
-        $ptr = 17;
+        $$this$filter$iv = $it.$violationOccurred;
+        $ptr = 19;
         continue main;
     case 31:
-        culcd_DiplomacyManager_removeFlag(var$12, $demand);
+        $tmp = culcd_DiplomacyManager_getCommonKnownCivs($demand);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = var$11.$violationOccurred;
-        $ptr = 17;
-        continue main;
+        $$this$filter$iv = $tmp;
+        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
+        $ptr = 32;
     case 32:
-        $tmp = culcd_DiplomacyManager_getCommonKnownCivs(var$12);
+        $tmp = ju_HashSet_iterator($$this$filter$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = $tmp;
-        $demand = $rt_nullCheck($demand);
+        $$this$filter$iv = $tmp;
+        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
         $ptr = 33;
     case 33:
-        $tmp = ju_HashSet_iterator($demand);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $demand = $tmp;
-        $demand = $rt_nullCheck($demand);
-        $ptr = 34;
-    case 34:
-        $tmp = $demand.$hasNext();
+        $tmp = $$this$filter$iv.$hasNext();
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (!var$5) {
-            $demand = var$11.$agreedToDemand;
-            $ptr = 31;
+            $$this$filter$iv = $it.$agreedToDemand;
+            $ptr = 30;
             continue main;
         }
+        $ptr = 34;
+    case 34:
+        $tmp = $$this$filter$iv.$next();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $destination$iv$iv = $tmp;
+        $destination$iv$iv = $rt_nullCheck($rt_castToClass($destination$iv$iv, culc_Civilization));
         $ptr = 35;
     case 35:
-        $tmp = $demand.$next();
+        $tmp = culc_Civilization_getDiplomacyManager($destination$iv$iv, var$13);
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = $tmp;
-        var$9 = $rt_nullCheck($rt_castToClass(var$9, culc_Civilization));
+        $destination$iv$iv = $tmp;
         $ptr = 36;
     case 36:
-        $tmp = culc_Civilization_getDiplomacyManager(var$9, var$13);
+        kji_Intrinsics_checkNotNull($destination$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        var$9 = $tmp;
         $ptr = 37;
     case 37:
-        kji_Intrinsics_checkNotNull(var$9);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $ptr = 38;
-    case 38:
         culcd_DiplomaticModifiers_$callClinit();
         if ($rt_suspending()) {
             break main;
         }
-        var$14 = culcd_DiplomaticModifiers_BetrayedPromiseToNotAttackOtherCiv;
-        var$16 = (-10.0);
-        var$9 = $rt_nullCheck(var$9);
-        $ptr = 39;
-    case 39:
-        culcd_DiplomacyManager_addDiminishingModifier(var$9, var$14, var$16);
+        $element$iv$iv = culcd_DiplomaticModifiers_BetrayedPromiseToNotAttackOtherCiv;
+        var$15 = (-10.0);
+        $destination$iv$iv = $rt_nullCheck($destination$iv$iv);
+        $ptr = 38;
+    case 38:
+        culcd_DiplomacyManager_addDiminishingModifier($destination$iv$iv, $element$iv$iv, var$15);
         if ($rt_suspending()) {
             break main;
         }
-        $demand = $rt_nullCheck($demand);
-        $ptr = 34;
+        $$this$filter$iv = $rt_nullCheck($$this$filter$iv);
+        $ptr = 33;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $civView, $civView_0, $civInfo, $demand, var$5, $otherCiv, $diploManager, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, $ptr);
+    $rt_nativeThread().push($this, $civView, $civView_0, $$this$filter$iv, $destination$iv$iv, var$5, $element$iv$iv, $otherCiv, $diploManager, var$9, $demand, $it, $demand_0, var$13, var$14, var$15, $ptr);
 },
 culac_NextTurnAutomation_getForeignCityNearCapital = ($this, $capital, $foreignCiv) => {
     let $minDistance, $currentDistance, $foreignCity, $foreignCity_0, var$7, $ptr, $tmp;
@@ -1050582,151 +1050796,143 @@ culac_NextTurnAutomation_valueCityStateAlliance$canProvideStat = ($bonuses, $sta
     }}
     $rt_nativeThread().push($bonuses, $stat, $$this$any$iv, var$4, $element$iv, $it, var$7, $ptr);
 },
-culac_NextTurnAutomation_chooseTechToResearch$getGroupedResearchableTechs = $civInfo => {
-    let $civInfo_0, $$this$groupBy$iv, $destination$iv$iv, var$5, $element$iv$iv, $key$iv$iv, $answer$iv$iv$iv, $list$iv$iv, $ptr, $tmp;
+culac_NextTurnAutomation_chooseTechToResearch$getGroupedResearchableTechs = ($$civView, $civInfo) => {
+    let $$this$groupBy$iv, $destination$iv$iv, var$5, $element$iv$iv, $key$iv$iv, $answer$iv$iv$iv, $list$iv$iv, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();$list$iv$iv = $thread.pop();$answer$iv$iv$iv = $thread.pop();$key$iv$iv = $thread.pop();$element$iv$iv = $thread.pop();var$5 = $thread.pop();$destination$iv$iv = $thread.pop();$$this$groupBy$iv = $thread.pop();$civInfo_0 = $thread.pop();$civInfo = $thread.pop();
+        $ptr = $thread.pop();$list$iv$iv = $thread.pop();$answer$iv$iv$iv = $thread.pop();$key$iv$iv = $thread.pop();$element$iv$iv = $thread.pop();var$5 = $thread.pop();$destination$iv$iv = $thread.pop();$$this$groupBy$iv = $thread.pop();$civInfo = $thread.pop();$$civView = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
         culac_NextTurnAutomation_$callClinit();
-        $civInfo_0 = $rt_nullCheck($civInfo);
+        $$civView = $rt_nullCheck($$civView);
         $ptr = 1;
     case 1:
-        $tmp = culc_Civilization_getGameInfo($civInfo_0);
+        $tmp = cuv_ForeignCivView_getRuleset($$civView);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
-        $civInfo = $rt_nullCheck($civInfo);
+        $$civView = $tmp;
+        $$civView = $rt_nullCheck(($rt_nullCheck($$civView)).$technologies);
         $ptr = 2;
     case 2:
-        $tmp = cul_GameInfo_getRuleset($civInfo);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civInfo = $tmp;
-        $civInfo = $rt_nullCheck(($rt_nullCheck($civInfo)).$technologies);
-        $ptr = 3;
-    case 3:
-        $tmp = $civInfo.$values();
+        $tmp = $$civView.$values();
         if ($rt_suspending()) {
             break main;
         }
         $$this$groupBy$iv = $tmp;
-        $civInfo = $rt_s(302);
+        $$civView = $rt_s(302);
+        $ptr = 3;
+    case 3:
+        kji_Intrinsics_checkNotNullExpressionValue($$this$groupBy$iv, $$civView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$civView = $$this$groupBy$iv;
         $ptr = 4;
     case 4:
-        kji_Intrinsics_checkNotNullExpressionValue($$this$groupBy$iv, $civInfo);
+        $tmp = kc_CollectionsKt___CollectionsKt_asSequence($$civView);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $$this$groupBy$iv;
+        $$civView = $tmp;
+        $$this$groupBy$iv = new culac_NextTurnAutomation$chooseTechToResearch$getGroupedResearchableTechs$lambda$_28_0;
+        $$this$groupBy$iv.$_0707 = $civInfo;
         $ptr = 5;
     case 5:
-        $tmp = kc_CollectionsKt___CollectionsKt_asSequence($civInfo);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civInfo = $tmp;
-        $$this$groupBy$iv = new culac_NextTurnAutomation$chooseTechToResearch$getGroupedResearchableTechs$lambda$_28_0;
-        $$this$groupBy$iv.$_0707 = $civInfo_0;
-        $ptr = 6;
-    case 6:
-        $tmp = ks_SequencesKt___SequencesKt_filter($civInfo, $$this$groupBy$iv);
+        $tmp = ks_SequencesKt___SequencesKt_filter($$civView, $$this$groupBy$iv);
         if ($rt_suspending()) {
             break main;
         }
         $$this$groupBy$iv = $tmp;
         $destination$iv$iv = ju_LinkedHashMap__init_();
-        $civInfo = $rt_nullCheck($$this$groupBy$iv);
-        $ptr = 7;
-    case 7:
-        $tmp = ks_FilteringSequence_iterator($civInfo);
+        $$civView = $rt_nullCheck($$this$groupBy$iv);
+        $ptr = 6;
+    case 6:
+        $tmp = ks_FilteringSequence_iterator($$civView);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
-        $$this$groupBy$iv = $rt_nullCheck($civInfo);
-        $ptr = 8;
-    case 8:
-        $tmp = ks_FilteringSequence$iterator$1_hasNext($$this$groupBy$iv);
+        $$civView = $tmp;
+        $civInfo = $rt_nullCheck($$civView);
+        $ptr = 7;
+    case 7:
+        $tmp = ks_FilteringSequence$iterator$1_hasNext($civInfo);
         if ($rt_suspending()) {
             break main;
         }
         var$5 = $tmp;
         if (!var$5) {
-            $ptr = 9;
+            $ptr = 8;
             continue main;
         }
-        $ptr = 12;
+        $ptr = 11;
         continue main;
-    case 9:
+    case 8:
         $tmp = kc_MapsKt__MapsJVMKt_toSortedMap($destination$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $tmp;
-        $civInfo = ju_TreeMap_values($rt_nullCheck($civInfo));
-        $$this$groupBy$iv = $rt_s(302);
+        $$civView = $tmp;
+        $$civView = ju_TreeMap_values($rt_nullCheck($$civView));
+        $civInfo = $rt_s(302);
+        $ptr = 9;
+    case 9:
+        kji_Intrinsics_checkNotNullExpressionValue($$civView, $civInfo);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$civView = $$civView;
         $ptr = 10;
     case 10:
-        kji_Intrinsics_checkNotNullExpressionValue($civInfo, $$this$groupBy$iv);
+        $tmp = kc_CollectionsKt___CollectionsKt_toList($$civView);
         if ($rt_suspending()) {
             break main;
         }
-        $civInfo = $civInfo;
-        $ptr = 11;
+        $$civView = $tmp;
+        return $$civView;
     case 11:
-        $tmp = kc_CollectionsKt___CollectionsKt_toList($civInfo);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civInfo = $tmp;
-        return $civInfo;
-    case 12:
-        $tmp = ks_FilteringSequence$iterator$1_next($$this$groupBy$iv);
+        $tmp = ks_FilteringSequence$iterator$1_next($civInfo);
         if ($rt_suspending()) {
             break main;
         }
         $element$iv$iv = $tmp;
         $key$iv$iv = jl_Integer_valueOf(($rt_nullCheck($rt_castToClass($element$iv$iv, cumrt_Technology))).$cost1);
-        $civInfo_0 = $rt_nullCheck($destination$iv$iv);
-        $ptr = 13;
-    case 13:
-        $tmp = ju_LinkedHashMap_get($civInfo_0, $key$iv$iv);
+        $$this$groupBy$iv = $rt_nullCheck($destination$iv$iv);
+        $ptr = 12;
+    case 12:
+        $tmp = ju_LinkedHashMap_get($$this$groupBy$iv, $key$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         $answer$iv$iv$iv = $tmp;
         if ($answer$iv$iv$iv === null) {
             $answer$iv$iv$iv = ju_ArrayList__init_();
-            $ptr = 14;
+            $ptr = 13;
             continue main;
         }
         $list$iv$iv = $rt_nullCheck($rt_castToInterface($answer$iv$iv$iv, ju_List));
-        $ptr = 15;
+        $ptr = 14;
         continue main;
-    case 14:
-        ju_LinkedHashMap_put($civInfo_0, $key$iv$iv, $answer$iv$iv$iv);
+    case 13:
+        ju_LinkedHashMap_put($$this$groupBy$iv, $key$iv$iv, $answer$iv$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
         $list$iv$iv = $rt_nullCheck($rt_castToInterface($answer$iv$iv$iv, ju_List));
-        $ptr = 15;
-    case 15:
+        $ptr = 14;
+    case 14:
         $list$iv$iv.$add($element$iv$iv);
         if ($rt_suspending()) {
             break main;
         }
-        $$this$groupBy$iv = $rt_nullCheck($civInfo);
-        $ptr = 8;
+        $civInfo = $rt_nullCheck($$civView);
+        $ptr = 7;
         continue main;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($civInfo, $civInfo_0, $$this$groupBy$iv, $destination$iv$iv, var$5, $element$iv$iv, $key$iv$iv, $answer$iv$iv$iv, $list$iv$iv, $ptr);
+    $rt_nativeThread().push($$civView, $civInfo, $$this$groupBy$iv, $destination$iv$iv, var$5, $element$iv$iv, $key$iv$iv, $answer$iv$iv$iv, $list$iv$iv, $ptr);
 },
 culac_NextTurnAutomation_automateUnits$unitsInPriorityOrder = ($unitsAtStart, $isAtWar, $$cache) => {
     let $$this$sortedBy$iv, $ptr, $tmp;
@@ -1701636,396 +1701842,6 @@ culac_BarbarianAutomation_automateUnit = ($this, $unit) => {
 },
 culac_AlertPopupAutomation = $rt_classWithoutFields(),
 culac_AlertPopupAutomation_INSTANCE = null,
-culac_AlertPopupAutomation_respondToAlert = ($this, $civView, $alertView) => {
-    let $alertView_0, var$4, var$5, var$6, var$7, var$8, $ptr, $tmp;
-    $ptr = 0;
-    if ($rt_resuming()) {
-        let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$8 = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();var$5 = $thread.pop();var$4 = $thread.pop();$alertView_0 = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
-    }
-    main: while (true) { switch ($ptr) {
-    case 0:
-        $alertView_0 = $rt_nullCheck($alertView);
-        $alertView = $alertView_0.$type23;
-        $ptr = 1;
-    case 1:
-        culac_AlertPopupAutomation$WhenMappings_$callClinit();
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$4 = culac_AlertPopupAutomation$WhenMappings_$EnumSwitchMapping$0;
-        var$5 = ($rt_nullCheck($alertView)).$ordinal0;
-        var$4 = ($rt_nullCheck(var$4)).data;
-        switch (var$4[$rt_checkBounds(var$5, var$4)]) {
-            case 1:
-                $alertView = $alertView_0.$name17;
-                $civView = $rt_nullCheck($civView);
-                $ptr = 2;
-                continue main;
-            case 2:
-                var$6 = $alertView_0.$name17;
-                $alertView = $alertView_0.$actionNames;
-                $ptr = 3;
-                continue main;
-            case 3:
-                $alertView = $rt_nullCheck($alertView_0.$actionNames);
-                $ptr = 5;
-                continue main;
-            case 4:
-                $alertView = ($rt_nullCheck($civView)).$gameView;
-                var$6 = $alertView_0.$value13;
-                $alertView = $rt_nullCheck($alertView);
-                $ptr = 6;
-                continue main;
-            case 5:
-                $alertView_0 = $alertView_0.$name17;
-                $alertView = $rt_s(8086);
-                $civView = $rt_nullCheck($civView);
-                $ptr = 7;
-                continue main;
-            case 6:
-                $ptr = 8;
-                continue main;
-            case 7:
-                $ptr = 9;
-                continue main;
-            case 8:
-                $ptr = 10;
-                continue main;
-            case 9:
-                $alertView_0 = $alertView_0.$name17;
-                $alertView = $rt_s(872);
-                $civView = $rt_nullCheck($civView);
-                $ptr = 11;
-                continue main;
-            case 10:
-                var$6 = $alertView_0.$name17;
-                $alertView = $alertView_0.$actionNames;
-                $ptr = 12;
-                continue main;
-            case 11:
-                $ptr = 14;
-                continue main;
-            case 12:
-                $ptr = 16;
-                continue main;
-            case 13:
-                $ptr = 18;
-                continue main;
-            case 14:
-                $ptr = 20;
-                continue main;
-            case 15:
-            case 16:
-            case 17:
-            case 18:
-            case 19:
-            case 20:
-            case 21:
-            case 22:
-            case 23:
-            case 24:
-            case 25:
-            case 26:
-            case 27:
-            case 28:
-            case 29:
-            case 30:
-                $alertView = $alertView_0.$name17;
-                $civView = $rt_nullCheck($civView);
-                $ptr = 22;
-                continue main;
-            default:
-        }
-        $civView = new k_NoWhenBranchMatchedException;
-        jl_Throwable__init_0($civView);
-        $rt_throw($civView);
-    case 2:
-        cuv_CivView_dismissAlert($civView, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 3:
-        $tmp = kc_CollectionsKt___CollectionsKt_last($alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = $tmp;
-        $alertView = $rt_castToClass($alertView, jl_String);
-        $civView = $rt_nullCheck($civView);
-        $ptr = 4;
-    case 4:
-        cuv_CivView_activateAlertAction($civView, var$6, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 5:
-        $tmp = $alertView.$iterator();
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$6 = $tmp;
-        var$6 = $rt_nullCheck(var$6);
-        $ptr = 23;
-        continue main;
-    case 6:
-        $tmp = cuv_GameView_getForeignCivView0($alertView, var$6);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = $tmp;
-        if ($alertView !== null) {
-            $ptr = 24;
-            continue main;
-        }
-        return;
-    case 7:
-        cuv_CivView_activateAlertAction($civView, $alertView_0, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 8:
-        culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor($this, $civView, $alertView_0);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 9:
-        culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor($this, $civView, $alertView_0);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 10:
-        culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor($this, $civView, $alertView_0);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 11:
-        cuv_CivView_activateAlertAction($civView, $alertView_0, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 12:
-        $tmp = kc_CollectionsKt___CollectionsKt_last($alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = $tmp;
-        $alertView = $rt_castToClass($alertView, jl_String);
-        $civView = $rt_nullCheck($civView);
-        $ptr = 13;
-    case 13:
-        cuv_CivView_activateAlertAction($civView, var$6, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 14:
-        culcd_Demand_$callClinit();
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = culcd_Demand_DoNotSettleNearUs;
-        $ptr = 15;
-    case 15:
-        culac_AlertPopupAutomation_respondToDemand($this, $civView, $alertView_0, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 16:
-        culcd_Demand_$callClinit();
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = culcd_Demand_DoNotSpreadReligion;
-        $ptr = 17;
-    case 17:
-        culac_AlertPopupAutomation_respondToDemand($this, $civView, $alertView_0, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 18:
-        culcd_Demand_$callClinit();
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = culcd_Demand_DontSpyOnUs;
-        $ptr = 19;
-    case 19:
-        culac_AlertPopupAutomation_respondToDemand($this, $civView, $alertView_0, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 20:
-        culcd_Demand_$callClinit();
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = culcd_Demand_DoNotAttackUs;
-        $ptr = 21;
-    case 21:
-        culac_AlertPopupAutomation_respondToDemand($this, $civView, $alertView_0, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 22:
-        cuv_CivView_dismissAlert($civView, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 23:
-        $tmp = var$6.$hasNext();
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$5 = $tmp;
-        if (!var$5) {
-            var$7 = null;
-            $alertView = $rt_castToClass(var$7, jl_String);
-            var$6 = $alertView_0.$name17;
-            if ($alertView !== null) {
-                $civView = $rt_nullCheck($civView);
-                $ptr = 30;
-                continue main;
-            }
-            $alertView = $alertView_0.$actionNames;
-            $ptr = 29;
-            continue main;
-        }
-        $ptr = 25;
-        continue main;
-    case 24:
-        $tmp = cuv_ForeignCivView_isDefeated($alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$5 = $tmp;
-        if (!var$5) {
-            $alertView = $alertView.$civ1;
-            var$6 = $rt_nullCheck($civView);
-            $civView = $rt_nullCheck(($rt_nullCheck(var$6.$civ1)).$diplomacyFunctions);
-            $ptr = 27;
-            continue main;
-        }
-        return;
-    case 25:
-        $tmp = var$6.$next();
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$7 = $tmp;
-        var$8 = $rt_castToClass(var$7, jl_String);
-        $alertView = $rt_s(8091);
-        $ptr = 26;
-    case 26:
-        $tmp = kji_Intrinsics_areEqual(var$8, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$5 = $tmp;
-        if (var$5) {
-            $alertView = $rt_castToClass(var$7, jl_String);
-            var$6 = $alertView_0.$name17;
-            if ($alertView !== null) {
-                $civView = $rt_nullCheck($civView);
-                $ptr = 30;
-                continue main;
-            }
-            $alertView = $alertView_0.$actionNames;
-            $ptr = 29;
-            continue main;
-        }
-        var$6 = $rt_nullCheck(var$6);
-        $ptr = 23;
-        continue main;
-    case 27:
-        $tmp = culcd_DiplomacyFunctions_canSignDeclarationOfFriendshipWith($civView, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$5 = $tmp;
-        if (!var$5) {
-            if (0) {
-                $civView = $alertView_0.$actionNames;
-                $ptr = 32;
-                continue main;
-            }
-            $civView = $alertView_0.$actionNames;
-            $ptr = 31;
-            continue main;
-        }
-        culac_DiplomacyAutomation_$callClinit();
-        $civView = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
-        $ptr = 28;
-    case 28:
-        $tmp = culac_DiplomacyAutomation_wantsToSignDeclarationOfFrienship$Unciv_core($civView, var$6, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        var$5 = $tmp;
-        if (var$5 ? 1 : 0) {
-            $civView = $alertView_0.$actionNames;
-            $ptr = 32;
-            continue main;
-        }
-        $civView = $alertView_0.$actionNames;
-        $ptr = 31;
-        continue main;
-    case 29:
-        $tmp = kc_CollectionsKt___CollectionsKt_first($alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $alertView = $tmp;
-        $alertView = $rt_castToClass($alertView, jl_String);
-        $civView = $rt_nullCheck($civView);
-        $ptr = 30;
-    case 30:
-        cuv_CivView_activateAlertAction($civView, var$6, $alertView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    case 31:
-        $tmp = kc_CollectionsKt___CollectionsKt_last($civView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $tmp;
-        $civView = $rt_castToClass($civView, jl_String);
-        $alertView = $alertView_0.$name17;
-        $ptr = 33;
-        continue main;
-    case 32:
-        $tmp = kc_CollectionsKt___CollectionsKt_first($civView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $civView = $tmp;
-        $civView = $rt_castToClass($civView, jl_String);
-        $alertView = $alertView_0.$name17;
-        $ptr = 33;
-    case 33:
-        cuv_CivView_activateAlertAction(var$6, $alertView, $civView);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return;
-    default: $rt_invalidPointer();
-    }}
-    $rt_nativeThread().push($this, $civView, $alertView, $alertView_0, var$4, var$5, var$6, var$7, var$8, $ptr);
-},
 culac_AlertPopupAutomation_respondToDemand = ($this, $civView, $alertView, $demand) => {
     let $diploView, $alertView_0, $demandingCivView, $shouldAccept, $actionName, $ptr, $tmp;
     $ptr = 0;
@@ -1702135,6 +1701951,272 @@ culac_AlertPopupAutomation_respondToDemand = ($this, $civView, $alertView, $dema
     }}
     $rt_nativeThread().push($this, $civView, $alertView, $demand, $diploView, $alertView_0, $demandingCivView, $shouldAccept, $actionName, $ptr);
 },
+culac_AlertPopupAutomation_respondToDeclarationOfFriendship = ($this, $civView, $alertView) => {
+    let $requestingCivView, $actionName, $shouldAccept, $civView_0, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();$civView_0 = $thread.pop();$shouldAccept = $thread.pop();$actionName = $thread.pop();$requestingCivView = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        $requestingCivView = ($rt_nullCheck($civView)).$gameView;
+        $alertView = $rt_nullCheck($alertView);
+        $actionName = $alertView.$value13;
+        $requestingCivView = $rt_nullCheck($requestingCivView);
+        $ptr = 1;
+    case 1:
+        $tmp = cuv_GameView_getForeignCivView0($requestingCivView, $actionName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $requestingCivView = $tmp;
+        if ($requestingCivView !== null) {
+            $ptr = 2;
+            continue main;
+        }
+        return;
+    case 2:
+        $tmp = cuv_ForeignCivView_isDefeated($requestingCivView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $shouldAccept = $tmp;
+        if (!$shouldAccept) {
+            $requestingCivView = $requestingCivView.$civ1;
+            $civView_0 = $rt_nullCheck($civView);
+            $civView = $rt_nullCheck(($rt_nullCheck($civView_0.$civ1)).$diplomacyFunctions);
+            $ptr = 3;
+            continue main;
+        }
+        return;
+    case 3:
+        $tmp = culcd_DiplomacyFunctions_canSignDeclarationOfFriendshipWith($civView, $requestingCivView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $shouldAccept = $tmp;
+        if (!$shouldAccept) {
+            if (0) {
+                $civView = $alertView.$actionNames;
+                $ptr = 6;
+                continue main;
+            }
+            $civView = $alertView.$actionNames;
+            $ptr = 5;
+            continue main;
+        }
+        culac_DiplomacyAutomation_$callClinit();
+        $civView = $rt_nullCheck(culac_DiplomacyAutomation_INSTANCE);
+        $ptr = 4;
+    case 4:
+        $tmp = culac_DiplomacyAutomation_wantsToSignDeclarationOfFrienship$Unciv_core($civView, $civView_0, $requestingCivView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $shouldAccept = $tmp;
+        if ($shouldAccept ? 1 : 0) {
+            $civView = $alertView.$actionNames;
+            $ptr = 6;
+            continue main;
+        }
+        $civView = $alertView.$actionNames;
+        $ptr = 5;
+    case 5:
+        $tmp = kc_CollectionsKt___CollectionsKt_last($civView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $tmp;
+        $actionName = $rt_castToClass($civView, jl_String);
+        $civView = $alertView.$name17;
+        $ptr = 7;
+        continue main;
+    case 6:
+        $tmp = kc_CollectionsKt___CollectionsKt_first($civView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $civView = $tmp;
+        $actionName = $rt_castToClass($civView, jl_String);
+        $civView = $alertView.$name17;
+        $ptr = 7;
+    case 7:
+        cuv_CivView_activateAlertAction($civView_0, $civView, $actionName);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $alertView, $requestingCivView, $actionName, $shouldAccept, $civView_0, $ptr);
+},
+culac_AlertPopupAutomation_respondToCityConquered = ($this, $civView, $alertView) => {
+    let $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        $alertView = ($rt_nullCheck($alertView)).$name17;
+        $civView = $rt_nullCheck($civView);
+        $ptr = 1;
+    case 1:
+        cuv_CivView_dismissAlert($civView, $alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $alertView, $ptr);
+},
+culac_AlertPopupAutomation_respondToCityTraded = ($this, $civView, $alertView) => {
+    let var$3, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();var$3 = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        $alertView = $rt_nullCheck($alertView);
+        var$3 = $alertView.$name17;
+        $alertView = $alertView.$actionNames;
+        $ptr = 1;
+    case 1:
+        $tmp = kc_CollectionsKt___CollectionsKt_last($alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $alertView = $tmp;
+        $alertView = $rt_castToClass($alertView, jl_String);
+        $civView = $rt_nullCheck($civView);
+        $ptr = 2;
+    case 2:
+        cuv_CivView_activateAlertAction($civView, var$3, $alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $alertView, var$3, $ptr);
+},
+culac_AlertPopupAutomation_respondToDiplomaticMarriage = ($this, $civView, $alertView) => {
+    let $alertView_0, $$this$firstOrNull$iv, var$5, $element$iv, $annexAction, $it, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();$it = $thread.pop();$annexAction = $thread.pop();$element$iv = $thread.pop();var$5 = $thread.pop();$$this$firstOrNull$iv = $thread.pop();$alertView_0 = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        $alertView_0 = $rt_nullCheck($alertView);
+        $$this$firstOrNull$iv = $rt_nullCheck($alertView_0.$actionNames);
+        $ptr = 1;
+    case 1:
+        $tmp = $$this$firstOrNull$iv.$iterator();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $$this$firstOrNull$iv = $tmp;
+        $$this$firstOrNull$iv = $rt_nullCheck($$this$firstOrNull$iv);
+        $ptr = 2;
+    case 2:
+        $tmp = $$this$firstOrNull$iv.$hasNext();
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$5 = $tmp;
+        if (!var$5) {
+            $element$iv = null;
+            $annexAction = $rt_castToClass($element$iv, jl_String);
+            $$this$firstOrNull$iv = $alertView_0.$name17;
+            if ($annexAction !== null) {
+                $civView = $rt_nullCheck($civView);
+                $ptr = 6;
+                continue main;
+            }
+            $alertView = $alertView_0.$actionNames;
+            $ptr = 5;
+            continue main;
+        }
+        $ptr = 3;
+    case 3:
+        $tmp = $$this$firstOrNull$iv.$next();
+        if ($rt_suspending()) {
+            break main;
+        }
+        $element$iv = $tmp;
+        $it = $rt_castToClass($element$iv, jl_String);
+        $alertView = $rt_s(8091);
+        $ptr = 4;
+    case 4:
+        $tmp = kji_Intrinsics_areEqual($it, $alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        var$5 = $tmp;
+        if (var$5) {
+            $annexAction = $rt_castToClass($element$iv, jl_String);
+            $$this$firstOrNull$iv = $alertView_0.$name17;
+            if ($annexAction !== null) {
+                $civView = $rt_nullCheck($civView);
+                $ptr = 6;
+                continue main;
+            }
+            $alertView = $alertView_0.$actionNames;
+            $ptr = 5;
+            continue main;
+        }
+        $$this$firstOrNull$iv = $rt_nullCheck($$this$firstOrNull$iv);
+        $ptr = 2;
+        continue main;
+    case 5:
+        $tmp = kc_CollectionsKt___CollectionsKt_first($alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $alertView = $tmp;
+        $annexAction = $rt_castToClass($alertView, jl_String);
+        $civView = $rt_nullCheck($civView);
+        $ptr = 6;
+    case 6:
+        cuv_CivView_activateAlertAction($civView, $$this$firstOrNull$iv, $annexAction);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $alertView, $alertView_0, $$this$firstOrNull$iv, var$5, $element$iv, $annexAction, $it, $ptr);
+},
+culac_AlertPopupAutomation_respondToDenounced = ($this, $civView, $alertView) => {
+    let var$3, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();var$3 = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        var$3 = ($rt_nullCheck($alertView)).$name17;
+        $alertView = $rt_s(8086);
+        $civView = $rt_nullCheck($civView);
+        $ptr = 1;
+    case 1:
+        cuv_CivView_activateAlertAction($civView, var$3, $alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $alertView, var$3, $ptr);
+},
 culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor = ($this, $civView, $alertView) => {
     let var$3, $ptr, $tmp;
     $ptr = 0;
@@ -1702149,6 +1702231,61 @@ culac_AlertPopupAutomation_respondToBulliedOrAttackedMinor = ($this, $civView, $
         $civView = $rt_nullCheck($civView);
         $ptr = 1;
     case 1:
+        cuv_CivView_activateAlertAction($civView, var$3, $alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $alertView, var$3, $ptr);
+},
+culac_AlertPopupAutomation_respondToRecapturedCivilian = ($this, $civView, $alertView) => {
+    let var$3, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();var$3 = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        var$3 = ($rt_nullCheck($alertView)).$name17;
+        $alertView = $rt_s(872);
+        $civView = $rt_nullCheck($civView);
+        $ptr = 1;
+    case 1:
+        cuv_CivView_activateAlertAction($civView, var$3, $alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        return;
+    default: $rt_invalidPointer();
+    }}
+    $rt_nativeThread().push($this, $civView, $alertView, var$3, $ptr);
+},
+culac_AlertPopupAutomation_respondToGameHasBeenWon = ($this, $civView, $alertView) => {
+    let var$3, $ptr, $tmp;
+    $ptr = 0;
+    if ($rt_resuming()) {
+        let $thread = $rt_nativeThread();
+        $ptr = $thread.pop();var$3 = $thread.pop();$alertView = $thread.pop();$civView = $thread.pop();$this = $thread.pop();
+    }
+    main: while (true) { switch ($ptr) {
+    case 0:
+        $alertView = $rt_nullCheck($alertView);
+        var$3 = $alertView.$name17;
+        $alertView = $alertView.$actionNames;
+        $ptr = 1;
+    case 1:
+        $tmp = kc_CollectionsKt___CollectionsKt_last($alertView);
+        if ($rt_suspending()) {
+            break main;
+        }
+        $alertView = $tmp;
+        $alertView = $rt_castToClass($alertView, jl_String);
+        $civView = $rt_nullCheck($civView);
+        $ptr = 2;
+    case 2:
         cuv_CivView_activateAlertAction($civView, var$3, $alertView);
         if ($rt_suspending()) {
             break main;
@@ -1734330,30 +1734467,6 @@ let culac_TradeAutomation$exchangeLuxuries$lambda$_3_0_invoke = (var$0, var$1) =
     default: $rt_invalidPointer();
     }}
     $rt_nativeThread().push(var$0, var$1, var$2, var$3, var$4, $ptr);
-},
-culac_NextTurnAutomation$issueRequests$lambda$_24_0 = $rt_classWithoutFields(),
-culac_NextTurnAutomation$issueRequests$lambda$_24_0_invoke = (var$0, var$1) => {
-    let var$2, $ptr, $tmp;
-    $ptr = 0;
-    if ($rt_resuming()) {
-        let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$2 = $thread.pop();var$1 = $thread.pop();var$0 = $thread.pop();
-    }
-    main: while (true) { switch ($ptr) {
-    case 0:
-        var$1 = $rt_castToClass(var$1, culc_Civilization);
-        culac_NextTurnAutomation_$callClinit();
-        var$2 = $rt_s(1448);
-        $ptr = 1;
-    case 1:
-        kji_Intrinsics_checkNotNullParameter(var$1, var$2);
-        if ($rt_suspending()) {
-            break main;
-        }
-        return jl_Boolean_valueOf(($rt_nullCheck(var$1)).$isMajorCiv0);
-    default: $rt_invalidPointer();
-    }}
-    $rt_nativeThread().push(var$0, var$1, var$2, $ptr);
 };
 function culac_NextTurnAutomation$adoptPolicy$lambda$_9_0() {
     jl_Object.call(this);
@@ -1948825,7 +1948938,6 @@ culac_DiplomacyAutomation$checkMilitaryPresenceNearBorder$Unciv_core$lambda$_14_
 culac_DiplomacyAutomation$checkMilitaryPresenceNearBorder$Unciv_core$lambda$_14_2, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_DiplomacyAutomation$checkMilitaryPresenceNearBorder$Unciv_core$lambda$_14_2_invoke)],
 culac_DiplomacyAutomation$checkMilitaryPresenceNearBorder$Unciv_core$lambda$_14_3, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_DiplomacyAutomation$checkMilitaryPresenceNearBorder$Unciv_core$lambda$_14_3_invoke)],
 culac_TradeAutomation$exchangeLuxuries$lambda$_3_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_TradeAutomation$exchangeLuxuries$lambda$_3_0_invoke)],
-culac_NextTurnAutomation$issueRequests$lambda$_24_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_NextTurnAutomation$issueRequests$lambda$_24_0_invoke)],
 culac_NextTurnAutomation$adoptPolicy$lambda$_9_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_NextTurnAutomation$adoptPolicy$lambda$_9_0_invoke)],
 culac_NextTurnAutomation$freeUpSpaceResources$lambda$_11_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_NextTurnAutomation$freeUpSpaceResources$lambda$_11_0_invoke)],
 culac_NextTurnAutomation$chooseTechToResearch$lambda$_8_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_NextTurnAutomation$chooseTechToResearch$lambda$_8_0_invoke)],
@@ -1948847,9 +1948959,9 @@ culac_NextTurnAutomation$trainSettler$lambda$_22_0, 0, jl_Object, [kjf_Function1
 culcd_CityStateFunctions$updateDiplomaticRelationshipForCityState$lambda$_29_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culcd_CityStateFunctions$updateDiplomaticRelationshipForCityState$lambda$_29_0_invoke)],
 culac_BarbarianManager$placeBarbarianEncampment$lambda$_10_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_BarbarianManager$placeBarbarianEncampment$lambda$_10_0_invoke)],
 culac_BarbarianManager$placeBarbarianEncampment$lambda$_10_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culac_BarbarianManager$placeBarbarianEncampment$lambda$_10_1_invoke)],
-cuusc_CityStatsTable$MiniStatsTable$update$lambda$_2_0, "CityStatsTable$MiniStatsTable$update$lambda$_2_0", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityStatsTable$MiniStatsTable$update$lambda$_2_0_invoke)]]);
-$rt_metadata([cbggg_ParticleEmitter, "ParticleEmitter", 33, jl_Object, [], 1, [0,0,0], 0, 0,
-cuuc_ParticleEffectFireworks$Companion, 0, jl_Object, [], 17, 0, 0, 0,
+cuusc_CityStatsTable$MiniStatsTable$update$lambda$_2_0, "CityStatsTable$MiniStatsTable$update$lambda$_2_0", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityStatsTable$MiniStatsTable$update$lambda$_2_0_invoke)],
+cbggg_ParticleEmitter, "ParticleEmitter", 33, jl_Object, [], 1, [0,0,0], 0, 0]);
+$rt_metadata([cuuc_ParticleEffectFireworks$Companion, 0, jl_Object, [], 17, 0, 0, 0,
 cuusc_CityConstructionsTable$updateAvailableConstructions$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusc_CityConstructionsTable$updateAvailableConstructions$1_invoke)],
 cuusc_CityScreenCityPickerTable$update$lambda$_1_0, "CityScreenCityPickerTable$update$lambda$_1_0", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityScreenCityPickerTable$update$lambda$_1_0_invoke)],
 cuusc_CityScreenCityPickerTable$update$lambda$_1_1, "CityScreenCityPickerTable$update$lambda$_1_1", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityScreenCityPickerTable$update$lambda$_1_1_invoke)],
@@ -1948897,9 +1949009,9 @@ cumrt_ResourceSupplyList$sumBy$lambda$_3_0, "ResourceSupplyList$sumBy$lambda$_3_
 cuus_UniqueTable$onUniqueSelected$lambda$_8_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuus_UniqueTable$onUniqueSelected$lambda$_8_0_invoke)],
 cuus_UniqueTable$onUniqueSelected$lambda$_8_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuus_UniqueTable$onUniqueSelected$lambda$_8_1_invoke)],
 cul_GameStarter$getOneStartingLocation$lambda$_21_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cul_GameStarter$getOneStartingLocation$lambda$_21_0_invoke)],
-cul_GameStarter$getOneStartingLocation$$inlined$sortedByDescending$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cul_GameStarter$getOneStartingLocation$$inlined$sortedByDescending$1_compare)]]);
-$rt_metadata([ki_SourcesJvmKt, 0, jl_Object, [], 17, 0, 0, 0,
-culcmq_QuestManager$WinnersAndLosers, "QuestManager$WinnersAndLosers", 110, jl_Object, [], 16, [culcmq_QuestManager,culcmq_QuestManager,"WinnersAndLosers"], 0, 0,
+cul_GameStarter$getOneStartingLocation$$inlined$sortedByDescending$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cul_GameStarter$getOneStartingLocation$$inlined$sortedByDescending$1_compare)],
+ki_SourcesJvmKt, 0, jl_Object, [], 17, 0, 0, 0]);
+$rt_metadata([culcmq_QuestManager$WinnersAndLosers, "QuestManager$WinnersAndLosers", 110, jl_Object, [], 16, [culcmq_QuestManager,culcmq_QuestManager,"WinnersAndLosers"], 0, 0,
 culcmq_QuestManager$handleGlobalQuest$lambda$_28_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culcmq_QuestManager$handleGlobalQuest$lambda$_28_0_invoke)],
 cum_Spy$stealTech$lambda$_15_0, "Spy$stealTech$lambda$_15_0", 37, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cum_Spy$stealTech$lambda$_15_0_invoke)],
 cum_Spy$stealTech$lambda$_15_1, "Spy$stealTech$lambda$_15_1", 37, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cum_Spy$stealTech$lambda$_15_1_invoke)],
@@ -1948947,9 +1949059,9 @@ cuusmt_MapEditorViewTab$update$lambda$_3_2, 0, jl_Object, [kjf_Function1], 1, 0,
 cuusmt_MapEditorViewTab$update$8$1, "MapEditorViewTab$update$8$1", 84, kji_FunctionReferenceImpl, [kjf_Function0], 32784, [cuusmt_MapEditorViewTab,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorViewTab$update$8$1_invoke)],
 cuusmt_MapEditorViewTab$update$lambda$_3_3, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorViewTab$update$lambda$_3_3_invoke)],
 cuusmt_MapEditorViewTab$update$lambda$_3_4, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorViewTab$update$lambda$_3_4_invoke)],
-cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, 0]);
-$rt_metadata([cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_1, "MapEditorGenerateTab$MapEditorNewMapTab$<init>$lambda$_0_1", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_1_invoke)],
-cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_2, "MapEditorGenerateTab$MapEditorNewMapTab$<init>$lambda$_0_2", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_2_invoke)],
+cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, 0,
+cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_1, "MapEditorGenerateTab$MapEditorNewMapTab$<init>$lambda$_0_1", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_1_invoke)]]);
+$rt_metadata([cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_2, "MapEditorGenerateTab$MapEditorNewMapTab$<init>$lambda$_0_2", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_2_invoke)],
 cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_3, "MapEditorGenerateTab$MapEditorNewMapTab$<init>$lambda$_0_3", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorGenerateTab$MapEditorNewMapTab$_init_$lambda$_0_3_invoke)],
 cuusm_MapGeneratorSteps, "MapGeneratorSteps", 83, jl_Enum, [], 65553, [0,0,0], () => cuusm_MapGeneratorSteps_$callClinit(), 0,
 cuusmt_MapEditorGenerateTab$MapEditorGenerateStepsTab$_init_$lambda$_0_0, "MapEditorGenerateTab$MapEditorGenerateStepsTab$<init>$lambda$_0_0", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorGenerateTab$MapEditorGenerateStepsTab$_init_$lambda$_0_0_invoke)],
@@ -1948997,9 +1949109,9 @@ cuuse_EspionageScreen$SpyLocationActionButton$1, "EspionageScreen$SpyLocationAct
 cuusd_CityStateDiplomacyTable$getCityStateDiplomacyTableHeader$addBonusLabels$lambda$_15_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusd_CityStateDiplomacyTable$getCityStateDiplomacyTableHeader$addBonusLabels$lambda$_15_0_invoke)],
 culcmq_QuestManager$WhenMappings, "QuestManager$WhenMappings", 110, jl_Object, [], 32785, [culcmq_QuestManager,culcmq_QuestManager,"WhenMappings"], () => culcmq_QuestManager$WhenMappings_$callClinit(), 0,
 culcmq_QuestManager$getScoreStringForGlobalQuest$lambda$_39_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culcmq_QuestManager$getScoreStringForGlobalQuest$lambda$_39_0_invoke)],
-cum_Spy$getEfficiencyModifier$lambda$_33_0, "Spy$getEfficiencyModifier$lambda$_33_0", 37, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cum_Spy$getEfficiencyModifier$lambda$_33_0_invoke)]]);
-$rt_metadata([cum_Spy$getEfficiencyModifier$lambda$_33_1, "Spy$getEfficiencyModifier$lambda$_33_1", 37, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cum_Spy$getEfficiencyModifier$lambda$_33_1_invoke)],
-culc_GreatPersonPointsBreakdown$Entry, "GreatPersonPointsBreakdown$Entry", 111, jl_Object, [], 17, [culc_GreatPersonPointsBreakdown,culc_GreatPersonPointsBreakdown,"Entry"], 0, 0,
+cum_Spy$getEfficiencyModifier$lambda$_33_0, "Spy$getEfficiencyModifier$lambda$_33_0", 37, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cum_Spy$getEfficiencyModifier$lambda$_33_0_invoke)],
+cum_Spy$getEfficiencyModifier$lambda$_33_1, "Spy$getEfficiencyModifier$lambda$_33_1", 37, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cum_Spy$getEfficiencyModifier$lambda$_33_1_invoke)]]);
+$rt_metadata([culc_GreatPersonPointsBreakdown$Entry, "GreatPersonPointsBreakdown$Entry", 111, jl_Object, [], 17, [culc_GreatPersonPointsBreakdown,culc_GreatPersonPointsBreakdown,"Entry"], 0, 0,
 culc_GreatPersonPointsBreakdown$_init_$lambda$_4_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culc_GreatPersonPointsBreakdown$_init_$lambda$_4_0_invoke)],
 culcd_CityStateFunctions$giveMilitaryUnitToPatron$randomGiftableUnit$lambda$_46_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culcd_CityStateFunctions$giveMilitaryUnitToPatron$randomGiftableUnit$lambda$_46_0_invoke)],
 culcd_CityStateFunctions$giveMilitaryUnitToPatron$randomGiftableUnit$lambda$_46_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culcd_CityStateFunctions$giveMilitaryUnitToPatron$randomGiftableUnit$lambda$_46_1_invoke)],
@@ -1949047,9 +1949159,9 @@ cuusc_CityConstructionsTable$getQueueEntry$lambda$_16_1, 0, jl_Object, [kjf_Func
 cuusc_CityConstructionsTable$updateQueuePreview$1$1, "CityConstructionsTable$updateQueuePreview$1$1", 80, cbgssu_ClickListener, [], 17, [cuusc_CityConstructionsTable,0,0], 0, ["$touchDown0", function(var_1, var_2, var_3, var_4, var_5) { return cuusc_CityConstructionsTable$updateQueuePreview$1$1_touchDown(this, var_1, var_2, var_3, var_4, var_5); }, "$touchUp0", function(var_1, var_2, var_3, var_4, var_5) { cuusc_CityConstructionsTable$updateQueuePreview$1$1_touchUp(this, var_1, var_2, var_3, var_4, var_5); }],
 cuuce_Scene2dExtensionsKt$allChildren$1, "Scene2dExtensionsKt$allChildren$1", 57, kcji_RestrictedSuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuuce_Scene2dExtensionsKt$allChildren$1_invokeSuspend), "$create0", $rt_wrapFunction2(cuuce_Scene2dExtensionsKt$allChildren$1_create), "$invoke2", $rt_wrapFunction2(cuuce_Scene2dExtensionsKt$allChildren$1_invoke)],
 cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_0_invoke)],
-cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_1, "ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_1", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_1_invoke)]]);
-$rt_metadata([cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_2, "ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_2", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_2_invoke)],
-cuusc_ConstructionInfoTable$showSellButton$lambda$_8_0, "ConstructionInfoTable$showSellButton$lambda$_8_0", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_ConstructionInfoTable$showSellButton$lambda$_8_0_invoke)],
+cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_1, "ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_1", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_1_invoke)],
+cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_2, "ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_2", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_ConstructionInfoTable$tryAddShowMissingCities$lambda$_5_2_invoke)]]);
+$rt_metadata([cuusc_ConstructionInfoTable$showSellButton$lambda$_8_0, "ConstructionInfoTable$showSellButton$lambda$_8_0", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_ConstructionInfoTable$showSellButton$lambda$_8_0_invoke)],
 cuusc_CityStatsTable$addText$lambda$_3_0, "CityStatsTable$addText$lambda$_3_0", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityStatsTable$addText$lambda$_3_0_invoke)],
 cuusc_CityStatsTable$addText$lambda$_3_1, "CityStatsTable$addText$lambda$_3_1", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityStatsTable$addText$lambda$_3_1_invoke)],
 cuusc_CityStatsTable$addText$lambda$_3_2, "CityStatsTable$addText$lambda$_3_2", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityStatsTable$addText$lambda$_3_2_invoke)],
@@ -1949097,9 +1949209,9 @@ cuusc_CityStatsTable$addBuildingButton$lambda$_8_0, 0, jl_Object, [kjf_Function1
 cuusc_CityStatsTable$addBuildingButton$lambda$_8_1, "CityStatsTable$addBuildingButton$lambda$_8_1", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CityStatsTable$addBuildingButton$lambda$_8_1_invoke)],
 cuusc_CityReligionInfoTable$asExpander$lambda$_5_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusc_CityReligionInfoTable$asExpander$lambda$_5_0_invoke)],
 cuv_TileView$getRoadPathingMap$lambda$_31_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, 0,
-culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_0_invoke)]]);
-$rt_metadata([culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_1_invoke)],
-cuv_TileView$getRoadPathToAny$lambda$_33_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, 0,
+culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_0_invoke)],
+culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culau_RoadBetweenCitiesAutomation$getTilesOfConnectedCities$lambda$_5_1_invoke)]]);
+$rt_metadata([cuv_TileView$getRoadPathToAny$lambda$_33_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, 0,
 culau_WorkerAutomation$chooseImprovement$lambda$_22_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culau_WorkerAutomation$chooseImprovement$lambda$_22_0_invoke)],
 culau_WorkerAutomation$chooseImprovement$lambda$_22_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culau_WorkerAutomation$chooseImprovement$lambda$_22_1_invoke)],
 culau_WorkerAutomation$chooseImprovement$lambda$_22_2, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culau_WorkerAutomation$chooseImprovement$lambda$_22_2_invoke)],
@@ -1949147,9 +1949259,9 @@ ikuijj_RawSourceChannel$awaitContent$1, "RawSourceChannel$awaitContent$1", 185, 
 ikuijj_RawSourceChannel$awaitContent$2, "RawSourceChannel$awaitContent$2", 185, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(ikuijj_RawSourceChannel$awaitContent$2_invokeSuspend), "$create0", $rt_wrapFunction2(ikuijj_RawSourceChannel$awaitContent$2_create), "$invoke2", $rt_wrapFunction2(ikuijj_RawSourceChannel$awaitContent$2_invoke)],
 cuuss_SaveGameScreen$doubleClickAction$lambda$_8_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuuss_SaveGameScreen$doubleClickAction$lambda$_8_0_invoke)],
 cuusv_VictoryScreenIllustrations, "VictoryScreenIllustrations", 88, cbgssu_Table, [cuucw_TabbedPager$IPageExtensions], 17, [0,0,0], () => cuusv_VictoryScreenIllustrations_$callClinit(), ["$activated", $rt_wrapFunction3(cuusv_VictoryScreenIllustrations_activated), "$deactivated", $rt_wrapFunction3(cuusv_VictoryScreenIllustrations_deactivated), "$getFixedContent", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations_getFixedContent)],
-cuusv_VictoryScreenIllustrations$Companion, "VictoryScreenIllustrations$Companion", 88, jl_Object, [], 17, [cuusv_VictoryScreenIllustrations,cuusv_VictoryScreenIllustrations,"Companion"], 0, 0]);
-$rt_metadata([ju_EnumMap$1$EntryImpl, "EnumMap$1$EntryImpl", 130, jl_Object, [ju_Map$Entry], 0, [ju_EnumMap$1,ju_EnumMap$1,0], 0, ["$getValue", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_getValue), "$equals", $rt_wrapFunction1(ju_EnumMap$1$EntryImpl_equals), "$hashCode", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_hashCode), "$toString", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_toString), "$getKey", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_getKey)],
-cuupo_DisplayTab$lateInitialize$3, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_DisplayTab$lateInitialize$3_get), "$set17", $rt_wrapFunction1(cuupo_DisplayTab$lateInitialize$3_set)],
+cuusv_VictoryScreenIllustrations$Companion, "VictoryScreenIllustrations$Companion", 88, jl_Object, [], 17, [cuusv_VictoryScreenIllustrations,cuusv_VictoryScreenIllustrations,"Companion"], 0, 0,
+ju_EnumMap$1$EntryImpl, "EnumMap$1$EntryImpl", 130, jl_Object, [ju_Map$Entry], 0, [ju_EnumMap$1,ju_EnumMap$1,0], 0, ["$getValue", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_getValue), "$equals", $rt_wrapFunction1(ju_EnumMap$1$EntryImpl_equals), "$hashCode", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_hashCode), "$toString", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_toString), "$getKey", $rt_wrapFunction0(ju_EnumMap$1$EntryImpl_getKey)]]);
+$rt_metadata([cuupo_DisplayTab$lateInitialize$3, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_DisplayTab$lateInitialize$3_get), "$set17", $rt_wrapFunction1(cuupo_DisplayTab$lateInitialize$3_set)],
 cuupo_DisplayTab$lateInitialize$lambda$_1_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuupo_DisplayTab$lateInitialize$lambda$_1_0_invoke)],
 cuupo_DisplayTab$lateInitialize$lambda$_1_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuupo_DisplayTab$lateInitialize$lambda$_1_1_invoke)],
 cuupo_DisplayTab$lateInitialize$6, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_DisplayTab$lateInitialize$6_get), "$set17", $rt_wrapFunction1(cuupo_DisplayTab$lateInitialize$6_set)],
@@ -1949197,9 +1949309,9 @@ cuupo_AutomationTab$lateInitialize$lambda$_5_3, 0, jl_Object, [kjf_Function1], 1
 cuupo_MultiplayerTab$lateInitialize$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$1_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$1_set)],
 cuupo_MultiplayerSelectBoxHelpers$RefreshSelectOptions, "MultiplayerSelectBoxHelpers$RefreshSelectOptions", 93, jl_Object, [], 17, [cuupo_MultiplayerSelectBoxHelpers,cuupo_MultiplayerSelectBoxHelpers,"RefreshSelectOptions"], 0, 0,
 cuupo_MultiplayerTab$lateInitialize$curRefreshSelect$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$curRefreshSelect$1_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$curRefreshSelect$1_set)],
-cuupo_MultiplayerTab$lateInitialize$2, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$2_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$2_set)]]);
-$rt_metadata([cuupo_MultiplayerTab$lateInitialize$allRefreshSelect$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$allRefreshSelect$1_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$allRefreshSelect$1_set)],
-cuupo_MultiplayerTab$lateInitialize$3, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$3_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$3_set)],
+cuupo_MultiplayerTab$lateInitialize$2, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$2_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$2_set)],
+cuupo_MultiplayerTab$lateInitialize$allRefreshSelect$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$allRefreshSelect$1_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$allRefreshSelect$1_set)]]);
+$rt_metadata([cuupo_MultiplayerTab$lateInitialize$3, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_MultiplayerTab$lateInitialize$3_get), "$set17", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$3_set)],
 culf_IMediaFinder, 0, jl_Object, [], 1537, 0, () => culf_IMediaFinder_$callClinit(), 0,
 culf_IMediaFinder$Sounds, 0, jl_Object, [culf_IMediaFinder], 1, 0, () => culf_IMediaFinder$Sounds_$callClinit(), 0,
 culf_IMediaFinder$LabeledSounds, 0, culf_IMediaFinder$Sounds, [], 17, 0, () => culf_IMediaFinder$LabeledSounds_$callClinit(), 0,
@@ -1949247,9 +1949359,9 @@ ksji_ComposerForUnsignedNumbers, 0, ksji_Composer, [], 17, 0, 0, ["$print6", $rt
 ksji_ComposerForUnquotedLiterals, 0, ksji_Composer, [], 17, 0, 0, ["$printQuoted", $rt_wrapFunction1(ksji_ComposerForUnquotedLiterals_printQuoted)],
 cuuso_InternationalProjectsOverviewTabKt, 0, jl_Object, [], 17, 0, 0, 0,
 cuusws_AutoPlayMenu$createContentTable$2, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$2_invoke)],
-cuusws_AutoPlayMenu$createContentTable$3, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$3_invoke)]]);
-$rt_metadata([cuusws_AutoPlayMenu$createContentTable$4, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$4_invoke)],
-cuusws_AutoPlayMenu$createContentTable$5, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$5_invoke)],
+cuusws_AutoPlayMenu$createContentTable$3, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$3_invoke)],
+cuusws_AutoPlayMenu$createContentTable$4, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$4_invoke)]]);
+$rt_metadata([cuusws_AutoPlayMenu$createContentTable$5, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$5_invoke)],
 cuusws_AutoPlayMenu$createContentTable$1, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$createContentTable$1_invoke)],
 cuusws_NextTurnMenu$createContentTable$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_NextTurnMenu$createContentTable$lambda$_1_0_invoke)],
 cuusws_NextTurnMenu$createContentTable$lambda$_1_1, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_NextTurnMenu$createContentTable$lambda$_1_1_invoke)],
@@ -1949299,9 +1949411,9 @@ cuupo_DisplayTab$addUnitSetSelectBox$lambda$_10_0, 0, jl_Object, [kjf_Function2]
 cuupo_DisplayTab$addSkinSelectBox$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_DisplayTab$addSkinSelectBox$1_get), "$set17", $rt_wrapFunction1(cuupo_DisplayTab$addSkinSelectBox$1_set)],
 cuupo_DisplayTab$addSkinSelectBox$lambda$_11_0, 0, jl_Object, [kjf_Function2], 1, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_DisplayTab$addSkinSelectBox$lambda$_11_0_invoke)],
 cuupo_DisplayTab$addNotificationScrollSelect$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, 0,
-cuupo_DisplayTab$addNotificationScrollSelect$lambda$_13_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, 0]);
-$rt_metadata([cuupo_OptionsPopupHelpers$addCheckbox$default$lambda$_6_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuupo_OptionsPopupHelpers$addCheckbox$default$lambda$_6_0_invoke)],
-cuupo_DisplayTab$addResetTutorials$lambda$_12_0, "DisplayTab$addResetTutorials$lambda$_12_0", 93, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuupo_DisplayTab$addResetTutorials$lambda$_12_0_invoke)],
+cuupo_DisplayTab$addNotificationScrollSelect$lambda$_13_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, 0,
+cuupo_OptionsPopupHelpers$addCheckbox$default$lambda$_6_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuupo_OptionsPopupHelpers$addCheckbox$default$lambda$_6_0_invoke)]]);
+$rt_metadata([cuupo_DisplayTab$addResetTutorials$lambda$_12_0, "DisplayTab$addResetTutorials$lambda$_12_0", 93, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuupo_DisplayTab$addResetTutorials$lambda$_12_0_invoke)],
 cuupo_DisplayTab$addPediaUnitArtSizeSlider$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_DisplayTab$addPediaUnitArtSizeSlider$1_get), "$set17", $rt_wrapFunction1(cuupo_DisplayTab$addPediaUnitArtSizeSlider$1_set)],
 cuupo_DisplayTab$addPediaUnitArtSizeSlider$lambda$_4_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuupo_DisplayTab$addPediaUnitArtSizeSlider$lambda$_4_0_invoke)],
 cuupo_DisplayTab$addTileInfoPositionSelect$1, 0, kji_MutablePropertyReference0Impl, [], 32784, 0, 0, ["$get22", $rt_wrapFunction0(cuupo_DisplayTab$addTileInfoPositionSelect$1_get), "$set17", $rt_wrapFunction1(cuupo_DisplayTab$addTileInfoPositionSelect$1_set)],
@@ -1949349,9 +1949461,9 @@ cuupo_AdvancedTab$addHideSystemUiCheckbox$1, 0, kji_MutablePropertyReference0Imp
 cuupo_AdvancedTab$addHideSystemUiCheckbox$lambda$_3_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuupo_AdvancedTab$addHideSystemUiCheckbox$lambda$_3_0_invoke)],
 cuupo_DebugTab$addSimulationControls$lambda$_2_0, "DebugTab$addSimulationControls$lambda$_2_0", 93, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuupo_DebugTab$addSimulationControls$lambda$_2_0_invoke)],
 ks_UnknownFieldException, "UnknownFieldException", 227, ks_SerializationException, [], 17, [0,0,0], 0, 0,
-cuupo_OptionsPopupHelpers$reloadWorldAndOptions$1, "OptionsPopupHelpers$reloadWorldAndOptions$1", 93, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuupo_OptionsPopupHelpers$reloadWorldAndOptions$1_invokeSuspend), "$invoke2", $rt_wrapFunction2(cuupo_OptionsPopupHelpers$reloadWorldAndOptions$1_invoke)]]);
-$rt_metadata([cuuso_StatsOverviewTab, "StatsOverviewTab", 81, cuuso_EmpireOverviewTab, [], 17, [0,0,0], 0, ["$activated", $rt_wrapFunction3(cuuso_StatsOverviewTab_activated)],
-cuuso_TradesOverviewTab, "TradesOverviewTab", 81, cuuso_EmpireOverviewTab, [], 17, [0,0,0], 0, 0,
+cuupo_OptionsPopupHelpers$reloadWorldAndOptions$1, "OptionsPopupHelpers$reloadWorldAndOptions$1", 93, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuupo_OptionsPopupHelpers$reloadWorldAndOptions$1_invokeSuspend), "$invoke2", $rt_wrapFunction2(cuupo_OptionsPopupHelpers$reloadWorldAndOptions$1_invoke)],
+cuuso_StatsOverviewTab, "StatsOverviewTab", 81, cuuso_EmpireOverviewTab, [], 17, [0,0,0], 0, ["$activated", $rt_wrapFunction3(cuuso_StatsOverviewTab_activated)]]);
+$rt_metadata([cuuso_TradesOverviewTab, "TradesOverviewTab", 81, cuuso_EmpireOverviewTab, [], 17, [0,0,0], 0, 0,
 cuuso_ReligionOverviewTab, "ReligionOverviewTab", 81, cuuso_EmpireOverviewTab, [], 17, [0,0,0], 0, ["$select0", $rt_wrapFunction1(cuuso_ReligionOverviewTab_select), "$getPersistableData0", $rt_wrapFunction0(cuuso_ReligionOverviewTab_getPersistableData), "$getFixedContent", $rt_wrapFunction0(cuuso_ReligionOverviewTab_getFixedContent)],
 cuuso_WonderOverviewTab, "WonderOverviewTab", 81, cuuso_EmpireOverviewTab, [], 17, [0,0,0], 0, ["$getFixedContent", $rt_wrapFunction0(cuuso_WonderOverviewTab_getFixedContent)],
 cuuso_InternationalProjectsOverviewTab, "InternationalProjectsOverviewTab", 81, cuuso_EmpireOverviewTab, [], 17, [0,0,0], 0, ["$activated", $rt_wrapFunction3(cuuso_InternationalProjectsOverviewTab_activated), "$getFixedContent", $rt_wrapFunction0(cuuso_InternationalProjectsOverviewTab_getFixedContent)],
@@ -1949399,9 +1949511,9 @@ culcm_VictoryManager$getUNBuildingAndOwnerNames$lambda$0$lambda$_24_2, 0, jl_Obj
 culcm_CityFounder$generateNewCityName$lambda$0$lambda$_10_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culcm_CityFounder$generateNewCityName$lambda$0$lambda$_10_0_invoke)],
 culcm_CityFounder$borrowCityName$lambda$5$lambda$_18_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culcm_CityFounder$borrowCityName$lambda$5$lambda$_18_0_invoke)],
 cuupo_ModCheckTab$runModChecker$1$invokeSuspend$$inlined$compareByDescending$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, 0,
-cuupo_ModCheckTab$runModChecker$1$invokeSuspend$$inlined$thenBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$invokeSuspend$$inlined$thenBy$1_compare)]]);
-$rt_metadata([cuupo_ModCheckTab$runModChecker$1$4, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$4_invoke)],
-cuupo_ModCheckTab$runModChecker$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$1_invoke)],
+cuupo_ModCheckTab$runModChecker$1$invokeSuspend$$inlined$thenBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$invokeSuspend$$inlined$thenBy$1_compare)],
+cuupo_ModCheckTab$runModChecker$1$4, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$4_invoke)]]);
+$rt_metadata([cuupo_ModCheckTab$runModChecker$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$1_invoke)],
 cuupo_ModCheckTab$runModChecker$1$invokeSuspend$$inlined$sortByDescending$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$invokeSuspend$$inlined$sortByDescending$1_compare)],
 cuupo_ModCheckTab$runModChecker$1$3, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_ModCheckTab$runModChecker$1$3_invoke)],
 cuusw_WorldScreen$loadLatestMultiplayerState$2$3$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusw_WorldScreen$loadLatestMultiplayerState$2$3$invokeSuspend$lambda$_1_0_invoke)],
@@ -1949449,9 +1949561,9 @@ culf_FileChooser, "FileChooser", 113, cuup_Popup, [], 1, [0,0,0], 0, ["$getMaxHe
 cuusmt_MapEditorOptionsTab$_init_$lambda$9$lambda$_18_0, 0, jl_Object, [kjf_Function2], 1, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusmt_MapEditorOptionsTab$_init_$lambda$9$lambda$_18_0_invoke)],
 culf_FileChooser$Companion, "FileChooser$Companion", 113, jl_Object, [], 17, [culf_FileChooser,culf_FileChooser,"Companion"], 0, 0,
 cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_0, "ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_0", 66, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_0_invoke)],
-cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_1, "ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_1", 66, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_1_invoke)]]);
-$rt_metadata([cuusc_CityScreenCityPickerTable$update$lambda$3$lambda$_5_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusc_CityScreenCityPickerTable$update$lambda$3$lambda$_5_0_invoke)],
-cuusp_PolicyPickerScreen$getTopButton$lambda$2$lambda$_17_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusp_PolicyPickerScreen$getTopButton$lambda$2$lambda$_17_0_invoke)],
+cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_1, "ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_1", 66, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ModManagementScreen$getDownloadFromUrlButton$lambda$0$lambda$_46_1_invoke)],
+cuusc_CityScreenCityPickerTable$update$lambda$3$lambda$_5_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusc_CityScreenCityPickerTable$update$lambda$3$lambda$_5_0_invoke)]]);
+$rt_metadata([cuusp_PolicyPickerScreen$getTopButton$lambda$2$lambda$_17_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusp_PolicyPickerScreen$getTopButton$lambda$2$lambda$_17_0_invoke)],
 cuusd_MajorCivDiplomacyTable$getDenounceButton$lambda$0$lambda$_13_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusd_MajorCivDiplomacyTable$getDenounceButton$lambda$0$lambda$_13_0_invoke)],
 cuusd_DiplomacyScreen$getDeclareWarButton$lambda$0$lambda$_29_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusd_DiplomacyScreen$getDeclareWarButton$lambda$0$lambda$_29_0_invoke)],
 cuusd_CityStateDiplomacyTable$getRevokeProtectionButton$lambda$0$lambda$_21_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusd_CityStateDiplomacyTable$getRevokeProtectionButton$lambda$0$lambda$_21_0_invoke)],
@@ -1949499,9 +1949611,9 @@ cumru_BaseUnitCost$getBaseBuyCosts$1$invokeSuspend$lambda$_1_5, "BaseUnitCost$ge
 cuui_ImageGetter$getAvailableUnitsets$lambda$_72_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuui_ImageGetter$getAvailableUnitsets$lambda$_72_0_invoke)],
 cuui_ImageGetter$getAvailableUnitsets$lambda$_72_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuui_ImageGetter$getAvailableUnitsets$lambda$_72_1_invoke)],
 cuupo_OptionsPopupHelpers$addSlider$default$lambda$_18_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuupo_OptionsPopupHelpers$addSlider$default$lambda$_18_0_invoke)],
-cuuce_MusicControls$addSoundEffectsVolumeSlider$lambda$_2_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuce_MusicControls$addSoundEffectsVolumeSlider$lambda$_2_0_invoke)]]);
-$rt_metadata([cuuce_MusicControls$addCitySoundsVolumeSlider$lambda$_3_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuce_MusicControls$addCitySoundsVolumeSlider$lambda$_3_0_invoke)],
-cuuce_MusicControls$addVoicesVolumeSlider$lambda$_4_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuce_MusicControls$addVoicesVolumeSlider$lambda$_4_0_invoke)],
+cuuce_MusicControls$addSoundEffectsVolumeSlider$lambda$_2_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuce_MusicControls$addSoundEffectsVolumeSlider$lambda$_2_0_invoke)],
+cuuce_MusicControls$addCitySoundsVolumeSlider$lambda$_3_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuce_MusicControls$addCitySoundsVolumeSlider$lambda$_3_0_invoke)]]);
+$rt_metadata([cuuce_MusicControls$addVoicesVolumeSlider$lambda$_4_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuce_MusicControls$addVoicesVolumeSlider$lambda$_4_0_invoke)],
 cuupo_MultiplayerSelectBoxHelpers$SelectItem, "MultiplayerSelectBoxHelpers$SelectItem", 93, jl_Object, [], 1025, [cuupo_MultiplayerSelectBoxHelpers,cuupo_MultiplayerSelectBoxHelpers,"SelectItem"], 0, ["$toString", $rt_wrapFunction0(cuupo_MultiplayerSelectBoxHelpers$SelectItem_toString), "$equals", $rt_wrapFunction1(cuupo_MultiplayerSelectBoxHelpers$SelectItem_equals), "$hashCode", $rt_wrapFunction0(cuupo_MultiplayerSelectBoxHelpers$SelectItem_hashCode)],
 cuupo_MultiplayerSelectBoxHelpers$DurationItem, "MultiplayerSelectBoxHelpers$DurationItem", 93, cuupo_MultiplayerSelectBoxHelpers$SelectItem, [], 17, [cuupo_MultiplayerSelectBoxHelpers,cuupo_MultiplayerSelectBoxHelpers,"DurationItem"], 0, 0,
 culf_IMediaFinder$Companion, "IMediaFinder$Companion", 113, jl_Object, [], 17, 0, () => culf_IMediaFinder$Companion_$callClinit(), 0,
@@ -1949553,9 +1949665,9 @@ cuuso_CityOverviewTab$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function3], 1, 0, 0
 cuuso_StatsOverviewTab$UnhappinessTable, "StatsOverviewTab$UnhappinessTable", 81, cbgssu_Table, [], 17, [cuuso_StatsOverviewTab,cuuso_StatsOverviewTab,"UnhappinessTable"], 0, 0,
 cuuso_StatsOverviewTab$allStatTables$1, "StatsOverviewTab$allStatTables$1", 81, kcji_RestrictedSuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuuso_StatsOverviewTab$allStatTables$1_invokeSuspend), "$create0", $rt_wrapFunction2(cuuso_StatsOverviewTab$allStatTables$1_create), "$invoke2", $rt_wrapFunction2(cuuso_StatsOverviewTab$allStatTables$1_invoke)],
 cuuso_TradesOverviewTab$special$$inlined$sortedBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuuso_TradesOverviewTab$special$$inlined$sortedBy$1_compare)],
-cuuso_TradesOverviewTab$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function2], 1, 0, 0, 0]);
-$rt_metadata([cuuso_TradesOverviewTab$_init_$lambda$_0_1, 0, jl_Object, [ju_Comparator], 1, 0, 0, ["$compare", $rt_wrapFunction2(cuuso_TradesOverviewTab$_init_$lambda$_0_1_compare)],
-cuuso_UnitOverviewTabColumn, "UnitOverviewTabColumn", 81, jl_Enum, [cuuc_ISortableGridContentProvider], 65537, [0,0,0], () => cuuso_UnitOverviewTabColumn_$callClinit(), ["$getHeaderTip", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getHeaderTip), "$getAlign", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getAlign), "$getFillX", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getFillX), "$getExpandX", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getExpandX), "$getEqualizeHeight", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getEqualizeHeight),
+cuuso_TradesOverviewTab$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function2], 1, 0, 0, 0,
+cuuso_TradesOverviewTab$_init_$lambda$_0_1, 0, jl_Object, [ju_Comparator], 1, 0, 0, ["$compare", $rt_wrapFunction2(cuuso_TradesOverviewTab$_init_$lambda$_0_1_compare)]]);
+$rt_metadata([cuuso_UnitOverviewTabColumn, "UnitOverviewTabColumn", 81, jl_Enum, [cuuc_ISortableGridContentProvider], 65537, [0,0,0], () => cuuso_UnitOverviewTabColumn_$callClinit(), ["$getHeaderTip", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getHeaderTip), "$getAlign", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getAlign), "$getFillX", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getFillX), "$getExpandX", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getExpandX), "$getEqualizeHeight", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getEqualizeHeight),
 "$getDefaultSort", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getDefaultSort), "$getEntryString", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn_getEntryString), "$getEntryValue1", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn_getEntryValue), "$getEntryActor1", $rt_wrapFunction3(cuuso_UnitOverviewTabColumn_getEntryActor0), "$getComparator", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getComparator), "$getTotalsActor", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn_getTotalsActor), "$getHeaderTipHideIcons",
 $rt_wrapFunction0(cuuso_UnitOverviewTabColumn_getHeaderTipHideIcons), "$isVisible3", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn_isVisible), "$getHeaderActor", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn_getHeaderActor), "$getEntryValue", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn_getEntryValue0), "$getEntryActor", $rt_wrapFunction3(cuuso_UnitOverviewTabColumn_getEntryActor)],
 cuuso_UnitOverviewTab$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function3], 1, 0, 0, ["$invoke3", $rt_wrapFunction3(cuuso_UnitOverviewTab$_init_$lambda$_0_0_invoke)],
@@ -1949605,9 +1949717,9 @@ cuuss_SaveGameScreen$copyToClipboardHandler$1, 0, kcji_SuspendLambda, [kjf_Funct
 cuusc_DetailedStatsPopup$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusc_DetailedStatsPopup$_init_$lambda$_0_0_invoke)],
 cuusc_DetailedStatsPopup$_init_$lambda$_0_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusc_DetailedStatsPopup$_init_$lambda$_0_1_invoke)],
 cuusc_DetailedStatsPopup$_init_$lambda$_0_2, "DetailedStatsPopup$<init>$lambda$_0_2", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_DetailedStatsPopup$_init_$lambda$_0_2_invoke)],
-cuusc_DetailedStatsPopup$_init_$lambda$_0_3, "DetailedStatsPopup$<init>$lambda$_0_3", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_DetailedStatsPopup$_init_$lambda$_0_3_invoke)]]);
-$rt_metadata([cuusc_CivilopediaHistoryMenu, "CivilopediaHistoryMenu", 89, cuup_ScrollableAnimatedMenuPopup, [], 17, [0,0,0], 0, ["$createFixedContent", $rt_wrapFunction0(cuusc_CivilopediaHistoryMenu_createFixedContent), "$createScrollableContent", $rt_wrapFunction0(cuusc_CivilopediaHistoryMenu_createScrollableContent)],
-cuusc_CivilopediaScreen$openHistory$1, 0, kji_FunctionReferenceImpl, [kjf_Function1], 32784, 0, 0, 0,
+cuusc_DetailedStatsPopup$_init_$lambda$_0_3, "DetailedStatsPopup$<init>$lambda$_0_3", 80, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_DetailedStatsPopup$_init_$lambda$_0_3_invoke)],
+cuusc_CivilopediaHistoryMenu, "CivilopediaHistoryMenu", 89, cuup_ScrollableAnimatedMenuPopup, [], 17, [0,0,0], 0, ["$createFixedContent", $rt_wrapFunction0(cuusc_CivilopediaHistoryMenu_createFixedContent), "$createScrollableContent", $rt_wrapFunction0(cuusc_CivilopediaHistoryMenu_createScrollableContent)]]);
+$rt_metadata([cuusc_CivilopediaScreen$openHistory$1, 0, kji_FunctionReferenceImpl, [kjf_Function1], 32784, 0, 0, 0,
 cuusc_CivilopediaScreen$_init_$openHistory$lambda$_25_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusc_CivilopediaScreen$_init_$openHistory$lambda$_25_0_invoke)],
 cuusm_ModManagementScreen$markOnlineQueryIncomplete$lambda$_10_0, "ModManagementScreen$markOnlineQueryIncomplete$lambda$_10_0", 66, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ModManagementScreen$markOnlineQueryIncomplete$lambda$_10_0_invoke)],
 cuusd_MajorCivDiplomacyTable$getDemandsTable$lambda$_9_0, "MajorCivDiplomacyTable$getDemandsTable$lambda$_9_0", 90, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusd_MajorCivDiplomacyTable$getDemandsTable$lambda$_9_0_invoke)],
@@ -1949655,9 +1949767,9 @@ cuusv_VictoryScreenCivGroup$DefeatedPlayerStyle, "VictoryScreenCivGroup$Defeated
 cuusv_LineChart$_init_$lambda$_0_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusv_LineChart$_init_$lambda$_0_0_invoke)],
 cuusv_VictoryScreenCharts$updateControls$lambda$_2_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusv_VictoryScreenCharts$updateControls$lambda$_2_0_invoke)],
 cuusv_VictoryScreenCharts$updateControls$lambda$_2_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusv_VictoryScreenCharts$updateControls$lambda$_2_1_invoke)],
-cuusv_VictoryScreenCharts$updateControls$lambda$_2_2, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusv_VictoryScreenCharts$updateControls$lambda$_2_2_invoke)]]);
-$rt_metadata([cuusv_VictoryScreenCharts$updateControls$$inlined$compareByDescending$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, 0,
-cuusv_VictoryScreenCharts$updateControls$$inlined$thenBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuusv_VictoryScreenCharts$updateControls$$inlined$thenBy$1_compare)],
+cuusv_VictoryScreenCharts$updateControls$lambda$_2_2, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusv_VictoryScreenCharts$updateControls$lambda$_2_2_invoke)],
+cuusv_VictoryScreenCharts$updateControls$$inlined$compareByDescending$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, 0]);
+$rt_metadata([cuusv_VictoryScreenCharts$updateControls$$inlined$thenBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuusv_VictoryScreenCharts$updateControls$$inlined$thenBy$1_compare)],
 cuusv_VictoryScreenCharts$updateControls$lambda$_2_3, "VictoryScreenCharts$updateControls$lambda$_2_3", 88, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusv_VictoryScreenCharts$updateControls$lambda$_2_3_invoke)],
 culf_IMediaFinder$Sounds$Companion, 0, jl_Object, [], 17, 0, 0, 0,
 k_DeepRecursiveScope, 0, jl_Object, [], 1025, 0, 0, 0,
@@ -1949707,9 +1949819,9 @@ cuuso_WonderInfo$collectInfo$lambda$_3_4, 0, jl_Object, [kjf_Function1], 1, 0, 0
 cuuso_WonderInfo$collectInfo$$inlined$sortedBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuuso_WonderInfo$collectInfo$$inlined$sortedBy$1_compare)],
 cuuso_WonderOverviewTab$createGrid$lambda$_2_0, "WonderOverviewTab$createGrid$lambda$_2_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_WonderOverviewTab$createGrid$lambda$_2_0_invoke)],
 cuuso_WonderOverviewTab$createGrid$lambda$_2_1, "WonderOverviewTab$createGrid$lambda$_2_1", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_WonderOverviewTab$createGrid$lambda$_2_1_invoke)],
-cuuso_NotificationsOverviewTable$getSelectBox$lambda$_12_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuso_NotificationsOverviewTable$getSelectBox$lambda$_12_0_invoke)]]);
-$rt_metadata([cuuso_NotificationsOverviewTable$addNotificationLogTurnsAsync$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuso_NotificationsOverviewTable$addNotificationLogTurnsAsync$1_invoke)],
-cuuso_NotificationsOverviewTable$Companion, "NotificationsOverviewTable$Companion", 81, jl_Object, [], 17, [cuuso_NotificationsOverviewTable,cuuso_NotificationsOverviewTable,"Companion"], 0, 0,
+cuuso_NotificationsOverviewTable$getSelectBox$lambda$_12_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuso_NotificationsOverviewTable$getSelectBox$lambda$_12_0_invoke)],
+cuuso_NotificationsOverviewTable$addNotificationLogTurnsAsync$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuso_NotificationsOverviewTable$addNotificationLogTurnsAsync$1_invoke)]]);
+$rt_metadata([cuuso_NotificationsOverviewTable$Companion, "NotificationsOverviewTable$Companion", 81, jl_Object, [], 17, [cuuso_NotificationsOverviewTable,cuuso_NotificationsOverviewTable,"Companion"], 0, 0,
 cuus_UniqueBuilderScreen$updateCurrentUniqueText$lambda$_2_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuus_UniqueBuilderScreen$updateCurrentUniqueText$lambda$_2_0_invoke)],
 cuusd_ConsoleParameterType$Companion$getTriggeredUniques$lambda$_4_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusd_ConsoleParameterType$Companion$getTriggeredUniques$lambda$_4_0_invoke)],
 cuusd_ConsoleParameterType$Companion$getTriggeredUniques$lambda$_4_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusd_ConsoleParameterType$Companion$getTriggeredUniques$lambda$_4_1_invoke)],
@@ -1949757,9 +1949869,9 @@ cuusmt_MapEditorGenerateTab$generate$2, 0, kcji_SuspendLambda, [kjf_Function2], 
 cuusm_ModManagementScreen$refreshInstalledModActions$lambda$_22_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusm_ModManagementScreen$refreshInstalledModActions$lambda$_22_0_invoke)],
 cuusm_ModManagementScreen$refreshInstalledModActions$lambda$_22_1, "ModManagementScreen$refreshInstalledModActions$lambda$_22_1", 66, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ModManagementScreen$refreshInstalledModActions$lambda$_22_1_invoke)],
 cuusm_ModManagementScreen$refreshInstalledModActions$lambda$_22_2, "ModManagementScreen$refreshInstalledModActions$lambda$_22_2", 66, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ModManagementScreen$refreshInstalledModActions$lambda$_22_2_invoke)],
-cumr_Milestone$getVictoryScreenButtons$lambda$_14_0, "Milestone$getVictoryScreenButtons$lambda$_14_0", 43, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumr_Milestone$getVictoryScreenButtons$lambda$_14_0__init_), "$invoke0", $rt_wrapFunction1(cumr_Milestone$getVictoryScreenButtons$lambda$_14_0_invoke)]]);
-$rt_metadata([cuusv_VictoryScreenIllustrations$ImageWithFixedPrefSize, "VictoryScreenIllustrations$ImageWithFixedPrefSize", 88, cbgssu_Image, [], 16, [cuusv_VictoryScreenIllustrations,cuusv_VictoryScreenIllustrations,"ImageWithFixedPrefSize"], 0, ["$getPrefWidth", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$ImageWithFixedPrefSize_getPrefWidth), "$getPrefHeight", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$ImageWithFixedPrefSize_getPrefHeight)],
-cuusv_VictoryScreenCivGroup$Companion, "VictoryScreenCivGroup$Companion", 88, jl_Object, [], 17, [cuusv_VictoryScreenCivGroup,cuusv_VictoryScreenCivGroup,"Companion"], 0, 0,
+cumr_Milestone$getVictoryScreenButtons$lambda$_14_0, "Milestone$getVictoryScreenButtons$lambda$_14_0", 43, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumr_Milestone$getVictoryScreenButtons$lambda$_14_0__init_), "$invoke0", $rt_wrapFunction1(cumr_Milestone$getVictoryScreenButtons$lambda$_14_0_invoke)],
+cuusv_VictoryScreenIllustrations$ImageWithFixedPrefSize, "VictoryScreenIllustrations$ImageWithFixedPrefSize", 88, cbgssu_Image, [], 16, [cuusv_VictoryScreenIllustrations,cuusv_VictoryScreenIllustrations,"ImageWithFixedPrefSize"], 0, ["$getPrefWidth", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$ImageWithFixedPrefSize_getPrefWidth), "$getPrefHeight", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$ImageWithFixedPrefSize_getPrefHeight)]]);
+$rt_metadata([cuusv_VictoryScreenCivGroup$Companion, "VictoryScreenCivGroup$Companion", 88, jl_Object, [], 17, [cuusv_VictoryScreenCivGroup,cuusv_VictoryScreenCivGroup,"Companion"], 0, 0,
 cuuci_OnClickListener$ClickListenerInstance, "OnClickListener$ClickListenerInstance", 56, jl_Object, [], 17, [cuuci_OnClickListener,cuuci_OnClickListener,"ClickListenerInstance"], 0, 0,
 jt_Duration$1, 0, jl_Object, [], 32768, 0, () => jt_Duration$1_$callClinit(), 0,
 kt_InstantParseResult, 0, jl_Object, [], 1536, 0, 0, 0,
@@ -1949819,10 +1949931,10 @@ cuuso_UnitOverviewTabColumn$ClosestCity, "UnitOverviewTabColumn$ClosestCity", 81
 cuuso_UnitOverviewTabColumn$Promotions, "UnitOverviewTabColumn$Promotions", 81, cuuso_UnitOverviewTabColumn, [], 16, [cuuso_UnitOverviewTabColumn,cuuso_UnitOverviewTabColumn,"Promotions"], 0, ["$getDefaultSort", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$Promotions_getDefaultSort), "$getEntryValue1", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Promotions_getEntryValue), "$getEntryValue", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Promotions_getEntryValue0), "$getEntryActor1", $rt_wrapFunction3(cuuso_UnitOverviewTabColumn$Promotions_getEntryActor0),
 "$getEntryActor", $rt_wrapFunction3(cuuso_UnitOverviewTabColumn$Promotions_getEntryActor1)],
 cuuso_UnitOverviewTabColumn$Upgrade, "UnitOverviewTabColumn$Upgrade", 81, cuuso_UnitOverviewTabColumn, [], 16, [cuuso_UnitOverviewTabColumn,cuuso_UnitOverviewTabColumn,"Upgrade"], 0, ["$getEntryString", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Upgrade_getEntryString), "$getEntryActor1", $rt_wrapFunction3(cuuso_UnitOverviewTabColumn$Upgrade_getEntryActor1), "$getEntryActor", $rt_wrapFunction3(cuuso_UnitOverviewTabColumn$Upgrade_getEntryActor0), "$getTotalsActor", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Upgrade_getTotalsActor)],
-cuuso_UnitOverviewTabColumn$Health, "UnitOverviewTabColumn$Health", 81, cuuso_UnitOverviewTabColumn, [], 16, [cuuso_UnitOverviewTabColumn,cuuso_UnitOverviewTabColumn,"Health"], 0, ["$getEntryValue1", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getEntryValue), "$getEntryString", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getEntryString), "$getEntryValue", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getEntryValue0), "$getTotalsActor", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getTotalsActor)]]);
-$rt_metadata([cuuso_UnitOverviewTabColumn$XP, "UnitOverviewTabColumn$XP", 81, cuuso_UnitOverviewTabColumn, [], 16, [cuuso_UnitOverviewTabColumn,cuuso_UnitOverviewTabColumn,"XP"], 0, ["$getEntryValue1", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getEntryValue), "$getEntryString", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getEntryString), "$getComparator", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$XP_getComparator), "$getEntryValue", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getEntryValue0),
-"$getTotalsActor", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getTotalsActor)],
-cuuso_UnitOverviewTabHelpers, "UnitOverviewTabHelpers", 81, jl_Object, [], 1, [0,0,0], 0, 0,
+cuuso_UnitOverviewTabColumn$Health, "UnitOverviewTabColumn$Health", 81, cuuso_UnitOverviewTabColumn, [], 16, [cuuso_UnitOverviewTabColumn,cuuso_UnitOverviewTabColumn,"Health"], 0, ["$getEntryValue1", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getEntryValue), "$getEntryString", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getEntryString), "$getEntryValue", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getEntryValue0), "$getTotalsActor", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$Health_getTotalsActor)],
+cuuso_UnitOverviewTabColumn$XP, "UnitOverviewTabColumn$XP", 81, cuuso_UnitOverviewTabColumn, [], 16, [cuuso_UnitOverviewTabColumn,cuuso_UnitOverviewTabColumn,"XP"], 0, ["$getEntryValue1", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getEntryValue), "$getEntryString", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getEntryString), "$getComparator", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$XP_getComparator), "$getEntryValue", $rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getEntryValue0), "$getTotalsActor",
+$rt_wrapFunction1(cuuso_UnitOverviewTabColumn$XP_getTotalsActor)]]);
+$rt_metadata([cuuso_UnitOverviewTabHelpers, "UnitOverviewTabHelpers", 81, jl_Object, [], 1, [0,0,0], 0, 0,
 cuuso_UnitOverviewTabColumn$Companion, "UnitOverviewTabColumn$Companion", 81, cuuso_UnitOverviewTabHelpers, [], 17, [cuuso_UnitOverviewTabColumn,cuuso_UnitOverviewTabColumn,"Companion"], 0, 0,
 cuuso_GlobalPoliticsOverviewTable$createGlobalPoliticsHeader$1$diagramButton$1, "GlobalPoliticsOverviewTable$createGlobalPoliticsHeader$1$diagramButton$1", 81, kji_FunctionReferenceImpl, [kjf_Function0], 32784, [cuuso_GlobalPoliticsOverviewTable,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_GlobalPoliticsOverviewTable$createGlobalPoliticsHeader$1$diagramButton$1_invoke)],
 cuuso_GlobalPoliticsDiagramGroup$WidgetIndex, "GlobalPoliticsDiagramGroup$WidgetIndex", 81, jl_Object, [], 16, [cuuso_GlobalPoliticsDiagramGroup,cuuso_GlobalPoliticsDiagramGroup,"WidgetIndex"], 0, 0,
@@ -1949875,9 +1949987,9 @@ cuuso_GlobalPoliticsDiagramGroup$Relation$War, "GlobalPoliticsDiagramGroup$Relat
 "$getZOrder", $rt_wrapFunction0(cuuso_GlobalPoliticsDiagramGroup$Relation$War_getZOrder)],
 cuuso_GlobalPoliticsDiagramGroup$Relation$DefensivePact, "GlobalPoliticsDiagramGroup$Relation$DefensivePact", 81, cuuso_GlobalPoliticsDiagramGroup$Relation, [], 17, [cuuso_GlobalPoliticsDiagramGroup$Relation,cuuso_GlobalPoliticsDiagramGroup$Relation,"DefensivePact"], () => cuuso_GlobalPoliticsDiagramGroup$Relation$DefensivePact_$callClinit(), ["$getOrdinal", $rt_wrapFunction0(cuuso_GlobalPoliticsDiagramGroup$Relation$DefensivePact_getOrdinal), "$getLabel", $rt_wrapFunction0(cuuso_GlobalPoliticsDiagramGroup$Relation$DefensivePact_getLabel),
 "$getColor0", $rt_wrapFunction0(cuuso_GlobalPoliticsDiagramGroup$Relation$DefensivePact_getColor), "$getZOrder", $rt_wrapFunction0(cuuso_GlobalPoliticsDiagramGroup$Relation$DefensivePact_getZOrder)],
-cuuso_GlobalPoliticsDiagramGroup$Companion, "GlobalPoliticsDiagramGroup$Companion", 81, jl_Object, [], 17, [cuuso_GlobalPoliticsDiagramGroup,cuuso_GlobalPoliticsDiagramGroup,"Companion"], 0, 0]);
-$rt_metadata([cuuso_ResourcesOverviewTab$getResourceImage$lambda$_9_0, "ResourcesOverviewTab$getResourceImage$lambda$_9_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_ResourcesOverviewTab$getResourceImage$lambda$_9_0_invoke)],
-cuuso_ResourcesOverviewTab$getLabel$lambda$_4_0, "ResourcesOverviewTab$getLabel$lambda$_4_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_ResourcesOverviewTab$getLabel$lambda$_4_0_invoke)],
+cuuso_GlobalPoliticsDiagramGroup$Companion, "GlobalPoliticsDiagramGroup$Companion", 81, jl_Object, [], 17, [cuuso_GlobalPoliticsDiagramGroup,cuuso_GlobalPoliticsDiagramGroup,"Companion"], 0, 0,
+cuuso_ResourcesOverviewTab$getResourceImage$lambda$_9_0, "ResourcesOverviewTab$getResourceImage$lambda$_9_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_ResourcesOverviewTab$getResourceImage$lambda$_9_0_invoke)]]);
+$rt_metadata([cuuso_ResourcesOverviewTab$getLabel$lambda$_4_0, "ResourcesOverviewTab$getLabel$lambda$_4_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_ResourcesOverviewTab$getLabel$lambda$_4_0_invoke)],
 cuuso_ResourcesOverviewTab$getLabel$lambda$_10_0, "ResourcesOverviewTab$getLabel$lambda$_10_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_ResourcesOverviewTab$getLabel$lambda$_10_0_invoke)],
 cuuso_ReligionOverviewTab$createBeliefDescription$lambda$_9_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuso_ReligionOverviewTab$createBeliefDescription$lambda$_9_0_invoke)],
 cuusp_PromotionTree$2, 0, kji_FunctionReferenceImpl, [kjf_Function1], 32784, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusp_PromotionTree$2_invoke)],
@@ -1949928,9 +1950040,9 @@ cuuso_NotificationsOverviewTable$activated$1, "NotificationsOverviewTable$activa
 kcf_FlowKt__BuildersKt$asFlow$$inlined$unsafeFlow$5$1, "FlowKt__BuildersKt$asFlow$$inlined$unsafeFlow$5$1", 240, kcji_ContinuationImpl, [], 17, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(kcf_FlowKt__BuildersKt$asFlow$$inlined$unsafeFlow$5$1_invokeSuspend)],
 ksji_StreamingJsonDecoder$WhenMappings, "StreamingJsonDecoder$WhenMappings", 231, jl_Object, [], 32785, [ksji_StreamingJsonDecoder,ksji_StreamingJsonDecoder,"WhenMappings"], () => ksji_StreamingJsonDecoder$WhenMappings_$callClinit(), 0,
 cuup_UnitUpgradeMenu$createFixedContent$1$singleButton$1, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuup_UnitUpgradeMenu$createFixedContent$1$singleButton$1_invoke)],
-cuup_UnitUpgradeMenu$createFixedContent$1$upgradeAllButton$1, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuup_UnitUpgradeMenu$createFixedContent$1$upgradeAllButton$1_invoke)]]);
-$rt_metadata([cuuse_EspionageScreen$MoveToLocationButton$clickHandler$1, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuuse_EspionageScreen$MoveToLocationButton$clickHandler$1_invoke)],
-cuuse_EspionageScreen$CoupButton$clickHandler$lambda$_2_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuuse_EspionageScreen$CoupButton$clickHandler$lambda$_2_0_invoke)],
+cuup_UnitUpgradeMenu$createFixedContent$1$upgradeAllButton$1, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuup_UnitUpgradeMenu$createFixedContent$1$upgradeAllButton$1_invoke)],
+cuuse_EspionageScreen$MoveToLocationButton$clickHandler$1, 0, kji_FunctionReferenceImpl, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuuse_EspionageScreen$MoveToLocationButton$clickHandler$1_invoke)]]);
+$rt_metadata([cuuse_EspionageScreen$CoupButton$clickHandler$lambda$_2_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuuse_EspionageScreen$CoupButton$clickHandler$lambda$_2_0_invoke)],
 ksji_JsonDecoderForUnsignedTypes, 0, kse_AbstractDecoder, [], 17, 0, 0, ["$decodeInt", $rt_wrapFunction0(ksji_JsonDecoderForUnsignedTypes_decodeInt), "$decodeLong", $rt_wrapFunction0(ksji_JsonDecoderForUnsignedTypes_decodeLong), "$decodeByte0", $rt_wrapFunction0(ksji_JsonDecoderForUnsignedTypes_decodeByte), "$decodeShort", $rt_wrapFunction0(ksji_JsonDecoderForUnsignedTypes_decodeShort)],
 ksi_NoOpEncoder, 0, kse_AbstractEncoder, [], 17, 0, () => ksi_NoOpEncoder_$callClinit(), ["$encodeByte", $rt_wrapFunction1(ksi_NoOpEncoder_encodeByte), "$encodeShort", $rt_wrapFunction1(ksi_NoOpEncoder_encodeShort), "$encodeInt", $rt_wrapFunction1(ksi_NoOpEncoder_encodeInt), "$encodeLong", $rt_wrapFunction1(ksi_NoOpEncoder_encodeLong)],
 cuuo_FormattedLineListBuilderImpl$addUniques$lambda$_14_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuo_FormattedLineListBuilderImpl$addUniques$lambda$_14_0_invoke)],
@@ -1949979,9 +1950091,9 @@ cuusv_VictoryScreenIllustrations$FadeTo, "VictoryScreenIllustrations$FadeTo", 88
 cuusv_VictoryScreenIllustrations$select$lambda$_1_0, 0, jl_Object, [kjf_Function3], 1, 0, 0, 0,
 cuusv_VictoryScreenReplay$restartTimer$1, "VictoryScreenReplay$restartTimer$1", 88, cbgu_Timer$Task, [], 17, [cuusv_VictoryScreenReplay,0,0], 0, ["$run", $rt_wrapFunction0(cuusv_VictoryScreenReplay$restartTimer$1_run)],
 cuuso_CityOverviewTabColumn$CityColumn$getEntryActor$lambda$_8_0, "CityOverviewTabColumn$CityColumn$getEntryActor$lambda$_8_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_CityOverviewTabColumn$CityColumn$getEntryActor$lambda$_8_0_invoke)],
-cuuso_CityOverviewTabColumn$WLTK$getEntryActor$lambda$_6_0, "CityOverviewTabColumn$WLTK$getEntryActor$lambda$_6_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_CityOverviewTabColumn$WLTK$getEntryActor$lambda$_6_0_invoke)]]);
-$rt_metadata([cuuso_CityOverviewTabColumn$Garrison$getEntryActor$lambda$_6_0, "CityOverviewTabColumn$Garrison$getEntryActor$lambda$_6_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_CityOverviewTabColumn$Garrison$getEntryActor$lambda$_6_0_invoke)],
-cuuso_UnitOverviewTabColumn$Name$getEntryActor$lambda$_3_0, "UnitOverviewTabColumn$Name$getEntryActor$lambda$_3_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$Name$getEntryActor$lambda$_3_0_invoke)],
+cuuso_CityOverviewTabColumn$WLTK$getEntryActor$lambda$_6_0, "CityOverviewTabColumn$WLTK$getEntryActor$lambda$_6_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_CityOverviewTabColumn$WLTK$getEntryActor$lambda$_6_0_invoke)],
+cuuso_CityOverviewTabColumn$Garrison$getEntryActor$lambda$_6_0, "CityOverviewTabColumn$Garrison$getEntryActor$lambda$_6_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_CityOverviewTabColumn$Garrison$getEntryActor$lambda$_6_0_invoke)]]);
+$rt_metadata([cuuso_UnitOverviewTabColumn$Name$getEntryActor$lambda$_3_0, "UnitOverviewTabColumn$Name$getEntryActor$lambda$_3_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$Name$getEntryActor$lambda$_3_0_invoke)],
 cuuso_UnitOverviewTabColumn$EditName$getEntryActor$lambda$_3_0, "UnitOverviewTabColumn$EditName$getEntryActor$lambda$_3_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$EditName$getEntryActor$lambda$_3_0_invoke)],
 cuuso_UnitOverviewTabColumn$ClosestCity$getEntryActor$lambda$_2_0, "UnitOverviewTabColumn$ClosestCity$getEntryActor$lambda$_2_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$ClosestCity$getEntryActor$lambda$_2_0_invoke)],
 ksj_JsonArraySerializer$JsonArrayDescriptor, "JsonArraySerializer$JsonArrayDescriptor", 230, jl_Object, [ksd_SerialDescriptor], 16, [ksj_JsonArraySerializer,ksj_JsonArraySerializer,"JsonArrayDescriptor"], () => ksj_JsonArraySerializer$JsonArrayDescriptor_$callClinit(), ["$getSerialName", $rt_wrapFunction0(ksj_JsonArraySerializer$JsonArrayDescriptor_getSerialName), "$getElementName", $rt_wrapFunction1(ksj_JsonArraySerializer$JsonArrayDescriptor_getElementName), "$getElementIndex", $rt_wrapFunction1(ksj_JsonArraySerializer$JsonArrayDescriptor_getElementIndex),
@@ -1950031,9 +1950143,9 @@ cuupo_OptionsPopupHelpers$reloadWorldAndOptions$1$2, "OptionsPopupHelpers$reload
 cuusc_CityScreen$updateAsync$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusc_CityScreen$updateAsync$1$1_invoke)],
 cuusm_MultiplayerScreen$setupRightSideButton$1$1$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusm_MultiplayerScreen$setupRightSideButton$1$1$invokeSuspend$lambda$_1_0_invoke)],
 cuusm_MultiplayerScreen$setupRightSideButton$1$1$3, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_MultiplayerScreen$setupRightSideButton$1$1$3_invoke)],
-cuusm_MultiplayerScreen$setupRightSideButton$1$1$invokeSuspend$lambda$_1_1, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusm_MultiplayerScreen$setupRightSideButton$1$1$invokeSuspend$lambda$_1_1_invoke)]]);
-$rt_metadata([cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$1_invoke)],
-cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$2, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$2_invoke)],
+cuusm_MultiplayerScreen$setupRightSideButton$1$1$invokeSuspend$lambda$_1_1, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusm_MultiplayerScreen$setupRightSideButton$1$1$invokeSuspend$lambda$_1_1_invoke)],
+cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$1_invoke)]]);
+$rt_metadata([cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$2, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuss_LoadGameScreen$getLoadFromClipboardButton$1$1$2_invoke)],
 cuuss_LoadGameScreen$addLoadFromCustomLocationButton$1$1$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, 0,
 cuuss_LoadGameScreen$addLoadFromCustomLocationButton$1$1$invokeSuspend$lambda$_1_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, 0,
 cuuss_SaveGameScreen$addSaveToCustomLocation$1$1$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, 0,
@@ -1950081,9 +1950193,9 @@ cuuso_GlobalPoliticsOverviewTable$getCivMiniTable$lambda$0$lambda$_24_0, 0, jl_O
 cuusv_VictoryScreenIllustrations$getImages$lambda$_6_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$getImages$lambda$_6_0_invoke)],
 cuusv_VictoryScreenIllustrations$getImages$lambda$_6_1, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$getImages$lambda$_6_1_invoke)],
 cuusv_VictoryScreenIllustrations$getImages$lambda$_6_2, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$getImages$lambda$_6_2_invoke)],
-cuusv_VictoryScreenIllustrations$getImages$lambda$_6_3, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$getImages$lambda$_6_3_invoke)]]);
-$rt_metadata([cuuso_UnitOverviewTabHelpers$getPromotionsTable$1, "UnitOverviewTabHelpers$getPromotionsTable$1", 81, kji_FunctionReferenceImpl, [kjf_Function0], 32784, [cuuso_UnitOverviewTabHelpers,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabHelpers$getPromotionsTable$1_invoke)],
-cuuso_UnitOverviewTabHelpers$getUpgradeTable$lambda$_6_0, "UnitOverviewTabHelpers$getUpgradeTable$lambda$_6_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabHelpers$getUpgradeTable$lambda$_6_0_invoke)],
+cuusv_VictoryScreenIllustrations$getImages$lambda$_6_3, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusv_VictoryScreenIllustrations$getImages$lambda$_6_3_invoke)],
+cuuso_UnitOverviewTabHelpers$getPromotionsTable$1, "UnitOverviewTabHelpers$getPromotionsTable$1", 81, kji_FunctionReferenceImpl, [kjf_Function0], 32784, [cuuso_UnitOverviewTabHelpers,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabHelpers$getPromotionsTable$1_invoke)]]);
+$rt_metadata([cuuso_UnitOverviewTabHelpers$getUpgradeTable$lambda$_6_0, "UnitOverviewTabHelpers$getUpgradeTable$lambda$_6_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabHelpers$getUpgradeTable$lambda$_6_0_invoke)],
 cuusc_CityScreen$page$1$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusc_CityScreen$page$1$invokeSuspend$lambda$_1_0_invoke)],
 cuusm_MapEditorFilesScroll$getModMaps$1$invokeSuspend$$inlined$sortedBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuusm_MapEditorFilesScroll$getModMaps$1$invokeSuspend$$inlined$sortedBy$1_compare)],
 cuuso_InternationalProjectsOverviewTab$createProjectTable$lambda$_4_0, "InternationalProjectsOverviewTab$createProjectTable$lambda$_4_0", 81, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuuso_InternationalProjectsOverviewTab$createProjectTable$lambda$_4_0_invoke)],
@@ -1950131,9 +1950243,9 @@ culg_GithubAPI$Tree$TreeFile, "GithubAPI$Tree$TreeFile", 100, jl_Object, [], 17,
 culmm_MapGenerator$generateSingleStep$lambda$_10_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(culmm_MapGenerator$generateSingleStep$lambda$_10_0_invoke)],
 culg_Github$getPreviewImageOrNull$1, "Github$getPreviewImageOrNull$1", 100, kcji_ContinuationImpl, [], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(culg_Github$getPreviewImageOrNull$1_invokeSuspend)],
 culg_Github$getPreviewImageOrNull$resp$1, "Github$getPreviewImageOrNull$resp$1", 100, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(culg_Github$getPreviewImageOrNull$resp$1_invokeSuspend), "$create0", $rt_wrapFunction2(culg_Github$getPreviewImageOrNull$resp$1_create), "$invoke2", $rt_wrapFunction2(culg_Github$getPreviewImageOrNull$resp$1_invoke)],
-cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_0, "AddMultiplayerGameScreen$<init>$lambda$_0_0", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_0_invoke)]]);
-$rt_metadata([cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_1, "AddMultiplayerGameScreen$<init>$lambda$_0_1", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_1_invoke)],
-cuusm_ViewFriendsListScreen$_init_$lambda$_0_0, "ViewFriendsListScreen$<init>$lambda$_0_0", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ViewFriendsListScreen$_init_$lambda$_0_0_invoke)],
+cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_0, "AddMultiplayerGameScreen$<init>$lambda$_0_0", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_0_invoke)],
+cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_1, "AddMultiplayerGameScreen$<init>$lambda$_0_1", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_AddMultiplayerGameScreen$_init_$lambda$_0_1_invoke)]]);
+$rt_metadata([cuusm_ViewFriendsListScreen$_init_$lambda$_0_0, "ViewFriendsListScreen$<init>$lambda$_0_0", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ViewFriendsListScreen$_init_$lambda$_0_0_invoke)],
 cuusm_ViewFriendsListScreen$_init_$lambda$_0_1, "ViewFriendsListScreen$<init>$lambda$_0_1", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ViewFriendsListScreen$_init_$lambda$_0_1_invoke)],
 cuusm_ViewFriendsListScreen$_init_$lambda$_0_2, "ViewFriendsListScreen$<init>$lambda$_0_2", 67, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusm_ViewFriendsListScreen$_init_$lambda$_0_2_invoke)],
 cuusd_ConsoleGameCommands$doRemoveSpectator$1, "ConsoleGameCommands$doRemoveSpectator$1", 86, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuusd_ConsoleGameCommands$doRemoveSpectator$1_invokeSuspend), "$invoke2", $rt_wrapFunction2(cuusd_ConsoleGameCommands$doRemoveSpectator$1_invoke)],
@@ -1950181,9 +1950293,9 @@ cuusmt_MapEditorEditResourcesTab$allowedResources$lambda$_2_0, 0, jl_Object, [kj
 cuusmt_MapEditorEditResourcesTab$allowedResources$lambda$_2_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditResourcesTab$allowedResources$lambda$_2_1_invoke)],
 cuusmt_MapEditorEditResourcesTab$addResources$lambda$_1_0, "MapEditorEditResourcesTab$addResources$lambda$_1_0", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorEditResourcesTab$addResources$lambda$_1_0_invoke)],
 cuusmt_MapEditorEditResourcesTab$addResources$lambda$_1_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditResourcesTab$addResources$lambda$_1_1_invoke)],
-cuusmt_MapEditorEditImprovementsTab$allowedImprovements$lambda$_2_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditImprovementsTab$allowedImprovements$lambda$_2_0_invoke)]]);
-$rt_metadata([cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_0, "MapEditorEditImprovementsTab$addImprovements$lambda$_1_0", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_0_invoke)],
-cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_1_invoke)],
+cuusmt_MapEditorEditImprovementsTab$allowedImprovements$lambda$_2_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditImprovementsTab$allowedImprovements$lambda$_2_0_invoke)],
+cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_0, "MapEditorEditImprovementsTab$addImprovements$lambda$_1_0", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_0_invoke)]]);
+$rt_metadata([cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditImprovementsTab$addImprovements$lambda$_1_1_invoke)],
 cuusmt_MapEditorEditImprovementsTab$Companion, "MapEditorEditImprovementsTab$Companion", 84, jl_Object, [], 17, [cuusmt_MapEditorEditImprovementsTab,cuusmt_MapEditorEditImprovementsTab,"Companion"], 0, 0,
 cuusmt_MapEditorEditStartsTab$allowedNations$lambda$_3_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditStartsTab$allowedNations$lambda$_3_0_invoke)],
 cuusmt_MapEditorEditStartsTab$addNations$lambda$_2_0, "MapEditorEditStartsTab$addNations$lambda$_2_0", 84, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusmt_MapEditorEditStartsTab$addNations$lambda$_2_0_invoke)],
@@ -1950234,9 +1950346,9 @@ cuusmt_MapEditorEditWondersTab$allowedWonders$lambda$_1_0, 0, jl_Object, [kjf_Fu
 cuusmt_MapEditorEditWondersTab$allowedWonders$lambda$_1_1, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditWondersTab$allowedWonders$lambda$_1_1_invoke)],
 cuusmt_MapEditorEditResourcesTab$getResources$1, "MapEditorEditResourcesTab$getResources$1", 84, kcji_RestrictedSuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuusmt_MapEditorEditResourcesTab$getResources$1_invokeSuspend), "$create0", $rt_wrapFunction2(cuusmt_MapEditorEditResourcesTab$getResources$1_create), "$invoke2", $rt_wrapFunction2(cuusmt_MapEditorEditResourcesTab$getResources$1_invoke)],
 cuusmt_MapEditorEditImprovementsTab$getImprovements$1, "MapEditorEditImprovementsTab$getImprovements$1", 84, kcji_RestrictedSuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuusmt_MapEditorEditImprovementsTab$getImprovements$1_invokeSuspend), "$create0", $rt_wrapFunction2(cuusmt_MapEditorEditImprovementsTab$getImprovements$1_create), "$invoke2", $rt_wrapFunction2(cuusmt_MapEditorEditImprovementsTab$getImprovements$1_invoke)],
-cuusmt_MapEditorEditRiversTab$WhenMappings, "MapEditorEditRiversTab$WhenMappings", 84, jl_Object, [], 32785, [cuusmt_MapEditorEditRiversTab,cuusmt_MapEditorEditRiversTab,"WhenMappings"], () => cuusmt_MapEditorEditRiversTab$WhenMappings_$callClinit(), 0]);
-$rt_metadata([cuusmt_MapEditorEditStartsTab$getNations$$inlined$compareBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, 0,
-cuusmt_MapEditorEditStartsTab$getNations$$inlined$thenBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, 0,
+cuusmt_MapEditorEditRiversTab$WhenMappings, "MapEditorEditRiversTab$WhenMappings", 84, jl_Object, [], 32785, [cuusmt_MapEditorEditRiversTab,cuusmt_MapEditorEditRiversTab,"WhenMappings"], () => cuusmt_MapEditorEditRiversTab$WhenMappings_$callClinit(), 0,
+cuusmt_MapEditorEditStartsTab$getNations$$inlined$compareBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, 0]);
+$rt_metadata([cuusmt_MapEditorEditStartsTab$getNations$$inlined$thenBy$1, 0, jl_Object, [ju_Comparator], 17, 0, 0, 0,
 cuusmt_MapEditorEditStartsTab$getNations$$inlined$thenBy$2, 0, jl_Object, [ju_Comparator], 17, 0, 0, ["$compare", $rt_wrapFunction2(cuusmt_MapEditorEditStartsTab$getNations$$inlined$thenBy$2_compare)],
 cuusmt_MapEditorEditStartsTab$getNations$lambda$_4_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusmt_MapEditorEditStartsTab$getNations$lambda$_4_0_invoke)],
 cuusm_EditorMapHolder$setCenterPosition$lambda$_10_0, "EditorMapHolder$setCenterPosition$lambda$_10_0", 83, jl_Object, [jl_Runnable], 1, [0,0,0], 0, ["$run", $rt_wrapFunction0(cuusm_EditorMapHolder$setCenterPosition$lambda$_10_0_run)],
@@ -1950284,9 +1950396,9 @@ cuup_CityScreenConstructionMenu$createContentTable$8, 0, kji_AdaptedFunctionRefe
 cuup_CityScreenConstructionMenu$createContentTable$9, 0, kji_AdaptedFunctionReference, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuup_CityScreenConstructionMenu$createContentTable$9_invoke)],
 cuup_CityScreenConstructionMenu$createContentTable$10, 0, kji_AdaptedFunctionReference, [kjf_Function0], 32784, 0, 0, ["$invoke", $rt_wrapFunction0(cuup_CityScreenConstructionMenu$createContentTable$10_invoke)],
 ks_MergingSequence$iterator$1, 0, jl_Object, [ju_Iterator, kjim_KMappedMarker], 17, 0, 0, 0,
-ksji_StreamingJsonEncoder$WhenMappings, "StreamingJsonEncoder$WhenMappings", 231, jl_Object, [], 32785, [ksji_StreamingJsonEncoder,ksji_StreamingJsonEncoder,"WhenMappings"], () => ksji_StreamingJsonEncoder$WhenMappings_$callClinit(), 0]);
-$rt_metadata([cuusn_MapFileSelectTable$addMapWrappersAsync$$inlined$mapNotNull$1$2$1, "MapFileSelectTable$addMapWrappersAsync$$inlined$mapNotNull$1$2$1", 87, kcji_ContinuationImpl, [], 17, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuusn_MapFileSelectTable$addMapWrappersAsync$$inlined$mapNotNull$1$2$1_invokeSuspend)],
-cgxgtbw_WebPreloadApplicationListener$2, 0, jl_Object, [cgxgtbwa_AssetLoaderListener], 0, 0, 0, ["$onFailure", $rt_wrapFunction1(cgxgtbwa_AssetLoaderListener_onFailure)],
+ksji_StreamingJsonEncoder$WhenMappings, "StreamingJsonEncoder$WhenMappings", 231, jl_Object, [], 32785, [ksji_StreamingJsonEncoder,ksji_StreamingJsonEncoder,"WhenMappings"], () => ksji_StreamingJsonEncoder$WhenMappings_$callClinit(), 0,
+cuusn_MapFileSelectTable$addMapWrappersAsync$$inlined$mapNotNull$1$2$1, "MapFileSelectTable$addMapWrappersAsync$$inlined$mapNotNull$1$2$1", 87, kcji_ContinuationImpl, [], 17, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuusn_MapFileSelectTable$addMapWrappersAsync$$inlined$mapNotNull$1$2$1_invokeSuspend)]]);
+$rt_metadata([cgxgtbw_WebPreloadApplicationListener$2, 0, jl_Object, [cgxgtbwa_AssetLoaderListener], 0, 0, 0, ["$onFailure", $rt_wrapFunction1(cgxgtbwa_AssetLoaderListener_onFailure)],
 culms_UncivServerFileStorage$checkAuthStatus$lambda$_12_0, 0, jl_Object, [kjf_Function3], 1, 0, 0, ["$invoke3", $rt_wrapFunction3(culms_UncivServerFileStorage$checkAuthStatus$lambda$_12_0_invoke)],
 cumr_GlobalUniques$getCivilopediaTextLines$lambda$_8_0, "GlobalUniques$getCivilopediaTextLines$lambda$_8_0", 43, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cumr_GlobalUniques$getCivilopediaTextLines$lambda$_8_0_invoke)],
 cuuo_ResourceDescriptions, 0, jl_Object, [], 17, 0, () => cuuo_ResourceDescriptions_$callClinit(), 0,
@@ -1950334,9 +1950446,9 @@ cuusmt_MapEditorEditStartsTab$addNations$lambda$1$lambda$_10_0, 0, jl_Object, [k
 cuusc_CityConstructionsTable$getConstructionButton$lambda$10$lambda$_50_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusc_CityConstructionsTable$getConstructionButton$lambda$10$lambda$_50_0_invoke)],
 cuusm_MultiplayerScreen$setupRightSideButton$1$1$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_MultiplayerScreen$setupRightSideButton$1$1$1$1_invoke)],
 ikcp_HttpTimeoutKt$HttpTimeout$3$1, "HttpTimeoutKt$HttpTimeout$3$1", 198, kcji_SuspendLambda, [kjf_Function3], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(ikcp_HttpTimeoutKt$HttpTimeout$3$1_invokeSuspend), "$invoke3", $rt_wrapFunction3(ikcp_HttpTimeoutKt$HttpTimeout$3$1_invoke)],
-cuuso_NotificationsOverviewTable$activated$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuso_NotificationsOverviewTable$activated$1$1_invoke)]]);
-$rt_metadata([cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$2, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$2_invoke)],
-cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$1, "OptionsPopupHelpers$addAsyncSelectBox$1$1", 93, jl_Object, [kcf_FlowCollector], 16, [cuupo_OptionsPopupHelpers$addAsyncSelectBox$1,0,0], 0, ["$emit0", $rt_wrapFunction2(cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$1_emit)],
+cuuso_NotificationsOverviewTable$activated$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuso_NotificationsOverviewTable$activated$1$1_invoke)],
+cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$2, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$2_invoke)]]);
+$rt_metadata([cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$1, "OptionsPopupHelpers$addAsyncSelectBox$1$1", 93, jl_Object, [kcf_FlowCollector], 16, [cuupo_OptionsPopupHelpers$addAsyncSelectBox$1,0,0], 0, ["$emit0", $rt_wrapFunction2(cuupo_OptionsPopupHelpers$addAsyncSelectBox$1$1_emit)],
 cuusc_CityScreen$askToBuyTile$2$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusc_CityScreen$askToBuyTile$2$1$1_invoke)],
 cuupo_DebugTab$lateInitialize$17$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_DebugTab$lateInitialize$17$1$1_invoke)],
 cuupo_SoundTab$addDownloadMusic$1$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuupo_SoundTab$addDownloadMusic$1$1$1_invoke)],
@@ -1950384,9 +1950496,9 @@ cuusm_MultiplayerScreen$resignPlayer$1$2, 0, kcji_SuspendLambda, [kjf_Function2]
 cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$1_invoke)],
 cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$3, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$3_invoke)],
 cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$2, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$2_invoke)],
-cuusc_CityConstructionsTable$getRemoveFromQueueButton$1$1$2$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusc_CityConstructionsTable$getRemoveFromQueueButton$1$1$2$invokeSuspend$lambda$_1_0_invoke)]]);
-$rt_metadata([cuusp_PolicyPickerScreen$confirmAction$1$2$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusp_PolicyPickerScreen$confirmAction$1$2$invokeSuspend$lambda$_1_0_invoke)],
-cuua_SoundPlayer$playRepeated$1$1, "SoundPlayer$playRepeated$1$1", 95, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuua_SoundPlayer$playRepeated$1$1_invokeSuspend), "$invoke2", $rt_wrapFunction2(cuua_SoundPlayer$playRepeated$1$1_invoke)],
+cuusc_CityConstructionsTable$getRemoveFromQueueButton$1$1$2$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusc_CityConstructionsTable$getRemoveFromQueueButton$1$1$2$invokeSuspend$lambda$_1_0_invoke)],
+cuusp_PolicyPickerScreen$confirmAction$1$2$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusp_PolicyPickerScreen$confirmAction$1$2$invokeSuspend$lambda$_1_0_invoke)]]);
+$rt_metadata([cuua_SoundPlayer$playRepeated$1$1, "SoundPlayer$playRepeated$1$1", 95, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuua_SoundPlayer$playRepeated$1$1_invokeSuspend), "$invoke2", $rt_wrapFunction2(cuua_SoundPlayer$playRepeated$1$1_invoke)],
 cuuso_CityOverviewTabColumn$CityColumn$getEntryActor$lambda$0$lambda$_11_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuuso_CityOverviewTabColumn$CityColumn$getEntryActor$lambda$0$lambda$_11_0_invoke)],
 cuuso_UnitOverviewTabColumn$EditName$getEntryActor$lambda$1$lambda$_5_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabColumn$EditName$getEntryActor$lambda$1$lambda$_5_0_invoke)],
 cuuso_UnitOverviewTabHelpers$getUpgradeTable$lambda$1$lambda$_14_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuuso_UnitOverviewTabHelpers$getUpgradeTable$lambda$1$lambda$_14_0_invoke)],
@@ -1950434,9 +1950546,9 @@ cuusws_AutoPlayMenu$autoPlayMilitary$lambda$_4_0, 0, jl_Object, [kjf_Function0],
 cuusws_AutoPlayMenu$autoPlayCivilian$lambda$_5_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusws_AutoPlayMenu$autoPlayCivilian$lambda$_5_0_invoke)],
 cuuo_DescriptionHelpersKt$uniquesToCivilopediaTextLines$3, "DescriptionHelpersKt$uniquesToCivilopediaTextLines$3", 94, kcji_RestrictedSuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuuo_DescriptionHelpersKt$uniquesToCivilopediaTextLines$3_invokeSuspend), "$create0", $rt_wrapFunction2(cuuo_DescriptionHelpersKt$uniquesToCivilopediaTextLines$3_create), "$invoke2", $rt_wrapFunction2(cuuo_DescriptionHelpersKt$uniquesToCivilopediaTextLines$3_invoke)],
 cumr_TutorialKt$WhenMappings, "TutorialKt$WhenMappings", 43, jl_Object, [], 32785, [cumr_TutorialKt,cumr_TutorialKt,"WhenMappings"], () => cumr_TutorialKt$WhenMappings_$callClinit(), 0,
-cuusm_MapEditorOdImporter$startExport$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_MapEditorOdImporter$startExport$1_invoke)]]);
-$rt_metadata([ikcs_HttpResponseKt$bodyAsChannel$1, "HttpResponseKt$bodyAsChannel$1", 201, kcji_ContinuationImpl, [], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(ikcs_HttpResponseKt$bodyAsChannel$1_invokeSuspend)],
-ji_PushbackInputStream, 0, ji_FilterInputStream, [], 1, 0, 0, ["$available", $rt_wrapFunction0(ji_PushbackInputStream_available), "$close", $rt_wrapFunction0(ji_PushbackInputStream_close), "$read9", $rt_wrapFunction0(ji_PushbackInputStream_read), "$read8", $rt_wrapFunction3(ji_PushbackInputStream_read0)],
+cuusm_MapEditorOdImporter$startExport$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_MapEditorOdImporter$startExport$1_invoke)],
+ikcs_HttpResponseKt$bodyAsChannel$1, "HttpResponseKt$bodyAsChannel$1", 201, kcji_ContinuationImpl, [], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(ikcs_HttpResponseKt$bodyAsChannel$1_invokeSuspend)]]);
+$rt_metadata([ji_PushbackInputStream, 0, ji_FilterInputStream, [], 1, 0, 0, ["$available", $rt_wrapFunction0(ji_PushbackInputStream_available), "$close", $rt_wrapFunction0(ji_PushbackInputStream_close), "$read9", $rt_wrapFunction0(ji_PushbackInputStream_read), "$read8", $rt_wrapFunction3(ji_PushbackInputStream_read0)],
 cumm_ModCategories$mergeOnline$1, "ModCategories$mergeOnline$1", 39, kcji_ContinuationImpl, [], 16, [cumm_ModCategories,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cumm_ModCategories$mergeOnline$1_invokeSuspend)],
 culg_GithubAPI$TopicSearchResponse, "GithubAPI$TopicSearchResponse", 100, jl_Object, [], 17, [0,culg_GithubAPI,0], 0, 0,
 cumm_ModCategories$mergeOnline$$inlined$sortedBy$1, "ModCategories$mergeOnline$$inlined$sortedBy$1", 39, jl_Object, [ju_Comparator], 17, [cumm_ModCategories,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumm_ModCategories$mergeOnline$$inlined$sortedBy$1__init_), "$compare", $rt_wrapFunction2(cumm_ModCategories$mergeOnline$$inlined$sortedBy$1_compare)],
@@ -1950485,9 +1950597,9 @@ cumt_TranslationFileWriter$GenerateStringsFromJSONs$1, "TranslationFileWriter$Ge
 culg_GithubAPI$fetchSingleRepo$lambda$_11_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culg_GithubAPI$fetchSingleRepo$lambda$_11_0_invoke)],
 cumt_TranslationFileWriter$GenerateStringsFromJSONs$_init_$lambda$_0_0, "TranslationFileWriter$GenerateStringsFromJSONs$<init>$lambda$_0_0", 41, jl_Object, [ji_FileFilter], 1, [0,0,0], 0, 0,
 cumt_TranslationFileWriter$GenerateStringsFromJSONs$special$$inlined$sortedBy$1, "TranslationFileWriter$GenerateStringsFromJSONs$special$$inlined$sortedBy$1", 41, jl_Object, [ju_Comparator], 17, [cumt_TranslationFileWriter$GenerateStringsFromJSONs,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumt_TranslationFileWriter$GenerateStringsFromJSONs$special$$inlined$sortedBy$1__init_), "$compare", $rt_wrapFunction2(cumt_TranslationFileWriter$GenerateStringsFromJSONs$special$$inlined$sortedBy$1_compare)],
-cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0, "TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0", 41, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0__init_), "$invoke0", $rt_wrapFunction1(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0_invoke)]]);
-$rt_metadata([cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1, "TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1", 41, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1__init_), "$invoke0", $rt_wrapFunction1(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1_invoke)],
-cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1, "TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1", 41, kcji_RestrictedSuspendLambda, [kjf_Function2], 16, [cumt_TranslationFileWriter$GenerateStringsFromJSONs,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_invokeSuspend), "$create0", $rt_wrapFunction2(cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_create), "$invoke2", $rt_wrapFunction2(cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_invoke)],
+cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0, "TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0", 41, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0__init_), "$invoke0", $rt_wrapFunction1(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_0_invoke)],
+cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1, "TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1", 41, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1__init_), "$invoke0", $rt_wrapFunction1(cumt_TranslationFileWriter$GenerateStringsFromJSONs$serializeElement$lambda$_11_1_invoke)]]);
+$rt_metadata([cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1, "TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1", 41, kcji_RestrictedSuspendLambda, [kjf_Function2], 16, [cumt_TranslationFileWriter$GenerateStringsFromJSONs,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_invokeSuspend), "$create0", $rt_wrapFunction2(cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_create), "$invoke2", $rt_wrapFunction2(cumt_TranslationFileWriter$GenerateStringsFromJSONs$allSupers$1_invoke)],
 ju_AbstractMap$Values$1, 0, jl_Object, [ju_Iterator], 0, 0, 0, ["$hasNext", $rt_wrapFunction0(ju_AbstractMap$Values$1_hasNext), "$next", $rt_wrapFunction0(ju_AbstractMap$Values$1_next)],
 ju_Comparator$reversed$lambda$_1_0, 0, jl_Object, [ju_Comparator], 1, 0, 0, ["$compare", $rt_wrapFunction2(ju_Comparator$reversed$lambda$_1_0_compare)],
 kcf_FlowKt__TransformKt$onEach$$inlined$unsafeTransform$1$2$1, "FlowKt__TransformKt$onEach$$inlined$unsafeTransform$1$2$1", 240, kcji_ContinuationImpl, [], 17, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(kcf_FlowKt__TransformKt$onEach$$inlined$unsafeTransform$1$2$1_invokeSuspend)],
@@ -1950535,9 +1950647,9 @@ cuusm_MultiplayerScreen$resignPlayer$1$2$invokeSuspend$lambda$_1_0, 0, jl_Object
 cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$2$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuusm_MultiplayerScreen$skipCurrentPlayerTurn$1$2$invokeSuspend$lambda$_1_0_invoke)],
 cuupo_AdvancedTab$generateScreenshots$1$1, "AdvancedTab$generateScreenshots$1$1", 93, kcji_SuspendLambda, [kjf_Function2], 16, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuupo_AdvancedTab$generateScreenshots$1$1_invokeSuspend), "$create0", $rt_wrapFunction2(cuupo_AdvancedTab$generateScreenshots$1$1_create), "$invoke2", $rt_wrapFunction2(cuupo_AdvancedTab$generateScreenshots$1$1_invoke)],
 cuusc_CivilopediaSearchPopup$addResult$1$invokeSuspend$lambda$_1_0, "CivilopediaSearchPopup$addResult$1$invokeSuspend$lambda$_1_0", 89, jl_Object, [kjf_Function0], 1, [0,0,0], 0, ["$invoke", $rt_wrapFunction0(cuusc_CivilopediaSearchPopup$addResult$1$invokeSuspend$lambda$_1_0_invoke)],
-cuusm_AddFriendScreen, "AddFriendScreen", 67, cuusp_PickerScreen, [], 17, [0,0,0], 0, 0]);
-$rt_metadata([cuusm_EditFriendScreen, "EditFriendScreen", 67, cuusp_PickerScreen, [], 17, [0,0,0], 0, 0,
-cuuso_UnitOverviewTabHelpers$getPromotionsTable$onPromotionsTableClick$lambda$0$lambda$_16_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, 0,
+cuusm_AddFriendScreen, "AddFriendScreen", 67, cuusp_PickerScreen, [], 17, [0,0,0], 0, 0,
+cuusm_EditFriendScreen, "EditFriendScreen", 67, cuusp_PickerScreen, [], 17, [0,0,0], 0, 0]);
+$rt_metadata([cuuso_UnitOverviewTabHelpers$getPromotionsTable$onPromotionsTableClick$lambda$0$lambda$_16_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, 0,
 cuusc_CityScreen$askToBuyTile$2$1$1$invokeSuspend$lambda$_1_0, 0, jl_Object, [kjf_Function0], 1, 0, 0, ["$invoke", $rt_wrapFunction0(cuusc_CityScreen$askToBuyTile$2$1$1$invokeSuspend$lambda$_1_0_invoke)],
 cuua_SoundPlayer$playRepeated$1$1$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuua_SoundPlayer$playRepeated$1$1$1$1_invoke)],
 cuusm_AddMultiplayerGameScreen$2$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuusm_AddMultiplayerGameScreen$2$1$1_invoke)],
@@ -1950585,9 +1950697,9 @@ cumrt_Era$getEraGatedObjects$lambda$_44_1, "Era$getEraGatedObjects$lambda$_44_1"
 cumrt_Era$getEraGatedObjects$lambda$_44_2, "Era$getEraGatedObjects$lambda$_44_2", 44, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumrt_Era$getEraGatedObjects$lambda$_44_2__init_), "$invoke0", $rt_wrapFunction1(cumrt_Era$getEraGatedObjects$lambda$_44_2_invoke)],
 cumrt_Era$getEraGatedObjects$lambda$_44_3, "Era$getEraGatedObjects$lambda$_44_3", 44, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(cumrt_Era$getEraGatedObjects$lambda$_44_3__init_), "$invoke0", $rt_wrapFunction1(cumrt_Era$getEraGatedObjects$lambda$_44_3_invoke)],
 cumr_Belief$Companion$getBeliefsMatching$lambda$_1_0, "Belief$Companion$getBeliefsMatching$lambda$_1_0", 43, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cumr_Belief$Companion$getBeliefsMatching$lambda$_1_0_invoke)],
-cumr_Belief$Companion$getBeliefsMatching$lambda$_1_1, "Belief$Companion$getBeliefsMatching$lambda$_1_1", 43, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cumr_Belief$Companion$getBeliefsMatching$lambda$_1_1_invoke)]]);
-$rt_metadata([cuuo_TechnologyDescriptions$getSeeAlsoObjects$lambda$_15_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuo_TechnologyDescriptions$getSeeAlsoObjects$lambda$_15_0_invoke)],
-cuuo_BaseUnitDescriptions$WhenMappings, 0, jl_Object, [], 32785, 0, () => cuuo_BaseUnitDescriptions$WhenMappings_$callClinit(), 0,
+cumr_Belief$Companion$getBeliefsMatching$lambda$_1_1, "Belief$Companion$getBeliefsMatching$lambda$_1_1", 43, jl_Object, [kjf_Function1], 1, [0,0,0], 0, ["$invoke0", $rt_wrapFunction1(cumr_Belief$Companion$getBeliefsMatching$lambda$_1_1_invoke)],
+cuuo_TechnologyDescriptions$getSeeAlsoObjects$lambda$_15_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(cuuo_TechnologyDescriptions$getSeeAlsoObjects$lambda$_15_0_invoke)]]);
+$rt_metadata([cuuo_BaseUnitDescriptions$WhenMappings, 0, jl_Object, [], 32785, 0, () => cuuo_BaseUnitDescriptions$WhenMappings_$callClinit(), 0,
 culm_TileMap$removeStartingLocation$lambda$_78_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culm_TileMap$removeStartingLocation$lambda$_78_0_invoke)],
 culm_TileMap$removeStartingLocations$lambda$_80_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culm_TileMap$removeStartingLocations$lambda$_80_0_invoke)],
 culg_GithubAPI$fetchPreviewImageOrNull$lambda$_13_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, ["$invoke0", $rt_wrapFunction1(culg_GithubAPI$fetchPreviewImageOrNull$lambda$_13_0_invoke)],
@@ -1950635,9 +1950747,9 @@ culf_IMediaFinder$listModFolders$lambda$_9_0, 0, jl_Object, [kjf_Function1], 1, 
 kc_RingBuffer$iterator$1, "RingBuffer$iterator$1", 218, kc_AbstractIterator, [], 17, [kc_RingBuffer,0,0], 0, ["$computeNext", $rt_wrapFunction0(kc_RingBuffer$iterator$1_computeNext)],
 cuupo_MultiplayerTab$lateInitialize$soundsProvider$lambda$0$$inlined$map$1$1, "MultiplayerTab$lateInitialize$soundsProvider$lambda$0$$inlined$map$1$1", 93, kcji_ContinuationImpl, [], 17, [0,0,0], 0, ["$invokeSuspend", $rt_wrapFunction1(cuupo_MultiplayerTab$lateInitialize$soundsProvider$lambda$0$$inlined$map$1$1_invokeSuspend)],
 cuupo_MultiplayerTab$lateInitialize$soundsProvider$lambda$0$$inlined$map$1$2, 0, jl_Object, [kcf_FlowCollector], 17, 0, 0, ["$emit0", $rt_wrapFunction2(cuupo_MultiplayerTab$lateInitialize$soundsProvider$lambda$0$$inlined$map$1$2_emit)],
-cbgu_ByteArray, 0, jl_Object, [], 1, 0, 0, 0]);
-$rt_metadata([kcb_MapBuilder$EntryRef, 0, jl_Object, [ju_Map$Entry, kjim_KMutableMap$Entry], 17, 0, 0, 0,
-kcb_MapBuilder$ValuesItr, 0, kcb_MapBuilder$Itr, [ju_Iterator, kjim_KMutableIterator], 17, 0, 0, 0,
+cbgu_ByteArray, 0, jl_Object, [], 1, 0, 0, 0,
+kcb_MapBuilder$EntryRef, 0, jl_Object, [ju_Map$Entry, kjim_KMutableMap$Entry], 17, 0, 0, 0]);
+$rt_metadata([kcb_MapBuilder$ValuesItr, 0, kcb_MapBuilder$Itr, [ju_Iterator, kjim_KMutableIterator], 17, 0, 0, 0,
 cuuo_FormattedLineListBuilder$addObjects$lambda$_10_0, 0, jl_Object, [kjf_Function1], 1, 0, 0, 0,
 cuupo_MultiplayerSelectBoxHelpers$UncivSoundLabeled, "MultiplayerSelectBoxHelpers$UncivSoundLabeled", 93, cuupo_MultiplayerSelectBoxHelpers$SelectItem, [], 17, [cuupo_MultiplayerSelectBoxHelpers,cuupo_MultiplayerSelectBoxHelpers,"UncivSoundLabeled"], 0, 0,
 cuuss_LoadGameScreen$loadMissingModsAsync$1$1$1, 0, kcji_SuspendLambda, [kjf_Function2], 16, 0, 0, ["$invoke2", $rt_wrapFunction2(cuuss_LoadGameScreen$loadMissingModsAsync$1$1$1_invoke)],
