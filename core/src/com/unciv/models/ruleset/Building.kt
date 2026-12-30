@@ -6,6 +6,7 @@ import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.city.City
 import com.unciv.logic.city.CityConstructions
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.tile.TileImprovement
@@ -471,25 +472,29 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                     yield(RejectionReasonType.ConsumesResources.toInstance(resourceName.getNeedMoreAmountString(amount - availableResources)))
             }
 
-        if (requiredNearbyImprovedResources != null) {
-            val containsResourceWithImprovement = cityConstructions.city.getWorkableTiles()
-                .any {
-                    val tileResource = it.tileResource ?: return@any false
-                    val improvement = it.getUnpillagedTileImprovement() ?: return@any false
-                    requiredNearbyImprovedResources!!.contains(tileResource.name) &&
-                        it.getOwner() == civ &&
-                        (tileResource.isImprovedBy(improvement) ||
-                            it.isCityCenter() ||
-                            (improvement.isGreatImprovement() && tileResource.resourceType == ResourceType.Strategic))
-                }
-            if (!containsResourceWithImprovement)
-                yield(RejectionReasonType.RequiresNearbyResource.toInstance("Nearby $requiredNearbyImprovedResources required"))
-        }
+        if (!hasRequiredNearbyImprovedResource(city))
+            yield(RejectionReasonType.RequiresNearbyResource.toInstance("Nearby $requiredNearbyImprovedResources required"))
 
         for (unique in civ.getMatchingUniques(UniqueType.CannotBuildBuildings, stateForConditionals))
             if (this@Building.matchesFilter(unique.params[0], stateForConditionals)) {
                 yield(RejectionReasonType.CannotBeBuilt.toInstance())
             }
+    }
+
+    /** Workers can substitute the proposed unpillaged improvement on one tile without changing the map. */
+    @Readonly
+    internal fun hasRequiredNearbyImprovedResource(
+        city: City, changedTile: Tile? = null, replacement: TileImprovement? = null
+    ): Boolean {
+        val required = requiredNearbyImprovedResources ?: return true
+        return city.getWorkableTiles().any { tile ->
+            val resource = tile.tileResource ?: return@any false
+            val improvement = (if (tile === changedTile) replacement else tile.getUnpillagedTileImprovement())
+                ?: return@any false
+            resource.name in required && tile.getOwner() == city.civ &&
+                (resource.isImprovedBy(improvement) || tile.isCityCenter() ||
+                    (improvement.isGreatImprovement() && resource.resourceType == ResourceType.Strategic))
+        }
     }
 
     /**

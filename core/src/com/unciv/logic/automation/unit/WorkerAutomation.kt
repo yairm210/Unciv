@@ -20,6 +20,7 @@ import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.UnitActionType
+import com.unciv.models.ruleset.RejectionReasonType
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.tile.Terrain
 import com.unciv.models.ruleset.tile.TileImprovement
@@ -57,6 +58,11 @@ class WorkerAutomation(
         RoadBetweenCitiesAutomation(GameView(civInfo.gameInfo, civInfo).civView, cachedForTurn, cloningSource?.roadBetweenCitiesAutomation)
 
     private val ruleSet = civInfo.gameInfo.ruleset
+
+    private val buildingsByNearbyResource = ruleSet.buildings.values.asSequence()
+        .filter { it.requiredNearbyImprovedResources != null }
+        .flatMap { building -> building.requiredNearbyImprovedResources.orEmpty().map { it to building } }
+        .groupBy({ it.first }, { it.second })
 
 
 
@@ -461,7 +467,12 @@ class WorkerAutomation(
                 var repairBonusPriority = unitView.getTurnsToBuild(tile.getImprovementToRepair()!!) - unitView.getRepairTurns()
                 if (tile.improvementInProgress == Constants.repair) repairBonusPriority += unitView.getRepairTurns() - tile.turnsToImprovement
 
-                val repairPriority = repairBonusPriority + Automation.rankStatsValue(tile.getStatDiffForAlternative(setImprovement = currentImprovement), civ)
+                var repairPriority = repairBonusPriority + Automation.rankStatsValue(tile.getStatDiffForAlternative(setImprovement = currentImprovement), civ)
+                if (tile.improvementIsPillaged && tile.getOwner() == civ) {
+                    val resource = tile.getViewableResource(civ)
+                    if (resource?.resourceType == ResourceType.Bonus)
+                        repairPriority += nearbyBuildingValue(tile, resource, null, currentImprovement)
+                }
                 if (repairPriority > rank.improvementPriority!!) {
                     rank.improvementPriority = repairPriority
                     rank.bestImprovement = null
@@ -634,7 +645,8 @@ class WorkerAutomation(
                 stats.add(unique.stats * tile.getNeighbors().count { (it.improvement != improvement.name && it.canBuildImprovement(improvement)) })
         }
 
-        var isResourceImprovedByNewImprovement = tile.getViewableResource(civ)?.isImprovedBy(improvement.name) == true
+        var finalImprovement = improvement
+        var tileAfterRemoval = tile
 
         if (improvement.name.startsWith(Constants.remove)) {
             // We need to look beyond what we are doing right now and at the final improvement that will be on this tile
@@ -643,13 +655,13 @@ class WorkerAutomation(
             val removalImprovement = if (removalObject == tile.improvement) removalObject else null
 
             if (removedFeature != null || removalImprovement != null) {
-                val newTile = tile.withRemovals(removedFeature, removalImprovement != null)
-                val wantedFinalImprovement = chooseImprovement(unitView, newTile, ignoreImprovements = ignoreImprovements)
+                tileAfterRemoval = tile.withRemovals(removedFeature, removalImprovement != null)
+                val wantedFinalImprovement = chooseImprovement(unitView, tileAfterRemoval, ignoreImprovements = ignoreImprovements)
                 if (wantedFinalImprovement != null){
-                    val statDiff = newTile.getStatDiffForAlternative(setImprovement = wantedFinalImprovement)
+                    val statDiff = tileAfterRemoval.getStatDiffForAlternative(setImprovement = wantedFinalImprovement)
                     stats.add(statDiff)
                     // Take into account that the resource might be improved by the *final* improvement
-                    isResourceImprovedByNewImprovement = newTile.getRawResource()?.isImprovedBy(wantedFinalImprovement.name) == true
+                    finalImprovement = wantedFinalImprovement
                     if (tile.terrainFeatures.isNotEmpty() && tile.getAllTerrains().last().hasUnique(UniqueType.ProductionBonusWhenRemoved))
                         stats.add(Stat.Production, 0.5f) //We're gaining tempo by chopping the forest, adding an imaginary yield per turn is a way to correct for this
                 }
@@ -665,6 +677,7 @@ class WorkerAutomation(
         // Calculate the bonus from gaining the resources, this isn't included in the stats above
         val resource = tile.getRawResource()
         val currentImprovement = tile.improvement?.let { ruleSet.tileImprovements[it] }
+        val isResourceImprovedByNewImprovement = tileAfterRemoval.getRawResource()?.isImprovedBy(finalImprovement.name) == true
         if (resource != null) {
             // A better resource ranking system might be required, we don't want the improvement
             // ranking for resources to be too high
@@ -677,15 +690,16 @@ class WorkerAutomation(
                 if (isResourceImprovedByNewImprovement) {
                     value += 2f
                 }
-            } else {
-                // For bonus resources, we want to build just enough resource-specific improvements
-                // to unlock stone works and stables, otherwise farms are better
-                if (currentImprovement != null && resource.isImprovedBy(currentImprovement)) {
-                    value -= 0.3f // enough to offset the 0.2f food vs production value difference
+            } else if (tile.getOwner() == civ) {
+                val current = currentImprovement?.takeUnless { tile.improvementIsPillaged }
+                val proposed = when {
+                    finalImprovement.isRoad() || finalImprovement.name.startsWith(Constants.remove) ->
+                        tileAfterRemoval.improvement?.takeUnless { tileAfterRemoval.improvementIsPillaged }
+                            ?.let { ruleSet.tileImprovements[it] }
+                    finalImprovement.name == Constants.repair -> currentImprovement
+                    else -> finalImprovement
                 }
-                if (isResourceImprovedByNewImprovement && tile.getExploredTilesInDistance(4).none { it.improvement == improvement.name }) {
-                    value += 0.3f
-                }
+                value += nearbyBuildingValue(tile, resource, current, proposed)
             }
         }
         if (currentImprovement != null && isImprovementProbablyAFort(currentImprovement)) {
@@ -696,8 +710,37 @@ class WorkerAutomation(
         return value
     }
 
+    /** Count each affected city once, including cities sharing the tile with its owner. */
     @Readonly
-    private fun getImprovementRanking(
+    private fun nearbyBuildingValue(
+        tile: TileView, resource: TileResource, current: TileImprovement?, proposed: TileImprovement?
+    ): Float {
+        val buildings = buildingsByNearbyResource[resource.name] ?: return 0f
+        if ((current != null && resource.isImprovedBy(current)) ==
+            (proposed != null && resource.isImprovedBy(proposed))) return 0f
+        val target = civInfo.gameInfo.tileMap[tile.position()]
+        var value = 0f
+        target.forEachTileInDistance(ruleSet.modOptions.constants.cityWorkRange) { center ->
+            if (!center.isCityCenter() || center.getOwner() != civInfo) return@forEachTileInDistance
+            val city = center.getCity() ?: return@forEachTileInDistance
+            for (building in buildings) {
+                if (city.cityConstructions.containsBuildingOrEquivalent(building.name)) continue
+                val before = building.hasRequiredNearbyImprovedResource(city, target, current)
+                val after = building.hasRequiredNearbyImprovedResource(city, target, proposed)
+                if (before == after) continue
+                // Count actual unlocks only. For example, Plains cities cannot build Stone Works.
+                if (building.getRejectionReasons(city.cityConstructions).any {
+                        it.type != RejectionReasonType.RequiresNearbyResource
+                    }) continue
+                value += if (after) 0.3f else -0.3f
+                break
+            }
+        }
+        return value
+    }
+
+    @Readonly
+    fun getImprovementRanking(
         tile: TileView,
         unitView: MapUnitView,
         improvementName: String,

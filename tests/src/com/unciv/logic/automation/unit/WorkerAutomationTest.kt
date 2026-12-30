@@ -620,4 +620,104 @@ internal class WorkerAutomationTest {
         )
     }
 
+    @Test
+    fun `bonus improvement counts only cities gaining or losing the building requirement`() {
+        val owner = testGame.addCity(civInfo, testGame.tileMap[0, 0])
+        val neighbor = testGame.addCity(civInfo, testGame.tileMap[4, 0])
+        // Zero-yield improvements isolate the building bonus from the usual tile stats.
+        val pasture = testGame.createTileImprovement()
+        val camp = testGame.createTileImprovement()
+        val herd = testGame.createResource().apply {
+            improvedBy = listOf(pasture.name)
+            setTransients(testGame.ruleset)
+        }
+        val deer = testGame.createResource().apply {
+            improvedBy = listOf(camp.name)
+            setTransients(testGame.ruleset)
+        }
+        val building = testGame.createBuilding().apply {
+            requiredNearbyImprovedResources = listOf(herd.name, deer.name)
+        }
+        val tile = testGame.tileMap[1, 0]
+        tile.setTileResource(herd)
+        testGame.tileMap[0, 1].setImprovementBasic(pasture) // Same improvement, no qualifying resource
+        val worker = testGame.addUnit("Worker", civInfo, tile)
+        val view = GameView(civInfo.gameInfo, civInfo)
+        val automation = WorkerAutomation(civInfo, 3)
+        fun rank(name: String) = automation.getImprovementRanking(view.getTile(tile), view.getMapUnitView(worker), name)
+
+        assertEquals(0.6f, rank(pasture.name), 0.001f)
+        val other = testGame.tileMap[-1, 0]
+        other.setTileResource(deer)
+        other.setImprovementBasic(camp)
+        assertTrue(building.getRejectionReasons(owner.cityConstructions, emptyList()).none())
+        assertTrue(building.getRejectionReasons(neighbor.cityConstructions, emptyList()).any())
+        assertEquals("Only the neighbor lacks an alternative", 0.3f, rank(pasture.name), 0.001f)
+        other.improvementIsPillaged = true
+        assertEquals(0.6f, rank(pasture.name), 0.001f)
+
+        tile.setImprovementBasic(pasture)
+        tile.improvementIsPillaged = true
+        assertEquals("No opportunity to lose while pillaged", 0f, rank(camp.name), 0.001f)
+        assertEquals("Restoring the pasture helps both cities", 0.6f, rank(pasture.name), 0.001f)
+        tile.improvementIsPillaged = false
+        assertEquals(-0.6f, rank(camp.name), 0.001f)
+        other.improvementIsPillaged = false
+        assertEquals(-0.3f, rank(camp.name), 0.001f)
+        neighbor.cityConstructions.addBuilding(building)
+        assertEquals("Neither city loses an opportunity", 0f, rank(camp.name), 0.001f)
+    }
+
+    @Test
+    fun `shared stone counts only cities where Stone Works is otherwise available`() {
+        val owner = testGame.addCity(civInfo, testGame.tileMap[0, 0])
+        val neighbor = testGame.addCity(civInfo, testGame.tileMap[4, 0])
+        owner.getCenterTile().setBaseTerrain(testGame.ruleset.terrains.getValue(Constants.plains))
+        neighbor.getCenterTile().setBaseTerrain(testGame.ruleset.terrains.getValue(Constants.grassland))
+        val quarry = testGame.createTileImprovement()
+        val stone = testGame.createResource().apply {
+            improvedBy = listOf(quarry.name)
+            setTransients(testGame.ruleset)
+        }
+        testGame.createBuilding("Must not be on [Plains]").apply { requiredNearbyImprovedResources = listOf(stone.name) }
+        val tile = testGame.tileMap[1, 0]
+        tile.setTileResource(stone)
+        val worker = testGame.addUnit("Worker", civInfo, tile)
+        val view = GameView(civInfo.gameInfo, civInfo)
+        val automation = WorkerAutomation(civInfo, 3)
+        val rank = automation.getImprovementRanking(view.getTile(tile), view.getMapUnitView(worker), quarry.name)
+        assertEquals(0.3f, rank, 0.001f)
+    }
+
+    @Test
+    fun `foreign resources and foreign unique buildings do not change local building opportunities`() {
+        val city = testGame.addCity(civInfo, testGame.tileMap[0, 0])
+        val foreign = testGame.addCiv()
+        testGame.addCity(foreign, testGame.tileMap[4, 0])
+        val quarry = testGame.createTileImprovement()
+        val stone = testGame.createResource().apply {
+            improvedBy = listOf(quarry.name)
+            setTransients(testGame.ruleset)
+        }
+        testGame.createBuilding().apply {
+            uniqueTo = foreign.civName
+            requiredNearbyImprovedResources = listOf(stone.name)
+        }
+        val building = testGame.createBuilding().apply { requiredNearbyImprovedResources = listOf(stone.name) }
+        val tile = testGame.tileMap[1, 0]
+        tile.setTileResource(stone)
+        val other = testGame.tileMap[3, 0]
+        other.setTileResource(stone)
+        other.setImprovementBasic(quarry)
+        val worker = testGame.addUnit("Worker", civInfo, tile)
+        val view = GameView(civInfo.gameInfo, civInfo)
+        val automation = WorkerAutomation(civInfo, 3)
+        fun rank() = automation.getImprovementRanking(view.getTile(tile), view.getMapUnitView(worker), quarry.name)
+
+        assertEquals(foreign, other.getOwner())
+        assertEquals(0.3f, rank(), 0.001f)
+        city.cityConstructions.addBuilding(building)
+        assertEquals(0f, rank(), 0.001f)
+    }
+
 }
