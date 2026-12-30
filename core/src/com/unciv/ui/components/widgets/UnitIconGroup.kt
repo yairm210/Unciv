@@ -6,6 +6,8 @@ import com.unciv.view.getImprovementInProgress
 import com.unciv.view.hasMovement
 import com.unciv.view.isCivilian
 import com.unciv.view.isExploring
+import com.unciv.view.isFortified
+import com.unciv.view.isGuarding
 import com.unciv.view.isMoving
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch

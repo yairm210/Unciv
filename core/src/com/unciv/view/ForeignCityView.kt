@@ -22,6 +22,9 @@ open class ForeignCityView(protected open val city: City,
     val name: String get() = city.name
     val id: String get() = city.id
 
+    // TEMP - should be removed once migration ends
+    @JvmName("getCityDeprecated") @Readonly fun getCity(): City = city
+
     /** The owning civ's [CivView], as visible from [viewer]'s perspective. For the viewing player's full CivView, use [CityView.viewingCiv]. */
     val owningCivView: CivView get() = gameView.getCivView(city.civ)
 

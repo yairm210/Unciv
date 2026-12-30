@@ -93,7 +93,7 @@ class MapUnitView internal constructor(
     // This is pure UI and should be migrated somewhere where it can be shared by both its usages
     @Readonly fun getMovementString(): String = unit.getMovementString()
     @Readonly fun getMovementDestination(): TileView = gameView.tileMapView.getTile(unit.getMovementDestination())
-    val action: String? get() = unit.action
+    override val action: String? get() = unit.action
     @Readonly fun isEscorting(): Boolean = unit.isEscorting()
     @Readonly fun isAutomated(): Boolean = unit.isAutomated()
     /** Whether this unit can build [improvement] on [tile] (by default, the tile it stands on) */
@@ -162,12 +162,14 @@ class MapUnitView internal constructor(
     /** @param stayOnTile If `true`, only attacks from the tile this unit is standing on are considered
      *  @param startingTile If given, compute reachable tiles from this tile instead of the unit's current tile
      *  @param movementBudget If given, use this total movement instead of the unit's current movement (enables multi-turn reach)
-     *  @param tileRadius If given, only consider enemies within this many tiles of the unit's current tile */
+     *  @param tileRadius If given, only consider enemies within this many tiles of the unit's current tile
+     *  @param tilesToCheck If given, only consider enemies on these tiles (takes precedence over [tileRadius]) */
     @Readonly fun getAttackableEnemies(
         stayOnTile: Boolean = false,
         startingTile: TileView? = null,
         movementBudget: Float? = null,
-        tileRadius: Int? = null
+        tileRadius: Int? = null,
+        tilesToCheck: List<TileView>? = null
     ): List<AttackableTileView> {
         val paths = if (startingTile != null || movementBudget != null)
             unit.movement.getMovementToTilesAtPosition(
@@ -175,8 +177,9 @@ class MapUnitView internal constructor(
                 movementBudget ?: unit.currentMovement
             )
         else unit.movement.getDistanceToTiles()
-        val tilesToCheck = tileRadius?.let { unit.getTile().getTilesInDistance(it).toList() }
-        return TargetHelper.getAttackableEnemies(unit, paths, tilesToCheck, stayOnTile)
+        val resolvedTilesToCheck = tilesToCheck?.map { it.unwrap() }
+            ?: tileRadius?.let { unit.getTile().getTilesInDistance(it).toList() }
+        return TargetHelper.getAttackableEnemies(unit, paths, resolvedTilesToCheck, stayOnTile)
             .map { AttackableTileView(it, viewer, spectatorMode, gameView) }
     }
     /** The tile this unit is automatically connecting a road to, or `null` if it has none */

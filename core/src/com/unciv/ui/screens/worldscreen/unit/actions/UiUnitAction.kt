@@ -13,6 +13,7 @@ import com.unciv.view.MapUnitView
 import com.unciv.view.UnitActionView
 import com.unciv.view.isActionUntilHealed
 import com.unciv.view.isCivilian
+import com.unciv.view.isFortified
 import com.unciv.view.isFortifyingUntilHealed
 import com.unciv.view.isSleeping
 import com.unciv.view.isSleepingUntilHealed

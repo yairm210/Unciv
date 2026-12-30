@@ -14,7 +14,6 @@ import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.automation.unit.CivilianUnitAutomation
 import com.unciv.logic.automation.unit.EspionageAutomation
 import com.unciv.logic.automation.unit.UnitAutomation
-import com.unciv.logic.battle.*
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.PopupAlert
@@ -36,7 +35,10 @@ import com.unciv.utils.randomWeighted
 import com.unciv.view.CivView
 import com.unciv.view.GameView
 import com.unciv.view.ForeignCivView
+import com.unciv.view.ForeignCityView
 import com.unciv.view.MapUnitView
+import com.unciv.view.TileView
+import com.unciv.view.isSetUpForSiege
 import org.jetbrains.annotations.VisibleForTesting
 import yairm210.purity.annotations.Readonly
 
@@ -380,7 +382,6 @@ object NextTurnAutomation {
 
 
     private fun automateUnits(civView: CivView, cache: AutomationCache) {
-        val civInfo = civView.getCiv()
         val isAtWar = civView.isAtWar()
         // Instances present when the pass starts. addUnit/removeUnit replace UnitManager's list,
         // so units acquired later must not extend this pass. The instances stay mutable:
@@ -389,11 +390,12 @@ object NextTurnAutomation {
         val unitsAtStart = civView.getUnits()
         fun unitsInPriorityOrder() = unitsAtStart.sortedBy { unit -> getUnitPriority(unit, isAtWar, cache) }
 
-        val citiesRequiringManualPlacement = civInfo.getKnownCivs().filter { it.isAtWarWith(civInfo) }
-            .flatMap { it.cities }
+        val citiesRequiringManualPlacement = civView.getKnownCivs().filter { civView.isAtWarWith(it) }
+            .flatMap { it.cities() }
             .filter {
                 var count = 0
-                it.getCenterTile().forEachTileInDistance(4) { tile -> if (tile.militaryUnit?.civ == civInfo) count++ }
+                it.getCenterTile().getExploredTilesInDistance(4)
+                    .forEach { tile -> if (tile.militaryUnit?.civ() == civView) count++ }
                 count > 4
             }
             .toList()
@@ -450,51 +452,53 @@ object NextTurnAutomation {
     }
 
     /** All units will continue after this to the regular automation, so units not moved in this function will still move */
-    private fun automateCityConquer(civView: CivView, city: City, cache: AutomationCache){
-        val civInfo = civView.getCiv()
-        @Readonly fun ourUnitsInRange(range: Int) = city.getCenterTile().getTilesInDistance(range)
-            .mapNotNull { it.militaryUnit }.filter { it.civ == civInfo && (!it.baseUnit.isMelee() || it.health > 30) }.toList()
-        
-        
-        fun attackIfPossible(unit: MapUnit, tile: Tile){
-            val attackableTile = TargetHelper.getAttackableEnemies(unit,
-                unit.movement.getDistanceToTiles(), listOf(tile)).firstOrNull()
-            if (attackableTile != null)
-                Battle.moveAndAttack(MapUnitCombatant(unit), attackableTile)
-        }
-        
-        // Air units should do their thing before any of this
-        for (unit in ourUnitsInRange(7).filter { it.baseUnit.isAirUnit() })
-            UnitAutomation.automateUnitMoves(civView.gameView.getMapUnitView(unit), cache)
-        
-        // First off, any siege unit that can attack the city, should - as long as it's not defeated
-        if (city.health != 1) {
-            val seigeUnits = ourUnitsInRange(4).filter { it.baseUnit.isProbablySiegeUnit() }
-            for (unit in seigeUnits) {
-                if (!unit.hasUnique(UniqueType.MustSetUp) || unit.isSetUpForSiege())
-                    attackIfPossible(unit, city.getCenterTile())
+    private fun automateCityConquer(civView: CivView, cityView: ForeignCityView, cache: AutomationCache){
+        @Readonly fun ourUnitsInRange(range: Int) = cityView.getCenterTile().getExploredTilesInDistance(range)
+            .mapNotNull { it.militaryUnit?.tryGetMapUnitView() }
+            .filter { it.civ() == civView && (!it.getBaseUnit().isMelee() || it.unitHealth > 30) }
+            .toList()
+
+
+        fun attackIfPossible(unit: MapUnitView, tile: TileView){
+            val attackableTile = unit.getAttackableEnemies(tilesToCheck = listOf(tile)).firstOrNull()
+            if (attackableTile != null) {
+                if (unit.tryMovePreparingAttack(attackableTile, tryHealPillage = true))
+                    unit.attackOrNuke(attackableTile)
             }
         }
-        
+
+        // Air units should do their thing before any of this
+        for (unit in ourUnitsInRange(7).filter { it.getBaseUnit().isAirUnit() })
+            UnitAutomation.automateUnitMoves(unit, cache)
+
+        // First off, any siege unit that can attack the city, should - as long as it's not defeated
+        if (cityView.getHealth() != 1) {
+            val seigeUnits = ourUnitsInRange(4).filter { it.getBaseUnit().isProbablySiegeUnit() }
+            for (unit in seigeUnits) {
+                if (!unit.hasUnique(UniqueType.MustSetUp) || unit.isSetUpForSiege())
+                    attackIfPossible(unit, cityView.getCenterTile())
+            }
+        }
+
         // Melee units should focus on getting rid of enemy units that threaten the siege units
         // If there are no units, this means attacking the city
-        val meleeUnits = ourUnitsInRange(5).filter { it.baseUnit.isMelee() }
-        for (unit in meleeUnits.sortedByDescending { it.baseUnit.getForceEvaluation() }) {
+        val meleeUnits = ourUnitsInRange(5).filter { it.getBaseUnit().isMelee() }
+        for (unit in meleeUnits.sortedByDescending { it.getBaseUnit().getForceEvaluation() }) {
             // We're so close, full speed ahead!
-            if (city.health < city.getMaxHealth() / 5) attackIfPossible(unit, city.getCenterTile())
-            
-            val tilesToTarget = city.getCenterTile().getTilesInDistance(4).toList()
-            
-            val attackableEnemies = TargetHelper.getAttackableEnemies(unit,
-                unit.movement.getDistanceToTiles(), tilesToTarget)
+            if (cityView.getHealth() < cityView.getMaxHealth() / 5) attackIfPossible(unit, cityView.getCenterTile())
+
+            val tilesToTarget = cityView.getCenterTile().getExploredTilesInDistance(4).toList()
+
+            val attackableEnemies = unit.getAttackableEnemies(tilesToCheck = tilesToTarget)
             if (attackableEnemies.isEmpty()) continue
             val mostSurroundedEnemy = attackableEnemies.maxBy {
                 var count = 0
-                it.tileToAttack.forEachTileAtDistance(1) { tile -> if (tile.militaryUnit?.civ == unit.civ) count++ }
+                it.getTileToAttack().getExploredTilesAtDistance(1).forEach { tile -> if (tile.militaryUnit?.civ() == unit.civ()) count++ }
                 count
             } // aims to maximize flanking bonus and number of hits in order to get kills
 
-            Battle.moveAndAttack(MapUnitCombatant(unit), mostSurroundedEnemy)
+            if (unit.tryMovePreparingAttack(mostSurroundedEnemy, tryHealPillage = true))
+                unit.attackOrNuke(mostSurroundedEnemy)
         }
     }
     

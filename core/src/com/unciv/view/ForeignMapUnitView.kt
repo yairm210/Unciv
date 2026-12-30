@@ -2,6 +2,7 @@ package com.unciv.view
 
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.models.UnitActionType
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
@@ -21,6 +22,7 @@ open class ForeignMapUnitView(protected open val unit: MapUnit, viewer: Civiliza
     val instanceName: String? get() = unit.instanceName
     val currentMovement: Float get() = unit.currentMovement
     val attacksThisTurn: Int get() = unit.attacksThisTurn
+    open val action: String? get() = unit.action
 
     // Navigation
     @Deprecated("Scheduled for removal - views should unwrap() instead")
@@ -60,8 +62,6 @@ open class ForeignMapUnitView(protected open val unit: MapUnit, viewer: Civiliza
 
     // Rendering (icons/flags) - visible regardless of whether [unit] is ours
     @Readonly fun isIdle(): Boolean = unit.isIdle()
-    @Readonly fun isFortified(): Boolean = unit.isFortified()
-    @Readonly fun isGuarding(): Boolean = unit.isGuarding()
 }
 
 // Helpers built on top of the view API, rather than being part of it
@@ -70,3 +70,6 @@ open class ForeignMapUnitView(protected open val unit: MapUnit, viewer: Civiliza
 @Readonly fun ForeignMapUnitView.isCivilian(): Boolean = getBaseUnit().isCivilian()
 @Readonly fun ForeignMapUnitView.isMilitary(): Boolean = getBaseUnit().isMilitary
 @Readonly fun ForeignMapUnitView.hasMovement(): Boolean = currentMovement > 0
+@Readonly fun ForeignMapUnitView.isFortified(): Boolean = action?.startsWith(UnitActionType.Fortify.value) == true
+@Readonly fun ForeignMapUnitView.isGuarding(): Boolean = action?.equals(UnitActionType.Guard.value) == true
+@Readonly fun ForeignMapUnitView.isSetUpForSiege(): Boolean = action == UnitActionType.SetUp.value
