@@ -44,7 +44,7 @@ class CityScreenConstructionMenu(
     /** Check whether an "All cities" menu makes sense: `true` if there's more than one city, it's not a Wonder, and any city's queue matches [predicate]. */
     @Readonly private fun allCitiesEntryValid(predicate: (CityView) -> Boolean) =
         cityView.viewingCiv().cities().size > 1 &&
-        (construction !is Building || construction.type == BuildingType.Building) &&
+        (construction !is Building || construction.type == BuildingType.Building || construction.type == BuildingType.InternationalProject) &&
         candidateCities().any(predicate)
     private fun forAllCities(action: (CityView) -> Unit) =
         candidateCities().forEach(action)
