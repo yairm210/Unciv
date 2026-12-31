@@ -56,10 +56,21 @@ import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
 import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.launchOnGLThread
+import com.unciv.utils.withGLContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
+
+/*TODO
+    - Loading image is dead because it's always immediately replaced with options
+        - Remove OR
+        - Give it a separate space: wrap both loading spinner and options in a HorizontalGroup and place that
+    - the `return`s in `addModInfoFromRepoSearch` are suspect - they would abort the rest of the query
+    - No ensureActive in addModInfoFromRepoSearch because it's decoupled on GL thread???
+*/
 
 /**
  * The Mod Management Screen - constructor for internal use by [resize]
@@ -68,18 +79,21 @@ import kotlin.math.max
  */
 // All picker screens auto-wrap the top table in a ScrollPane.
 // Since we want the different parts to scroll separately, we disable the default ScrollPane, which would scroll everything at once.
+@Suppress("UsePropertyAccessSyntax") // We use Widget.setText deliberately
 class ModManagementScreen private constructor(
     previousInstalledMods: HashMap<String, ModUIData>?,
-    previousOnlineMods: HashMap<String, ModUIData>?
+    previousOnlineMods: HashMap<String, ModUIData>?,
+    private var queryFinished: Boolean
 ): PickerScreen(disableScroll = true), RecreateOnResize {
     /** The Mod Management Screen - called only from [MainMenuScreen] */
-    constructor() : this(null, null)
+    constructor() : this(null, null, false)
 
+    @Suppress("ConstPropertyName")
     companion object {
         // Tweakable constants
         /** For preview.png */
         const val maxAllowedPreviewImageSize = 200f
-        /** Github queries use this limit */
+        /** Our GitHub queries use this limit for paging */
         const val amountPerPage = 100
 
         fun cleanModName(modName: String): String = modName.replace("   ", " - ")
@@ -131,17 +145,18 @@ class ModManagementScreen private constructor(
 
     // cleanup - background processing needs to be stopped on exit and memory freed
     private var runningSearchJob: Job? = null
-    // This is only set for cleanup, not when the user stops the query (by clicking the loading icon)
-    // Therefore, finding `runningSearchJob?.isActive == false && !stopBackgroundTasks` means stopped by user
-    private var stopBackgroundTasks = false
 
     override fun dispose() {
         // make sure the worker threads will not continue trying their time-intensive job
-        runningSearchJob?.cancel()
-        stopBackgroundTasks = true
+        stopSearchJob()
         super.dispose()
     }
 
+    private fun stopSearchJob() {
+        val job = runningSearchJob
+        runningSearchJob = null
+        if (job != null && job.isActive) job.cancel()
+    }
 
     init {
         stage.root.semantics("Mods")
@@ -187,7 +202,8 @@ class ModManagementScreen private constructor(
         refreshInstalledModTable()
 
         refreshOnlineModTable() // Refresh table - chances are we have cached data...
-        reloadOnlineMods() //... and still try to get fresh data from online
+        if (!queryFinished)
+            reloadOnlineMods() //... and still try to get fresh data from online
     }
 
     private fun initPortrait() {
@@ -263,7 +279,8 @@ class ModManagementScreen private constructor(
         // Allow clicking the loading icon to stop the query
         loading.onClick {
             if (runningSearchJob?.isActive != true) return@onClick
-            runningSearchJob?.cancel()
+            stopSearchJob()
+            queryFinished = true
             markOnlineQueryIncomplete()
         }
     }
@@ -287,35 +304,44 @@ class ModManagementScreen private constructor(
         }
     }
 
-    private fun reloadOnlineMods() = tryDownloadPage(1)
-
-    /** background worker: querying GitHub for Mods (repos with 'unciv-mod' in its topics)
-     *
-     *  calls itself for the next page of search results
-     */
-    private fun tryDownloadPage(pageNum: Int) {
+    /** background worker: querying GitHub for Mods (repos with 'unciv-mod' in its topics) */
+    private fun reloadOnlineMods() {
+        runningSearchJob?.cancel()
         runningSearchJob = Concurrency.run("GitHubSearch") {
-            val repoSearch: GithubAPI.RepoSearch?
-            try {
-                repoSearch = Github.tryGetGithubReposWithTopic(pageNum, amountPerPage)
-            } catch (ex: Exception) {
-                Log.error("Could not download mod list", ex)
-                runningSearchJob = null
-                return@run
-            }
+            var page = 1
+            var incomplete = false
+            do {
+                val search = try {
+                    Github.tryGetGithubReposWithTopic(page, amountPerPage)
+                        // Null is a failure but also a page beyond GitHub's 1000 results limit.
+                        // We should still tell addModInfoFromRepoSearch the end was reached.
+                        ?: GithubAPI.RepoSearch()
+                } catch (ex: CancellationException) {
+                    throw ex
+                } catch (ex: Exception) {
+                    Log.error("Could not download mod list", ex)
+                    null
+                } ?: return@run // not finished, so a resize retries
 
-            if (!isActive || repoSearch == null) {
-                return@run
-            }
-
-            launchOnGLThread { addModInfoFromRepoSearch(repoSearch, pageNum) }
-            runningSearchJob = null
+                incomplete = incomplete || search.incomplete_results
+                val isLast = !search.hasNext ||
+                    search.items.isEmpty() ||
+                    page * amountPerPage >= minOf(search.total_count, GithubAPI.MAX_SEARCH_RESULTS)
+                withGLContext {
+                    addModInfoFromRepoSearch(search)
+                    if (isLast) {
+                        queryFinished = true
+                        if (incomplete) markOnlineQueryIncomplete()
+                    }
+                }
+                page++
+            } while (!isLast)
         }
     }
 
-    private fun addModInfoFromRepoSearch(repoSearch: GithubAPI.RepoSearch, pageNum: Int) {
+    private fun CoroutineScope.addModInfoFromRepoSearch(repoSearch: GithubAPI.RepoSearch) {
         for (repo in repoSearch.items) {
-            if (stopBackgroundTasks) return
+            ensureActive()
             repo.name = repo.name.repoNameToFolderName()
 
             val installedMod = RulesetCache.values.firstOrNull { it.name == repo.name }
@@ -349,43 +375,48 @@ class ModManagementScreen private constructor(
 
             val mod = ModUIData(repo, isUpdatedVersionOfInstalledMod)
             onlineModInfo[repo.name] = mod
-            modButtons.remove(mod) // Remove *cached* mod button since we have NEW DATA
-            if (mod.matchesFilter(optionsManager.getFilter()) && mod.author() !in excludedModAuthors) {
-                onlineModsTable.add(getCachedModButton(mod)).row()
-            }
+            addOrReplaceOnlineModButton(mod)
         }
 
-        Concurrency.run("Cache mod list"){
-            game.files.saveModCache(onlineModInfo.values.toList())
-        }
-
-        // Now the tasks after the 'page' of search results has been fully processed
-        // The search has reached the last page!
-        if (repoSearch.items.size < amountPerPage) {
-            // Check: It is also not impossible we missed a mod - just inform user
-            if (repoSearch.incomplete_results) {
-                markOnlineQueryIncomplete()
-            }
-        }
+        ensureActive()
+        saveModCache()
 
         onlineModsTable.pack()
         // Shouldn't actor.parent.actor = actor be a no-op? No, it has side effects we need.
         // See [commit for #3317](https://github.com/yairm210/Unciv/commit/315a55f972b8defe22e76d4a2d811c6e6b607e57)
         scrollOnlineMods.actor = onlineModsTable
+    }
 
-        // continue search unless last page was reached
-        if (repoSearch.items.size >= amountPerPage && !stopBackgroundTasks)
-            tryDownloadPage(pageNum + 1)
+    private fun addOrReplaceOnlineModButton(mod: ModUIData) {
+        val oldButton = modButtons.remove(mod) // Remove *cached* mod button since we have NEW DATA
+        val oldCell = oldButton?.let { onlineModsTable.getCell(it) }
+        oldButton?.remove()
+        val visible = mod.matchesFilter(optionsManager.getFilter()) && mod.author() !in excludedModAuthors
+        if (oldCell == null && !visible) return
+        val newButton = getCachedModButton(mod)
+        if (oldButton != null) {
+            newButton.color = oldButton.color
+            if (lastSelectedButton === oldButton) lastSelectedButton = newButton
+            if (lastSyncMarkedButton === oldButton) lastSyncMarkedButton = newButton
+        }
+        if (oldCell == null) onlineModsTable.add(newButton).row()
+        else oldCell.setActor(newButton)
+    }
+
+    private fun saveModCache() {
+        val snapshot = onlineModInfo.values.toTypedArray() // HashMap isn't thread-safe
+        Concurrency.run("Cache mod list") { game.files.saveModCache(snapshot) }
     }
 
     private fun markOnlineQueryIncomplete() {
         val retryLabel = "Online query result is incomplete".toLabel(Color.RED)
         retryLabel.touchable = Touchable.enabled
         retryLabel.onClick {
+            retryLabel.remove()
             showLoadingImage()
             reloadOnlineMods()
         }
-        onlineModsTable.add(retryLabel)
+        onlineModsTable.add(retryLabel).row()
     }
 
     private fun syncOnlineSelected(modName: String, button: ModDecoratedButton) {
@@ -588,6 +619,7 @@ class ModManagementScreen private constructor(
             hasUpdate = false
             modButtons[this]?.setText(cleanModName(name))
         }
+        saveModCache()
         if (optionsManager.sortInstalled == SortType.Status)
             refreshInstalledModTable()
         if (optionsManager.sortOnline == SortType.Status)
@@ -760,6 +792,9 @@ class ModManagementScreen private constructor(
         modDescriptionLabel.setText(onlineModDescription + separator + installedModDescription)
     }
 
-    override fun recreate(): BaseScreen = ModManagementScreen(installedModInfo, onlineModInfo)
+    override fun recreate(): BaseScreen {
+        stopSearchJob()
+        return ModManagementScreen(installedModInfo, onlineModInfo, queryFinished)
+    }
 
 }

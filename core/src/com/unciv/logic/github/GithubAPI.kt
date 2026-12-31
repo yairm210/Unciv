@@ -74,6 +74,8 @@ object GithubAPI {
 
     /**
      * Make a ktor request handling rate limits automatically
+     *
+     * ***Warning:*** This can delay without an upper bound, only use in cancellable code.
      */
     suspend fun request(
         maxRateLimitedRetries: Int = 3,
@@ -129,12 +131,14 @@ object GithubAPI {
 
     /**
      * Wait for rate limit to end if any and returns true if there was any rate limit
+     *
+     * ***Warning:*** This can delay without an upper bound, only use in cancellable code.
      */
     private suspend fun consumeRateLimit(resp: HttpResponse): Boolean {
         if (resp.status != HttpStatusCode.Forbidden && resp.status != HttpStatusCode.TooManyRequests) return false
 
-        val remainingRequests = resp.headers["x-ratelimit-remaining"]?.toIntOrNull() ?: 0
-        if (remainingRequests < 1) return false
+        val remainingRequests = resp.headers["x-ratelimit-remaining"]?.toIntOrNull() ?: -1
+        if (remainingRequests < 0) return false // header missing or malformed
 
         val resetEpoch = resp.headers["x-ratelimit-reset"]?.toLongOrNull() ?: 0
         delay(Instant.fromEpochSeconds(resetEpoch) - Clock.System.now())
@@ -175,6 +179,10 @@ object GithubAPI {
     //endregion
     //region responses
 
+    /** GitHub serves at most this many results per search; paging past it gives HTTP 422.
+     *  https://docs.github.com/en/rest/search/search#about-search */
+    const val MAX_SEARCH_RESULTS = 1000
+
     /**
      * Parsed Github repo search response
      * @property total_count Total number of hits for the search (ignoring paging window)
@@ -187,6 +195,8 @@ object GithubAPI {
         var total_count = 0
         var incomplete_results = false
         var items = ArrayList<Repo>()
+        // Not in github response, added by scanning Link headers
+        var hasNext = false
     }
 
     /** Part of [RepoSearch] in Github API response - one repository entry in [items][RepoSearch.items] */

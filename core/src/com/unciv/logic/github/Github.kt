@@ -99,6 +99,7 @@ object Github {
      * @param amountPerPage Number of search results to return for this request.
      * @param page          The "page" number, starting at 1.
      * @return              Parsed [RepoSearch][GithubAPI.RepoSearch] json on success, `null` on failure.
+     *                      A query beyond the API's maximum repo list size (1000) also returns `null`.
      * @see <a href="https://docs.github.com/en/rest/reference/search#search-repositories">Github API doc</a>
      */
     suspend fun tryGetGithubReposWithTopic(
@@ -106,9 +107,13 @@ object Github {
     ): GithubAPI.RepoSearch? {
         val resp = GithubAPI.fetchGithubReposWithTopic(searchRequest, page, amountPerPage)
         if (resp.status.isSuccess()) {
+            val links = resp.headers.getAll(HttpHeaders.Link) ?: emptyList()
+            val hasNext = links.any { it.contains("rel=\"next\"") }
             val text = resp.bodyAsText()
             try {
-                return json().fromJson(GithubAPI.RepoSearch::class.java, text)
+                val result = json().fromJson(GithubAPI.RepoSearch::class.java, text)
+                result.hasNext = hasNext
+                return result
             } catch (_: Throwable) {
                 throw Exception("Failed to parse Github response as json - $text")
             }
