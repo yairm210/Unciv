@@ -86,7 +86,7 @@ sealed interface CivilopediaSubCategory {
                 construction is BaseUnit && construction.isGreatPerson -> greatPeople
                 isLimitedByOtherThanTech() -> other
                 construction.hasUnique(UniqueType.IndicatesCapital) -> other
-                else -> EraSubCategory(ruleset.eras.values.first())
+                else -> ruleset.eras.values.firstOrNull()?.let { EraSubCategory(it) } ?: other
             }
         }
 
