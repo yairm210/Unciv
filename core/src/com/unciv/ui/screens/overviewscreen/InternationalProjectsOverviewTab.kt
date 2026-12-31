@@ -144,10 +144,17 @@ class InternationalProjectsOverviewTab(
         val progressBar = ImageGetter.ProgressBar(barWidth, barHeight,  false)
         progressBar.setBackground(ImageGetter.CHARCOAL.cpy().apply { a = 0.9f })
         progressBar.setProgress(color, percentage)
-        val shadowedLabel = ShadowedLabel("$amount / $totalCost")
+        val shadowedLabel = ShadowedLabel(
+            text = "$amount / $totalCost",
+            fontSize = Constants.smallerHeadingFontSize,
+            labelColor = Color.valueOf("fff0ccff"),  // lighter than Color.TAN.brighten(1f)
+            shadowColor = Color(.07f, .07f, .07f, .3f),
+            shadowOffset = 1.1f,
+            shadowBlurRadius = 1.8f
+        )
         progressBar.addActor(shadowedLabel)
         shadowedLabel.center(progressBar)
-        shadowedLabel.toFront()
+        shadowedLabel.moveBy(0f, -2.5f)
 
         // Add notches for contribution goals
         if (withNotches) {
