@@ -15340,7 +15340,7 @@ cu_UncivGame__clinit_ = () => {
         cu_UncivGame_Companion = new cu_UncivGame$Companion;
         var$1 = new cul_Version;
         var$2 = $rt_s(150);
-        var$3 = 1297;
+        var$3 = 1298;
         $ptr = 1;
     case 1:
         cul_Version__init_(var$1, var$2, var$3);
@@ -1775238,11 +1775238,11 @@ cuusc_CivilopediaSubCategory$Companion_$callClinit = () => {
     $rt_nativeThread().push($ptr);
 },
 cuusc_CivilopediaSubCategory$Companion_byConstructionEra = ($this, $ruleset, $construction) => {
-    let $ruleset_0, $construction_0, $era, var$6, var$7, $ptr, $tmp;
+    let $ruleset_0, $construction_0, $era, $it, var$7, $ptr, $tmp;
     $ptr = 0;
     if ($rt_resuming()) {
         let $thread = $rt_nativeThread();
-        $ptr = $thread.pop();var$7 = $thread.pop();var$6 = $thread.pop();$era = $thread.pop();$construction_0 = $thread.pop();$ruleset_0 = $thread.pop();$construction = $thread.pop();$ruleset = $thread.pop();$this = $thread.pop();
+        $ptr = $thread.pop();var$7 = $thread.pop();$it = $thread.pop();$era = $thread.pop();$construction_0 = $thread.pop();$ruleset_0 = $thread.pop();$construction = $thread.pop();$ruleset = $thread.pop();$this = $thread.pop();
     }
     main: while (true) { switch ($ptr) {
     case 0:
@@ -1775303,13 +1775303,13 @@ cuusc_CivilopediaSubCategory$Companion_byConstructionEra = ($this, $ruleset, $co
         if ($rt_suspending()) {
             break main;
         }
-        var$6 = cumru_UniqueType_ReligiousUnit;
+        $it = cumru_UniqueType_ReligiousUnit;
         $ruleset = null;
         var$7 = 2;
         $construction = null;
         $ptr = 6;
     case 6:
-        $tmp = cumru_IHasUniques_hasUnique$default($era, var$6, $ruleset, var$7, $construction);
+        $tmp = cumru_IHasUniques_hasUnique$default($era, $it, $ruleset, var$7, $construction);
         if ($rt_suspending()) {
             break main;
         }
@@ -1775472,51 +1775472,48 @@ cuusc_CivilopediaSubCategory$Companion_byConstructionEra = ($this, $ruleset, $co
         }
         var$7 = $tmp;
         if (!var$7) {
-            $ruleset = new cuusc_CivilopediaSubCategory$EraSubCategory;
-            $construction = $rt_nullCheck($ruleset_0.$eras);
+            $ruleset = $rt_nullCheck($ruleset_0.$eras);
             $ptr = 21;
             continue main;
         }
         return cuusc_CivilopediaSubCategory$Companion_other;
     case 21:
-        $tmp = $construction.$values();
+        $tmp = $ruleset.$values();
         if ($rt_suspending()) {
             break main;
         }
-        $construction = $tmp;
-        $ruleset_0 = $rt_s(302);
+        $ruleset = $tmp;
+        $construction = $rt_s(302);
         $ptr = 22;
     case 22:
-        kji_Intrinsics_checkNotNullExpressionValue($construction, $ruleset_0);
+        kji_Intrinsics_checkNotNullExpressionValue($ruleset, $construction);
         if ($rt_suspending()) {
             break main;
         }
-        $construction = $construction;
+        $ruleset = $ruleset;
         $ptr = 23;
     case 23:
-        $tmp = kc_CollectionsKt___CollectionsKt_first0($construction);
+        $tmp = kc_CollectionsKt___CollectionsKt_firstOrNull0($ruleset);
         if ($rt_suspending()) {
             break main;
         }
-        $construction = $tmp;
-        $ruleset_0 = $rt_s(4885);
-        $ptr = 24;
+        $ruleset = $tmp;
+        $it = $rt_castToClass($ruleset, cumrt_Era);
+        if ($it !== null) {
+            $ruleset = new cuusc_CivilopediaSubCategory$EraSubCategory;
+            $ptr = 24;
+            continue main;
+        }
+        return cuusc_CivilopediaSubCategory$Companion_other;
     case 24:
-        kji_Intrinsics_checkNotNullExpressionValue($construction, $ruleset_0);
-        if ($rt_suspending()) {
-            break main;
-        }
-        $construction = $rt_castToClass($construction, cumrt_Era);
-        $ptr = 25;
-    case 25:
-        cuusc_CivilopediaSubCategory$EraSubCategory__init_($ruleset, $construction);
+        cuusc_CivilopediaSubCategory$EraSubCategory__init_($ruleset, $it);
         if ($rt_suspending()) {
             break main;
         }
         return $ruleset;
     default: $rt_invalidPointer();
     }}
-    $rt_nativeThread().push($this, $ruleset, $construction, $ruleset_0, $construction_0, $era, var$6, var$7, $ptr);
+    $rt_nativeThread().push($this, $ruleset, $construction, $ruleset_0, $construction_0, $era, $it, var$7, $ptr);
 },
 cuusc_CivilopediaSubCategory$Companion__clinit_ = () => {
     let $destination$iv$iv, $$this$associateWith$iv, var$3, $result$iv, $element$iv$iv, $type, var$7, var$8, var$9, $ptr, $tmp;
@@ -1982310,7 +1982307,7 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 "Failed to load mod font ", "; using the browser sans font", " values; expected 4", "toString(...)", "Canvas font metrics were invalid: ", "symbolString", "Canvas glyph rasterizer returned ", "Canvas glyph rasterizer returned invalid dimensions ", "Canvas glyph rasterizer returned no dimensions for \'", "metrics", " for \'", " values for ", " glyph \'", "tag", "msg", "params", "debug", "debug(Lcom/unciv/utils/Tag;Ljava/lang/String;Ljava/lang/String;)V", "throwable", "error", "error(Lcom/unciv/utils/Tag;Ljava/lang/String;Ljava/lang/String;)V",
 "noLog", "Battle,Music,Sounds,Translations,WorkerAutomation,assignRegions,RoadBetweenCitiesAutomation,StageMouseOverDebug,DiplomacyAutomation", "onlyLog", "curThreadName", "] [", "] ", "] [ERROR] ", "\nNote: browser privacy settings may alter or hide some of these values.", "java.runtime.name", "userAgent", "os.name", "Linux", "no OS", "OS X", "Windows", "showLogs=", ".html", "baseUrl=", "index.html", "index-wasm.html", "index-debug.html", ", maxMultiDownloadCount=", "pagehide", "resize", "%cFatal Error: ",
 "%cException ", "gdx.wasm.js", "howler.js", "WEB_SCRIPT_PATH", "WEB_ASSET_PATH", "musicController", "onlineMultiplayer", "files", "banner.png", "/music/thatched-villagers.mp3", "/", "synchronizedMap(...)", "music/Thatched Villagers - Ambient.mp3", "Super calls with default arguments not supported in this target, function: loadGame", "autoPlaySettings", "call to \'resume\' before \'invoke\' with coroutine", "Setting new screen: %s, screenStack: %s", "newScreen", "onScreenCreated", "getScreen", "Super calls with default arguments not supported in this target, function: pushScreen",
-"Super calls with default arguments not supported in this target, function: popScreen", "Do you want to exit the game?", "Exit", "null cannot be cast to non-null type com.unciv.ui.screens.worldscreen.WorldScreen", "clazz", "LoadDeepLinkedGame", "DestroyJavaVM", "Thread %s still running in UncivGame.dispose().", "5.0.11", "object", "function", "string", "number", "undefined", "symbol", "bigint", "boolean", "Don\'t know how to spread ", "civInfo", "{A new b\'ak\'tun has just begun!}\n{A Great Person joins you!}",
+"Super calls with default arguments not supported in this target, function: popScreen", "Do you want to exit the game?", "Exit", "null cannot be cast to non-null type com.unciv.ui.screens.worldscreen.WorldScreen", "clazz", "LoadDeepLinkedGame", "DestroyJavaVM", "Thread %s still running in UncivGame.dispose().", "5.0.12", "object", "function", "string", "number", "undefined", "symbol", "bigint", "boolean", "Don\'t know how to spread ", "civInfo", "{A new b\'ak\'tun has just begun!}\n{A Great Person joins you!}",
 "MayaCalendar/Maya", "previousScreen", "MayaCalendar", "The Mayan Long Count", "DARK_GRAY", "Your scientists and theologians have devised a systematic approach to measuring long time spans - the Long Count. During the festivities whenever the current b\'ak\'tun ends, a Great Person will join you.", "BC", "AD", "While the rest of the world calls the current year [", "], in the Maya Calendar that is:", "] b\'ak\'tun, [", "] k\'atun, [", "] tun", "Victory status", ", ", "pair", "singletonMap(...)", "builder", "<this>",
 "with(...)", "null cannot be cast to non-null type kotlin.collections.Map<K of kotlin.collections.MapsKt__MapsKt.emptyMap, V of kotlin.collections.MapsKt__MapsKt.emptyMap>", "pairs", "Key ", " is missing in the map.", "destination", "Either src or dest is null", "java.version", "21", "TeaVM", "file.separator", "path.separator", ":", "line.separator", "\n", "java.io.tmpdir", "/tmp", "java.vm.version", "user.home", "|", "marginPrefix", "newIndent", "marginPrefix must be non-blank string.", "null cannot be cast to non-null type java.lang.String",
 "substring(...)", "indent", "input", "Invalid number format: \'", "replace(...)", "oldValue", "newValue", "replacement", "End index (", ") is less than start index (", ").", "append(...)", "prefix", "suffix", "other", "Count \'n\' must be non-negative, but was ", "chars", "range", "missingDelimiterValue", "delimiter", "Limit must be non-negative, but was ", "delimiters", "(this Collection)", "singletonList(...)", "array", "values", "elements", "random", "Index overflow has happened.", "Count overflow has happened.",
@@ -1982997,10 +1982994,10 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Shoul
 "i:b:/jsons/Civ V - Gods & Kings/Nations.json:105386:1", "i:b:/jsons/Civ V - Gods & Kings/Personalities.json:26296:1", "i:b:/jsons/Civ V - Gods & Kings/Religions.json:184:1", "i:b:/jsons/Civ V - Gods & Kings/UnitTypes.json:2808:1", "i:b:/jsons/Civ V - Gods & Kings/TileImprovements.json:11244:1", "i:b:/jsons/Civ V - Gods & Kings/Specialists.json:444:1", "i:b:/jsons/Civ V - Gods & Kings/Difficulties.json:7408:1", "i:b:/jsons/Civ V - Gods & Kings/Techs.json:25589:1", "i:b:/jsons/Civ V - Gods & Kings/Eras.json:11135:1",
 "i:b:/jsons/Civ V - Gods & Kings/CityStateTypes.json:2148:1", "i:b:/jsons/Civ V - Gods & Kings/Policies.json:24557:1", "i:b:/jsons/Civ V - Gods & Kings/Ruins.json:4003:1", "i:b:/jsons/Tutorials.json:67127:1", "i:b:/jsons/ModCategories.json:1067:1", "i:b:/jsons/TileSets/HexaRealm.json:61577:1", "i:b:/jsons/TileSets/Minimal.json:435:1", "i:b:/jsons/TileSets/FantasyHex.json:6560:1", "i:b:/jsons/translations/template.properties:68862:1", "i:b:/jsons/translations/Traditional_Chinese.properties:507587:1", "i:b:/jsons/translations/Czech.properties:458943:1",
 "i:b:/jsons/translations/Croatian instructions.md:16366:1", "i:b:/jsons/translations/Ukrainian.properties:689661:1", "i:b:/jsons/translations/Esperanto.properties:519474:1", "i:b:/jsons/translations/Swedish.properties:524916:1", "i:b:/jsons/translations/Korean.properties:553857:1", "i:b:/jsons/translations/Navajo.properties:409327:1", "i:b:/jsons/translations/Latin.properties:463543:1", "i:b:/jsons/translations/Turkish.properties:538473:1", "i:b:/jsons/translations/Bulgarian.properties:477399:1", "i:b:/jsons/translations/Greek.properties:418670:1",
-"i:b:/jsons/translations/Japanese.properties:540852:1", "i:b:/jsons/translations/Belarusian.properties:428696:1", "i:b:/jsons/translations/Italian.properties:546866:1", "i:b:/jsons/translations/completionPercentages.properties:828:1", "i:b:/jsons/translations/Romanian.properties:445046:1", "i:b:/jsons/translations/Croatian.properties:520893:1", "i:b:/jsons/translations/Thai.properties:428114:1", "i:b:/jsons/translations/Toki_Pona.properties:475107:1", "i:b:/jsons/translations/Russian.properties:713555:1", "i:b:/jsons/translations/Indonesian.properties:542087:1",
-"i:b:/jsons/translations/Catalan.properties:547678:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:413958:1", "i:b:/jsons/translations/Zulu.properties:410577:1", "i:b:/jsons/translations/Spanish.properties:540844:1", "i:b:/jsons/translations/Bosnian.properties:409639:1", "i:b:/jsons/translations/Rusyn.properties:452801:1", "i:b:/jsons/translations/Hungarian.properties:564888:1", "i:b:/jsons/translations/Malay.properties:406870:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:541751:1",
-"i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/English.properties:407544:1", "i:b:/jsons/translations/Galician.properties:532932:1", "i:b:/jsons/translations/Bangla.properties:458861:1", "i:b:/jsons/translations/Maltese.properties:537386:1", "i:b:/jsons/translations/Portuguese.properties:532994:1", "i:b:/jsons/translations/French.properties:559042:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:412373:1", "i:b:/jsons/translations/Vietnamese.properties:618785:1",
-"i:b:/jsons/translations/Dutch.properties:533758:1", "i:b:/jsons/translations/Simplified_Chinese.properties:508852:1", "i:b:/jsons/translations/Finnish.properties:413165:1", "i:b:/jsons/translations/Lithuanian.properties:457000:1", "i:b:/jsons/translations/Norwegian.properties:417778:1", "i:b:/jsons/translations/Afrikaans.properties:410062:1", "i:b:/jsons/translations/Hindi.properties:428448:1", "i:b:/jsons/translations/Polish.properties:538697:1", "i:b:/jsons/translations/Filipino.properties:469735:1", "i:b:/jsons/translations/German.properties:558707:1",
+"i:b:/jsons/translations/Japanese.properties:540852:1", "i:b:/jsons/translations/Belarusian.properties:428696:1", "i:b:/jsons/translations/Italian.properties:546743:1", "i:b:/jsons/translations/completionPercentages.properties:831:1", "i:b:/jsons/translations/Romanian.properties:445046:1", "i:b:/jsons/translations/Croatian.properties:520893:1", "i:b:/jsons/translations/Thai.properties:428114:1", "i:b:/jsons/translations/Toki_Pona.properties:475107:1", "i:b:/jsons/translations/Russian.properties:713710:1", "i:b:/jsons/translations/Indonesian.properties:542087:1",
+"i:b:/jsons/translations/Catalan.properties:547678:1", "i:b:/jsons/translations/Persian_(Pinglish-UN).properties:413958:1", "i:b:/jsons/translations/Zulu.properties:410577:1", "i:b:/jsons/translations/Spanish.properties:540844:1", "i:b:/jsons/translations/Bosnian.properties:409639:1", "i:b:/jsons/translations/Rusyn.properties:452801:1", "i:b:/jsons/translations/Hungarian.properties:564966:1", "i:b:/jsons/translations/Malay.properties:406870:1", "i:b:/jsons/translations/Brazilian_Portuguese.properties:541751:1",
+"i:b:/jsons/translations/Persian instructions.txt:2622:1", "i:b:/jsons/translations/English.properties:407544:1", "i:b:/jsons/translations/Galician.properties:532932:1", "i:b:/jsons/translations/Bangla.properties:458861:1", "i:b:/jsons/translations/Maltese.properties:537386:1", "i:b:/jsons/translations/Portuguese.properties:532994:1", "i:b:/jsons/translations/French.properties:558972:1", "i:b:/jsons/translations/Persian_(Pinglish-DIN).properties:412373:1", "i:b:/jsons/translations/Vietnamese.properties:618785:1",
+"i:b:/jsons/translations/Dutch.properties:533758:1", "i:b:/jsons/translations/Simplified_Chinese.properties:510543:1", "i:b:/jsons/translations/Finnish.properties:413165:1", "i:b:/jsons/translations/Lithuanian.properties:457000:1", "i:b:/jsons/translations/Norwegian.properties:417778:1", "i:b:/jsons/translations/Afrikaans.properties:410062:1", "i:b:/jsons/translations/Hindi.properties:428448:1", "i:b:/jsons/translations/Polish.properties:544480:1", "i:b:/jsons/translations/Filipino.properties:469735:1", "i:b:/jsons/translations/German.properties:558754:1",
 "i:b:/ReligionIcons.png:59511:1", "i:b:/Flags.png:314468:1", "i:b:/UnitPromotionIcons.png:55627:1", "i:b:/PolicyIcons.png:85805:1", "i:b:/ConstructionIcons.atlas:39142:1", "i:b:/AbsoluteUnits.atlas:62730:1", "i:b:/Tilesets.png:976061:1", "i:b:/ExtraImages/World_Screen.png:3431256:1", "i:b:/ExtraImages/Icons/Unciv32.png:16724:1", "i:b:/ExtraImages/Icons/Unciv128.png:16724:1", "i:b:/ExtraImages/banner.png:133064:1", "i:b:/ExtraImages/Tutorials/Reassign worked tiles.png:30800:1", "i:b:/ExtraImages/Tutorials/Found city.png:9976:1",
 "i:b:/ExtraImages/Tutorials/Pick technology.png:20252:1", "i:b:/ExtraImages/Tutorials/Open the options table.png:12634:1", "i:b:/ExtraImages/Tutorials/Conquer a city.png:25418:1", "i:b:/ExtraImages/Tutorials/Construct an improvement.png:31525:1", "i:b:/ExtraImages/Tutorials/Create a trade route.png:38279:1", "i:b:/ExtraImages/Tutorials/Meet another civilization.jpg:26512:1", "i:b:/ExtraImages/Tutorials/Move an air unit.png:50207:1", "i:b:/ExtraImages/Tutorials/Enter city screen.png:43562:1", "i:b:/ExtraImages/Tutorials/Pick construction.png:10366:1",
 "i:b:/ExtraImages/Tutorials/Move unit.png:6814:1", "i:b:/ExtraImages/Tutorials/See your stats breakdown.png:16293:1", "i:b:/ExtraImages/Tutorials/Pass a turn.png:24578:1", "i:b:/Skin.atlas:1753:1", "i:b:/Skin.json:11757:1", "i:b:/sounds/cityRenaissance.ogg:176251:1", "i:b:/sounds/promote.mp3:7272:1", "i:b:/sounds/cityFuture.ogg:132824:1", "i:b:/sounds/horse.mp3:13584:1", "i:b:/sounds/whoosh.mp3:4632:1", "i:b:/sounds/chimes.mp3:29520:1", "i:b:/sounds/nonmetalhit.mp3:3168:1", "i:b:/sounds/torpedo.mp3:15792:1",
