@@ -170,13 +170,13 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
         if (isAtWar) modifier *= 2
 
         if (Automation.afraidOfBarbarians(GameView(civInfo.gameInfo, civInfo).civView))
-            modifier = maxOf(modifier, 2f) // military units are pro-growth if pressured by barbs
+            modifier = modifier.coerceAtLeast(2f) // military units are pro-growth if pressured by barbs
         if (!cityIsOverAverageProduction) modifier /= 5 // higher production cities will deal with this
 
         val civilianUnit = city.getCenterTile().civilianUnit
         if (civilianUnit != null && civilianUnit.hasUnique(UniqueType.FoundCity)
                 && city.getCenterTile().getTilesInDistance(city.getExpandRange()).none { it.militaryUnit?.civ == civInfo })
-            modifier = maxOf(modifier, 5f) // there's a settler just sitting here, doing nothing - BAD
+            modifier = modifier.coerceAtLeast(5f) // there's a settler just sitting here, doing nothing - BAD
 
         if (!civInfo.isAIOrAutoPlaying()) modifier /= 2 // Players prefer to make their own unit choices usually
         modifier *= personality.modifierFocus(PersonalityValue.Military, .3f)
