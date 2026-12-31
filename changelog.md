@@ -1,30 +1,18 @@
 ## 5.0.12
 
-Fix - Tile units are using "foreign" wrapper, not "maybe out units" unless we explicitly try and rewrap
-
-View implementation -  Move isIdle to own units only - see 
-
-View implementation -  NextTurnAutomation.automateUnits - see 
-
-View implementation -  NextTurnAutomation.issueRequests - see 
-
-View implementation - trivial NextTurnAutomation viewification - see 
-
 AI values buildings with "[stats] from each Trade Route" - By zaidazmi (new contributor!)
 
 By Qualia-Li:
 - Match Civ V unit maintenance scaling constants 
-- Exclude impassable water and inaccessible ocean from Work Boat automation search 
+- Exclude impassable water and inaccessible ocean from Work Boat automation search
+
+Fix city-screen construction description overflowing top in long-text languages - By centavodev (new contributor!)
 
 By SomeTroglodyte:
 - Improve readability of the contribution numbers on International Projects overview tab 
 - Allow right-click add to all for International Projects 
 - Fix misplaced WLTK fireworks when spying on a city 
 - Fix mod manager showing duplicate entries for the same mod 
-
-Fix city-screen construction description overflowing top in long-text languages - By centavodev (new contributor!)
-
-docs: Fix the Android Studio search shortcut - By xoocode (new contributor!)
 
 ## 5.0.11
 
