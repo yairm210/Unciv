@@ -93,8 +93,10 @@ object CityLocationTileRanker {
         if (owner != null && owner != civ) return false
 
         // If the CITY OWNER knows that the UNIT OWNER agreed not to settle near them
-        fun ForeignCivView.agreedNotToSettleNear() =
-            !(!knows(civ) || isAtWarWith(civ)) && getDiplomacyManagerWith(civ)!!.hasFlag(DiplomacyFlags.AgreedToNotSettleNearUs)
+        fun ForeignCivView.agreedNotToSettleNear(): Boolean {
+            if (!knows(civ) || isAtWarWith(civ)) return false
+            return getDiplomacyManagerWith(civ)!!.hasFlag(DiplomacyFlags.AgreedToNotSettleNearUs)
+        }
 
         // Check minimum City distance and Agreements not to settle near by City distance
         for (city in nearbyCities) {
