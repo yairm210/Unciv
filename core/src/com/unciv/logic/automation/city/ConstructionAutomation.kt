@@ -2,6 +2,7 @@ package com.unciv.logic.automation.city
 
 import com.unciv.view.GameView
 import com.unciv.view.TileView
+import com.unciv.view.getBaseTerrain
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.automation.Automation
@@ -214,14 +215,32 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
 
         // Search for a tile justifying producing a Workboat
         // todo should workboatAutomationSearchMaxTiles depend on game state?
+        val workBoat = buildableWorkboatUnits.minBy { it.cost }
+        val canEnterOcean = civInfo.tech.allUnitsCanEnterOcean
+            || !workBoat.hasUnique(UniqueType.CannotEnterOcean, cityState)
+            || (civInfo.tech.specificUnitsCanEnterOcean
+                && civInfo.getMatchingUniques(UniqueType.UnitsMayEnterOcean).any { workBoat.matchesFilter(it.params[0]) })
+        val canPassImpassable = workBoat.hasUnique(UniqueType.CanPassImpassable, cityState)
+        val canEnterIce = workBoat.hasUnique(UniqueType.CanEnterIceTiles, cityState)
+
+        @Readonly
+        fun canWorkBoatPassThrough(tile: TileView): Boolean {
+            if (!tile.isCityCenter()) {
+                if (!tile.isWater) return false
+                if (tile.isImpassible() && !canPassImpassable) {
+                    if (!canEnterIce) return false
+                    if (tile.terrainFeatures.none { tile.getRuleset().terrains[it]?.isIce == true }) return false
+                }
+                if (!canEnterOcean && tile.getBaseTerrain().isOcean) return false
+            }
+            if (!tile.isExplored()) return false
+            return tile.getOwner() == null || tile.isFriendlyTerritory()
+        }
+
         @Readonly
         fun findTileWorthImproving(): Boolean {
             val searchMaxTiles = civInfo.gameInfo.ruleset.modOptions.constants.workboatAutomationSearchMaxTiles
-            val bfs = BFS(gameView.getTile(city.getCenterTile())) {
-                (it.isWater || it.isCityCenter())
-                    && (it.getOwner() == null || it.isFriendlyTerritory())
-                    && it.isExplored()  // Sending WB's through unexplored terrain would be cheating
-            }
+            val bfs = BFS(gameView.getTile(city.getCenterTile()), ::canWorkBoatPassThrough)
             do {
                 val tile = bfs.nextStep() ?: break
                 if (tile.isWorthImproving()) return true
@@ -231,7 +250,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
 
         if (!findTileWorthImproving()) return
 
-        addChoice(relativeCostEffectiveness, buildableWorkboatUnits.minBy { it.cost }, 6f) // Improving coastal luxuries etc. is quite important
+        addChoice(relativeCostEffectiveness, workBoat, 6f) // Improving coastal luxuries etc. is quite important
     }
 
     private fun addWorkerChoice() {
