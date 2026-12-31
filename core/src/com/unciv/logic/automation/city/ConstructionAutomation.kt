@@ -418,6 +418,17 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             stats[statType] += amount
         }
 
+        // The city clone in getStatDifferenceFromBuilding is never connected to the capital, so it misses these: count each trade route here
+        // as CityStats.getStatsFromTradeRoute counts them, checking conditionals for each city that gets the stats (remove if the clone keeps its connection)
+        val capital = civInfo.getCapital()
+        for (unique in building.getMatchingUniques(UniqueType.StatsFromTradeRoute, GameContext.IgnoreConditionals)) {
+            val citiesGettingStats = if (unique.isLocalEffect) listOf(city) else civInfo.cities
+            val tradeRoutes = citiesGettingStats.sumOf {
+                if (it != capital && it.isConnectedToCapital() && unique.conditionalsApply(it.state)) unique.getUniqueMultiplier(it.state) else 0
+            }
+            stats.add(unique.stats * tradeRoutes)
+        }
+
         building.forEachMatchingUnique(UniqueType.CarryOverFood, cityState) { unique ->
             if (city.matchesInFilter(unique.params[1]) && unique.params[0].toInt() != 0) {
                 val foodGain = cityStats.currentCityStats.food + buildingStats.food
