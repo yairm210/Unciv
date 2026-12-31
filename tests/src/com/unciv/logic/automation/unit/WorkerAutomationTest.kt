@@ -620,4 +620,22 @@ internal class WorkerAutomationTest {
         )
     }
 
+    @Test
+    fun `should only build roads with units that can build them`() {
+        civInfo.tech.techsResearched.add(testGame.ruleset.tileImprovements[RoadStatus.Road.name]!!.techRequired!!)
+        testGame.addCity(civInfo, testGame.tileMap[0,0], initialPopulation = 5)
+        testGame.addCity(civInfo, testGame.tileMap[0,4], initialPopulation = 5)
+        civInfo.addGold(1000)
+        val farmer = testGame.createBaseUnit("Civilian", "Can build [Farm] improvements on tiles")
+
+        for ((unitName, shouldBuildRoad) in listOf(farmer.name to false, "Worker" to true)) {
+            val unit = testGame.addUnit(unitName, civInfo, testGame.tileMap[0,2])
+            workerAutomation = WorkerAutomation(civInfo, 3)
+            workerAutomation.automateWorkerAction(GameView(civInfo.gameInfo, civInfo).getMapUnitView(unit), hashSetOf(), AutomationCache())
+
+            val startedRoad = testGame.tileMap.values.any { it.improvementInProgress == RoadStatus.Road.name }
+            assertEquals("Wrong road building by $unitName", shouldBuildRoad, startedRoad)
+            unit.destroy()
+        }
+    }
 }

@@ -325,6 +325,7 @@ class RoadBetweenCitiesAutomation(val civView: CivView, private val cachedForTur
      */
     internal fun tryConnectingCities(unitView: MapUnitView, candidateCities: List<CityView>, cache: AutomationCache): Boolean {
         if (bestRoadAvailable == RoadStatus.None) return false
+        val improvement = bestRoadAvailable.improvement(civView.ruleset)!!
 
         if (candidateCities.none()) return false // do nothing.
         val unitStartingTile = unitView.getTile()
@@ -336,15 +337,14 @@ class RoadBetweenCitiesAutomation(val civView: CivView, private val cachedForTur
                     .filter { !it.first.isMarkedForCreatesOneImprovement() && it.first.getUnpillagedRoad() < bestRoadAvailable }
                     .sortedBy { it.first.aerialDistanceTo(unitStartingTile) - (it.second / 10f) }
             val bestTile = tilesSorted.firstOrNull {
-                unitStartingTile == it.first || (unitView.canMoveTo(it.first) && unitView.canReach(it.first))
-            }?.first ?: continue // Apparently we can't reach any of these tiles at all
+                unitView.canBuildImprovement(improvement, it.first)
+                    && (unitStartingTile == it.first || (unitView.canMoveTo(it.first) && unitView.canReach(it.first)))
+            }?.first ?: continue // Apparently we can't reach or build on any of these tiles at all
 
             if (bestTile != unitStartingTile && unitView.hasMovement())
                 unitView.tryHeadTowards(bestTile)
-            if (unitView.hasMovement() && (bestTile == unitView.getTile()) && (bestTile.improvementInProgress != bestRoadAvailable.name)) {
-                val improvement = bestRoadAvailable.improvement(civView.ruleset)!!
+            if (unitView.hasMovement() && (bestTile == unitView.getTile()) && (bestTile.improvementInProgress != bestRoadAvailable.name))
                 unitView.tryStartWorkingOnImprovement(improvement)
-            }
             return true
         }
 
