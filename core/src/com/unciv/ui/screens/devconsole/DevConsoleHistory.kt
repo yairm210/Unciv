@@ -74,11 +74,12 @@ internal class DevConsoleHistory(
                 }
                 add(label).row()
             }
+
             clickBehindToClose = true
             stageToShowOn.keyboardFocus = this
-            if (console.screen.game.settings.forbidPopupClickBehindToClose)
+            if (console.screen.game.settings.forbidPopupClickBehindToClose) {
                 addCloseButton()
-            else
+            } else {
                 keyShortcuts.add(KeyCharAndCode.BACK) { close() }
 
             showListeners.add {
