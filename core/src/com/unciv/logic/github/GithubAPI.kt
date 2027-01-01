@@ -181,6 +181,7 @@ object GithubAPI {
 
     /** GitHub serves at most this many results per search; paging past it gives HTTP 422.
      *  https://docs.github.com/en/rest/search/search#about-search */
+    @Suppress("unused") // kept as documentation
     const val MAX_SEARCH_RESULTS = 1000
 
     /**

@@ -89,7 +89,7 @@ open class RulesetValidator protected constructor(
             getErrorListInternal()
         } catch (e: Exception) {
             RulesetErrorList(ruleset).apply {
-                add("Error while validating ruleset ${ruleset.name}: ${e.message}")
+                add("Error while validating ruleset ${this@RulesetValidator.ruleset.name}: ${e.message}")
                 add(e.stackTraceToString())
             }
         }
@@ -168,9 +168,9 @@ open class RulesetValidator protected constructor(
             lines.add("${building.name} replaces itself!")
 
         val buildingType = building.buildingType
-        if (buildingType != null && !Building.BuildingType.isValid(buildingType))
+        if (buildingType != null && !BuildingType.isValid(buildingType))
             lines.add(
-                "${building.name} has unknown buildingType '$buildingType'! Valid values: ${Building.BuildingType.names().joinToString()}",
+                "${building.name} has unknown buildingType '$buildingType'! Valid values: ${BuildingType.names().joinToString()}",
                 RulesetErrorSeverity.Error, building
             )
     }

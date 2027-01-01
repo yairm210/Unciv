@@ -8,6 +8,7 @@ import com.unciv.json.fromJsonFile
 import com.unciv.json.json
 import com.unciv.logic.BackwardCompatibility.updateDeprecations
 import com.unciv.logic.GameInfo
+import com.unciv.logic.UncivShowableException
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.ruleset.nation.CityStateType
@@ -492,11 +493,17 @@ class Ruleset {
         RulesetFile.entries.asSequence().flatMap { it.getNames(this) }.filter { it.name.isNotEmpty() }
     @Readonly fun allICivilopediaText(): Sequence<ICivilopediaText> = allRulesetObjects()
 
+    /**
+     *  Load `this` Ruleset (assumed to be empty) from [folderHandle]
+     *  @throws UncivShowableException if only the ModOptions file load throws
+     */
     fun load(folderHandle: FileHandle) {
         fun RulesetFile.file() = folderHandle.child(filename)
 
         // Note: Most files are loaded using createHashmap, which sets originRuleset automatically.
         // For other files containing IRulesetObject's we'll have to remember to do so manually - e.g. Tech.
+
+        var modOptionsException: Exception? = null
         val modOptionsFile = RulesetFile.ModOptions.file()
         if (modOptionsFile.exists()) {
             try {
@@ -504,6 +511,8 @@ class Ruleset {
                 modOptions.updateDeprecations()
             } catch (ex: Exception) {
                 Log.error("Failed to get modOptions from json file; Mod name: $name, folder: ${folderHandle.path()}", ex)
+                // Let `RulesetCache.loadSingleRuleset` catch this error so it's user-visible
+                modOptionsException = ex
             }
         }
 
@@ -725,9 +734,12 @@ class Ruleset {
 
             updateResourceTransients()
         }
+
+        if (modOptionsException != null)
+            throw UncivShowableException("Failed to load ModOptions file", modOptionsException)
     }
 
-    /** Building costs are unique in that they are dependant on info in the technology part.
+    /** Building costs are unique in that they are dependent on info in the technology part.
      *  This means that if you add a building in a mod, you want it to depend on the original tech values.
      *  Alternatively, if you edit a tech column's building costs, you want it to affect all buildings in that column.
      *  This deals with that
