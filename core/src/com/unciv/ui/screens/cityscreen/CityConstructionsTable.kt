@@ -1,6 +1,5 @@
 package com.unciv.ui.screens.cityscreen
 
-import com.unciv.view.isBeingConstructedOrEnqueued
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
@@ -11,7 +10,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener
 import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
-import com.unciv.UncivGame
 import com.unciv.models.UncivSound
 import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.Building.BuildingType
@@ -183,7 +181,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         }
         // priority buttons and remove button
         val queue = cityView.constructions.constructionQueue
-        if (selectedQueueEntry in 0..<queue.size && queue.size > 1) {
+        if (selectedQueueEntry in queue.indices && queue.size > 1) {
             val constructionName = queue[selectedQueueEntry]
 
             val raiseButton = getRaisePriorityButton(selectedQueueEntry, constructionName)
@@ -220,9 +218,13 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
 
         if (settings.hintCityProduction && !settings.autoAssignCityProduction) {
             val hintConstruction = cityConstructions.getHintNextConstruction()
-            if (hintConstruction != null && hintConstruction != currentConstruction) {
+            if (hintConstruction != null && hintConstruction.name != currentConstruction) {
                 val label = "Suggestion: [$hintConstruction]".toLabel().apply { setAlignment(Align.center) }
                 constructionsQueueTable.add(label).pad(4f).growX().row()
+                label.onClick {
+                    addConstructionToQueue(hintConstruction)
+                    cityScreen.updateAsync()
+                }
             }
         }
 
@@ -480,7 +482,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
     }
 
     private fun <T> selectQueueEntry(constructionQueueIndex: Int, onBeforeUpdate: () -> T): T {
-        if (constructionQueueIndex in 0..<cityView.constructions.constructionQueue.size) {
+        if (constructionQueueIndex in cityView.constructions.constructionQueue.indices) {
             cityScreen.selectConstructionFromQueue(constructionQueueIndex)
             selectedQueueEntry = constructionQueueIndex
         } else {

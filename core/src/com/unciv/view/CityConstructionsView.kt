@@ -53,7 +53,7 @@ class CityConstructionsView(private val cityConstructions: CityConstructions, ga
     @Readonly fun isConstructionPurchaseBlockedByUnit(construction: INonPerpetualConstruction): Boolean =
         cityConstructions.isConstructionPurchaseBlockedByUnit(construction)
 
-    fun getHintNextConstruction(): String? = cityConstructions.getHintNextConstruction()
+    fun getHintNextConstruction(): IConstruction? = cityConstructions.getHintNextConstruction()
 
     // Actions
     fun purchaseConstruction(construction: INonPerpetualConstruction, queuePosition: Int, autoChooseNextConstruction: Boolean, stat: Stat, tileView: TileView?): Boolean =
