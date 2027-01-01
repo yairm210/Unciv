@@ -8,20 +8,21 @@ The works listed in this document fall under various licenses. Here’s a list o
 * CC BY 3.0: [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/)
 * CC BY 4.0: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
 * CC BY-SA 4.0 [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/)
+* MIT: [MIT License](./HatScripts%20LICENSE.md)
 * Public domain: The work has been released into the public domain.
 
 ## Icon Credits
 
-Flag Icons made by [Freepik](https://www.flaticon.com/authors/freepik) from [www.flaticon.com](https://www.flaticon.com) and licensed under CC BY 3.0, except for:
+Flag Icons from [circle-flags](https://github.com/HatScripts/circle-flags) and licensed under MIT, except for:
 
 -   [Bangladeshi flag] InkScaped by touhidurrr licensed under CC BY-SA 4.0. Original SVG, [here.](https://github.com/touhidurrr/artworks/blob/4cd5db12ac1a042ed82a515fed35d1a4971b5e9b/Bangladeshi%20Flag%20Circular.svg)
 -   [Catalan flag] by J0anJosep licensed under Public Domain
--   [Rusyn flag] gimped from the wikipedia flag [Flag of Pannonian Rusyns](https://en.wikipedia.org/wiki/File:Flag_of_Rusyns_in_Serbia.svg) (CC BY-SA 4.0)
--   [Latin flag] made from [wikipedia entry for SPQR](https://en.wikipedia.org/wiki/SPQR#/media/File:Roman_SPQR_banner.svg) (CC BY 3.0)
--   [Zulu flag] made from [wikipedia entry for the Z flag](https://en.wikipedia.org/wiki/Z_flag#/media/File:ICS_Zulu.svg): (public domain)
 -   [Galician flag] made from [wikipedia asset for the civil flag of Galicia](https://en.wikipedia.org/wiki/File:Flag_of_Galicia_(civil).svg): (public domain)
 -   [Hindi flag] made from [wikipedia asset for India's flag](https://en.wikipedia.org/w/index.php?curid=23473510): (public domain)
+-   [Latin flag] made from [wikipedia entry for SPQR](https://en.wikipedia.org/wiki/SPQR#/media/File:Roman_SPQR_banner.svg) (CC BY 3.0)
 -   [Navajo flag] gimped by Sometroglodyte, inspired by [Seal of the Navajo Nation](https://en.wikipedia.org/wiki/Seal_of_the_Navajo_Nation) (public domain, [XCF available here](https://github.com/user-attachments/files/29069491/Great_Seal_of_the_Navajo_Nation.xcf.zip)
+-   [Rusyn flag] gimped from the wikipedia flag [Flag of Pannonian Rusyns](https://en.wikipedia.org/wiki/File:Flag_of_Rusyns_in_Serbia.svg) (CC BY-SA 4.0)
+-   [Zulu flag] made from [wikipedia entry for the Z flag](https://en.wikipedia.org/wiki/Z_flag#/media/File:ICS_Zulu.svg): (public domain)
 
 Unciv logo (e.g. `extraImages/Icons/Unciv icon v6.png`, `android/assets/ExtraImages/Icons/Unciv128.png` and other files) by yairm210 and u-ndefine, licensed under CC BY 4.0. This logo includes the following icons:
 - [Gear](https://thenounproject.com/term/gear/29368) by Alex Bickov (CC BY 3.0)
