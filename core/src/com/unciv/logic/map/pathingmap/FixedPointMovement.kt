@@ -1,6 +1,7 @@
 package com.unciv.logic.map.pathingmap
 
 import yairm210.purity.annotations.Pure
+import kotlin.math.roundToInt
 
 /**
  * ### Fixed-point movement value (base 30) for pathfinding, avoiding heap allocations.
@@ -44,13 +45,13 @@ value class FixedPointMovement private constructor(val bits: Int) {
     @Pure
     operator fun times(multiplier: Int) = FixedPointMovement(bits * multiplier)
     @Pure
-    operator fun times(multiplier: Float) = fpmFromMovement(bits * multiplier)
+    operator fun times(multiplier: Float) = FixedPointMovement((bits * multiplier).roundToInt())
     @Pure
     operator fun div(other: FixedPointMovement) = FixedPointMovement((bits.toLong() * MOVE_SPEED_BASE / other.bits).toInt())
     @Pure
     operator fun div(divisor: Int) = FixedPointMovement(bits / divisor)
     @Pure
-    operator fun div(divisor: Float) = fpmFromMovement(bits / divisor)
+    operator fun div(divisor: Float) = FixedPointMovement((bits / divisor).roundToInt())
     @Pure
     operator fun compareTo(other: FixedPointMovement) = bits.compareTo(other.bits)
     @Pure
