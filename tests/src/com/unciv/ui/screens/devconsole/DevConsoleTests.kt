@@ -15,7 +15,7 @@ class DevConsoleTests {
     @Ignore("Testing tool without asserts")
     @RedirectOutput(RedirectPolicy.Show)
     fun listAllCommands() {
-        val commands = DevConsolePopup.enumerateCommands()
+        val commands = DevConsolePopup.Testing.enumerateCommands()
         for ((_, format) in commands) {
             println(format)
         }
@@ -24,7 +24,7 @@ class DevConsoleTests {
     /** Catches issue #15765 */
     @Test
     fun allFunctionDescriptionsMatch() {
-        val commands = DevConsolePopup.enumerateCommands()
+        val commands = DevConsolePopup.Testing.enumerateCommands()
         var failures = 0
         for ((nodes, format) in commands) {
             val prefix = nodes.joinToString(" ")

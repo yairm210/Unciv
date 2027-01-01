@@ -32,24 +32,6 @@ import org.jetbrains.annotations.VisibleForTesting
 class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.DevConsole) {
     companion object {
         private const val maxHistorySize = 42
-
-        @VisibleForTesting
-        data class ConsoleCommandTestingDescriptor(val nodes: List<String>, val format: String)
-        /** For crude unit tests, I don't want to open up all the internal interfaces, so give the test something else to work with */
-        @VisibleForTesting
-        fun enumerateCommands(): Sequence<ConsoleCommandTestingDescriptor> = sequence {
-            enumerateCommands(0, ConsoleCommandRoot(), emptyList())
-        }
-        private suspend fun SequenceScope<ConsoleCommandTestingDescriptor>.enumerateCommands(level: Int, node: ConsoleCommand, nodes: List<String>) {
-            if (node is ConsoleAction) {
-                yield(ConsoleCommandTestingDescriptor(nodes, node.format))
-            } else if (node is ConsoleCommandNode) {
-                for ((name, subnode) in node.subcommands) {
-                    val subnodes = nodes + name
-                    enumerateCommands(level + 1, subnode, subnodes)
-                }
-            }
-        }
     }
 
     private val history by screen.game.settings::consoleCommandHistory
@@ -316,5 +298,24 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         val units = selectedTile.getUnits().toList()
         val selectedUnitId = screen.bottomUnitTable.selectedUnit?.id
         return units.firstOrNull { it.id == selectedUnitId } ?: units.first()
+    }
+
+    @VisibleForTesting
+    object Testing {
+        data class ConsoleCommandTestingDescriptor(val nodes: List<String>, val format: String)
+        /** For crude unit tests, I don't want to open up all the internal interfaces, so give the test something else to work with */
+        fun enumerateCommands(): Sequence<ConsoleCommandTestingDescriptor> = sequence {
+            enumerateCommands(0, ConsoleCommandRoot(), emptyList())
+        }
+        private suspend fun SequenceScope<ConsoleCommandTestingDescriptor>.enumerateCommands(level: Int, node: ConsoleCommand, nodes: List<String>) {
+            if (node is ConsoleAction) {
+                yield(ConsoleCommandTestingDescriptor(nodes, node.format))
+            } else if (node is ConsoleCommandNode) {
+                for ((name, subnode) in node.subcommands) {
+                    val subnodes = nodes + name
+                    enumerateCommands(level + 1, subnode, subnodes)
+                }
+            }
+        }
     }
 }
