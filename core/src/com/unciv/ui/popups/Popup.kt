@@ -63,6 +63,7 @@ open class Popup(
      * @property None No scrolling
      * @property All Entire content wrapped in an [AutoScrollPane] so it can scroll if larger than maximum dimensions
      * @property WithoutButtons Content separated into scrollable upper part and static lower part containing the buttons
+     * @property DevConsole Like [All] but no background and touchability is set to childrenOnly
      */
     enum class Scrollability { None, All, WithoutButtons, DevConsole }
 
@@ -288,6 +289,8 @@ open class Popup(
     override fun row(): Cell<Actor> = topTable.row()
     /** Popup proxy redirects [defaults][com.badlogic.gdx.scenes.scene2d.ui.Table.defaults] to [topTable] */
     override fun defaults(): Cell<Actor> = topTable.defaults()
+    /** Popup proxy redirects [pad][com.badlogic.gdx.scenes.scene2d.ui.Table.pad] to [topTable] */
+    override fun pad(value: Float): Table = topTable.pad(value)
     /** Popup proxy redirects [addSeparator][com.unciv.ui.components.extensions.addSeparator] to [topTable] */
     fun addSeparator(color: Color = Color.WHITE, colSpan: Int = 0, height: Float = 2f) =
         topTable.addSeparator(color, colSpan, height)
