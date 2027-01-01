@@ -942,10 +942,11 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
         val text = demand.refusedDemandText.fillPlaceholders(civInfo.civName)
         otherCiv.addNotification(text, NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civInfo.civName)
         queueOtherCivPopupIfUnique(PopupAlert(AlertType.RejectingDemand, civInfo.civID))
-        if (demand == Demand.DoNotAttackUs)
+        if (demand == Demand.DoNotAttackUs) {
             // no modifier penalty for refusal, they respect our honesty
-            declareWar()
-        else
+            // We may already be at war, e.g. from answering their denunciation just before
+            if (canDeclareWar()) declareWar()
+        } else
             otherCivDiplomacy().addModifier(demand.refusedDiplomaticModifier, -15f)
     }
 

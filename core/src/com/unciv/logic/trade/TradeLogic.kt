@@ -9,6 +9,7 @@ import com.unciv.logic.civilization.diplomacy.DeclareWarReason
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomacyManager
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
+import com.unciv.logic.civilization.diplomacy.DiplomaticStatus
 import com.unciv.logic.civilization.diplomacy.WarType
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.unique.UniqueType
@@ -185,6 +186,9 @@ class TradeLogic(val ourCivilization: Civilization, val otherCivilization: Civil
                 TradeOfferType.Introduction -> to.diplomacyFunctions.makeCivilizationsMeet(to.gameInfo.getCivilization(offer.name))
                 TradeOfferType.WarDeclaration -> {
                     val nameOfCivToDeclareWarOn = offer.name
+                    val targetDiplomacy = from.getDiplomacyManager(nameOfCivToDeclareWarOn)!!
+                    // An earlier WarDeclaration in the same trade may already have started this war (e.g. via a Defensive Pact)
+                    if (targetDiplomacy.diplomaticStatus == DiplomaticStatus.War) return
                     val warType = if (currentTrade.theirOffers.any { it.type == TradeOfferType.WarDeclaration && it.name == nameOfCivToDeclareWarOn }
                             && currentTrade.ourOffers.any {it.type == TradeOfferType.WarDeclaration && it.name == nameOfCivToDeclareWarOn})
                         WarType.TeamWar
@@ -193,11 +197,10 @@ class TradeLogic(val ourCivilization: Civilization, val otherCivilization: Civil
                         WarType.JoinWar
                     else WarType.DirectWar
                     when(warType) {
-                        WarType.TeamWar, WarType.JoinWar -> from.getDiplomacyManager(nameOfCivToDeclareWarOn)!!.declareWar(DeclareWarReason(warType, to))
+                        WarType.TeamWar, WarType.JoinWar -> targetDiplomacy.declareWar(DeclareWarReason(warType, to))
                         WarType.DirectWar -> {
                             // from will always be the declaring Civ
-                            from.getDiplomacyManager(nameOfCivToDeclareWarOn)!!
-                                .declareWar(DeclareWarReason(warType))
+                            targetDiplomacy.declareWar(DeclareWarReason(warType))
                         }
                         else -> {throw IllegalStateException("Unhandled WarType: $warType found within TradeOfferType.WarDeclaration")}
                     }
