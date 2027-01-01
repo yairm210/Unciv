@@ -9,15 +9,15 @@
 
 	{
 		//nations
-		"name": "Babylon",
-		"leaderName": "Nebuchadnezzar II",
-		"adjective": ["Babylonian"],
+		"name": "The Vlachs",
+		"leaderName": "Vlad Țepeș",
+		"adjective": ["Vlach"],
 		"startBias": ["Avoid [Tundra]"],
 		"preferredVictoryType": "Scientific",
-		"personality": "Nebuchadnezzar II",
+		"personality": "Vlach",
 
-		"startIntroPart1": "May the gods bless you, great Nebuchadnezzar, ruler of ancient Babylon! Built 5000 years ago, Babylon emerged as an empire in 1800 BC, thanks to godlike Hammurabi, The Giver of Law. Falling under the Kassites assaults then the Assyrian domination, Babylon was reborn from its ashes, gaining back its independance, and became the beacon for Arts and Learning in the ancient world. O Nebuchadnezzar, after your death, Babylon quickly fell, conquered by the mighty Persians, and then by the Greeks, until the great city disappeared forever in 141 BC.",
-		"startIntroPart2": "Great Nebuchadnezzar, Babylon's glory still lives through you and your people. Will you create a spark to enlighten the world again? Will your new empire shine through the ages of history?",
+		"startIntroPart1": "May the gods bless you, Great Vlad Țepeș, you built a patriotic cultured nation that fell over the pressure of the Turks",
+		"startIntroPart2": "Great Vlad Țepeș. Will you create a spark to enlighten the world again? Will your new empire shine through the ages of history?",
 
 		"declaringWar": "The demon wants the blood of soldiers!",
 		"attacked": "Oh well, I presume you know what you're doing.",
@@ -29,12 +29,12 @@
 
 		"tradeRequest": "It appears that you do have a reason for existing – to make this deal with me.",
 
-		"outerColor": [27,53,63],
-		"innerColor": [213,249,255],
-		"favoredReligion": "Islam",
+		"outerColor": [128,0,0],
+		"innerColor": [255,255,220],
+		"favoredReligion": "Christianity",
 		"uniqueName": "Ingenuity",
 		"uniques": ["Free [Great Scientist] appears <upon discovering [Writing] technology>", "[Great Scientist] is earned [50]% faster"],
-		"cities": ["Babylon","Akkad","Dur-Kurigalzu","Nippur","Borsippa","Sippar","Opis","Mari","Shushan","Eshnunna",
+		"cities": ["Târgoviște","Curtea de Argeș","București","Craiova","Focșani","Brăila","Buzău","Râmnicu Vâlcea","Shushan","Eshnunna",
 			"Ellasar","Erech","Kutha","Sirpurla","Neribtum","Ashur","Ninveh","Nimrud","Arbela","Nuzi",
 			"Arrapkha","Tutub","Shaduppum","Rapiqum","Mashkan Shapir","Tuttul","Ramad","Ana","Haradum","Agrab",
 			"Uqair","Gubba","Hafriyat","Nagar","Shubat Enlil","Urhai","Urkesh","Awan","Riblah","Tayma"],
