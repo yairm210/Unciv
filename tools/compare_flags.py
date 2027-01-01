@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Make one before/after image of all language flags. Run from the repo root.
+"""Make one before/after image of all language flags.
+Run from the repo root.
 Needs Pillow (Mint/Ubuntu: sudo apt install python3-pil)."""
 # This is a Claude-assisted script.
 
