@@ -7,6 +7,7 @@ import com.unciv.UncivGame
 import com.unciv.models.metadata.GameSettings
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.fonts.Fonts
+import com.unciv.utils.Dispatcher
 import com.unciv.utils.Display
 import com.unciv.utils.PlatformDisplay
 import com.unciv.utils.ScreenMode
@@ -17,6 +18,7 @@ import com.unciv.utils.Tag
 object WebLauncher {
     @JvmStatic
     fun main(args: Array<String>) {
+        Dispatcher.useEventLoop { WebEventLoop() }
         Display.platform = WebDisplay()
         Fonts.fontImplementation = WebFont()
         Log.backend = WebLogBackend()

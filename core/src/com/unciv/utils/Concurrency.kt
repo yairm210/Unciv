@@ -59,6 +59,19 @@ object Concurrency {
         functions: List<() -> Any?>,
         parallelize: Boolean = true
     ){
+        // Synchronous callers require every result before returning. A browser loop
+        // cannot make progress if we synchronously wait for its own queued work.
+        if (Dispatcher.usesEventLoop) {
+            for (function in functions) {
+                try {
+                    function()
+                } catch (ex: Throwable) {
+                    UncivGame.handleUncaughtThrowable(ex)
+                    if (!parallelize) break
+                }
+            }
+            return
+        }
         if (parallelize)
             runBlocking {
                 functions
@@ -132,15 +145,30 @@ suspend fun <T> withNonDaemonThreadPoolContext(block: suspend CoroutineScope.() 
 suspend fun <T> withGLContext(block: suspend CoroutineScope.() -> T): T = withContext(Dispatcher.GL, block)
 
 
+/** Each browser session owns its pending work, including after a game restart. */
+abstract class EventLoopDispatcher : CoroutineDispatcher() {
+    abstract fun close()
+}
+
 /** Wraps one instance of [Dispatchers], ensuring they are alive when used.
  *
  *  [stopThreadPools] is the way to kill them for cleaner app shutdown/pause, but in the Android app lifecycle
  *  we need to be able to recover from that without the actual OS process terminating.
  */
 object Dispatcher {
-    private var dispatchers = Dispatchers()
+    private var eventLoop: (() -> EventLoopDispatcher)? = null
+    internal val usesEventLoop get() = eventLoop != null
+
+    /** Install from the web launcher before any application code requests a dispatcher. */
+    fun useEventLoop(factory: () -> EventLoopDispatcher) {
+        check(!current.isInitialized() && eventLoop == null) { "Dispatcher already initialized" }
+        eventLoop = factory
+    }
+
+    private var current = lazy { Dispatchers(eventLoop?.invoke()) }
+    private val dispatchers get() = current.value
     private fun ensureInitialized() {
-        if (dispatchers.isStopped()) dispatchers = Dispatchers()
+        if (dispatchers.isStopped()) current = lazy { Dispatchers(eventLoop?.invoke()) }
     }
 
     val DAEMON: CoroutineDispatcher get() {
@@ -163,19 +191,23 @@ object Dispatcher {
  * All dispatchers here bring the main game loop to a [com.unciv.ui.crashhandling.CrashScreen] if an exception happens.
  */
 @Suppress("PrivatePropertyName", "PropertyName") // Inherited all-caps names from former dev
-private class Dispatchers {
+private class Dispatchers(private val eventLoop: EventLoopDispatcher?) {
+    private val loopDispatcher = eventLoop?.let { CrashHandlingDispatcher(it) }
+    private var stopped = false
     private val EXECUTORS = mutableListOf<ExecutorService>()
 
     /** Runs coroutines on a daemon thread pool. */
-    val DAEMON: CoroutineDispatcher = createThreadpoolDispatcher("threadpool-daemon-", isDaemon = true)
+    val DAEMON: CoroutineDispatcher = loopDispatcher ?: createThreadpoolDispatcher("threadpool-daemon-", isDaemon = true)
 
     /** Runs coroutines on a non-daemon thread pool. */
-    val NON_DAEMON: CoroutineDispatcher = createThreadpoolDispatcher("threadpool-nondaemon-", isDaemon = false)
+    val NON_DAEMON: CoroutineDispatcher = loopDispatcher ?: createThreadpoolDispatcher("threadpool-nondaemon-", isDaemon = false)
 
     /** Runs coroutines on the GDX GL thread - unused in e.g. ConsoleLauncher */
     val GL: CoroutineDispatcher by lazy { CrashHandlingDispatcher(GLDispatcher(DAEMON)) }
 
     fun stopThreadPools() {
+        stopped = true
+        eventLoop?.close()
         val iterator = EXECUTORS.iterator()
         while (iterator.hasNext()) {
             val executor = iterator.next()
@@ -184,7 +216,7 @@ private class Dispatchers {
         }
     }
 
-    @Readonly fun isStopped() = EXECUTORS.isEmpty()
+    @Readonly fun isStopped() = stopped
 
     private fun createThreadpoolDispatcher(threadPrefix: String, isDaemon: Boolean): CrashHandlingDispatcher {
         val executor = Executors.newCachedThreadPool(object : ThreadFactory {
