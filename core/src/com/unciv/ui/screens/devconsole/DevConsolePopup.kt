@@ -5,7 +5,6 @@ import com.badlogic.gdx.Input
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.actions.Actions
-import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.Scaling
@@ -24,20 +23,15 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.UniqueBuilderScreen
 import com.unciv.ui.screens.devconsole.CliInput.Companion.splitToCliInput
+import com.unciv.ui.screens.devconsole.DevConsoleHistory.Companion.showHistory
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.utils.Concurrency
 import org.jetbrains.annotations.VisibleForTesting
 
 
 class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.DevConsole) {
-    companion object {
-        private const val maxHistorySize = 42
-    }
-
-    private val history by screen.game.settings::consoleCommandHistory
+    internal val history = DevConsoleHistory(screen.game.settings)
     private var keepOpen by screen.game.settings::keepConsoleOpen
-
-    private var currentHistoryEntry = history.size
 
     internal val textField = UncivTextField("") // always has focus, so a hint won't show
     private val responseLabel = "".toLabel(Color.RED).apply { wrap = true }
@@ -73,8 +67,8 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
             val params = textField.text.splitToCliInput()
             val target = if (params.firstOrNull()?.content == "unit") UniqueTarget.UnitTriggerable else UniqueTarget.Triggerable
             val text = params.drop(2).firstOrNull()?.content ?: ""
-            screen.game.pushScreen { UniqueBuilderScreen(gameInfo.ruleset, target, text) {
-                textField.text = params.take(2).joinToString(" ") { it.toString() } + " \"$it\""
+            screen.game.pushScreen { UniqueBuilderScreen(gameInfo.ruleset, target, text) { newUniqueText ->
+                textField.text = params.take(2).joinToString(" ") { it.toString() } + " \"$newUniqueText\""
                 textField.cursorPosition = 1000
             } }
         }
@@ -120,7 +114,7 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         group.add(getArrow(90f, -1)).size(36f, 16f).padBottom(4f).row()
         group.add(getArrow(-90f, 1)).size(36f, 16f)
         group.setSize(40f, 40f)
-        return group.surroundWithCircle(50f, false, Color.DARK_GRAY).onRightClick(action = ::showHistory)
+        return group.surroundWithCircle(50f, false, Color.DARK_GRAY).onRightClick { showHistory() }
     }
 
     private fun onAutocomplete() {
@@ -181,59 +175,22 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         }
     }
 
-    private fun navigateHistory(delta: Int) {
+    internal fun navigateHistory(delta: Int, absolute: Boolean = false) {
         if (history.isEmpty()) return
-        currentHistoryEntry = (currentHistoryEntry + delta).coerceIn(history.indices)
-        textField.text = history[currentHistoryEntry]
-        textField.cursorPosition = textField.text.length
-    }
-
-    internal fun showHistory() {
-        if (history.isEmpty()) return
-        val popup = object : Popup(stageToShowOn) {
-            init {
-                for ((index, entry) in history.withIndex()) {
-                    val label = Label(entry, skin)
-                    label.onClick {
-                        currentHistoryEntry = index
-                        navigateHistory(0)
-                        close()
-                    }
-                    add(label).row()
-                }
-                clickBehindToClose = true
-                if (screen.game.settings.forbidPopupClickBehindToClose) addCloseButton()
-                showListeners.add {
-                    getScrollPane()?.run { scrollY = maxY }
-                }
-            }
-        }
-        popup.open(true)
+        textField.text = history.moveCurrent(delta, absolute)
+        textField.selectAll()
     }
 
     private fun onEnter() {
         val handleCommandResponse = handleCommand()
         if (handleCommandResponse.isOK) {
             screen.shouldUpdate = true
-            addHistory()
+            history.add(textField.text)
             hideUniqueBuilderButton()
             if (!keepOpen) close() else textField.text = ""
             return
         }
         showResponse(handleCommandResponse.message, handleCommandResponse.color)
-    }
-
-    private fun addHistory() {
-        val text = textField.text
-        if (text.isBlank()) return
-        if (history.isNotEmpty() && history.last().equals(text, true)) return
-        if (history.size >= maxHistorySize) {
-            history.removeAll { it.equals(text, true) }
-            if (history.size >= maxHistorySize)
-                history.removeAt(0)
-        }
-        history.add(textField.text)
-        currentHistoryEntry = history.size
     }
 
     internal fun showResponse(message: String?, color: Color) {
