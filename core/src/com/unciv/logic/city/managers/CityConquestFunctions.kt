@@ -159,7 +159,7 @@ class CityConquestFunctions(val city: City) {
         diplomaticRepercussionsForConqueringCity(oldCiv, conqueringCiv)
 
         conquerCity(conqueringCiv, oldCiv, conqueringCiv)
-        makePuppet()
+        if (!city.isCapital()) makePuppet()
         city.cityStats.update()
     }
 
@@ -347,8 +347,19 @@ class CityConquestFunctions(val city: City) {
         city.espionage.removeAllPresentSpies(SpyFleeReason.Other)
 
 
-        // Place palace for newCiv if this is the only city they have.
-        if (newCiv.cities.size == 1) newCiv.moveCapitalTo(city, null)
+        // Place palace for newCiv if this is the only city they have,
+        // or move it back when regaining their original capital (as in Civ V CvPlayer::acquireCity).
+        if (newCiv.cities.size == 1) {
+            if (city.isPuppet) annexCity()
+            newCiv.moveCapitalTo(city, null)
+        } else if (city.isOriginalCapital && city.foundingCivObject == newCiv) {
+            val oldCapital = newCiv.getCapital()
+            if (oldCapital != city) {
+                if (city.isPuppet) annexCity()
+                newCiv.moveCapitalTo(city, oldCapital)
+                oldCapital?.cityStats?.update()
+            }
+        }
 
         // Add our free buildings to this city and add free buildings provided by the city to other cities
         city.civ.civConstructions.tryAddFreeBuildings()
@@ -366,7 +377,7 @@ class CityConquestFunctions(val city: City) {
 
         if (city.civ.gameInfo.isReligionEnabled()) city.religion.removeUnknownPantheons()
 
-        if (newCiv.hasUnique(UniqueType.MayNotAnnexCities)) makePuppet()
+        if (newCiv.hasUnique(UniqueType.MayNotAnnexCities) && !city.isCapital()) makePuppet()
 
         city.tryUpdateRoadStatus()
         city.cityStats.update()
