@@ -525,7 +525,10 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         pickConstructionButton.add(icon).padRight(10f)
 
         val constructionTable = Table().apply { isTransform = false }
-        val resourceTable = Table().apply { isTransform = false }
+        val resourceTable = Table().apply {
+            isTransform = false
+            defaults().left().space(5f)
+        }
 
         val textColor = if (constructionButtonDTO.rejectionReason == null) Color.WHITE else Color.RED
 
@@ -538,19 +541,18 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         constructionTable.add(constructionNameText.toLabel(fontColor = textColor, hideIcons = true).apply { wrap=true })
             .width(cityScreen.stage.width/5).expandX().left().row()
 
-        resourceTable.add(constructionButtonDTO.buttonText.toLabel()).expandX().left()
+        resourceTable.add(constructionButtonDTO.buttonText.toLabel())
+
+        val resourceAmountColor = if (constructionButtonDTO.rejectionReason?.type == RejectionReasonType.ConsumesResources)
+            Color.RED else Color.WHITE
         if (constructionButtonDTO.resourcesRequired != null) {
             for ((resource, amount) in constructionButtonDTO.resourcesRequired) {
-                val color = if (constructionButtonDTO.rejectionReason?.type == RejectionReasonType.ConsumesResources)
-                    Color.RED else Color.WHITE
-                resourceTable.add(amount.tr().toLabel(fontColor = color)).expandX().left().padLeft(5f)
+                resourceTable.add(amount.tr().toLabel(fontColor = resourceAmountColor))
                 resourceTable.add(ImageGetter.getResourcePortrait(resource, 15f)).padBottom(1f)
             }
         }
         for ((resourceName, amount) in cityView.getStockpiledResourceRequirements(constructionButtonDTO.construction)) {
-            val color = if (constructionButtonDTO.rejectionReason?.type == RejectionReasonType.ConsumesResources)
-                Color.RED else Color.WHITE
-            resourceTable.add(ColorMarkupLabel(amount.toString(), color)).expandX().left().padLeft(5f)
+            resourceTable.add(amount.tr().toLabel(fontColor = resourceAmountColor))
             resourceTable.add(ImageGetter.getResourcePortrait(resourceName, 15f)).padBottom(1f)
         }
         constructionTable.add(resourceTable).expandX().left()
