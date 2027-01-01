@@ -1,6 +1,5 @@
 package com.unciv.ui.screens.cityscreen
 
-import com.unciv.view.isBeingConstructedOrEnqueued
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
@@ -72,6 +71,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
     var selectedQueueEntry = -1 // None
 
     private val cityView get() = cityScreen.cityView
+    private val settings get() = cityScreen.game.settings
 
     private val upperTable = Table(BaseScreen.skin)
     private val constructionsQueueScrollPane: ScrollPane
@@ -181,7 +181,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         }
         // priority buttons and remove button
         val queue = cityView.constructions.constructionQueue
-        if (selectedQueueEntry in 0..<queue.size && queue.size > 1) {
+        if (selectedQueueEntry in queue.indices && queue.size > 1) {
             val constructionName = queue[selectedQueueEntry]
 
             val raiseButton = getRaisePriorityButton(selectedQueueEntry, constructionName)
@@ -215,6 +215,18 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
                     .expandX().fillX().row()
         else
             constructionsQueueTable.add("Pick a construction".toLabel()).height(50f).pad(2f).row()
+
+        if (settings.hintCityProduction && !settings.autoAssignCityProduction) {
+            val hintConstruction = cityConstructions.getHintNextConstruction()
+            if (hintConstruction != null && hintConstruction.name != currentConstruction) {
+                val label = "Suggestion: [$hintConstruction]".toLabel().apply { setAlignment(Align.center) }
+                constructionsQueueTable.add(label).pad(4f).growX().row()
+                label.onClick {
+                    addConstructionToQueue(hintConstruction)
+                    cityScreen.updateAsync()
+                }
+            }
+        }
 
         // always show queue expander, even when empty, in order to keep lowerTable at constant position
         queueExpander.innerTable.clear()
@@ -470,7 +482,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
     }
 
     private fun <T> selectQueueEntry(constructionQueueIndex: Int, onBeforeUpdate: () -> T): T {
-        if (constructionQueueIndex in 0..<cityView.constructions.constructionQueue.size) {
+        if (constructionQueueIndex in cityView.constructions.constructionQueue.indices) {
             cityScreen.selectConstructionFromQueue(constructionQueueIndex)
             selectedQueueEntry = constructionQueueIndex
         } else {
@@ -680,7 +692,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
             cityScreen.clearSelection()
         if (cityView.constructions.constructionQueue.first() == construction.name)
             cityView.tryReassignPopulation()
-        cityScreen.game.settings.addCompletedTutorialTask("Pick construction")
+        settings.addCompletedTutorialTask("Pick construction")
     }
 
     private fun getConstructionSound(construction: IConstruction): UncivSound {
