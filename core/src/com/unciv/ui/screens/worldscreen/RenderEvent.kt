@@ -2,10 +2,9 @@ package com.unciv.ui.screens.worldscreen
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
-import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.view.CivView
 import com.unciv.models.ruleset.Event
 import com.unciv.models.ruleset.EventChoice
-import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.addSeparator
@@ -17,11 +16,13 @@ import com.unciv.ui.components.widgets.WrappableLabel
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.ui.screens.civilopediascreen.MarkupRenderer
 
-/** Renders an [Event] for [AlertPopup] or a floating tutorial task on [WorldScreen] */
+/** Renders an [Event] and those of its choices named in [choiceTexts] for [AlertPopup] or a floating tutorial task on [WorldScreen].
+ *  Choosing is left to the caller: [onChoice] is told which [EventChoice] was picked and decides what to do about it. */
 class RenderEvent(
     event: Event,
-    val worldScreen: WorldScreen,
-    val unit: MapUnit? = null,
+    /** The [EventChoice.text]s to offer, as decided by the caller (for alerts: [com.unciv.view.PopupAlertView.actionNames]) */
+    choiceTexts: Collection<String>,
+    val civView: CivView,
     /** Width the texts wrap to - an upper limit rather than a size: [WrappableLabel.optimizePrefWidth]
      *  can bring a label below it, and a child that cannot wrap at all makes the result wider.
      *
@@ -32,35 +33,35 @@ class RenderEvent(
      *  clamped to it. Laying an existing instance out again therefore cannot widen or narrow it -
      *  the Table would follow, it recomputes its columns from zero on every run, but the labels
      *  keep reporting the width they were built for. To change this width, build a new one. */
-    val labelWidth: Float = worldScreen.stage.width * 0.5f,
+    val labelWidth: Float,
+    val openCivilopedia: (String) -> Unit,
+    /** Name of the pending popup alert this renders: a choice then resolves through [CivView.activateAlertAction].
+     *  `null` for events without an alert (floating tutorial tasks) - there [onChoice] has to apply the choice itself. */
+    val alertName: String? = null,
     val onChoice: (EventChoice) -> Unit
 ) : Table() {
-    private val gameInfo get() = worldScreen.gameInfo
-
-    val isValid: Boolean
+    /** The [EventChoice.text]s actually rendered as buttons - the rest of [choiceTexts] (e.g. a fallback Close) is up to the caller */
+    val renderedChoiceTexts: Set<String>
 
     //todo check generated translations
 
     init {
         defaults().fillX().center().pad(5f)
 
-        val gameContext = GameContext(gameInfo.currentPlayerCiv, unit = unit)
-        val choices = event.getMatchingChoices(gameContext)
-        isValid = choices != null
-        if (isValid) {
-            if (event.text.isNotEmpty()) {
-                add(WrappableLabel(event.text, labelWidth).apply {
-                    wrap = true
-                    setAlignment(Align.center)
-                    optimizePrefWidth()
-                }).row()
-            }
-            if (event.civilopediaText.isNotEmpty()) {
-                add(event.renderCivilopediaText(labelWidth, ::openCivilopedia)).row()
-            }
-
-            for (choice in choices) addChoice(choice)
+        if (event.text.isNotEmpty()) {
+            add(WrappableLabel(event.text, labelWidth).apply {
+                wrap = true
+                setAlignment(Align.center)
+                optimizePrefWidth()
+            }).row()
         }
+        if (event.civilopediaText.isNotEmpty()) {
+            add(event.renderCivilopediaText(labelWidth, openCivilopedia)).row()
+        }
+
+        val choices = event.choices.filter { it.text in choiceTexts }
+        renderedChoiceTexts = choices.map { it.text }.toSet()
+        for (choice in choices) addChoice(choice)
     }
 
     private fun addChoice(choice: EventChoice) {
@@ -68,8 +69,8 @@ class RenderEvent(
 
         val button = choice.text.toTextButton()
         button.onActivation {
+            if (alertName != null) civView.activateAlertAction(alertName, choice.text)
             onChoice(choice)
-            choice.triggerChoice(gameInfo.currentPlayerCiv, unit)
         }
         val key = KeyCharAndCode.parse(choice.keyShortcut)
         if (key != KeyCharAndCode.UNKNOWN) {
@@ -84,8 +85,6 @@ class RenderEvent(
                     .filterNot { it.isHiddenToUsers() }
                     .map { FormattedLine(it) }
             ).asIterable()
-        add(MarkupRenderer.render(lines, labelWidth, linkAction = ::openCivilopedia)).row()
+        add(MarkupRenderer.render(lines, labelWidth, linkAction = openCivilopedia)).row()
     }
-
-    private fun openCivilopedia(link: String) = worldScreen.openCivilopedia(link)
 }

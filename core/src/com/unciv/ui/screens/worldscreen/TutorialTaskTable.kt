@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.UncivGame
 import com.unciv.models.ruleset.Event
+import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.ui.components.extensions.centerX
 import com.unciv.ui.components.extensions.darken
 import com.unciv.ui.components.input.onClick
@@ -71,14 +72,14 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
     }
 
     private fun getCurrentTask(): Event? {
-        val viewingCiv = worldScreen.viewingCiv
-        if (!worldScreen.game.settings.showTutorials || viewingCiv.isDefeated()) return null
+        val civView = worldScreen.selectedGameView.civView
+        if (!worldScreen.game.settings.showTutorials || civView.isDefeated()) return null
         if (!worldScreen.game.settings.tutorialTasksCompleted.contains("Create a trade route")) {
-            if (viewingCiv.cache.citiesConnectedToCapitalToMediums.any { it.key.civ == viewingCiv })
+            if (civView.cities().any { it.isConnectedToCapital() })
                 worldScreen.game.settings.addCompletedTutorialTask("Create a trade route")
         }
-        val stateForConditionals = viewingCiv.state
-        return worldScreen.gameInfo.ruleset.events.values.firstOrNull {
+        val stateForConditionals = civView.getCiv().state
+        return civView.ruleset.events.values.firstOrNull {
             it.presentation == Event.Presentation.Floating &&
                 it.isAvailable(stateForConditionals)
         }
@@ -93,10 +94,12 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
         // so laying an existing card out again can make it neither wider nor narrower.
         val hash = task.hashCode() * 31 + taskWidth.toInt()
         if (hash != contentHash) {
-            val renderEvent = RenderEvent(task, worldScreen, labelWidth = taskWidth) {
+            val civView = worldScreen.selectedGameView.civView
+            val choices = task.getMatchingChoices(GameContext(civView.getCiv())) ?: return false
+            val renderEvent = RenderEvent(task, choices.map { it.text }, civView, taskWidth, worldScreen::openCivilopedia) { choice ->
+                choice.triggerChoice(civView.getCiv())
                 worldScreen.shouldUpdate = true
             }
-            if (!renderEvent.isValid) return false
             clearChildren()
             // A mod can give a task several paragraphs: scroll instead of running off the screen
             val scrollPane = AutoScrollPane(renderEvent, BaseScreen.skin).apply {
