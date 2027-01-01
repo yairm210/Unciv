@@ -929,7 +929,8 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
     }
 
     fun agreeToDemand(demand: Demand){
-        otherCivDiplomacy().setFlag(demand.agreedToDemand, 100, true)
+        val duration = civInfo.gameInfo.ruleset.modOptions.constants.demandPromiseDuration
+        otherCivDiplomacy().setFlag(demand.agreedToDemand, duration, true)
         addModifier(DiplomaticModifiers.UnacceptableDemands, -10f)
         val text = demand.agreedToDemandText.fillPlaceholders(civInfo.civName)
         otherCiv.addNotification(text, NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, civInfo.civName)

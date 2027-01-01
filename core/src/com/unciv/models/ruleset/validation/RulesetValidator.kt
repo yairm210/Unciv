@@ -321,6 +321,8 @@ open class RulesetValidator protected constructor(
         checkConstant(constants::minimalCityDistanceOnDifferentContinents, 0..9)
         // Game hangs with very high values
         checkConstant(constants::baseCityBombardRange, 0..1000)
+        // A promise starting at 0 turns would never expire
+        checkConstant(constants::demandPromiseDuration, 1..Int.MAX_VALUE)
 
         if (ruleset.name.isBlank()) return // The rest of these tests don't make sense for combined rulesets
 

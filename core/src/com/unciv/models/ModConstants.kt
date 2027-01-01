@@ -106,6 +106,8 @@ class ModConstants {
 
     // Civilization
     var minimumWarDuration = 10
+    // Turns a civ is bound by a promise made when agreeing to a demand, e.g. to not attack or to not settle nearby. Scales with game speed.
+    var demandPromiseDuration = 100
     var baseTurnsUntilRevolt = 4
     var cityStateElectionTurns = 15
 

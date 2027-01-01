@@ -268,6 +268,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 | maxSpyRank                               | Int    | 3                             | [^N]  |
 | spyRankSkillPercentBonus                 | Float  | 30                            | [^O]  |
 | minimumWarDuration                       | Int    | 10                            | [^P]  |
+| demandPromiseDuration                    | Int    | 100                           | [^G]  |
 | baseTurnsUntilRevolt                     | Int    | 4                             | [^Q]  |
 | cityStateElectionTurns                   | Int    | 15                            | [^R]  |
 | maxImprovementTechErasForward            | Int    | None                          | [^S]  |
@@ -301,6 +302,7 @@ Legend:
     Minimum 0.
 - [^E]: NaturalWonderGenerator uses these to determine the number of Natural Wonders to spawn for a given map size. The number scales linearly with map radius: #wonders = radius * naturalWonderCountMultiplier + naturalWonderCountAddedConstant. The defaults effectively mean Tiny - 1, Small - 2, Medium - 3, Large - 4, Huge - 5, Custom radius >=109 - all G&K wonders.
 - [^F]: MapGenerator.spreadAncientRuins: number of ruins = suitable tile count * this
+- [^G]: The number of turns a civ is bound by a promise it made when agreeing to a demand (not to attack, settle nearby, spread religion or send spies). Multiplied by the `modifier` of the game speed. Minimum 1.
 - [^H]: MapGenerator.spawnLakesAndCoasts: Water bodies up to this tile count become Lakes
 - [^I]: RiverGenerator: river frequency and length bounds
 - [^J]: A [UnitUpgradeCost](#unitupgradecost) sub-structure.
