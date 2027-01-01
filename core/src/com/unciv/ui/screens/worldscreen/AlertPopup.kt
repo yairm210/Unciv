@@ -14,7 +14,6 @@ import com.unciv.view.ForeignCityView
 import com.unciv.view.GameView
 import com.unciv.view.PopupAlertView
 import com.unciv.logic.map.HexCoord
-import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.translations.fillPlaceholders
 import com.unciv.models.translations.tr
@@ -150,6 +149,8 @@ class AlertPopup(
 
     /** Returns the button actions for this alert. Defaults to [CivView.activateAlertAction], with UI-specific overrides. */
     private fun getButtonActions(): Map<String, () -> Unit> {
+        // Event choices are rendered as part of the content, not as bottom buttons
+        if (popupAlertView.type == AlertType.Event) return emptyMap()
         val actions = mutableMapOf<String, () -> Unit>()
         for (actionName in popupAlertView.actionNames)
             actions[actionName] = { civView.activateAlertAction(popupAlertView.name, actionName) }
@@ -493,20 +494,11 @@ class AlertPopup(
     private fun addEventContent(): Boolean {
         // The event string is in the format "eventName" + (Constants.stringSplitCharacter + "unitId=1234")?
         // We explicitly specify that this is a unitId, to enable us to add other context info in the future - for example city id
-        val splitString = popupAlertView.value.split(Constants.stringSplitCharacter)
-        val eventName = splitString[0]
-        var unit: MapUnit? = null
-        for (i in 1 until splitString.size) {
-            if (splitString[i].startsWith("unitId=")){
-                val unitId = splitString[i].substringAfter("unitId=").toInt()
-                unit = civView.getCiv().units.getUnitById(unitId)
-            }
-        }
-
-
+        val eventName = AlertType.parseEventValue(popupAlertView.value).first
         val event = civView.ruleset.events[eventName] ?: return false
-        val render = RenderEvent(event, worldScreen, unit) { close() }
-        if (!render.isValid) return false
+        if (popupAlertView.actionNames.isEmpty()) return false // no choice available any more - removeAlert dismisses it
+        // The choice buttons are part of the rendered content; activating one resolves the alert through the view API
+        val render = RenderEvent(event, popupAlertView.actionNames, civView, stageWidth * 0.5f, worldScreen::openCivilopedia, popupAlertView.name) { close() }
         add(render).pad(0f).row()
         getScrollPane()?.fadeScrollBars = false
         return true

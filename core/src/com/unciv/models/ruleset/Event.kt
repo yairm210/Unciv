@@ -5,6 +5,7 @@ import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.unique.*
 import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.screens.civilopediascreen.ICivilopediaText
+import yairm210.purity.annotations.Readonly
 
 
 class Event : RulesetObject() {
@@ -32,6 +33,7 @@ class Event : RulesetObject() {
     /** @return `null` when no choice passes the condition tests, so client code can easily bail using Elvis `?:`.
      *          An empty list is possible when the Event definition contains no choices and the event's conditions are fulfilled.
      */
+    @Readonly
     fun getMatchingChoices(gameContext: GameContext): Collection<EventChoice>? {
         if (!isAvailable(gameContext)) return null
         if (choices.isEmpty()) return emptyList()

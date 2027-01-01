@@ -10,6 +10,9 @@ import com.unciv.logic.civilization.diplomacy.WarType
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.HexCoord
+import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.models.ruleset.EventChoice
+import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 
 enum class AlertType : IsPartOfGameInfoSerialization {
@@ -239,8 +242,14 @@ enum class AlertType : IsPartOfGameInfoSerialization {
         )
     },
     Event {
-        override fun getActions(popupAlert: PopupAlert, civ: Civilization) = mapOf(Constants.close to {})
-        override val noActionRequired = true
+        /** One action per [EventChoice] still available, keyed by [EventChoice.text].
+         *  TriggerEvent only queues this alert when at least one choice is available, but that can change before it is shown -
+         *  with none left the alert offers no action and can be dismissed via [com.unciv.view.CivView.dismissAlert]. */
+        override fun getActions(popupAlert: PopupAlert, civ: Civilization): Map<String, () -> Unit> {
+            val unit = getEventUnit(popupAlert, civ)
+            val choices = getEventChoices(popupAlert, civ) ?: return emptyMap()
+            return choices.associate { choice -> choice.text to { choice.triggerChoice(civ, unit) } }
+        }
     },
 
     Denounced {
@@ -263,6 +272,22 @@ enum class AlertType : IsPartOfGameInfoSerialization {
     open val noActionRequired: Boolean get() = false
 
     companion object {
+        private fun getEventUnit(popupAlert: PopupAlert, civ: Civilization): MapUnit? =
+            parseEventValue(popupAlert.value).second?.let { civ.units.getUnitById(it) }
+
+        /** The [EventChoice]s of an [Event] alert that are available to [civ] right now, `null` if the event is unknown or unavailable. */
+        private fun getEventChoices(popupAlert: PopupAlert, civ: Civilization): Collection<EventChoice>? =
+            civ.gameInfo.ruleset.events[parseEventValue(popupAlert.value).first]
+                ?.getMatchingChoices(GameContext(civ, unit = getEventUnit(popupAlert, civ)))
+
+        /** Splits the [Event] alert value "eventName" + (Constants.stringSplitCharacter + "unitId=1234")? into name and unit id.
+         *  We explicitly specify that this is a unitId, to enable us to add other context info in the future - for example city id */
+        fun parseEventValue(value: String): Pair<String, Int?> {
+            val parts = value.split(Constants.stringSplitCharacter)
+            val unitId = parts.drop(1).firstOrNull { it.startsWith("unitId=") }?.substringAfter("unitId=")?.toInt()
+            return parts[0] to unitId
+        }
+
         private fun demandActions(alertType: AlertType, popupAlert: PopupAlert, civ: Civilization): Map<String, () -> Unit> {
             val demand = Demand.entries.first { it.demandAlert == alertType }
             val otherCiv = civ.gameInfo.getCivilization(popupAlert.value)
