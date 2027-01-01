@@ -155,6 +155,7 @@ enum class KeyboardBinding(
     // NextTurnMenu
     NextTurnMenuNextTurn(Category.NextTurnMenu, "Next Turn", 'n'),
     NextTurnMenuMoveAutomatedUnits(Category.NextTurnMenu, "Move Automated Units", 'm'),
+    NextTurnMenuReviewTrade(Category.NextTurnMenu, "Move Automated Units", 'm'),
 
     // City Screen
     AddConstruction(Category.CityScreen, "Add to or remove from queue", KeyCharAndCode.RETURN),
