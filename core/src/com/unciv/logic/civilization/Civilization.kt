@@ -1234,19 +1234,34 @@ class Civilization : IsPartOfGameInfoSerialization {
 
     fun updateProximity(otherCiv: Civilization, preCalculated: Proximity? = null): Proximity = cache.updateProximity(otherCiv, preCalculated)
 
+    /** Removes all [UniqueType.IndicatesCapital] buildings from [targetCity]. */
+    private fun removeCapitalIndicators(targetCity: City) {
+        val indicators = targetCity.cityConstructions.getBuiltBuildings().filter {
+            it.hasUnique(UniqueType.IndicatesCapital, targetCity.state)
+        }.toList()
+        for (indicator in indicators) targetCity.cityConstructions.removeBuilding(indicator)
+    }
+
     /**
      * Removes current capital then moves capital to argument city if not null
      */
     fun moveCapitalTo(city: City?, oldCapital: City?) {
-        // Add new capital first so the civ doesn't get stuck in a state where it has cities but no capital
+        if (oldCapital != null && oldCapital != city) removeCapitalIndicators(oldCapital)
+        for (otherCity in cities) {
+            if (otherCity != city && otherCity != oldCapital) removeCapitalIndicators(otherCity)
+        }
+
         val newCapitalIndicator = if (city == null) null else capitalCityIndicator(city)
         if (newCapitalIndicator != null) {
             // move new capital
-            city!!.cityConstructions.addBuilding(newCapitalIndicator)
+            if (!city!!.cityConstructions.isBuilt(newCapitalIndicator.name)) {
+                if (city.isCapital()) removeCapitalIndicators(city)
+                city.cityConstructions.addBuilding(newCapitalIndicator)
+            }
             city.isBeingRazed = false // stop razing the new capital if it was being razed
 
             // move the buildings with MovedToNewCapital unique
-            if (oldCapital != null) {
+            if (oldCapital != null && oldCapital != city) {
                 // Get the Set of the buildings to move
                 val buildingsToMove = oldCapital.cityConstructions.getBuiltBuildings().filter {
                     it.hasUnique(UniqueType.MovesToNewCapital)
@@ -1258,14 +1273,12 @@ class Civilization : IsPartOfGameInfoSerialization {
                 for (building in buildingsToMove) city.cityConstructions.addBuilding(building)
             }
         }
-
-        val oldCapitalIndicator = if (oldCapital == null) null else capitalCityIndicator(oldCapital)
-        if (oldCapitalIndicator != null) oldCapital!!.cityConstructions.removeBuilding(oldCapitalIndicator)
     }
 
     /** @param oldCapital `null` when destroying, otherwise old capital */
     fun moveCapitalToNextLargest(oldCapital: City?) {
-        val availableCities = cities.filterNot { it.isCapital() }
+        val availableCities = if (oldCapital != null) cities.filter { it != oldCapital }
+            else cities.filterNot { it.isCapital() }
         if (availableCities.none()) {
             moveCapitalTo(null, oldCapital)
             return

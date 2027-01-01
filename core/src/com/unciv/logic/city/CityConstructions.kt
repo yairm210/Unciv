@@ -667,6 +667,13 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         val buildingName = building.name
         val civ = city.civ
 
+        if (building.hasUnique(UniqueType.IndicatesCapital, city.state)) {
+            val existingCapital = if (city.isCapital()) city else civ.cities.firstOrNull { it.isCapital() }
+            check(existingCapital == null) {
+                "Trying to add capital indicator ${building.name} to ${city.name} while ${existingCapital?.name} is already capital"
+            }
+        }
+
         if (building.cityHealth > 0) {
             // city built a building that increases health so add a portion of this added health that is
             // proportional to the city's current health
