@@ -904,6 +904,13 @@ class UnitMovement(val unit: MapUnit) {
     fun canPassThrough(tile: Tile, includeOtherEscortUnit: Boolean = true): Boolean
         = cannotPassThroughReason(tile, includeOtherEscortUnit) == null
 
+    /** A major civ's civilians may enter a city-state's land in peace: only military units cost influence there. */
+    @Readonly
+    private fun isCivilianInCityState(tile: Tile): Boolean {
+        val owner = tile.getOwner() ?: return false
+        return owner.isCityState && unit.isCivilian() && unit.civ.isMajorCiv && !unit.civ.isAtWarWith(owner)
+    }
+
     @Readonly
     fun cannotPassThroughReason(tile: Tile, includeOtherEscortUnit: Boolean = true): CannotMoveToReason? {
         if (tile.isImpassible()) {
@@ -933,9 +940,8 @@ class UnitMovement(val unit: MapUnit) {
                 return CannotMoveToReason.CannotEnterOcean
         }
 
-        if (unit.cache.canEnterCityStates && tile.getOwner()?.isCityState == true)
-            return null
-        if (!unit.cache.canEnterForeignTerrain && !tile.canCivPassThrough(unit.civ)) return CannotMoveToReason.CannotEnterForeignLand
+        if (!unit.cache.canEnterForeignTerrain && !tile.canCivPassThrough(unit.civ) && !isCivilianInCityState(tile))
+            return CannotMoveToReason.CannotEnterForeignLand
 
         // The first unit is:
         //   1. Either military unit

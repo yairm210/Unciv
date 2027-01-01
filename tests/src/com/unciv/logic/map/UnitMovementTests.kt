@@ -247,6 +247,34 @@ class UnitMovementTests(private val pathfindingAlgorithm: PathfindingAlgorithm) 
     }
 
     @Test
+    fun onlyCiviliansCanEnterUnfriendlyCityStateTiles() {
+        val cityState = testGame.addCiv(cityStateType = "Cultured")
+        tile.setOwningCity(testGame.addCity(cityState, testGame.tileMap[2,2]))
+        civInfo.diplomacyFunctions.makeCivilizationsMeet(cityState)
+        val otherCityState = testGame.addCiv(cityStateType = "Cultured")
+
+        assertTrue("AI civilian may enter", testGame.addUnit("Worker", civInfo, null).movement.canPassThrough(tile))
+        assertFalse("AI soldier may not enter", testGame.addUnit("Warrior", civInfo, null).movement.canPassThrough(tile))
+        assertFalse("Other city-states may not enter", testGame.addUnit("Worker", otherCityState, null).movement.canPassThrough(tile))
+    }
+
+    @Test
+    fun civiliansCannotPassHostileCityStateUnitsOrCity() {
+        val cityState = testGame.addCiv(cityStateType = "Cultured")
+        val city = testGame.addCity(cityState, testGame.tileMap[2,2])
+        tile.setOwningCity(city)
+        testGame.addUnit("Warrior", cityState, tile)
+        civInfo.diplomacyFunctions.makeCivilizationsMeet(cityState)
+        civInfo.getDiplomacyManager(cityState)!!.declareWar()
+
+        for (name in listOf("Worker", "Great Merchant")) {
+            val unit = testGame.addUnit(name, civInfo, null)
+            assertFalse("$name may not pass a hostile unit", unit.movement.canPassThrough(tile))
+            assertFalse("$name may not pass a hostile city", unit.movement.canPassThrough(city.getCenterTile()))
+        }
+    }
+
+    @Test
     fun canTeleportLandUnit() {
         val unit = testGame.addUnit("Warrior", civInfo, tile)
 
