@@ -49,7 +49,7 @@ fun ArrayList<TemporaryUnique>.getMatchingTagUniques(uniqueType: UniqueType, gam
 }
 
 @Readonly
-fun ArrayList<TemporaryUnique>.forEachMatchingUnique(uniqueType: UniqueType, gameContext: GameContext, op: (unique: Unique)->Unit) {
+inline fun ArrayList<TemporaryUnique>.forEachMatchingUnique(uniqueType: UniqueType, gameContext: GameContext, op: (unique: Unique)->Unit) {
     for (i in 0..<size) {
         val unique = get(i).uniqueObject
         if (unique.type == uniqueType && unique.conditionalsApply(gameContext))
