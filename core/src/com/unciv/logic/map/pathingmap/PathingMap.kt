@@ -82,6 +82,8 @@ class PathingMap(
     private val cost: TileMovementCost,
     private val tileRoadCost: TileRoadCost,
     private val relationshipLevel: (Tile) -> RelationshipLevel,
+    /** The unit this is for, if other units standing on or next to a tile can affect the path */
+    private val unit: MapUnit? = null,
 ) {
     @Cache
     private val cacheRef = AtomicReference<PathingMapCache?>(null)
@@ -101,16 +103,17 @@ class PathingMap(
     private fun fetchCache(): PathingMapCache {
         val latestKey = getCurrentCacheKey()
         val oldCache = cacheRef.get()
-        if (oldCache?.isCacheValid(latestKey) == true) {
+        if (oldCache?.isCacheValid(latestKey) == true && !isOutdatedByUnitMoves(oldCache)) {
             if (VERBOSE_PATHFINDING_LOGS == oldCache.key.startingPoint || VERBOSE_PATHFINDING_LOGS == ALWAYS_LOG)
                 Log.debug("#fetchCache() reusing existing $debugMapType $debugId cache $oldCache because keys are unchanged")
             return oldCache  // if the cache is still valid, keep using it
         } else if (oldCache != null) {
             if (VERBOSE_PATHFINDING_LOGS == oldCache.key.startingPoint || VERBOSE_PATHFINDING_LOGS == ALWAYS_LOG)
-                Log.debug("#fetchCache() dumping cache $debugMapType $debugId $oldCache because $latestKey does not match")
+                Log.debug("#fetchCache() dumping cache $debugMapType $debugId $oldCache because $latestKey does not match or units moved nearby")
             cacheRef.set(null) // if the cache is invalid, dump it
         }
         val newCache = PathingMapCache(latestKey, tileMap) // otherwise, make a new cache
+        newCache.unitChangesSeen = tileMap.unitPositionLog.changeCount
         val movementUsedThisTurn = (latestKey.fullMove - latestKey.moveRemaining).coerceIn(
             FixedPointMovement.FPM_ZERO,
             MAX_MOVE_THIS_TURN
@@ -130,6 +133,36 @@ class PathingMap(
                 Log.debug("#fetchCache() retrying cache fetch due to data race initializing cache $newCache")
             fetchCache()
         }
+    }
+
+    /** Whether, since [cache] was last used, a unit was put on or removed from a tile that affects its nodes */
+    private fun isOutdatedByUnitMoves(cache: PathingMapCache): Boolean {
+        if (unit == null) return false
+        val changeCount = tileMap.unitPositionLog.changeCount
+        if (cache.unitChangesSeen == changeCount) return false
+        if (tileMap.unitPositionLog.anySince(cache.unitChangesSeen) { tileIndex, owner -> isAffectedByUnitMove(cache, unit, tileIndex, owner) })
+            return true
+        cache.unitChangesSeen = changeCount
+        return false
+    }
+
+    /**
+     * Units only affect a step onto their own tile (it's occupied), or between two of its neighbors (zone of control).
+     * Either way the step starts from a neighbor of their tile, so if none of those was reached yet, nothing cached can change.
+     *
+     * Past the current turn, [AStarPathfinder] ignores occupied tiles, and only units we're at war with are in the way.
+     */
+    @Readonly
+    private fun isAffectedByUnitMove(cache: PathingMapCache, unit: MapUnit, tileIndex: Int, movedUnitOwner: String): Boolean {
+        var reachedLaterTurn = false
+        for (neighbor in tileMap.tileList[tileIndex].neighbors) {
+            val node = RouteNode(cache.routeNodes[neighbor.zeroBasedIndex])
+            if (!node.initialized || node.isNoPathingNode) continue
+            if (node.turns == 0) return true
+            reachedLaterTurn = true
+        }
+        return reachedLaterTurn && movedUnitOwner != unit.owner
+            && unit.civ.isAtWarWith(unit.civ.gameInfo.getCivilization(movedUnitOwner))
     }
 
 
@@ -533,7 +566,8 @@ class PathingMap(
                     )
                 },
                 { fpmFromMovement(it.getConnectionStatus(unit.civ).movement) },
-                { tile -> tile.getOwner()?.getDiplomacyManager(unit.civ)?.relationshipIgnoreAfraid() ?: RelationshipLevel.Favorable }
+                { tile -> tile.getOwner()?.getDiplomacyManager(unit.civ)?.relationshipIgnoreAfraid() ?: RelationshipLevel.Favorable },
+                unit,
             )
         }
 

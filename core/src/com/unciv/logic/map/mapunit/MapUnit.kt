@@ -1070,6 +1070,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
             isCivilian() -> tile.civilianUnit = this
             else -> tile.militaryUnit = this
         }
+        tile.onUnitPositionChanged(this)
         // this check is here in order to not load the fresh built unit into carrier right after the build
         if (baseUnit.isAirUnit()){
             if (!tile.isCityCenter()) isTransported = true
