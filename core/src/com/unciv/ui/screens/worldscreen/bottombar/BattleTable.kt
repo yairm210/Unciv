@@ -1,5 +1,7 @@
 package com.unciv.ui.screens.worldscreen.bottombar
 
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton
+import com.unciv.ui.components.input.semantics
 import com.unciv.view.getNukeBlastRadius
 import com.unciv.view.isCivilian
 import com.unciv.view.isNuclearWeapon
@@ -44,6 +46,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class BattleTable(val worldScreen: WorldScreen) : Table() {
+    /** Can be disabled. `null` while hidden, or when it's not the player's turn. */
+    internal var attackButton: TextButton? = null
+        private set
 
     init {
         isVisible = false
@@ -60,8 +65,14 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
 
     private fun hide() {
         isVisible = false
+        attackButton = null
         clear()
         pack()
+    }
+
+    private fun addAttackButton(button: TextButton) {
+        attackButton = button
+        add(button).colspan(2)
     }
 
     fun update() {
@@ -290,15 +301,19 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
             val avgDamageToDefender = avg(defenderHealth - minRemainingLifeDefender, defenderHealth - maxRemainingLifeDefender)
             val avgDamageToAttacker = avg(attackerHealth - minRemainingLifeAttacker, attackerHealth - maxRemainingLifeAttacker)
 
-            if (minRemainingLifeAttacker == attackerHealth)
-                add(attackerHealth.toLabel())
-            else if (maxRemainingLifeAttacker == minRemainingLifeAttacker)
-                add("$attackerHealth → $maxRemainingLifeAttacker ($avgDamageToAttacker)".toLabel()) // U+2192 RIGHTWARDS ARROW
-            else
-                add("$attackerHealth → $minRemainingLifeAttacker-$maxRemainingLifeAttacker (~$avgDamageToAttacker)".toLabel())
-
-            if (minRemainingLifeDefender == maxRemainingLifeDefender) add("$defenderHealth → $maxRemainingLifeDefender ($avgDamageToDefender)".toLabel())
-            else add("$defenderHealth → $minRemainingLifeDefender-$maxRemainingLifeDefender (~$avgDamageToDefender)".toLabel())
+            val attackerHealthLabel = when {
+                minRemainingLifeAttacker == attackerHealth ->
+                    attackerHealth.toLabel()
+                maxRemainingLifeAttacker == minRemainingLifeAttacker ->
+                    "$attackerHealth → $maxRemainingLifeAttacker ($avgDamageToAttacker)".toLabel() // U+2192 RIGHTWARDS ARROW
+                else ->
+                    "$attackerHealth → $minRemainingLifeAttacker-$maxRemainingLifeAttacker (~$avgDamageToAttacker)".toLabel()
+            }
+            val defenderHealthLabel =
+                if (minRemainingLifeDefender == maxRemainingLifeDefender) "$defenderHealth → $maxRemainingLifeDefender ($avgDamageToDefender)".toLabel()
+                else "$defenderHealth → $minRemainingLifeDefender-$maxRemainingLifeDefender (~$avgDamageToDefender)".toLabel()
+            add(attackerHealthLabel.semantics("Your health: [$attackerHealth], expected damage: [$avgDamageToAttacker]"))
+            add(defenderHealthLabel.semantics("Enemy health: [$defenderHealth], expected damage: [$avgDamageToDefender]"))
         }
 
         row().pad(5f)
@@ -336,7 +351,7 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
                 }
             }
 
-            add(attackButton).colspan(2)
+            addAttackButton(attackButton)
         }
     }
 
@@ -426,7 +441,7 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
             }
         }
 
-        add(attackButton).colspan(2)
+        addAttackButton(attackButton)
     }
 
     private fun simulateAirsweep(attacker: MapUnitCombatantView, targetTileView: TileView) {
@@ -474,6 +489,6 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
             }
         }
 
-        add(attackButton).colspan(2)
+        addAttackButton(attackButton)
     }
 }

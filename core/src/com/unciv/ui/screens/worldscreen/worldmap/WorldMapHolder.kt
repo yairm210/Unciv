@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.worldscreen.worldmap
 
+import com.unciv.ui.components.input.semantics
 import com.unciv.view.hasMovement
 import com.unciv.view.isAirUnit
 import com.unciv.view.isCivilian
@@ -462,6 +463,7 @@ class WorldMapHolder(
             }
 
             launchOnGLThread {
+                if (selectedTile != tileView) return@launchOnGLThread // Another tile was clicked in the meantime
                 val unitsWhoCanMoveThere = HashMap(unitToTurnsToTile.filter { it.value != 0 })
                 if (unitsWhoCanMoveThere.isEmpty()) { // give the regular tile overlays with no unit movement
                     addTileOverlays(tileView)
@@ -558,6 +560,7 @@ class WorldMapHolder(
                 worldScreen.shouldUpdate = true
                 removeUnitActionOverlay()
             }
+            clickableCircle.semantics("Select [${unitView.displayName()}]")
             unitIconGroup.addActor(clickableCircle)
             table.add(unitIconGroup)
         }

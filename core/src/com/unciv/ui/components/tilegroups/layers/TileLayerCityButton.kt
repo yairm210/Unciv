@@ -10,7 +10,9 @@ import com.unciv.utils.DebugUtils
 
 class TileLayerCityButton(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, size) {
 
-    private var cityButton: CityButton? = null
+    /** `null` while there is no city to show on this tile */
+    var cityButton: CityButton? = null
+        private set
 
     // Per-city-tile wrapper Group so that CityButton.moveButtonDown/Up can still call
     // `parent.addAction(moveTo(...))` and have the action processed by the actable cityButtonMapLayer.

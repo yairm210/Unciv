@@ -18,6 +18,16 @@ import yairm210.purity.annotations.Readonly
 
 object TileDescription {
 
+    /** The same as [toMarkup] on one line, without icons: for screen readers */
+    fun getPlainText(tileView: TileView): String {
+        val texts = ArrayList<String>()
+        for (line in toMarkup(tileView)) {
+            val text = line.text.tr(hideIcons = true)
+            if (text.isNotEmpty()) texts += text
+        }
+        return texts.joinToString(", ")
+    }
+
     /** Get info on a selected tile, used on WorldScreen (right side above minimap), CityScreen or MapEditorViewTab. */
     @Readonly
     fun toMarkup(tileView: TileView, hideUnits: Boolean = false, spyCity: CityView? = null): ArrayList<FormattedLine> {
