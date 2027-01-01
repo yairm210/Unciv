@@ -637,7 +637,8 @@ class GlobalUniquesTests {
 
         city.cityStats.update()
         println(city.cityStats.happinessList)
-        Assert.assertTrue(abs(city.cityStats.happinessList["Population"]!! - -1f) < epsilon)
+        // Specialist exemption applies before the -50% nation population modifier: (4 - 1) * 0.5 = 1.5
+        Assert.assertTrue(abs(city.cityStats.happinessList["Population"]!! - -1.5f) < epsilon)
     }
 
     /** #16025: a percent Happiness bonus scales the city's happiness sources, not its unhappiness */

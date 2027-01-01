@@ -377,6 +377,42 @@ class CityStats(val city: City) {
     }
 
 
+    /** Citizen unhappiness before the difficulty modifier, matching Civ V's `CvPlayer::GetUnhappinessFromCityPopulation`.
+     *  Non-"Population" exemptions (e.g. Specialists) adjust the citizen count first; then capital, empire-wide
+     *  (policies/buildings), and nation percentage modifiers multiply rather than sum, each floored at zero. */
+    @Readonly
+    private fun getPopulationUnhappiness(): Float {
+        var citizens = city.population.population.toFloat()
+        var capitalPercent = 0f
+        var statePercent = 0f
+        var nationPercent = 0f
+
+        city.forEachMatchingUnique(UniqueType.UnhappinessFromPopulationTypePercentageChange) { unique ->
+            if (!city.matchesInFilter(unique.params[2])) return@forEachMatchingUnique
+            val percent = unique.params[0].toFloat()
+            when {
+                unique.params[1] != "Population" ->
+                    citizens += percent / 100f * city.population.getPopulationFilterAmount(unique.params[1])
+                unique.sourceObjectType == UniqueTarget.Nation ->
+                    nationPercent += percent
+                unique.params[2] == "in capital" || unique.params[2] == "in [Capital] cities" ->
+                    capitalPercent += percent
+                else ->
+                    statePercent += percent
+            }
+        }
+
+        var unhappinessFromCitizens = citizens.coerceAtLeast(0f) *
+            capitalPercent.toPercent().coerceAtLeast(0f) *
+            statePercent.toPercent().coerceAtLeast(0f) *
+            nationPercent.toPercent().coerceAtLeast(0f)
+
+        if (hasExtraAnnexUnhappiness())
+            unhappinessFromCitizens *= 1.34f // Civ V GlobalDefines: UNHAPPINESS_PER_OCCUPIED_POPULATION
+
+        return unhappinessFromCitizens
+    }
+
     // needs to be a separate function because we need to know the global happiness state
     // in order to determine how much food is produced in a city!
     fun updateCityHappiness(statsFromBuildings: StatTreeNode,
@@ -407,19 +443,7 @@ class CityStats(val city: City) {
 
         newHappinessList["Cities"] = unhappinessFromCity * unhappinessModifier * uniqueUnhappinessModifier.toPercent()
 
-        var unhappinessFromCitizens = city.population.population.toFloat()
-
-        city.forEachMatchingUnique(UniqueType.UnhappinessFromPopulationTypePercentageChange) { unique ->
-            if (city.matchesInFilter(unique.params[2]))
-                unhappinessFromCitizens += (unique.params[0].toFloat() / 100f) * city.population.getPopulationFilterAmount(unique.params[1])
-        }
-
-        if (hasExtraAnnexUnhappiness())
-            unhappinessFromCitizens *= 1.34f // Civ V GlobalDefines: UNHAPPINESS_PER_OCCUPIED_POPULATION
-
-        if (unhappinessFromCitizens < 0) unhappinessFromCitizens = 0f
-
-        newHappinessList["Population"] = -unhappinessFromCitizens * unhappinessModifier
+        newHappinessList["Population"] = -getPopulationUnhappiness() * unhappinessModifier
 
         val happinessFromSpecialists = statsFromSpecialists.happiness.toInt().toFloat()
         if (happinessFromSpecialists > 0) newHappinessList["Specialists"] = happinessFromSpecialists
