@@ -211,9 +211,14 @@ class CivInfoTransientCache(val civInfo: Civilization) {
         for (otherCiv in civInfo.getKnownCivs()) {
             if (otherCiv.allyCiv == civInfo || otherCiv == civInfo.allyCiv) {
                 // allied territory plus the tiles adjacent to it
-                newViewableTiles.addAll(otherCiv.cities.asSequence()
-                    .flatMap { it.getTiles() }
-                    .flatMap { sequenceOf(it) + it.neighbors })
+                for (city in otherCiv.cities)
+                    for (tile in city.getTiles()) {
+                        newViewableTiles.add(tile)
+                        for (neighbor in tile.neighbors)
+                            // neighbors owned by otherCiv are added by the outer loop anyway
+                            if (neighbor.getOwner() != otherCiv)
+                                newViewableTiles.add(neighbor)
+                    }
             }
         }
 
