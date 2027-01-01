@@ -5,7 +5,6 @@ import com.badlogic.gdx.Input
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.actions.Actions
-import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.Scaling
@@ -14,48 +13,28 @@ import com.unciv.GUI
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.unique.UniqueTarget
+import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.*
 import com.unciv.ui.components.widgets.UncivTextField
 import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
+import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onRightClick
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.UniqueBuilderScreen
+import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.devconsole.CliInput.Companion.splitToCliInput
+import com.unciv.ui.screens.devconsole.DevConsoleHistory.Companion.showHistory
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.utils.Concurrency
 import org.jetbrains.annotations.VisibleForTesting
 
 
 class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.DevConsole) {
-    companion object {
-        private const val maxHistorySize = 42
-
-        @VisibleForTesting
-        data class ConsoleCommandTestingDescriptor(val nodes: List<String>, val format: String)
-        /** For crude unit tests, I don't want to open up all the internal interfaces, so give the test something else to work with */
-        @VisibleForTesting
-        fun enumerateCommands(): Sequence<ConsoleCommandTestingDescriptor> = sequence {
-            enumerateCommands(0, ConsoleCommandRoot(), emptyList())
-        }
-        private suspend fun SequenceScope<ConsoleCommandTestingDescriptor>.enumerateCommands(level: Int, node: ConsoleCommand, nodes: List<String>) {
-            if (node is ConsoleAction) {
-                yield(ConsoleCommandTestingDescriptor(nodes, node.format))
-            } else if (node is ConsoleCommandNode) {
-                for ((name, subnode) in node.subcommands) {
-                    val subnodes = nodes + name
-                    enumerateCommands(level + 1, subnode, subnodes)
-                }
-            }
-        }
-    }
-
-    private val history by screen.game.settings::consoleCommandHistory
+    internal val history = DevConsoleHistory(screen.game.settings)
     private var keepOpen by screen.game.settings::keepConsoleOpen
-
-    private var currentHistoryEntry = history.size
 
     internal val textField = UncivTextField("") // always has focus, so a hint won't show
     private val responseLabel = "".toLabel(Color.RED).apply { wrap = true }
@@ -76,7 +55,7 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         inputWrapper.defaults().space(5f)
         if (!GUI.keyboardAvailable) inputWrapper.add(getAutocompleteButton())
         inputWrapper.add(textField).growX()
-        if (!GUI.keyboardAvailable) inputWrapper.add(getHistoryButtons())
+        inputWrapper.add(if (!GUI.keyboardAvailable) getHistoryArrowButtons() else getHistoryButton())
 
         add(inputWrapper).minWidth(stageToShowOn.width / 2).growX().colspan(2).row()
 
@@ -91,8 +70,8 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
             val params = textField.text.splitToCliInput()
             val target = if (params.firstOrNull()?.content == "unit") UniqueTarget.UnitTriggerable else UniqueTarget.Triggerable
             val text = params.drop(2).firstOrNull()?.content ?: ""
-            screen.game.pushScreen { UniqueBuilderScreen(gameInfo.ruleset, target, text) {
-                textField.text = params.take(2).joinToString(" ") { it.toString() } + " \"$it\""
+            screen.game.pushScreen { UniqueBuilderScreen(gameInfo.ruleset, target, text) { newUniqueText ->
+                textField.text = params.take(2).joinToString(" ") { it.toString() } + " \"$newUniqueText\""
                 textField.cursorPosition = 1000
             } }
         }
@@ -122,7 +101,16 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
     private fun getAutocompleteButton() = ImageGetter.getArrowImage()
         .surroundWithCircle(50f, color = Color.DARK_GRAY).onClick(::onAutocomplete)
 
-    private fun getHistoryButtons(): Actor {
+    private fun getHistoryButton() = ImageGetter.getImage("OtherIcons/Score")
+        .surroundWithCircle(50f, color = BaseScreen.skin.getColor("color"))
+        .onActivation { showHistory() }
+        .apply { // A KeyboardBinding would make this simpler, but so far the console has no user-redefinable keys
+            val key = KeyCharAndCode.ctrl('h')
+            keyShortcuts.add(key)
+            addTooltip(key)
+        }
+
+    private fun getHistoryArrowButtons(): Actor {
         val group = Table()
         fun getArrow(rotation: Float, delta: Int) = ImageGetter.getImage("OtherIcons/ForwardArrow").apply {
             name = if (delta > 0) "down" else "up"
@@ -138,7 +126,7 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         group.add(getArrow(90f, -1)).size(36f, 16f).padBottom(4f).row()
         group.add(getArrow(-90f, 1)).size(36f, 16f)
         group.setSize(40f, 40f)
-        return group.surroundWithCircle(50f, false, Color.DARK_GRAY).onRightClick(action = ::showHistory)
+        return group.surroundWithCircle(50f, false, Color.DARK_GRAY).onRightClick { showHistory() }
     }
 
     private fun onAutocomplete() {
@@ -199,59 +187,22 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         }
     }
 
-    private fun navigateHistory(delta: Int) {
+    internal fun navigateHistory(delta: Int, absolute: Boolean = false) {
         if (history.isEmpty()) return
-        currentHistoryEntry = (currentHistoryEntry + delta).coerceIn(history.indices)
-        textField.text = history[currentHistoryEntry]
-        textField.cursorPosition = textField.text.length
-    }
-
-    internal fun showHistory() {
-        if (history.isEmpty()) return
-        val popup = object : Popup(stageToShowOn) {
-            init {
-                for ((index, entry) in history.withIndex()) {
-                    val label = Label(entry, skin)
-                    label.onClick {
-                        currentHistoryEntry = index
-                        navigateHistory(0)
-                        close()
-                    }
-                    add(label).row()
-                }
-                clickBehindToClose = true
-                if (screen.game.settings.forbidPopupClickBehindToClose) addCloseButton()
-                showListeners.add {
-                    getScrollPane()?.run { scrollY = maxY }
-                }
-            }
-        }
-        popup.open(true)
+        textField.text = history.moveCurrent(delta, absolute)
+        textField.selectAll()
     }
 
     private fun onEnter() {
         val handleCommandResponse = handleCommand()
         if (handleCommandResponse.isOK) {
             screen.shouldUpdate = true
-            addHistory()
+            history.add(textField.text)
             hideUniqueBuilderButton()
             if (!keepOpen) close() else textField.text = ""
             return
         }
         showResponse(handleCommandResponse.message, handleCommandResponse.color)
-    }
-
-    private fun addHistory() {
-        val text = textField.text
-        if (text.isBlank()) return
-        if (history.isNotEmpty() && history.last().equals(text, true)) return
-        if (history.size >= maxHistorySize) {
-            history.removeAll { it.equals(text, true) }
-            if (history.size >= maxHistorySize)
-                history.removeAt(0)
-        }
-        history.add(textField.text)
-        currentHistoryEntry = history.size
     }
 
     internal fun showResponse(message: String?, color: Color) {
@@ -316,5 +267,24 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         val units = selectedTile.getUnits().toList()
         val selectedUnitId = screen.bottomUnitTable.selectedUnit?.id
         return units.firstOrNull { it.id == selectedUnitId } ?: units.first()
+    }
+
+    @VisibleForTesting
+    object Testing {
+        data class ConsoleCommandTestingDescriptor(val nodes: List<String>, val format: String)
+        /** For crude unit tests, I don't want to open up all the internal interfaces, so give the test something else to work with */
+        fun enumerateCommands(): Sequence<ConsoleCommandTestingDescriptor> = sequence {
+            enumerateCommands(0, ConsoleCommandRoot(), emptyList())
+        }
+        private suspend fun SequenceScope<ConsoleCommandTestingDescriptor>.enumerateCommands(level: Int, node: ConsoleCommand, nodes: List<String>) {
+            if (node is ConsoleAction) {
+                yield(ConsoleCommandTestingDescriptor(nodes, node.format))
+            } else if (node is ConsoleCommandNode) {
+                for ((name, subnode) in node.subcommands) {
+                    val subnodes = nodes + name
+                    enumerateCommands(level + 1, subnode, subnodes)
+                }
+            }
+        }
     }
 }

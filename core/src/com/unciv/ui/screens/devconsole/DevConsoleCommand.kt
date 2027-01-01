@@ -2,6 +2,7 @@ package com.unciv.ui.screens.devconsole
 
 import com.unciv.ui.screens.devconsole.CliInput.Companion.getAutocompleteString
 import com.unciv.ui.screens.devconsole.CliInput.Companion.orEmpty
+import com.unciv.ui.screens.devconsole.DevConsoleHistory.Companion.showHistory
 
 internal interface ConsoleCommand {
     fun handle(console: DevConsolePopup, params: List<CliInput>): DevConsoleResponse
