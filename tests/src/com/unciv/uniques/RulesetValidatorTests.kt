@@ -40,6 +40,17 @@ class RulesetValidatorTests {
     }
 
     @Test
+    fun `ruleset validator rejects promises that would never expire`() {
+        val game = TestGame()
+        fun hasError() = game.ruleset.getErrorList().any { it.text.contains("demandPromiseDuration") }
+
+        game.ruleset.modOptions.constants.demandPromiseDuration = 1
+        assertFalse(hasError())
+        game.ruleset.modOptions.constants.demandPromiseDuration = 0
+        assertTrue(hasError())
+    }
+
+    @Test
     fun `ruleset validator rejects building that replaces itself`() {
         val game = TestGame()
         val building = game.createBuilding().apply { uniqueTo = "Test nation" }

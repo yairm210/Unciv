@@ -600,4 +600,33 @@ class DiplomacyManagerTests {
         assertEquals(198f, cityState.getDiplomacyManager(liberator)!!.getInfluence(), 0.01f)
     }
 
+    @Test
+    fun `promise lasts 100 turns by default, scaled by game speed`() {
+        meet(a, b)
+        a.getDiplomacyManager(b)!!.agreeToDemand(Demand.DoNotAttackUs)
+        assertEquals(100, b.getDiplomacyManager(a)!!.getFlag(DiplomacyFlags.AgreedToNotAttackUs))
+
+        testGame.gameInfo.speed = testGame.ruleset.speeds["Epic"]!!
+        a.getDiplomacyManager(b)!!.agreeToDemand(Demand.DoNotAttackUs)
+        assertEquals(150, b.getDiplomacyManager(a)!!.getFlag(DiplomacyFlags.AgreedToNotAttackUs))
+    }
+
+    @Test
+    fun `promise is fulfilled after the duration set in ModConstants`() {
+        testGame.ruleset.modOptions.constants.demandPromiseDuration = 6
+        meet(a, b)
+        val bDiplomacy = b.getDiplomacyManager(a)!!
+
+        for (demand in Demand.entries) {
+            a.getDiplomacyManager(b)!!.agreeToDemand(demand)
+            repeat(5) { bDiplomacy.nextTurn() }
+            assertTrue("$demand should still be promised", bDiplomacy.hasFlag(demand.agreedToDemand))
+            assertFalse(bDiplomacy.hasModifier(demand.fulfilledPromiseDiplomacyModifier))
+
+            bDiplomacy.nextTurn()
+            assertFalse("$demand should have expired", bDiplomacy.hasFlag(demand.agreedToDemand))
+            assertTrue(bDiplomacy.hasModifier(demand.fulfilledPromiseDiplomacyModifier))
+        }
+    }
+
 }
