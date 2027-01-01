@@ -20,6 +20,21 @@ internal class DevConsoleHistory(
             if (history.isEmpty()) return
             HistoryPopup(this, stageToShowOn)
         }
+
+        fun migrateToTrimmed(settings: GameSettings) {
+            val iter = settings.consoleCommandHistory.listIterator()
+            for (entry in iter) {
+                val trimmed = entry.trim()
+                if (trimmed == entry) continue
+                if (trimmed in settings.consoleCommandHistory)
+                    iter.remove()
+                else iter.set(trimmed)
+            }
+        }
+    }
+
+    init {
+        migrateToTrimmed(settings)
     }
 
     private val entries: ArrayList<String> get() = settings.consoleCommandHistory
@@ -29,13 +44,14 @@ internal class DevConsoleHistory(
 
     fun add(text: String) {
         if (text.isBlank()) return
-        if (entries.isNotEmpty() && entries.last().equals(text, true)) return
+        val trimmed = text.trim()
+        if (entries.isNotEmpty() && entries.last().equals(trimmed, true)) return
         if (entries.size >= maxHistorySize) {
-            entries.removeAll { it.equals(text, true) }
+            entries.removeAll { it.equals(trimmed, true) }
             if (entries.size >= maxHistorySize)
                 entries.removeAt(0)
         }
-        entries.add(text)
+        entries.add(trimmed)
         current = entries.size
         settings.save()
     }
