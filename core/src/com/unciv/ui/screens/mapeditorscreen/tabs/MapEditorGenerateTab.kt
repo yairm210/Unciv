@@ -15,6 +15,7 @@ import com.unciv.logic.map.mapgenerator.MapGenerator
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.tr
+import com.unciv.screenreader.ScreenReaderController
 import com.unciv.ui.components.widgets.TabbedPager
 import com.unciv.ui.components.extensions.disable
 import com.unciv.ui.components.extensions.enable
@@ -103,7 +104,7 @@ class MapEditorGenerateTab(
             editorScreen.mapHolder.updateTileGroups()
             editorScreen.isDirty = true
             setButtonsEnabled(true)
-            Gdx.input.inputProcessor = editorScreen.stage
+            Gdx.input.inputProcessor = ScreenReaderController.inputFor(editorScreen)
         }
 
         // Map generation can take a while and we don't want ANRs
@@ -147,7 +148,7 @@ class MapEditorGenerateTab(
                 Log.error("Exception while generating map", exception)
                 Concurrency.runOnGLThread {
                     setButtonsEnabled(true)
-                    Gdx.input.inputProcessor = editorScreen.stage
+                    Gdx.input.inputProcessor = ScreenReaderController.inputFor(editorScreen)
                     Popup(editorScreen).apply {
                         addGoodSizedLabel("It looks like we can't make a map with the parameters you requested!".tr())
                         row()
