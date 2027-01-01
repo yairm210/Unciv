@@ -173,14 +173,14 @@ object Conditionals {
             UniqueType.ConditionalTech -> checkOnCiv {
                 val filter = conditional.params[0]
                 if (filter in gameInfo.ruleset.technologies) tech.isResearched(conditional.params[0]) // fast common case
-                else tech.researchedTechnologies.any { it.matchesFilter(filter) }
+                else tech.researchedTechnologies.any { it.matchesFilter(filter, state) }
             }
             UniqueType.ConditionalNoTech -> checkOnCiv {
                 val filter = conditional.params[0]
                 if (filter in gameInfo.ruleset.technologies) !tech.isResearched(conditional.params[0]) // fast common case
-                else tech.researchedTechnologies.none { it.matchesFilter(filter) }
+                else tech.researchedTechnologies.none { it.matchesFilter(filter, state) }
             }
-            UniqueType.ConditionalWhileResearching -> checkOnCiv { tech.currentTechnology()?.matchesFilter(conditional.params[0]) == true }
+            UniqueType.ConditionalWhileResearching -> checkOnCiv { tech.currentTechnology()?.matchesFilter(conditional.params[0], state) == true }
             UniqueType.ConditionalNoCivAdopted -> checkOnGameInfo {
                 civilizations.none {
                     it.isMajorCiv &&

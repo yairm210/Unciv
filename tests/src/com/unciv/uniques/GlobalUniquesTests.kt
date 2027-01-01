@@ -701,6 +701,24 @@ class GlobalUniquesTests {
     }
 
     @Test
+    fun lessTechCostForForeignTechnologies() {
+        val civInfo = game.addCiv("[-50]% Science cost of researching [Foreign] Technologies")
+        val otherCiv = game.addCiv()
+        val potteryCost = civInfo.tech.costOfTech("Pottery")
+        val archeryCost = civInfo.tech.costOfTech("Archery")
+        val afterForeign = Unique("Free Technology <after discovering [{Foreign} {Pottery}]>")
+
+        civInfo.tech.addTechnology("Pottery") // Our own technologies don't count
+        Assert.assertEquals(potteryCost, civInfo.tech.costOfTech("Pottery"))
+        Assert.assertFalse(afterForeign.conditionalsApply(civInfo.state))
+
+        otherCiv.tech.addTechnology("Pottery")
+        Assert.assertEquals(potteryCost / 2, civInfo.tech.costOfTech("Pottery"))
+        Assert.assertEquals(archeryCost, civInfo.tech.costOfTech("Archery"))
+        Assert.assertTrue(afterForeign.conditionalsApply(civInfo.state))
+    }
+
+    @Test
     fun conditionalFirstCivToAdopt() {
         val civInfo = game.addCiv()
         val city = game.addCity(civInfo, game.getTile(HexCoord.Zero), true)
