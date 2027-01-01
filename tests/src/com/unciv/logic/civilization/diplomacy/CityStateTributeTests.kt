@@ -3,6 +3,7 @@ package com.unciv.logic.civilization.diplomacy
 import com.unciv.logic.civilization.CivFlags
 import com.unciv.logic.civilization.diplomacy.DiplomacyTurnManager.nextTurn
 import com.unciv.logic.map.HexCoord
+import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
@@ -92,6 +93,17 @@ class CityStateTributeTests {
     }
 
     @Test
+    fun workerTributeGivesAWorkerToHumansAndAI() {
+        for (isPlayer in listOf(true, false)) {
+            val scenario = Scenario(isPlayer = isPlayer)
+            scenario.cityState.cityStateFunctions.tributeWorker(scenario.demander)
+            val workers = scenario.demander.units.getCivUnits().count { it.hasUnique(UniqueType.BuildImprovements) }
+            assertEquals("Workers received, isPlayer=$isPlayer", 1, workers)
+            assertEquals(-50f, scenario.cityState.getDiplomacyManager(scenario.demander)!!.getInfluence(), 0f)
+        }
+    }
+
+    @Test
     fun stillSkipsMilitaryCalculationWhenTributeIsImpossible() {
         val recentTribute = Scenario()
         recentTribute.cityState.addFlag(CivFlags.RecentlyBullied.name, 20)
@@ -136,10 +148,11 @@ class CityStateTributeTests {
         withProtector: Boolean = false,
         withNearbyUnit: Boolean = true,
         ranked: Boolean = true,
-        uniques: List<String> = emptyList()
+        uniques: List<String> = emptyList(),
+        isPlayer: Boolean = true
     ) {
         private val game = TestGame()
-        val demander = game.addCiv(*uniques.toTypedArray(), isPlayer = true)
+        val demander = game.addCiv(*uniques.toTypedArray(), isPlayer = isPlayer)
         val cityState = game.addCiv(cityStateType = "Cultured")
 
         init {
@@ -165,7 +178,7 @@ class CityStateTributeTests {
             }
             cityState.diplomacyFunctions.makeCivilizationsMeet(demander)
             // Select the player after first contact so fixture setup does not save tutorial progress.
-            game.gameInfo.currentPlayerCiv = demander
+            if (isPlayer) game.gameInfo.currentPlayerCiv = demander
             demander.resetMilitaryMightCache()
         }
 

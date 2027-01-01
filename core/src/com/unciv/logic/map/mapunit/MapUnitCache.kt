@@ -56,7 +56,6 @@ class MapUnitCache(private val mapUnit: MapUnit) {
     var cannotEmbark = false
     var cannotEnterOceanTiles = false
     var canEnterForeignTerrain: Boolean = false
-    var canEnterCityStates: Boolean = false
     var costToDisembark: Float? = null
     var costToEmbark: Float? = null
 
@@ -118,9 +117,6 @@ class MapUnitCache(private val mapUnit: MapUnit) {
 
         canEnterForeignTerrain = mapUnit.hasUnique(UniqueType.CanEnterForeignTiles)
                 || mapUnit.hasUnique(UniqueType.CanEnterForeignTilesButLosesReligiousStrength)
-
-        canEnterCityStates = mapUnit.hasUnique(UniqueType.CanTradeWithCityStateForGoldAndInfluence)
-                || mapUnit.hasUnique(UniqueType.OneTimeUnitTakeOverCityState)
 
         hasStrengthBonusInRadiusUnique = mapUnit.hasUnique(UniqueType.StrengthBonusInRadius, GameContext.IgnoreConditionals)
         hasCitadelPlacementUnique = mapUnit.getMatchingUniques(UniqueType.ConstructImprovementInstantly)
