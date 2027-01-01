@@ -13,15 +13,18 @@ import com.unciv.GUI
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.unique.UniqueTarget
+import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.*
 import com.unciv.ui.components.widgets.UncivTextField
 import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
+import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onRightClick
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.UniqueBuilderScreen
+import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.devconsole.CliInput.Companion.splitToCliInput
 import com.unciv.ui.screens.devconsole.DevConsoleHistory.Companion.showHistory
 import com.unciv.ui.screens.worldscreen.WorldScreen
@@ -52,7 +55,7 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
         inputWrapper.defaults().space(5f)
         if (!GUI.keyboardAvailable) inputWrapper.add(getAutocompleteButton())
         inputWrapper.add(textField).growX()
-        if (!GUI.keyboardAvailable) inputWrapper.add(getHistoryButtons())
+        inputWrapper.add(if (!GUI.keyboardAvailable) getHistoryArrowButtons() else getHistoryButton())
 
         add(inputWrapper).minWidth(stageToShowOn.width / 2).growX().colspan(2).row()
 
@@ -98,7 +101,16 @@ class DevConsolePopup(val screen: WorldScreen) : Popup(screen, Scrollability.Dev
     private fun getAutocompleteButton() = ImageGetter.getArrowImage()
         .surroundWithCircle(50f, color = Color.DARK_GRAY).onClick(::onAutocomplete)
 
-    private fun getHistoryButtons(): Actor {
+    private fun getHistoryButton() = ImageGetter.getImage("OtherIcons/Score")
+        .surroundWithCircle(50f, color = BaseScreen.skin.getColor("color"))
+        .onActivation { showHistory() }
+        .apply { // A KeyboardBinding would make this simpler, but so far the console has no user-redefinable keys
+            val key = KeyCharAndCode.ctrl('h')
+            keyShortcuts.add(key)
+            addTooltip(key)
+        }
+
+    private fun getHistoryArrowButtons(): Actor {
         val group = Table()
         fun getArrow(rotation: Float, delta: Int) = ImageGetter.getImage("OtherIcons/ForwardArrow").apply {
             name = if (delta > 0) "down" else "up"
