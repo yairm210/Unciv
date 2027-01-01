@@ -106,11 +106,12 @@ fun colorFromHex(hexColor: Int): Color {
 fun Color.darken(t: Float): Color = Color(this).lerp(Color.BLACK, t)
 
 /** Linearly interpolates between this [Color] and [WHITE][Color.WHITE] by [t] which is in the range [[0,1]],
- * preserving color ratio in RGB. The result is returned as a new instance. */
-fun Color.brighten(t: Float): Color = Color(this).let {
+ * preserving color ratio in RGB. The result is returned as a new instance. Guarantees hue is unchanged at `t = 1f`. */
+fun Color.brighten(t: Float): Color {
     val lightness = maxOf(r, g, b)
-    val targetRatio = (lightness + t * (1 - lightness)) / lightness
-    return it.mul(targetRatio)
+    if (lightness == 0f) return Color(t, t, t, a)
+    val targetRatio = (lightness + t * (1f - lightness)) / lightness
+    return Color(r * targetRatio, g * targetRatio, b * targetRatio, a)
 }
 
 /** Ensures that the `lightness` value of the given color

@@ -11,7 +11,7 @@ import com.unciv.view.CivView
  *
  *  To add a Tab, build a new [EmpireOverviewTab] subclass and fill out a new entry here, that's all.
  *  Note the enum value's name is used as Tab caption, so if you ever need a non-alphanumeric caption
- *  please redesign to include a property for the caption
+ *  please redesign to include a property for the caption, and change [EmpireOverviewTab.activated] to match.
  */
 enum class EmpireOverviewCategories(
     val iconName: String,
@@ -69,6 +69,18 @@ enum class EmpireOverviewCategories(
         override fun createTab(viewingPlayer: CivView, overviewScreen: EmpireOverviewScreen, persistedData: EmpireOverviewTabPersistableData?) =
                 WonderOverviewTab(viewingPlayer, overviewScreen)
         override fun showDisabled(viewingPlayer: CivView) = (viewingPlayer.getCiv().naturalWonders.isEmpty() && viewingPlayer.getCiv().cities.isEmpty())
+    },
+    Projects("OtherIcons/InternationalProjects", 'I', Align.top) {
+        override fun createTab(viewingPlayer: CivView, overviewScreen: EmpireOverviewScreen, persistedData: EmpireOverviewTabPersistableData?) =
+                InternationalProjectsOverviewTab(viewingPlayer, overviewScreen)
+        override fun testState(viewingPlayer: CivView): EmpireOverviewTabState {
+            val projects = viewingPlayer.getCiv().gameInfo.internationalProjects
+            return when {
+                projects.isEmpty() -> EmpireOverviewTabState.Hidden
+                !hasAvailableInternationalProjects(viewingPlayer) -> EmpireOverviewTabState.Disabled
+                else -> EmpireOverviewTabState.Normal
+            }
+        }
     },
     Notifications("OtherIcons/Notifications", 'N', Align.top) {
         override fun createTab(viewingPlayer: CivView, overviewScreen: EmpireOverviewScreen, persistedData: EmpireOverviewTabPersistableData?) =

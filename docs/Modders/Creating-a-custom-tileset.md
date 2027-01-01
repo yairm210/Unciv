@@ -135,7 +135,7 @@ The [Civ Army Color Style Sheet](https://github.com/AdityaMH/Civ-Army-Color-Styl
 
 These are small animations that play on units when they receive damage.
 
-They can be for unit types (Archery, Seige, Cavalry) or for specific unit names
+They can be for unit types (Archery, Siege, Cavalry) or for specific unit names
 
 The files should be in the format of `<unit type/unit name>-attack-<frame number>`.
 For example, a 3 frame animation for Sword units would have the files `Sword-attack-1.png`, `Sword-attack-3.png`, `Sword-attack-3.png`

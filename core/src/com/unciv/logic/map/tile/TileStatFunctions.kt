@@ -79,11 +79,11 @@ class TileStatFunctions(val tile: Tile) {
                     roadStats.add(unique.stats)
             }
             city.forEachMatchingUnique(UniqueType.StatsFromTiles, gameContext) { unique: Unique ->
-                if (city.matchesFilter(unique.params[2])) addStats(unique)
+                if (city.matchesInFilter(unique.params[2])) addStats(unique)
             }
             city.forEachMatchingUnique(UniqueType.StatsFromObject, gameContext, addStats)
             city.forEachMatchingUnique(UniqueType.StatsFromTilesWithout, gameContext) { unique: Unique ->
-                if (city.matchesFilter(unique.params[3]) && !tile.matchesFilter(unique.params[2]))
+                if (city.matchesInFilter(unique.params[3]) && !tile.matchesFilter(unique.params[2]))
                     addStats(unique)
             }
         }

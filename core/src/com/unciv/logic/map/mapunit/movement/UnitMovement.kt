@@ -374,7 +374,8 @@ class UnitMovement(val unit: MapUnit) {
     /** Returns the tiles to which we can perform a swap move */
     @Readonly
     fun getUnitSwappableTiles(): Sequence<Tile> {
-        return getReachableTilesInCurrentTurn().filter { canUnitSwapToReachableTile(it) }
+        val unitPaths = getDistanceToTiles()
+        return getReachableTilesInCurrentTurn().filter { canUnitSwapToReachableTile(it, unitPaths = unitPaths) }
     }
 
     /**
@@ -382,7 +383,11 @@ class UnitMovement(val unit: MapUnit) {
      * reachable in the current turn
      */
     @Readonly
-    private fun canUnitSwapToReachableTile(reachableTile: Tile, checkEscorted: Boolean = true): Boolean {
+    private fun canUnitSwapToReachableTile(
+        reachableTile: Tile,
+        checkEscorted: Boolean = true,
+        unitPaths: PathsToTilesWithinTurn? = null
+    ): Boolean {
         // Air units cannot swap
         if (unit.baseUnit.isAirUnit()) return false
         // We can't swap with ourself
@@ -406,15 +411,21 @@ class UnitMovement(val unit: MapUnit) {
         if (otherUnit.owner != unit.owner
             || otherUnit.cache.cannotMove  // redundant but faster, line below would cover it too
             || !otherUnit.hasMovement()  // A* incorrectly reports occupied tiles as reachable when movement==0
-            || !otherUnit.movement.canReachInCurrentTurn(ourPosition)) return false
+            ) return false
 
         if (!canMoveTo(reachableTile, allowSwap = true)) return false
         if (!otherUnit.movement.canMoveTo(ourPosition, allowSwap = true)) return false
 
         // Reject swaps whose path relies on unexplored tiles (guessed passability/cost)
         // or a stale cached path whose intermediate tiles are no longer passable.
-        if (!unit.isPreparingParadrop() && !hasValidExploredPathTo(reachableTile)) return false
-        if (!otherUnit.isPreparingParadrop() && !otherUnit.movement.hasValidExploredPathTo(ourPosition)) return false
+        val paths = unitPaths ?: getDistanceToTiles()
+        if (!unit.isPreparingParadrop() && !hasValidExploredPathTo(reachableTile, paths)) return false
+
+        if (otherUnit.isPreparingParadrop()) {
+            if (!otherUnit.movement.canReachInCurrentTurn(ourPosition)) return false
+        } else {
+            if (!otherUnit.movement.hasValidExploredPathTo(ourPosition)) return false
+        }
 
         if (escortedUnit == null) return true // All clear!
 
@@ -424,8 +435,8 @@ class UnitMovement(val unit: MapUnit) {
     }
 
     @Readonly
-    private fun hasValidExploredPathTo(destination: Tile): Boolean {
-        val distanceToTiles = getDistanceToTiles()
+    private fun hasValidExploredPathTo(destination: Tile, precomputedPaths: PathsToTilesWithinTurn? = null): Boolean {
+        val distanceToTiles = precomputedPaths ?: getDistanceToTiles()
         if (!distanceToTiles.containsKey(destination)) return false
         return distanceToTiles.getPathToTile(destination)
             .all { it.isExplored(unit.civ) && canPassThrough(it) }
@@ -480,8 +491,8 @@ class UnitMovement(val unit: MapUnit) {
         if (allowedTile != null) {
             unit.removeFromTile() // we "teleport" them away
             unit.putInTile(allowedTile)
-            // Cancel sleep or fortification if forcibly displaced - for now, leave movement / auto / explore orders
-            if (unit.isSleeping() || unit.isFortified() || unit.isGuarding())
+            // Cancel sleep, fortification, guard, or siege setup if forcibly displaced - for now, leave movement / auto / explore orders
+            if (unit.isSleeping() || unit.isFortified() || unit.isGuarding() || unit.isSetUpForSiege())
                 unit.action = null
             unit.mostRecentMoveType = UnitMovementMemoryType.UnitTeleported
 

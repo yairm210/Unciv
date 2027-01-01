@@ -223,7 +223,7 @@ class UnitActionsTable(val worldScreen: WorldScreen) : Table() {
         }
         if (!UncivGame.Current.settings.autoUnitCycle) return
         if (unit.isDestroyed() || 
-            unitAction.uiType.isSkippingToNextUnit && (!unit.isMoving() || !unit.hasMovement()))
+            unitAction.uiType.isSkippingToNextUnit && !unit.isIdle())
             worldScreen.switchToNextUnit()
         else worldScreen.bottomUnitTable.shouldUpdate = true
     }

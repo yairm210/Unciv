@@ -13,6 +13,7 @@ import com.unciv.Constants
 import com.unciv.logic.city.*
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.stats.Stat
@@ -245,7 +246,7 @@ class CityStatsTable(private val cityScreen: CityScreen) : Table() {
 
         for (building in cityView.getBuiltBuildings()) {
             when {
-                building.isAnyWonder() -> wonders.add(building)
+                building.type != BuildingType.Building -> wonders.add(building)
                 !building.newSpecialists().isEmpty() -> specialistBuildings.add(building)
                 else -> otherBuildings.add(building)
             }

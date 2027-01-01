@@ -20,6 +20,10 @@ open class ForeignCityView(protected open val city: City,
     @Readonly internal override fun owner(): Civilization = city.civ
 
     val name: String get() = city.name
+    val id: String get() = city.id
+
+    // TEMP - should be removed once migration ends
+    @JvmName("getCityDeprecated") @Readonly fun getCity(): City = city
 
     /** The owning civ's [CivView], as visible from [viewer]'s perspective. For the viewing player's full CivView, use [CityView.viewingCiv]. */
     val owningCivView: CivView get() = gameView.getCivView(city.civ)
@@ -29,6 +33,8 @@ open class ForeignCityView(protected open val city: City,
     @Readonly fun getViewingCiv(): Civilization = viewer
     /** The owning civ of this city, as visible from [viewer]'s perspective. For the viewing player's full CivView, use [CityView.viewingCiv]. */
     @Readonly open fun owningCiv(): ForeignCivView = gameView.getForeignCivView(city.civ)
+    /** The civ that originally founded this city, or `null` if it has none (e.g. diplomatic-marriage cities), as visible from [viewer]'s perspective. */
+    @Readonly fun getFoundingCiv(): ForeignCivView? = city.foundingCivObject?.let { gameView.getForeignCivView(it) }
     /** Get from a foreign view to an inner view */
     @Readonly fun tryGetCityView(): CityView? {
         val canSeeCityData = viewer.isSpectator // not posing, actual spectator
@@ -58,6 +64,7 @@ open class ForeignCityView(protected open val city: City,
         city.getNeighboringCities(maxDistance).map { gameView.getForeignCityView(it) }
     @Readonly fun getPopulationCount(): Int = city.population.population
     @Readonly fun isCapital(): Boolean = city.isCapital()
+    @Readonly fun canBeDestroyed(justCaptured: Boolean = false): Boolean = city.canBeDestroyed(justCaptured)
     @Readonly fun isPuppet(): Boolean = city.isPuppet
     @Readonly fun isBeingRazed(): Boolean = city.isBeingRazed
     @Readonly fun isInResistance(): Boolean = city.isInResistance()

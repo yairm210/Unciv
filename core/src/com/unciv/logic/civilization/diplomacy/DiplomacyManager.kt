@@ -22,7 +22,6 @@ import com.unciv.models.translations.fillPlaceholders
 import com.unciv.ui.components.extensions.toPercent
 import com.unciv.utils.Log
 import yairm210.purity.annotations.Cache
-import org.jetbrains.annotations.VisibleForTesting
 import yairm210.purity.annotations.Pure
 import yairm210.purity.annotations.Readonly
 import kotlin.math.ceil
@@ -218,9 +217,10 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
 
     /** For city-states. Influence is saved in the CITY STATE -> major civ Diplomacy, NOT in the major civ -> city state diplomacy.
      * Access via getInfluence() and setInfluence() unless you know what you're doing.
-     * Note that not using the setter skips recalculating the ally and bounds checks,
+     * Note that bypassing the setter skips recalculating the ally, city-state bonus caches, and bounds checks,
      * and skipping the getter bypasses the modified value when at war */
     internal var influence = 0f
+        private set
 
     /** Total of each turn Science during Research Agreement */
     internal var totalOfScienceDuringRA = 0
@@ -456,17 +456,27 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
      */
     fun reduceInfluence(amount: Float) {
         if (influence <= 0) return
-        influence = (influence - amount).coerceAtLeast(0f)
+        setInfluence((influence - amount).coerceAtLeast(0f))
+    }
+
+    internal inline fun withCityStateBonusCacheUpdate(action: DiplomacyManager.() -> Unit) {
+        val wasFriend = getInfluence() >= 30
+        val oldAlly = civInfo.allyCiv
+        this.action()
+        val isFriend = getInfluence() >= 30
+        if (civInfo.isCityState && wasFriend != isFriend && oldAlly == civInfo.allyCiv)
+            otherCiv.cache.updateCivResources()
     }
 
     fun setInfluence(amount: Float) {
-        influence = max(amount, MINIMUM_INFLUENCE)
-        civInfo.cityStateFunctions.updateAllyCivForCityState()
+        withCityStateBonusCacheUpdate {
+            influence = max(amount, MINIMUM_INFLUENCE)
+            civInfo.cityStateFunctions.updateAllyCivForCityState()
+        }
     }
 
-    @VisibleForTesting
     fun setInfluenceWithoutSideEffects(amount: Float) {
-        influence =amount
+        influence = amount
     }
 
     @Readonly
@@ -531,6 +541,13 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
 
     fun declareWar(declareWarReason: DeclareWarReason = DeclareWarReason(WarType.DirectWar)) =
         DeclareWar.declareWar(this, declareWarReason)
+
+    fun declareWarForCityState(cityState: Civilization, warType: WarType) {
+        sideWithCityState()
+        declareWar(DeclareWarReason(warType, cityState))
+        val cityStateDiplomacy = cityState.getDiplomacyManager(civInfo)!!
+        cityStateDiplomacy.addInfluence(20f) // You went to war for us!!
+    }
 
     //Used for nuke
     @Readonly fun canAttack() = turnsToPeaceTreaty() == 0
@@ -603,7 +620,9 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
 
     /** Should only be called from makePeace */
     private fun makePeaceOneSide() {
-        diplomaticStatus = DiplomaticStatus.Peace
+        withCityStateBonusCacheUpdate {
+            diplomaticStatus = DiplomaticStatus.Peace
+        }
         val otherCiv = otherCiv
         // Get out of others' territory
         for (unit in civInfo.units.getCivUnits().filter { it.getTile().getOwner() == otherCiv }.toList())
@@ -614,18 +633,22 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
             if (thirdCiv.allyCiv == civInfo && thirdCiv.isAtWarWith(otherCiv)) {
                 val thirdCivDiplo = thirdCiv.getDiplomacyManager(otherCiv)!!
                 thirdCivDiplo.makePeace()
-
-                // Make the peace treaty so that the civ can't declare war immedietly
-                val tradeLogic = TradeLogic(thirdCiv, otherCiv)
-                tradeLogic.currentTrade.ourOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
-                tradeLogic.currentTrade.theirOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
-                thirdCivDiplo.trades.add(tradeLogic.currentTrade)
-                thirdCivDiplo.otherCivDiplomacy().trades.add(tradeLogic.currentTrade.reverse())
+                // Make the peace treaty so that the civ can't declare war immediately
+                thirdCivDiplo.addPeaceTreaty()
             }
             // Other City-States that are not our ally don't like the fact that we made peace with their enemy
             if (thirdCiv.allyCiv != civInfo && thirdCiv.isAtWarWith(otherCiv))
                 thirdCiv.getDiplomacyManager(civInfo)!!.addInfluence(-10f)
         }
+    }
+
+    /** Adds a symmetric Peace Treaty trade offer to both sides so neither can immediately re-declare war. */
+    fun addPeaceTreaty() {
+        val tradeLogic = TradeLogic(civInfo, otherCiv)
+        tradeLogic.currentTrade.ourOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
+        tradeLogic.currentTrade.theirOffers.add(TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = civInfo.gameInfo.speed))
+        trades.add(tradeLogic.currentTrade)
+        otherCivDiplomacy().trades.add(tradeLogic.currentTrade.reverse())
     }
 
 

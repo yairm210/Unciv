@@ -19,6 +19,7 @@ import com.unciv.UncivGame
 import com.unciv.models.metadata.GameSettings
 import com.unciv.ui.components.ZoomGestureListener
 import com.unciv.ui.components.input.KeyboardPanningListener
+import com.unciv.ui.components.input.semantics
 
 
 open class ZoomableScrollPane(
@@ -46,6 +47,7 @@ open class ZoomableScrollPane(
 
     init {
         this.addListener(zoomListener)
+        semantics(hidden = true) // These are all maps: thousands of tiles, which need their own way to navigate
     }
 
     open fun reloadMaxZoom() {

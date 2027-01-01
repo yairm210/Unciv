@@ -111,7 +111,7 @@ class WorkerAutomation(
         // Support Alpha Frontier-Style Workers that _also_ have the "May create improvements on water resources" unique
         if (unitView.hasUnique(UniqueType.CreateWaterImprovements) && automateWorkBoats(unitView)) return
 
-        if (tryHeadTowardsUndevelopedCity(unitView, unitView.getTile())) return
+        if (tryHeadTowardsUndevelopedCity(unitView, unitView.getTile(), dangerousTiles)) return
 
         // Nothing to do, try again to connect cities
         if (roadBetweenCitiesAutomation.tryConnectingCities(unitView, citiesToConnect, cache)) return
@@ -136,33 +136,111 @@ class WorkerAutomation(
             workersPerCity.add(unit.closestCity(), 1)
     }
 
+    @Readonly
+    private fun tileNeedsWorkerInCity(
+        tile: TileView,
+        unitView: MapUnitView,
+        currentTile: TileView,
+        dangerousTiles: HashSet<TileView>
+    ): Boolean =
+        tile.isLand
+            && tile != currentTile
+            && isAutomationWorkableTile(tile, dangerousTiles, currentTile, unitView)
+            && tile.getVisibleUnits().none { it.hasUnique(UniqueType.BuildImprovements) }
+            && (tile.improvementIsPillaged || tile.roadIsPillaged || tileHasWorkToDo(tile, unitView))
+
     private fun tryHeadTowardsUndevelopedCity(
         unitView: MapUnitView,
-        currentTile: TileView
+        currentTile: TileView,
+        dangerousTiles: HashSet<TileView>
     ): Boolean = timeThis("WorkerAutomation.tryHeadTowardsUndevelopedCity") {
         val civ = unitView.civ()
         if (civ.cities().isEmpty()) return false
-        
+
+        // First check if the worker's own city has a reachable unimproved tile beyond findTileToWork's 3-tile radius
+        val currentContinent = currentTile.getContinent()
+        var unreachableContinents: HashSet<Int>? = null
+        val owningCity = currentTile.owningCity()
+        if (owningCity != null) {
+            for (tile in owningCity.getTiles()) {
+                if (tile.aerialDistanceTo(currentTile) <= 3) continue
+                val continent = tile.getContinent()
+                if (unreachableContinents != null && continent in unreachableContinents) continue
+                if (!tileNeedsWorkerInCity(tile, unitView, currentTile, dangerousTiles)) continue
+                if (!unitView.canReach(tile)) {
+                    if (continent != currentContinent) {
+                        (unreachableContinents ?: HashSet<Int>(2).also { unreachableContinents = it }).add(continent)
+                    }
+                    continue
+                }
+                debug("WorkerAutomation: %s -> head towards distant tile %s in %s", unitView, tile, owningCity.name)
+                val previousTile = unitView.getTile()
+                unitView.tryHeadTowards(tile)
+                if (unitView.hasMovement() && unitView.getTile() != previousTile)
+                    unitView.tryDoAction()
+                return true
+            }
+        }
+
         synchronized(workersPerCity) {
             fillWorkersPerCity(unitView)
-            // Note, however, that the closest city to a tile isn't necessarily the owning city
-            // Only move to cities with fewer workers nearby.
-            val closestUndevelopedCity = civ.cities()
-                .sortedBy { it.getCenterTile().aerialDistanceTo(currentTile) }
-                .firstOrNull {
-                    it != unitView.getTile().owningCity()
-                    && workersPerCity[it] < workersPerCity[unitView.closestCity()]
-                    && it.getTiles().any { tile -> tile.isLand
-                        && tile.getVisibleUnits().none { unit -> unit.hasUnique(UniqueType.BuildImprovements) }
-                        && (tile.improvementIsPillaged || tile.roadIsPillaged || tileHasWorkToDo(tile, unitView)) }
-                    && unitView.canReach(it.getCenterTile()) } //goto closest undeveloped city
+            val currentClosestCity = unitView.closestCity()
+            // Prefer cities with fewer workers nearby, then closer cities. Allow an idle worker to help
+            // any city that still has enough unimproved tiles (~2 per worker, up to MAX_WORKERS_PER_UNDEVELOPED_CITY).
+            val candidateCities = civ.cities()
+                .filter { it != owningCity }
+                .sortedWith(compareBy({ workersPerCity[it] }, { it.getCenterTile().aerialDistanceTo(currentTile) }))
 
-            if (closestUndevelopedCity != null) {
-                debug("WorkerAutomation: %s -> head towards undeveloped city %s", unitView, closestUndevelopedCity.name)
-                workersPerCity.add(unitView.closestCity(), -1)
-                workersPerCity.add(closestUndevelopedCity, +1)
+            var canLeaveCurrentContinent: Boolean? = null
+            for (city in candidateCities) {
+                if (workersPerCity[city] >= MAX_WORKERS_PER_UNDEVELOPED_CITY) continue
+                val cityContinent = city.getCenterTile().getContinent()
+                if (unreachableContinents != null && cityContinent in unreachableContinents) continue
+                if (cityContinent != currentContinent && currentContinent != -1) {
+                    val allowedOverseas = canLeaveCurrentContinent ?: run {
+                        val citiesOnContinent = civ.cities().count { it.getCenterTile().getContinent() == currentContinent }
+                        val reserve = ((citiesOnContinent + 1) / 2).coerceAtLeast(1)
+                        val workersByCity = workersPerCity.entries.sumOf { (c, count) ->
+                            if (c.getCenterTile().getContinent() == currentContinent) count else 0
+                        }
+                        val workersOnLand = civ.getUnits().count {
+                            it.hasUnique(UniqueType.BuildImprovements) && it.getTile().getContinent() == currentContinent
+                        }
+                        (minOf(workersByCity, workersOnLand) > reserve).also { canLeaveCurrentContinent = it }
+                    }
+                    if (!allowedOverseas) continue
+                }
+
+                val neededWorkTiles = workersPerCity[city] * 2 + 1
+                var workTilesFound = 0
+                var targetTile: TileView? = null
+                var targetDist = Int.MAX_VALUE
+                for (tile in city.getTiles()) {
+                    if (!tileNeedsWorkerInCity(tile, unitView, currentTile, dangerousTiles)) continue
+                    workTilesFound++
+                    val dist = tile.aerialDistanceTo(currentTile)
+                    if (dist < targetDist) {
+                        targetTile = tile
+                        targetDist = dist
+                    }
+                    if (workTilesFound >= neededWorkTiles) break
+                }
+                if (workTilesFound < neededWorkTiles || targetTile == null) continue
+
+                val targetContinent = targetTile.getContinent()
+                if (unreachableContinents != null && targetContinent in unreachableContinents) continue
+                if (!unitView.canReach(targetTile)) {
+                    if (targetContinent != currentContinent) {
+                        (unreachableContinents ?: HashSet<Int>(2).also { unreachableContinents = it }).add(targetContinent)
+                    }
+                    continue
+                }
+
+                debug("WorkerAutomation: %s -> head towards undeveloped city %s (%s)", unitView, city.name, targetTile)
+                workersPerCity.add(currentClosestCity, -1)
+                workersPerCity.add(city, +1)
                 val previousTile = unitView.getTile()
-                unitView.tryHeadTowards(closestUndevelopedCity.getCenterTile())
+                unitView.tryHeadTowards(targetTile)
                 // re-trigger automation if we've arrived close
                 if (unitView.hasMovement() && unitView.getTile() != previousTile)
                     unitView.tryDoAction()
@@ -451,14 +529,16 @@ class WorkerAutomation(
             .filter { it.second > 0f }
             .maxByOrNull { it.second }?.first
 
+        val lastTerrain = tile.getAllTerrains().last()
+        val removeNullifyYields = if (lastTerrain.hasUnique(UniqueType.NullifyYields))
+            potentialTileImprovements[Constants.remove + lastTerrain.name]
+        else null
         if (currentImprovement != null && civ.isHuman() && !UncivGame.Current.settings.automatedWorkersReplaceImprovements
             && UncivGame.Current.worldScreen?.autoPlay?.isAutoPlayingAndFullAutoPlayAI() == false) {
-            // Note that we might still want to build roads or remove fallout, so we can't exit the function immedietly
-            bestBuildableImprovement = null
+            // Removing fallout restores the tile without replacing its improvement.
+            bestBuildableImprovement = removeNullifyYields
         }
 
-        val lastTerrain = tile.getAllTerrains().last()
-        
         @Readonly fun isRemovable(terrain: Terrain): Boolean =
             potentialTileImprovements.containsKey(Constants.remove + terrain.name)
 
@@ -485,12 +565,12 @@ class WorkerAutomation(
             
             // For bonus resources we just want the highest-yield improvement, not necessarily the resource-yielding improvement
             improvementForResource != null && resource!!.resourceType != ResourceType.Bonus ->
-                if (improvementForResource == currentImprovement) null else improvementForResource
+                if (improvementForResource == currentImprovement) removeNullifyYields else improvementForResource
             
             // If this is a resource that HAS an improvement that we can see, but this unit can't build it, don't waste your time
             resource != null &&
                 resource.resourceType != ResourceType.Bonus &&
-                resource.getImprovements().any() -> return null
+                resource.getImprovements().any() -> removeNullifyYields
             
             bestBuildableImprovement == null -> null
 
@@ -675,6 +755,7 @@ class WorkerAutomation(
     }
 
     companion object {
+        private const val MAX_WORKERS_PER_UNDEVELOPED_CITY = 4
         val NO_IGNORED_IMPROVEMENTS: Sequence<TileImprovement> = sequenceOf()
         
         // Static methods so they can be reused in ConstructionAutomation

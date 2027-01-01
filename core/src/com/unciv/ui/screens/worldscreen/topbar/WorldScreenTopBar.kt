@@ -98,13 +98,12 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     }
 
     internal fun update(civInfo: Civilization) {
-        setLayoutEnabled(false)
+        // Labels must invalidate their preferred sizes before updateLayout measures the rows.
         statsTable.update(civInfo)
         resourceTable.update(civInfo)
         selectedCivTable.update(worldScreen)
         overviewButton.update(worldScreen)
         updateLayout()
-        setLayoutEnabled(true)
     }
 
     internal fun getYForTutorialTask(): Float = y + height - baseHeight

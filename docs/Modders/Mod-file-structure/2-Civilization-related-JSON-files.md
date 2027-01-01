@@ -29,8 +29,7 @@ Each building has the following structure:
 | cost                                                  | Integer         | -1       | Amount of production required to build the building. If -1, the `buildingCost` from `requiredTech` [column](#column-structure) is used                                                                                       |
 | [`<stats>`](3-Map-related-JSON-files.md#general-stat) | Float           | 0        | Per-turn yield produced by the building                                                                                                                                                                                      |
 | maintenance                                           | Integer         | 0        | Maintenance cost of the building                                                                                                                                                                                             |
-| isWonder                                              | Boolean         | false    | Whether this building is a global wonder                                                                                                                                                                                     |
-| isNationalWonder                                      | Boolean         | false    | Whether this building is a national wonder                                                                                                                                                                                   |
+| buildingType                                          | String          | Building | What type this building has, expects "Building", Wonder", "National Wonder", or "International Project".                                                                                                                     |
 | requiredBuilding                                      | String          | none     | A building that has to be built before this building can be built. Must be in [Buildings.json](#buildingsjson)                                                                                                               |
 | requiredTech                                          | String          | none     | The tech that should be researched before this building may be built. Must be in [Techs.json](#techsjson)                                                                                                                    |
 | requiredResource                                      | String          | none     | The resource that is consumed when building this building. Must be in [TileResources.json](3-Map-related-JSON-files.md#tileresourcesjson)                                                                                    |
@@ -125,7 +124,7 @@ Each personality has the following structure:
 | uniques                                                                                                                             | List   | empty    | List of [unique abilities](../uniques.md) this personality has                                                                                  |
 | civilopediaText                                                                                                                     | List   | empty    | See [civilopediaText chapter](5-Miscellaneous-JSON-files.md#civilopedia-text)                                                                   |
 
-[^B]: Similar to [policy priorites](#branch-priorities) The "priorities" object defines the priority
+[^B]: Similar to [policy priorities](#branch-priorities) The "priorities" object defines the priority
 major civilizations' AI give to a policy branch. The AI chooses the policy branch with the highest
 number for their preferred victory type. If two or more candidate branches have the same priority,
 the AI chooses a random branch among the candidates.
@@ -146,12 +145,12 @@ The code below is an example of a valid "priorities" definition.
 ### Personality Behaviours
 
 Personality Behaviours **are not fully implemented yet** and their names may change. Using them before they
-are ready might make the mod unplayable. ***The following is WIP - read on at you own peril!***
+are ready might make the mod unplayable. ***The following is WIP - read on at your own peril!***
 
 There are 7 defining behaviours that influence an AI Civilization's behaviour. A higher value means they will behave more like the attribute.
 
 - Military: Determines how much does the civilization prioritizes building a military, but not necessarily using it. A higher value means more focus on military, a lower value means it is likely more peaceful.
-- Agressive: Determines how the civilization uses its units while at war and which buildings they prioritise. A higher value means the civilization is more aggressive, a lower value means it is more defensive.
+- Aggressive: Determines how the civilization uses its units while at war and which buildings they prioritise. A higher value means the civilization is more aggressive, a lower value means it is more defensive.
 - War: Determines how likely the civilization is to declare war. A 0 means the civ won't declare war at all.
 - Commerce: Determines how open the civilization is to trade, value open borders, and liberate city-states. A higher value means more trading frequency even with civilizations they don't like.
 - Diplomacy: Determines how likely the civilization is to declare friendship, a defensive pact, peace treaty, or other diplomatic actions.
@@ -165,7 +164,7 @@ There are 7 defining behaviours that influence an AI Civilization's behaviour. A
 [Link to original](https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/Civ%20V%20-%20Gods%20%26%20Kings/CityStateTypes.json)
 
 This optional file is used for defining the types of city states. These types determine the benefits major civilizations get when they befriend or ally the city state with influence.
-For base ruleset Mods, if the file is ommitted or contains an empty list, [all types from the Vanilla ruleset](https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/Civ%20V%20-%20Vanilla/CityStateTypes.json) are automatically added:
+For base ruleset Mods, if the file is omitted or contains an empty list, [all types from the Vanilla ruleset](https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/Civ%20V%20-%20Vanilla/CityStateTypes.json) are automatically added:
 Cultured, Maritime, Mercantile, Militaristic, Religious.
 
 Each city state type has the following structure:
@@ -226,7 +225,7 @@ Each policy branch has the following structure:
 ### Branch priorities
 
 The "priorities" object defines the priority major civilizations' AI give to a policy branch. The AI
-chooses the policy branch with the highest sum of the peferred victory type listed here and the
+chooses the policy branch with the highest sum of the preferred victory type listed here and the
 number listed in the personality's priority. If two or more candidate branches have the same
 priority, the AI chooses a random branch among the candidates.
 

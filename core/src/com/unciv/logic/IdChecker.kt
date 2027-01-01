@@ -4,6 +4,7 @@ import com.unciv.logic.multiplayer.FriendList.Friend
 import com.unciv.utils.Log
 import com.unciv.utils.isUUID
 import com.unciv.utils.softRequire
+import io.ktor.http.URLDecodeException
 import io.ktor.http.URLParserException
 import io.ktor.http.Url
 import yairm210.purity.annotations.LocalState
@@ -63,6 +64,9 @@ object IdChecker {
             Url(id)
         } catch (e: URLParserException) {
             Log.error("invalid format for url $id", e)
+            return null
+        } catch (e: URLDecodeException) {
+            Log.error("invalid encoding for url $id", e)
             return null
         }
         @LocalState

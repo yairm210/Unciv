@@ -11,6 +11,7 @@ import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.BFS
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.MilestoneType
@@ -25,6 +26,7 @@ import com.unciv.ui.screens.cityscreen.CityScreen
 import com.unciv.ui.screens.victoryscreen.RankingType
 import com.unciv.view.GameView
 import com.unciv.view.TileView
+import com.unciv.view.getBaseTerrain
 import yairm210.purity.annotations.Readonly
 import kotlin.math.max
 import kotlin.math.sqrt
@@ -61,7 +63,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     private val buildings = city.getRuleset().buildings.values.asSequence()
         .filterNot { (civInfo.isHuman() && it.name in city.disabledConstructions) || shouldAvoidConstruction(it) }
 
-    private val nonWonders = buildings.filterNot { it.isAnyWonder() }
+    private val nonWonders = buildings.filter { it.type == BuildingType.Building }
         .filterNot { buildableBuildings[it.name] == false } // if we already know that this building can't be built here then don't even consider it
 
     private val units = city.getRuleset().units.values.asSequence()
@@ -216,14 +218,32 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
 
         // Search for a tile justifying producing a Workboat
         // todo should workboatAutomationSearchMaxTiles depend on game state?
+        val workBoat = buildableWorkboatUnits.minBy { it.cost }
+        val canEnterOcean = civInfo.tech.allUnitsCanEnterOcean
+            || !workBoat.hasUnique(UniqueType.CannotEnterOcean, cityState)
+            || (civInfo.tech.specificUnitsCanEnterOcean
+                && civInfo.getMatchingUniques(UniqueType.UnitsMayEnterOcean).any { workBoat.matchesFilter(it.params[0]) })
+        val canPassImpassable = workBoat.hasUnique(UniqueType.CanPassImpassable, cityState)
+        val canEnterIce = workBoat.hasUnique(UniqueType.CanEnterIceTiles, cityState)
+
+        @Readonly
+        fun canWorkBoatPassThrough(tile: TileView): Boolean {
+            if (!tile.isCityCenter()) {
+                if (!tile.isWater) return false
+                if (tile.isImpassible() && !canPassImpassable) {
+                    if (!canEnterIce) return false
+                    if (tile.terrainFeatures.none { tile.getRuleset().terrains[it]?.isIce == true }) return false
+                }
+                if (!canEnterOcean && tile.getBaseTerrain().isOcean) return false
+            }
+            if (!tile.isExplored()) return false
+            return tile.getOwner() == null || tile.isFriendlyTerritory()
+        }
+
         @Readonly
         fun findTileWorthImproving(): Boolean {
             val searchMaxTiles = civInfo.gameInfo.ruleset.modOptions.constants.workboatAutomationSearchMaxTiles
-            val bfs = BFS(gameView.getTile(city.getCenterTile())) {
-                (it.isWater || it.isCityCenter())
-                    && (it.getOwner() == null || it.isFriendlyTerritory())
-                    && it.isExplored()  // Sending WB's through unexplored terrain would be cheating
-            }
+            val bfs = BFS(gameView.getTile(city.getCenterTile()), ::canWorkBoatPassThrough)
             do {
                 val tile = bfs.nextStep() ?: break
                 if (tile.isWorthImproving()) return true
@@ -233,7 +253,7 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
 
         if (!findTileWorthImproving()) return
 
-        addChoice(relativeCostEffectiveness, buildableWorkboatUnits.minBy { it.cost }, 6f) // Improving coastal luxuries etc. is quite important
+        addChoice(relativeCostEffectiveness, workBoat, 6f) // Improving coastal luxuries etc. is quite important
     }
 
     private fun addWorkerChoice() {
@@ -265,9 +285,9 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     private fun addBuildingChoices() {
         val cityBaseline = computeCityBaseline()
         for (building in buildings.filterBuildable()) {
-            if (building.isWonder && city.isPuppet) continue
+            if (building.type != BuildingType.Building && city.isPuppet) continue
             // We shouldn't try to build wonders in undeveloped cities and empires
-            if (building.isWonder && (!cityIsOverAverageProduction || civInfo.cities.sumOf { it.population.population } < 12)) continue
+            if (building.type != BuildingType.Building && (!cityIsOverAverageProduction || civInfo.cities.sumOf { it.population.population } < 12)) continue
             addChoice(relativeCostEffectiveness, building, getValueOfBuilding(building, cityBaseline))
         }
     }
@@ -284,9 +304,9 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
     @Readonly
     private fun getOnetimeUniqueBonuses(building: Building): Float {
         var value = 0f
-        if (building.isWonder) {
+        if (building.type != BuildingType.Building) {
             // Buildings generally don't have these uniques, and Wonders generally only one of these, so we can save some time by not checking every building for every unique
-            if (!building.isNationalWonder) value -= civInfo.gameInfo.getAliveMajorCivs().sortedByDescending { it.getStatForRanking(RankingType.Technologies) }.indexOf(civInfo)
+            value -= civInfo.gameInfo.getAliveMajorCivs().sortedByDescending { it.getStatForRanking(RankingType.Technologies) }.indexOf(civInfo)
             // Wonders are a one-time occurence: value less if someone is going to build them before us anyways
             value += when {
                 building.hasUnique(UniqueType.OneTimeFreePolicy) || building.hasUnique(UniqueType.OneTimeAmountFreePolicies) -> civInfo.getPersonality().culture
@@ -401,8 +421,19 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
             stats[statType] += amount
         }
 
+        // The city clone in getStatDifferenceFromBuilding is never connected to the capital, so it misses these: count each trade route here
+        // as CityStats.getStatsFromTradeRoute counts them, checking conditionals for each city that gets the stats (remove if the clone keeps its connection)
+        val capital = civInfo.getCapital()
+        for (unique in building.getMatchingUniques(UniqueType.StatsFromTradeRoute, GameContext.IgnoreConditionals)) {
+            val citiesGettingStats = if (unique.isLocalEffect) listOf(city) else civInfo.cities
+            val tradeRoutes = citiesGettingStats.sumOf {
+                if (it != capital && it.isConnectedToCapital() && unique.conditionalsApply(it.state)) unique.getUniqueMultiplier(it.state) else 0
+            }
+            stats.add(unique.stats * tradeRoutes)
+        }
+
         building.forEachMatchingUnique(UniqueType.CarryOverFood, cityState) { unique ->
-            if (city.matchesFilter(unique.params[1]) && unique.params[0].toInt() != 0) {
+            if (city.matchesInFilter(unique.params[1]) && unique.params[0].toInt() != 0) {
                 val foodGain = cityStats.currentCityStats.food + buildingStats.food
                 val relativeAmount = unique.params[0].toFloat() / 100f
                 stats[Stat.Food] += foodGain * relativeAmount // Essentialy gives us the food per turn this unique saves us

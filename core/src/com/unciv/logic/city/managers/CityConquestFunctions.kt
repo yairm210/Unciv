@@ -1,6 +1,7 @@
 package com.unciv.logic.city.managers
 
 import com.unciv.Constants
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.GUI
 import com.unciv.logic.battle.Battle
 import com.unciv.logic.city.City
@@ -61,7 +62,7 @@ class CityConquestFunctions(val city: City) {
         // Possibly remove other buildings
         for (building in city.cityConstructions.getBuiltBuildings()) {
             when {
-                building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured) || building.isWonder -> continue
+                building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured) || building.type == BuildingType.Wonder -> continue
                 building.hasUnique(UniqueType.IndicatesCapital, city.state) -> continue // Palace needs to stay a just a bit longer so moveToCiv isn't confused
                 building.hasUnique(UniqueType.MovesToNewCapital, city.state) -> continue // Will move to the civ's new capital
                 building.hasUnique(UniqueType.DestroyedWhenCityCaptured) ->
@@ -87,7 +88,7 @@ class CityConquestFunctions(val city: City) {
 
         for (building in city.cityConstructions.getBuiltBuildings()) {
             // Remove national wonders
-            if (building.isNationalWonder && !building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured))
+            if (building.type == BuildingType.NationalWonder && !building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured))
                 city.cityConstructions.removeBuilding(building)
 
             // Check if we exceed MaxNumberBuildable for any buildings

@@ -1,0 +1,23 @@
+Besiege promotion only applies combat bonus when attacking a city - By FoxFLANG (new contributor!)
+
+Many small LLM changes - By Qualia-Li 
+
+Copy the offers when cloning a trade, so Retry Upload no longer shortens trades - By alphaNumericEntity
+
+CPU performance improvements - By christophermancini 
+
+Keep idle units with movement left selected after an action - By ibrahim-iqbal
+
+Fix main menu map ignoring easter egg setting - By unciv-loof
+
+By mami52 (new contributor!):
+- Fix chat messages landing in the wrong game's chat
+- Keep intentionally empty translations when writing language files
+
+By Kilo-cy:
+- Allow automated workers to clear fallout without replacing improvements 
+- Fix notification scroll range after panel size changes 
+
+By SomeTroglodyte:
+- Refactor `renameOrMove`, more cooperative autosave 
+- Drop SaveLocationTest stdout from successful runs

@@ -29,9 +29,7 @@ import com.unciv.ui.components.extensions.*
 import com.unciv.ui.components.fonts.FontRulesetIcons
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.screens.basescreen.BaseScreen
-import com.unciv.utils.Concurrency
 import com.unciv.utils.debug
-import kotlinx.coroutines.runBlocking
 import yairm210.purity.annotations.Readonly
 import kotlin.math.atan2
 import kotlin.math.max
@@ -71,7 +69,7 @@ object ImageGetter {
         textureRegionDrawables.clear()
         ninePatchDrawables.clear()
 
-        val setFontFamilyJob = Concurrency.run {
+        val awaitFontSetup = Fonts.fontImplementation.startFontSetup {
             // Loading available fonts can take a long time
             // Specifically the "set font family" part can take 700ms on my computer (!)
             // But running it a second time is fast
@@ -94,7 +92,7 @@ object ImageGetter {
         SkinCache.assembleSkinConfigs(ruleset.mods)
 
         // Just in case, don't want to get into any "parallel font update" problems
-        runBlocking { setFontFamilyJob.join() }
+        awaitFontSetup()
         BaseScreen.setSkin()
         FontRulesetIcons.addRulesetImages(ruleset)
     }
@@ -257,6 +255,14 @@ object ImageGetter {
 
     fun imageExists(fileName: String) = textureRegionDrawables.containsKey(fileName)
     fun ninePatchImageExists(fileName: String) = ninePatchDrawables.containsKey(fileName)
+
+    /** Debug-only: finds the filename for a given [TextureRegionDrawable] by reference. */
+    fun findTextureRegionName(drawable: TextureRegionDrawable): String? =
+        textureRegionDrawables.entries.firstOrNull { it.value === drawable }?.key
+
+    /** Debug-only: finds the filename for a given [NinePatchDrawable] by reference. */
+    fun findNinePatchName(drawable: NinePatchDrawable): String? =
+        ninePatchDrawables.entries.firstOrNull { it.value === drawable }?.key
 
     @Readonly @Suppress("purity") // only mutates the freshly-created Image it returns
     fun getStatIcon(statName: String, size: Float = 20f): Image = getImage("StatIcons/$statName")

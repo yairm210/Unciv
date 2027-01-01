@@ -7,6 +7,7 @@ import com.unciv.logic.automation.civilization.AutomationCache
 import com.unciv.logic.automation.civilization.NextTurnAutomation
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.managers.TurnManager
+import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.stats.Stat
@@ -473,5 +474,150 @@ internal class WorkerAutomationTest {
         assertEquals(-1, markedTile.turnsToImprovement)
     }
 
+    @Test
+    fun `idle worker travels to help another city that already has a worker when multiple tiles need work`() {
+        civInfo.tech.techsResearched.add(testGame.ruleset.tileImprovements["Farm"]!!.techRequired!!)
+        for (tile in testGame.tileMap.values) {
+            tile.baseTerrain = Constants.grassland
+            tile.setTerrainTransients()
+            tile.setExplored(civInfo, true)
+        }
+
+        val developedCity = testGame.addCity(civInfo, testGame.tileMap[-4, 0])
+        for (tile in developedCity.getTiles()) {
+            if (!tile.isCityCenter()) tile.setImprovementBasic("Farm")
+        }
+
+        val undevelopedCity = testGame.addCity(civInfo, testGame.tileMap[4, 0])
+        // Already has 1 worker, but has 6 unimproved tiles around it
+        testGame.addUnit("Worker", civInfo, undevelopedCity.getCenterTile())
+
+        val idleWorkerStart = developedCity.getCenterTile()
+        val idleWorker = testGame.addUnit("Worker", civInfo, idleWorkerStart)
+        idleWorker.currentMovement = 2f
+
+        workerAutomation.automateWorkerAction(
+            GameView(civInfo.gameInfo, civInfo).getMapUnitView(idleWorker),
+            hashSetOf(),
+            AutomationCache()
+        )
+
+        assertTrue(
+            "Idle worker in developed city should travel toward undeveloped city instead of staying idle, stayed at ${idleWorker.getTile().position}",
+            idleWorker.getTile().aerialDistanceTo(undevelopedCity.getCenterTile()) < idleWorkerStart.aerialDistanceTo(undevelopedCity.getCenterTile())
+        )
+    }
+
+    @Test
+    fun `idle worker travels to unimproved tile beyond 3 tiles inside its own city`() {
+        civInfo.tech.techsResearched.add(testGame.ruleset.tileImprovements["Farm"]!!.techRequired!!)
+        for (tile in testGame.tileMap.values) {
+            tile.baseTerrain = Constants.grassland
+            tile.setTerrainTransients()
+            tile.setExplored(civInfo, true)
+        }
+
+        val city = testGame.addCity(civInfo, testGame.tileMap[0, 0])
+        civInfo.addGold(100000)
+        city.getCenterTile().forEachTileInDistanceRange(2..3) { tile ->
+            city.expansion.buyTile(tile)
+        }
+        for (tile in city.getTiles()) {
+            if (!tile.isCityCenter()) tile.setImprovementBasic("Farm")
+        }
+
+        // Leave one tile on the opposite edge (distance 6 from worker at [-3, 0]) unimproved
+        val distantTile = testGame.tileMap[3, 0]
+        distantTile.removeImprovement()
+
+        val workerStart = testGame.tileMap[-3, 0]
+        val worker = testGame.addUnit("Worker", civInfo, workerStart)
+        worker.currentMovement = 2f
+
+        workerAutomation.automateWorkerAction(
+            GameView(civInfo.gameInfo, civInfo).getMapUnitView(worker),
+            hashSetOf(),
+            AutomationCache()
+        )
+
+        assertTrue(
+            "Idle worker should travel toward distant unimproved tile in its own city, stayed at ${worker.getTile().position}",
+            worker.getTile().aerialDistanceTo(distantTile) < workerStart.aerialDistanceTo(distantTile)
+        )
+    }
+
+    @Test
+    fun `idle worker does not pile onto an undeveloped city that already has enough workers`() {
+        civInfo.tech.techsResearched.add(testGame.ruleset.tileImprovements["Farm"]!!.techRequired!!)
+        for (tile in testGame.tileMap.values) {
+            tile.baseTerrain = Constants.grassland
+            tile.setTerrainTransients()
+            tile.setExplored(civInfo, true)
+        }
+
+        val developedCity = testGame.addCity(civInfo, testGame.tileMap[-4, 0])
+        for (tile in developedCity.getTiles()) {
+            if (!tile.isCityCenter()) tile.setImprovementBasic("Farm")
+        }
+
+        val undevelopedCity = testGame.addCity(civInfo, testGame.tileMap[4, 0])
+        // 6 unimproved tiles around the city with 3 workers nearby (needs 3 * 2 + 1 = 7 tiles for a 4th worker)
+        testGame.addUnit("Worker", civInfo, undevelopedCity.getCenterTile())
+        testGame.addUnit("Worker", civInfo, testGame.tileMap[3, 0])
+        testGame.addUnit("Worker", civInfo, testGame.tileMap[4, 1])
+
+        val idleWorkerStart = developedCity.getCenterTile()
+        val idleWorker = testGame.addUnit("Worker", civInfo, idleWorkerStart)
+        idleWorker.currentMovement = 2f
+
+        workerAutomation.automateWorkerAction(
+            GameView(civInfo.gameInfo, civInfo).getMapUnitView(idleWorker),
+            hashSetOf(),
+            AutomationCache()
+        )
+
+        assertEquals(
+            "Idle worker should stay home once undeveloped city already has enough workers for its unimproved tiles",
+            idleWorkerStart.position,
+            idleWorker.getTile().position
+        )
+    }
+
+    @Test
+    fun `cross-continent reserve keeps a home worker on the current continent`() {
+        civInfo.tech.techsResearched.add(testGame.ruleset.tileImprovements["Farm"]!!.techRequired!!)
+        // Enable embarkation so workers can cross water
+        civInfo.tech.techsResearched.add("Optics")
+        // Split map into two continents separated by a Coast channel at x == 0
+        for (tile in testGame.tileMap.values) {
+            tile.baseTerrain = if (tile.position.x == 0) "Coast" else Constants.grassland
+            tile.setTerrainTransients()
+            tile.setExplored(civInfo, true)
+        }
+        testGame.tileMap.assignContinents(TileMap.AssignContinentsMode.Reassign)
+
+        val homeCity = testGame.addCity(civInfo, testGame.tileMap[-4, 0])
+        for (tile in homeCity.getTiles()) {
+            if (!tile.isCityCenter()) tile.setImprovementBasic("Farm")
+        }
+        testGame.addCity(civInfo, testGame.tileMap[4, 0]) // overseas undeveloped city
+
+        // Only 1 worker on the home continent -> reserve of 1 keeps it home
+        val homeWorkerStart = homeCity.getCenterTile()
+        val homeWorker = testGame.addUnit("Worker", civInfo, homeWorkerStart)
+        homeWorker.currentMovement = 2f
+
+        workerAutomation.automateWorkerAction(
+            GameView(civInfo.gameInfo, civInfo).getMapUnitView(homeWorker),
+            hashSetOf(),
+            AutomationCache()
+        )
+
+        assertEquals(
+            "Last worker on home continent should stay in reserve instead of crossing the ocean",
+            homeWorkerStart.position,
+            homeWorker.getTile().position
+        )
+    }
 
 }

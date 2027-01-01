@@ -6,6 +6,8 @@ import com.unciv.view.getImprovementInProgress
 import com.unciv.view.hasMovement
 import com.unciv.view.isCivilian
 import com.unciv.view.isExploring
+import com.unciv.view.isFortified
+import com.unciv.view.isGuarding
 import com.unciv.view.isMoving
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -19,6 +21,7 @@ import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.view.ForeignMapUnitView
+import com.unciv.view.MapUnitView
 import com.unciv.ui.components.extensions.addToCenter
 import com.unciv.ui.components.extensions.centerX
 import com.unciv.ui.components.extensions.colorFromRGB
@@ -95,6 +98,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
     private var flagMask: Image? = getBackgroundMaskForUnit()
 
     init {
+        name = unitView.name
         color.a *= UncivGame.Current.settings.unitIconOpacity
 
         val sizeSelectionX = size * 1.6f
@@ -212,7 +216,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
         color.a = opacity
 
         //If unit is idle, leave actionGroup at 50% opacity when selected
-        if (unitView.isIdle()) {
+        if (unitView.tryGetMapUnitView()?.isIdle() == true) {
             actionGroup?.color?.a = opacity * 0.5f
         } else { //Else set to 100% opacity when selected
             actionGroup?.color?.a = opacity

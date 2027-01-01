@@ -23,9 +23,13 @@ import com.unciv.logic.CompatibilityVersion
 import com.unciv.utils.Concurrency
 import com.unciv.logic.GameInfoSerializationVersion
 import com.unciv.logic.HasGameInfoSerializationVersion
+import com.unciv.logic.files.UncivFiles.Companion.createTempName
 import com.unciv.utils.Log
+import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.debug
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.InputStream
 import java.io.Writer
 import kotlin.random.Random
@@ -35,8 +39,10 @@ private const val MULTIPLAYER_FILES_FOLDER = "MultiplayerGames"
 private const val AUTOSAVE_FILE_NAME = "Autosave"
 private const val TEMP_FILE_EXTENSION = "tmp"
 const val SETTINGS_FILE_NAME = "GameSettings.json"
-const val MOD_LIST_CACHE_FILE_NAME = "ModListCache.json"
-const val EXCLUDED_MOD_AUTHORS_FILE_NAME = "ExcludedModAuthors.txt"
+private const val MOD_LIST_CACHE_FILE_NAME = "ModListCache.json"
+private const val MOD_LIST_CACHE_FILE_BASE = "ModListCache"
+private const val MOD_LIST_CACHE_FILE_EXT = "json"
+private const val EXCLUDED_MOD_AUTHORS_FILE_NAME = "ExcludedModAuthors.txt"
 
 class UncivFiles(
     /**
@@ -129,7 +135,7 @@ class UncivFiles(
         val localFiles = Sequence { getLocalFile(saveFolder).list().iterator() }
 
         val externalFiles = when {
-            !files.isExternalStorageAvailable -> emptySequence()
+            !files.isExternalStorageAvailable || !PlatformSpecific.current.hasJavaFileAccess -> emptySequence()
             getDataFolder().file().absolutePath == files.external("").file().absolutePath -> emptySequence()
             else -> Sequence { files.external(saveFolder).list().iterator() }
         }
@@ -361,24 +367,27 @@ class UncivFiles(
     //endregion
 
     //region Mod caching
-    fun saveModCache(modDataList: List<ModUIData>) {
+    fun saveModCache(modDataList: Array<ModUIData>) {
+        // Gdx will bork the element type for a List, needlessly increasing size.
+        // Using Array is easier than using the toJson with an element type.
         val file = getLocalFile(MOD_LIST_CACHE_FILE_NAME)
+        val tempFile = file.sibling(createTempName(MOD_LIST_CACHE_FILE_BASE, MOD_LIST_CACHE_FILE_EXT))
         try {
-            json().toJson(modDataList, file)
-        }
-        catch (ex: Exception){ // Not a huge deal if this fails
+            json().toJson(modDataList, tempFile)
+            tempFile.renameOrMove(file)
+        } catch (ex: Exception) { // Not a huge deal if this fails
             Log.error("Error saving mod cache", ex)
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
         }
     }
-
 
     fun loadModCache(): Iterable<ModUIData> {
         val file = getLocalFile(MOD_LIST_CACHE_FILE_NAME)
         if (!file.exists()) return emptyList()
         try {
             return json().fromJsonFile(Array<ModUIData>::class.java, file).asIterable()
-        }
-        catch (ex: Exception){ // Not a huge deal if this fails
+        } catch (ex: Exception) { // Not a huge deal if this fails
             Log.error("Error loading mod cache", ex)
             return emptyList()
         }
@@ -517,11 +526,16 @@ class UncivFiles(
          *  @param  fileName A base file name, not a path.
          */
         fun isValidFileName(fileName: String) = fileName.isNotEmpty() && !fileName.endsWith(' ') && !fileName.startsWith(' ')
+
+        /** Create a temp filename (random component, not using OS temp semantics) */
+        fun createTempName(base: String, extension: String) =
+            "$base-${Random.nextLong().toULong().toString(16)}.$extension"
     }
 }
 
 class Autosaves(val files: UncivFiles) {
 
+    @Volatile
     var autoSaveJob: Job? = null
 
     /**
@@ -538,6 +552,7 @@ class Autosaves(val files: UncivFiles) {
      * In a new thread, auto-saves the [gameInfo] directly - only use this with [GameInfo] objects that are guaranteed not to be changed while the autosave is in progress!
      */
     fun requestAutoSaveUnCloned(gameInfo: GameInfo, nextTurn: Boolean = false): Job {
+        autoSaveJob?.cancel()
         val job = Concurrency.run("autoSaveUnCloned") {
             autoSave(gameInfo, nextTurn)
         }
@@ -545,31 +560,40 @@ class Autosaves(val files: UncivFiles) {
         return job
     }
 
-    fun autoSave(gameInfo: GameInfo, nextTurn: Boolean = false) {
-        // get GameSettings to check the maxAutosavesStored in the autoSave function
-        val settings = files.getGeneralSettings()
+    /** Synchronous, blocking variant of [requestAutoSave] for Dev Console use only */
+    fun autoSaveForDevConsole(gameInfo: GameInfo) {
+        Concurrency.runBlocking {
+            autoSave(gameInfo)
+        }
+    }
 
+    private suspend fun autoSave(gameInfo: GameInfo, nextTurn: Boolean = false) {
         // Write to a temp file first and move it over the real one when complete,
         // so a thread dying mid-save can't leave a truncated Autosave behind
         val autosaveFile = files.getSave(AUTOSAVE_FILE_NAME)
         // Two autosaves can run at once (e.g. Next turn pressed quickly), so each gets its own temp file
-        val tempFile = autosaveFile.sibling("$AUTOSAVE_FILE_NAME-${Random.nextLong().toULong().toString(16)}.$TEMP_FILE_EXTENSION")
+        val tempFile = autosaveFile.sibling(createTempName(AUTOSAVE_FILE_NAME, TEMP_FILE_EXTENSION))
         try {
             files.saveGame(gameInfo, tempFile)
-            tempFile.moveTo(autosaveFile)
+            currentCoroutineContext().ensureActive()
+            tempFile.renameOrMove(autosaveFile)
         } catch (oom: OutOfMemoryError) {
             Log.error("Ran out of memory during autosave", oom)
-            tempFile.delete()
             return  // not much we can do here
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
         }
 
         if (!nextTurn) return
+        currentCoroutineContext().ensureActive()
 
         // keep auto-saves for the last `settings.maxAutosavesStored` turns
         val newAutosaveFile = files.pathToFileHandle(SAVE_FILES_FOLDER)
             .child("$AUTOSAVE_FILE_NAME-${gameInfo.currentPlayer}-${gameInfo.turns}")
         files.getSave(AUTOSAVE_FILE_NAME).copyTo(newAutosaveFile)
 
+        // get GameSettings to check the maxAutosavesStored in the autoSave function
+        val settings = files.getGeneralSettings()
         purgeOldAutosaves(settings.maxAutosavesStored)
     }
 

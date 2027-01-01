@@ -8,6 +8,9 @@ import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
+import com.unciv.models.translations.tr
+import com.unciv.screenreader.ScreenReaderController
+import com.unciv.ui.components.input.semantics
 import com.unciv.view.GameView
 import com.unciv.view.MapUnitView
 import com.unciv.view.getCapital
@@ -138,6 +141,9 @@ class WorldScreen(
     /** Defers reopening an unfulfilled free-Great-Person choice until the player requests it. */
     internal var deferFreeGreatPersonPicker = false
 
+    /** Keep incoming offers in order while the player inspects the map. */
+    internal var deferTradeRequests = false
+
     /** Selected civilization, used in spectator and replay mode, equals viewingCiv in ordinary games */
     var selectedCiv = viewingCiv
         internal set
@@ -197,6 +203,8 @@ class WorldScreen(
         notificationsScroll.width = stage.width / 2
 
         minimapWrapper.x = stage.width - minimapWrapper.width
+
+        stage.root.semantics(spokenText = { "${selectedCiv.civName.tr(hideIcons = true)}. {Turn} ${gameInfo.turns.tr()}".tr() })
 
         // This is the most memory-intensive operation we have currently, most OutOfMemory errors will occur here
         mapHolder.addTiles()
@@ -465,28 +473,7 @@ class WorldScreen(
             autoPlay.stopAutoPlay()
         }
 
-        if (!hasOpenPopups() && !autoPlay.isAutoPlaying() && isPlayersTurn) {
-            when {
-                viewingCiv.shouldShowDiplomaticVotingResults() ->
-                    game.pushScreen { DiplomaticVoteResultScreen(gameInfo.diplomaticVictoryVotesCast, viewingCiv) }
-                !gameInfo.oneMoreTurnMode && (viewingCiv.isDefeated() || gameInfo.checkForVictory()) ->
-                    game.pushScreen { VictoryScreen(this) }
-                hasPendingFreeGreatPerson() && !deferFreeGreatPersonPicker ->
-                    openGreatPersonPicker()
-                viewingCiv.popupAlerts.any() -> AlertPopup(this, viewingCiv.popupAlerts.first())
-                viewingCiv.tradeRequests.isNotEmpty() -> {
-                    // In the meantime this became invalid, perhaps because we accepted previous trades
-                    for (tradeRequest in viewingCiv.tradeRequests.toList())
-                        if (!TradeEvaluation().isTradeValid(tradeRequest.trade, viewingCiv,
-                                gameInfo.getCivilization(tradeRequest.requestingCiv)))
-                            viewingCiv.tradeRequests.remove(tradeRequest)
-
-                    if (viewingCiv.tradeRequests.isNotEmpty()) // if a valid one still exists
-                        TradePopup(this).open()
-                }
-            }
-        }
-
+        showPendingDecision()
         updateGameplayButtons()
 
         // Late: the task card is fitted into the room left by the widgets around it, so they must have their final size
@@ -500,6 +487,35 @@ class WorldScreen(
         else bottomTileInfoTable.width
         zoomController.setPosition(stage.width - posZoomFromRight - 10f, 10f, Align.bottomRight)
     }
+
+    private fun showPendingDecision() {
+        if (!hasOpenPopups() && !autoPlay.isAutoPlaying() && isPlayersTurn) {
+            val popupAlerts = selectedGameView.civView.getPopupAlerts()
+            when {
+                viewingCiv.shouldShowDiplomaticVotingResults() ->
+                    game.pushScreen { DiplomaticVoteResultScreen(gameInfo.diplomaticVictoryVotesCast, viewingCiv) }
+                !gameInfo.oneMoreTurnMode && (viewingCiv.isDefeated() || gameInfo.checkForVictory()) ->
+                    game.pushScreen { VictoryScreen(this) }
+                hasPendingFreeGreatPerson() && !deferFreeGreatPersonPicker ->
+                    openGreatPersonPicker()
+                popupAlerts.any() -> AlertPopup(this, popupAlerts.first())
+                !hasPendingTradeRequests() -> deferTradeRequests = false
+                !deferTradeRequests -> {
+                    // The player may have spent resources or accepted another offer while reviewing the map.
+                    for (tradeRequest in viewingCiv.tradeRequests.toList())
+                        if (!TradeEvaluation().isTradeValid(tradeRequest.trade, viewingCiv,
+                                gameInfo.getCivilization(tradeRequest.requestingCiv)))
+                            viewingCiv.tradeRequests.remove(tradeRequest)
+
+                    if (hasPendingTradeRequests())
+                        TradePopup(this).open()
+                }
+            }
+        }
+    }
+
+    @Readonly
+    internal fun hasPendingTradeRequests() = viewingCiv.tradeRequests.isNotEmpty()
 
     @Readonly
     internal fun hasPendingFreeGreatPerson() = viewingCiv.greatPeople.freeGreatPeople > 0
@@ -793,7 +809,7 @@ class WorldScreen(
             update()
             showTutorialsOnNextTurn()
             if (Gdx.input.inputProcessor == null) // Update may have replaced the worldscreen with a GreatPersonPickerScreen etc, so the input would already be set
-                Gdx.input.inputProcessor = stage
+                Gdx.input.inputProcessor = ScreenReaderController.inputFor(this) // the stage, behind the screen reader keys
         }
 
         super.render(delta)

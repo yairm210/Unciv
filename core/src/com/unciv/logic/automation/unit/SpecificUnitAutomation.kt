@@ -12,6 +12,7 @@ import com.unciv.logic.automation.unit.CivilianUnitAutomation.tryRunAwayIfNecces
 import com.unciv.logic.civilization.diplomacy.DiplomaticModifiers
 import com.unciv.models.UnitActionType
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.tile.TerrainType
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.stats.Stat
@@ -372,7 +373,7 @@ object SpecificUnitAutomation {
     private fun getWonderThatWouldBenefitFromBeingSpedUp(city: CityView): Building? {
         val constructions = city.constructions
         return constructions.getBuildableBuildings().filter { building ->
-            building.isWonder && !building.hasUnique(UniqueType.CannotBeHurried)
+            building.type == BuildingType.Wonder && !building.hasUnique(UniqueType.CannotBeHurried)
                     && constructions.turnsToConstruction(building.name) >= 5
         }.minByOrNull { -constructions.getRemainingWork(it.name) }
     }

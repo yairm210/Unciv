@@ -597,4 +597,24 @@ class BattleTest(private val pathfindingAlgorithm: PathfindingAlgorithm) {
         // then
         assertEquals(33, attackerUnit.promotions.XP) // Attacker should get no XP from ranged attack, full xp from melee attack
     }
+
+    @Test
+    fun `extra ranged attack lands before the defender withdraws from melee combat`() {
+        // given
+        defaultDefenderUnit.removeFromTile()
+        val attackerUnit = testGame.addDefaultMeleeUnitWithUniques(attackerCiv, testGame.getTile(0,1), "Before engaging in combat performs an extra ranged attack with [50]% of melee combat strength")
+        val defenderUnit = testGame.addDefaultMeleeUnitWithUniques(defenderCiv, testGame.getTile(0,0), UniqueType.WithdrawsBeforeMeleeCombat.text)
+        defenderUnit.currentMovement = 2f
+
+        // when
+        val damageDealt = Battle.attack(MapUnitCombatant(attackerUnit), MapUnitCombatant(defenderUnit))
+
+        // then
+        assertTrue(defenderUnit.health < 100) // the extra ranged attack hit before the withdrawal
+        assertEquals(100 - defenderUnit.health, damageDealt.attackerDealt)
+        assertEquals(0, damageDealt.defenderDealt)
+        assertEquals(100, attackerUnit.health)
+        assertFalse(defenderUnit.getTile().position.eq(0,0)) // defender then withdrew
+        assertTrue(attackerUnit.getTile().position.eq(0,1)) // attacker did not move
+    }
 }

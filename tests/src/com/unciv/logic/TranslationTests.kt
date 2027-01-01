@@ -44,6 +44,7 @@ import com.unciv.ui.components.fonts.DiacriticSupport
 import com.unciv.ui.components.fonts.FontRulesetIcons
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
+import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
 import com.unciv.utils.Log
 import java.io.BufferedReader
 import java.io.StringReader
@@ -158,6 +159,18 @@ class TranslationTests {
             println("""$action (value "$value") is missing its translation template.""")
         }
         Assert.assertEquals("This test will only pass when there is a template for all unit actions", 0, failures)
+    }
+
+    @Test
+    fun allEmpireOverviewTabsHaveTemplate() {
+        val allKeys = TranslationFileReader.readTemplates { lines ->
+            lines.filterNot { it.isCommentLine() }
+                .map { it.removeSuffix(keyValueSeparator) }
+                .toSet()
+        } ?: return
+
+        val missing = EmpireOverviewCategories.entries.map { it.name }.filterNot { it in allKeys }
+        Assert.assertEquals("Empire Overview tab captions without a translation template", emptyList<String>(), missing)
     }
 
     @Test
@@ -1126,6 +1139,39 @@ class TranslationTests {
 
         ///////////////////// Info output /////////////////////
         return Triple(failures, duration, hint)
+    }
+
+    @Test
+    fun `Generated translation file keeps newlines in keys and intentionally empty values on roundtrip`() {
+        setupRuleset()
+        val language = "Klingon"
+        val modFolder = FileHandle.tempDirectory("unciv-translations-")
+        try {
+            modFolder.child("jsons/Buildings.json").writeString(
+                """[{"name":"Translated"},{"name":"Translated as nothing"},{"name":"Not translated yet"}]""", false)
+            val languageFile = modFolder.child("jsons/translations/$language.properties")
+            // The "Unused" ones are not in the json, the writer preserves them separately
+            languageFile.writeString("""
+                Translated = mughta'
+                Translated as nothing = ""
+                Unused with [param] = [param] lo'be'lu'
+                Unused\nwith newline = lo'be'lu'\nchu'
+                Unused translated as nothing = ""
+            """.trimIndent(), false, TranslationFileReader.charset)
+
+            val original = TranslationFileReader.read(languageFile)
+            Assert.assertEquals("", original["Translated as nothing"])
+            val modTranslations = Translations()
+            modTranslations.createTranslations(language, original, noDiacritics = true)
+
+            TranslationFileWriter.generateTranslationFiles(modTranslations, modFolder, baseTranslations = Translations())
+
+            Assert.assertTrue("The writer should have added the missing key",
+                "Not translated yet = " in languageFile.readString(TranslationFileReader.charset).lines())
+            Assert.assertEquals(original, TranslationFileReader.read(languageFile))
+        } finally {
+            modFolder.deleteDirectory()
+        }
     }
 
     @Test

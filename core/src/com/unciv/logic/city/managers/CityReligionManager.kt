@@ -367,7 +367,7 @@ class CityReligionManager : IsPartOfGameInfoSerialization {
 
         // Follower beliefs of this religion
         city.forEachMatchingUnique(UniqueType.NaturalReligionSpreadStrength) { unique ->
-            if (pressuredCity.matchesFilter(unique.params[1]))
+            if (pressuredCity.matchesInFilter(unique.params[1]))
                 pressure *= unique.params[0].toPercent()
         }
 
@@ -375,7 +375,7 @@ class CityReligionManager : IsPartOfGameInfoSerialization {
         val majorityReligion = getMajorityReligion()
         if (majorityReligion != null) {
             majorityReligion.foundingCiv.forEachMatchingUnique(UniqueType.NaturalReligionSpreadStrength) { unique ->
-                if (pressuredCity.matchesFilter(unique.params[1]))
+                if (pressuredCity.matchesInFilter(unique.params[1]))
                     pressure *= unique.params[0].toPercent()
             }
         }

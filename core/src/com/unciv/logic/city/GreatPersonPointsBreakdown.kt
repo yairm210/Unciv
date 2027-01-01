@@ -57,7 +57,7 @@ class GreatPersonPointsBreakdown private constructor(private val ruleset: Rulese
         private fun getPercentagesApplyingToAllGP(city: City) = sequence {
             // Now add boni for GreatPersonPointPercentage
             for (unique in city.getMatchingUniques(UniqueType.GreatPersonPointPercentage)) {
-                if (!city.matchesFilter(unique.params[1])) continue
+                if (!city.matchesInFilter(unique.params[1])) continue
                 yield(AllGPPercentageEntry(getUniqueSourceName(unique), guessPediaLink(unique), unique.params[0].toInt()))
             }
 

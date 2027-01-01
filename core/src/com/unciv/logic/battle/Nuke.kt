@@ -322,7 +322,7 @@ object Nuke {
     private fun City.getAggregateModifier(uniqueType: UniqueType): Float {
         var modifier = 1f
         forEachMatchingUnique(uniqueType, GameContext.EmptyState) { unique ->
-            if (matchesFilter(unique.params[1]))
+            if (matchesInFilter(unique.params[1]))
                 modifier *= unique.params[0].toPercent()
         }
         return modifier

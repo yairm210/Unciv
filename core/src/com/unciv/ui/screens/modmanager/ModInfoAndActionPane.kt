@@ -92,6 +92,8 @@ internal class ModInfoAndActionPane : Table() {
         }
         add(imageHolder).row()
 
+        if (defaultBranch.isNotEmpty() && defaultBranch != "master" && defaultBranch != "main")
+            add("Branch: [$defaultBranch]".toLabel().apply { wrap = true }).growX().row()
         if (author.isNotEmpty())
             add("Author: [$author]".toLabel()).row()
 

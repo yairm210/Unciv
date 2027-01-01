@@ -234,6 +234,18 @@ internal class ModCheckTab(
     }
 
     private fun getBaseForMod(mod: Ruleset): String? {
+        // A "Mod requires [X]" unique that names a base ruleset directly takes precedence
+        // over audiovisual guessing — tileset/art mods with .atlas files get guessed as
+        // audiovisual, but if they explicitly require a base ruleset we should check them
+        // against that base rather than standalone ("-none-").
+        val requiredBase = mod.modOptions.getMatchingUniques(UniqueType.ModRequires)
+            .firstNotNullOfOrNull { unique ->
+                RulesetCache.values.firstOrNull {
+                    it.modOptions.isBaseRuleset && ModCompatibility.modNameFilter(it.name, unique.params[0])
+                }
+            }
+        if (requiredBase != null) return requiredBase.name
+
         if (mod.modOptions.isBaseRuleset || ModCompatibility.isAudioVisualMod(mod) || ModCompatibility.isConstantsOnly(mod))
             return MOD_CHECK_WITHOUT_BASE
         if (!mod.modOptions.hasUnique(UniqueType.ModRequires)) return null

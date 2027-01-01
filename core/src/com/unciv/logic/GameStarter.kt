@@ -86,7 +86,7 @@ class GameStarter private constructor(
             tileMap = mapGen.generateMap(gameSetupInfo.mapParameters, gameSetupInfo.gameParameters, gameInfo)
             tileMap.mapParameters = gameSetupInfo.mapParameters
             // Now forget them for a moment! MapGen can silently fail to place some city states, so then we'll use the old fallback method to place those.
-            gameInfo.civilizations.clear()
+            gameInfo.clearCivilizations()
         }
 
         runAndMeasure("addCivilizations") {

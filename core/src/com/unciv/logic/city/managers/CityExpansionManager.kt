@@ -51,7 +51,7 @@ class CityExpansionManager : IsPartOfGameInfoSerialization {
             cultureToNextTile *= 1.5f   // City states grow slower, perhaps 150% cost?
 
         city.forEachMatchingUnique(UniqueType.BorderGrowthPercentage) { unique ->
-            if (city.matchesFilter(unique.params[1]))
+            if (city.matchesInFilter(unique.params[1]))
                 cultureToNextTile *= unique.params[0].toPercent()
         }
 
@@ -96,7 +96,7 @@ class CityExpansionManager : IsPartOfGameInfoSerialization {
         cost *= city.civ.gameInfo.speed.goldCostModifier
 
         city.forEachMatchingUnique(UniqueType.TileCostPercentage) { unique -> 
-            if (city.matchesFilter(unique.params[1]))
+            if (city.matchesInFilter(unique.params[1]))
                 cost *= unique.params[0].toPercent()
         }
 
@@ -119,7 +119,7 @@ class CityExpansionManager : IsPartOfGameInfoSerialization {
         }
     }
 
-    // Ranks a tile for the expansion algorithm of cities
+    /** Ranks a tile for the expansion algorithm of cities - lower values are better */
     @Readonly
     fun rankTileForExpansion(tile: Tile): Int {
         // https://github.com/Gedemon/Civ5-DLL/blob/aa29e80751f541ae04858b6d2a2c7dcca454201e/CvGameCoreDLL_Expansion1/CvCity.cpp#L10301

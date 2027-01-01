@@ -1,3 +1,121 @@
+## 5.0.12
+
+AI values buildings with "[stats] from each Trade Route" - By zaidazmi (new contributor!)
+
+By Qualia-Li:
+- Match Civ V unit maintenance scaling constants 
+- Exclude impassable water and inaccessible ocean from Work Boat automation search
+
+Fix city-screen construction description overflowing top in long-text languages - By centavodev (new contributor!)
+
+By SomeTroglodyte:
+- Improve readability of the contribution numbers on International Projects overview tab 
+- Allow right-click add to all for International Projects 
+- Fix misplaced WLTK fireworks when spying on a city 
+- Fix mod manager showing duplicate entries for the same mod 
+
+## 5.0.11
+
+Civilopedia search splits "main entry" from "side mention"
+
+Stats civilopedia entries contain also all global uniques relevant to them
+
+Mod checker: Explicitly named base ruleset takes precedence over "I guess this is audiovisual"
+
+Fix YuleGoat holiday not falling on the Sunday closest to November 30th - By amalsaidov (new contributor!)
+
+Show the missing-building city button in every language - By gavinwunz (new contributor!)
+
+Screen reader support, part 2: labels for the UI - By YuanchengLi2
+
+LLM fixes - By Qualia-Li 
+
+By SomeTroglodyte:
+- Prettify international projects tab
+- Show branch from mods, if not master or main 
+
+Change International Project (singular) to International Projects (plural) in Civilopedia subcategory title - By FoxFLANG
+
+## 5.0.10
+
+CPU performance improvements
+
+Modding: 
+- Added "Fortified" mapUnitFilter
+- Split cityFilter from inCityFilter 
+- Mods downloaded from a side-branch retain that branch on update
+- Added "Every [mapUnitFilter] unit within [X] tiles" as target for unit trigger uniques
+- Civilopedia search finds "this text but with diacritics"
+
+International project bug fixes - By O-spin
+
+Screen reader support background work - By YuanchengLi2 (new contributor!)
+
+Civilopedia cleanup - By SomeTroglodyte
+
+## 5.0.9
+
+AI automated workers travel to distant own-city tiles and understaffed cities - By christophermancini
+
+AI picks pantheon when founding without it - By ssamt
+
+Fix stale city-state friend bonuses after influence changes - By sanketpatel32
+
+Fix extra ranged attack being evaded when defender withdraws - By yyh9527J (new contributor!)
+
+Keep the Victory screen reachable from the turn counter with the Long Count - By ibrahim-iqbal
+
+Modding: Generic city filter that converts all "basic" filters to "in X cities"
+
+LLM fixes - By Qualia-Li
+
+Web version fixes - By YosefLm
+
+## 5.0.8
+
+International projects - By O-spin
+
+By christophermancini:
+- fix AI exploration at map edges 
+- CPU performance improvement 
+
+By Kilo-cy:
+- Let players defer incoming trade requests until they use Next Turn
+- Resize top bar when the selected civilization changes
+
+Trigger triggerable uniques from city-state friend/ally bonuses - By sanketpatel32
+
+Minor LLM changes - By Qualia-Li
+
+By SomeTroglodyte:
+- AI buys more tiles if it has tons of gold 
+
+## 5.0.7
+
+Besiege promotion only applies combat bonus when attacking a city - By FoxFLANG (new contributor!)
+
+Many small LLM changes - By Qualia-Li 
+
+Copy the offers when cloning a trade, so Retry Upload no longer shortens trades - By alphaNumericEntity
+
+CPU performance improvements - By christophermancini 
+
+Keep idle units with movement left selected after an action - By ibrahim-iqbal
+
+Fix main menu map ignoring easter egg setting - By unciv-loof
+
+By mami52 (new contributor!):
+- Fix chat messages landing in the wrong game's chat
+- Keep intentionally empty translations when writing language files
+
+By Kilo-cy:
+- Allow automated workers to clear fallout without replacing improvements 
+- Fix notification scroll range after panel size changes 
+
+By SomeTroglodyte:
+- Refactor `renameOrMove`, more cooperative autosave 
+- Drop SaveLocationTest stdout from successful runs
+
 ## 5.0.6
 
 CPU performance improvments

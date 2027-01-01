@@ -5,6 +5,7 @@ import com.unciv.logic.city.CityConstructions
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
 import com.unciv.logic.civilization.diplomacy.DiplomacyManager
 import com.unciv.logic.civilization.managers.TechManager
+import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.ModOptions
 import com.unciv.models.ruleset.PerpetualConstruction
 import com.unciv.models.ruleset.Ruleset
@@ -35,6 +36,8 @@ object BackwardCompatibility {
         removeMissingLastSeenImprovements()
 
         handleMissingReferencesForEachCity()
+
+        removeMissingInternationalProjects()
 
         removeTechAndPolicies()
         updateMissingStartingEra()
@@ -129,6 +132,15 @@ object BackwardCompatibility {
             for (construction in city.cityConstructions.inProgressConstructions.keys.toList())
                 if (isInvalidConstruction(construction))
                     city.cityConstructions.inProgressConstructions.remove(construction)
+        }
+    }
+
+    private fun GameInfo.removeMissingInternationalProjects() {
+        for (projectName in internationalProjects.keys.toList()) {
+            val building = ruleset.buildings[projectName]
+            if (building == null || building.type != Building.BuildingType.InternationalProject) {
+                internationalProjects.remove(projectName)
+            }
         }
     }
 

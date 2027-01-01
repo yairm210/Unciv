@@ -1,0 +1,14 @@
+CPU performance improvements
+
+Modding: 
+- Added "Fortified" mapUnitFilter
+- Split cityFilter from inCityFilter 
+- Mods downloaded from a side-branch retain that branch on update
+- Added "Every [mapUnitFilter] unit within [X] tiles" as target for unit trigger uniques
+- Civilopedia search finds "this text but with diacritics"
+
+International project bug fixes - By O-spin
+
+Screen reader support background work - By YuanchengLi2 (new contributor!)
+
+Civilopedia cleanup - By SomeTroglodyte

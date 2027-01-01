@@ -16,6 +16,7 @@ import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.KeyShortcutDispatcher
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.keyShortcuts
+import com.unciv.ui.components.input.semantics
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.options.OptionsPopup
 import com.unciv.ui.screens.LanguagePickerScreen
@@ -34,6 +35,7 @@ internal class LanguageTable private constructor(
 ) : Table() {
     private val baseColor = BaseScreen.skinStrings.skinConfig.baseColor
     private val darkBaseColor = baseColor.darken(0.5f)
+    private var isChosen = false
 
     init {
         pad(10f)
@@ -58,15 +60,17 @@ internal class LanguageTable private constructor(
             })
         }
         update("")
+        semantics(selected = { isChosen })
         touchable =
             Touchable.enabled // so click listener is activated when any part is clicked, not only children
         pack()
     }
 
     fun update(chosenLanguage: String) {
+        isChosen = chosenLanguage == language
         background = BaseScreen.skinStrings.getUiBackground(
             "LanguagePickerScreen/LanguageTable",
-            tintColor = if (chosenLanguage == language) baseColor else darkBaseColor
+            tintColor = if (isChosen) baseColor else darkBaseColor
         )
     }
 
