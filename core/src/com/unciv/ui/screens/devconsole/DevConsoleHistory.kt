@@ -1,10 +1,9 @@
 package com.unciv.ui.screens.devconsole
 
 import com.badlogic.gdx.Input
-import com.badlogic.gdx.scenes.scene2d.InputEvent
-import com.badlogic.gdx.scenes.scene2d.InputListener
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.ui.Label
+import com.badlogic.gdx.scenes.scene2d.ui.TextField
 import com.unciv.models.metadata.GameSettings
 import com.unciv.ui.components.extensions.scrollTo
 import com.unciv.ui.components.input.KeyCharAndCode
@@ -100,36 +99,29 @@ internal class DevConsoleHistory(
             }
 
             clickBehindToClose = true
-            stageToShowOn.keyboardFocus = this
             if (console.screen.game.settings.forbidPopupClickBehindToClose) {
                 addCloseButton()
             } else {
                 keyShortcuts.add(KeyCharAndCode.BACK) { close() }
             }
+            keyShortcuts.add(Input.Keys.UP) { highlight(selected - 1) }
+            keyShortcuts.add(Input.Keys.DOWN) { highlight(selected + 1) }
+            keyShortcuts.add(Input.Keys.PAGE_UP) { highlight(selected - pageSize) }
+            keyShortcuts.add(Input.Keys.PAGE_DOWN) { highlight(selected + pageSize) }
+            keyShortcuts.add(Input.Keys.HOME) { highlight(0) }
+            keyShortcuts.add(Input.Keys.END) { highlight(Int.MAX_VALUE) }
+            keyShortcuts.add(Input.Keys.ENTER) { choose(selected) }  // covers numpad Enter
 
             showListeners.add { highlight(selected) }
             closeListeners.add { stageToShowOn.keyboardFocus = console.textField }
-            listeners.add(NavigationListener())
+
+            // focus holder: stops map panning and absorbs typing
+            val keySink = TextField("", skin)
+            keySink.isVisible = false
+            addActor(keySink)  // not add(), so it gets no table cell
+            stageToShowOn.keyboardFocus = keySink
 
             open(true)
-        }
-
-        inner class NavigationListener : InputListener() {
-            override fun keyDown(event: InputEvent, keycode: Int): Boolean {
-                // let the shortcut dispatcher handle closing
-                if (keycode == Input.Keys.ESCAPE || keycode == Input.Keys.BACK) return false
-                when (keycode) {
-                    Input.Keys.UP -> highlight(selected - 1)
-                    Input.Keys.DOWN -> highlight(selected + 1)
-                    Input.Keys.PAGE_UP -> highlight(selected - pageSize)
-                    Input.Keys.PAGE_DOWN -> highlight(selected + pageSize)
-                    Input.Keys.HOME -> highlight(0)
-                    Input.Keys.END -> highlight(Int.MAX_VALUE)
-                    Input.Keys.ENTER, Input.Keys.NUMPAD_ENTER -> choose(selected)
-                }
-                event.stop() // also blocks WASD panning
-                return true
-            }
         }
 
         private fun highlight(index: Int) {
