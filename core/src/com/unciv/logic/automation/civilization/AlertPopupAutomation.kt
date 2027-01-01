@@ -56,7 +56,10 @@ object AlertPopupAutomation {
 
             // Human-only (AI resolves events directly in TriggerEvent): take the first available choice
             // TODO: Perhaps TriggerEvent should add events to the queue also for AI, and make the choice here
-            AlertType.Event -> civView.activateAlertAction(alertView.name, alertView.actionNames.first())
+            AlertType.Event ->
+                alertView.actionNames.firstOrNull()
+                    ?.let { civView.activateAlertAction(alertView.name, it) }
+                    ?: civView.dismissAlert(alertView.name)
         }
     }
 

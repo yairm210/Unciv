@@ -83,9 +83,6 @@ class AlertPopup(
             ?: throw NoSuchElementException("No city with id '$cityId' visible to ${civView.civName}")
     //endregion
 
-    /** Set by [addEventContent]: actions the rendered event already shows as buttons in its content */
-    private var eventChoiceTexts = emptySet<String>()
-
     init {
         var shouldOpen = true
 
@@ -152,9 +149,10 @@ class AlertPopup(
 
     /** Returns the button actions for this alert. Defaults to [CivView.activateAlertAction], with UI-specific overrides. */
     private fun getButtonActions(): Map<String, () -> Unit> {
-        val actions = mutableMapOf<String, () -> Unit>()
         // Event choices are rendered as part of the content, not as bottom buttons
-        for (actionName in popupAlertView.actionNames - eventChoiceTexts)
+        if (popupAlertView.type == AlertType.Event) return emptyMap()
+        val actions = mutableMapOf<String, () -> Unit>()
+        for (actionName in popupAlertView.actionNames)
             actions[actionName] = { civView.activateAlertAction(popupAlertView.name, actionName) }
         if (popupAlertView.type == AlertType.GameHasBeenWon) {
             // Insert "Victory status" before "Close" so it reads naturally
@@ -498,9 +496,9 @@ class AlertPopup(
         // We explicitly specify that this is a unitId, to enable us to add other context info in the future - for example city id
         val eventName = AlertType.parseEventValue(popupAlertView.value).first
         val event = civView.ruleset.events[eventName] ?: return false
+        if (popupAlertView.actionNames.isEmpty()) return false // no choice available any more - removeAlert dismisses it
         // The choice buttons are part of the rendered content; activating one resolves the alert through the view API
         val render = RenderEvent(event, popupAlertView.actionNames, civView, stageWidth * 0.5f, worldScreen::openCivilopedia, popupAlertView.name) { close() }
-        eventChoiceTexts = render.renderedChoiceTexts
         add(render).pad(0f).row()
         getScrollPane()?.fadeScrollBars = false
         return true
@@ -528,10 +526,7 @@ class AlertPopup(
 
     /** Removes the underlying raw alert matching this view's type name from the civ's alert list. */
     private fun removeAlert() {
-        // Event alerts are not dismissable; their fallback action (Close) clears them
-        // This is only or events that have NO action, otherwise the action itself clears
-        if (popupAlertView.type == AlertType.Event) civView.activateAlertAction(popupAlertView.name, Constants.close)
-        else civView.dismissAlert(popupAlertView.name)
+        civView.dismissAlert(popupAlertView.name)
     }
 
     override fun close() {

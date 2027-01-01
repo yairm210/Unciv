@@ -242,11 +242,12 @@ enum class AlertType : IsPartOfGameInfoSerialization {
         )
     },
     Event {
-        /** One action per [EventChoice] still available, keyed by [EventChoice.text]. Falls back to a plain close if none remain. */
+        /** One action per [EventChoice] still available, keyed by [EventChoice.text].
+         *  TriggerEvent only queues this alert when at least one choice is available, but that can change before it is shown -
+         *  with none left the alert offers no action and can be dismissed via [com.unciv.view.CivView.dismissAlert]. */
         override fun getActions(popupAlert: PopupAlert, civ: Civilization): Map<String, () -> Unit> {
             val unit = getEventUnit(popupAlert, civ)
-            val choices = getEventChoices(popupAlert, civ)
-            if (choices.isNullOrEmpty()) return mapOf(Constants.close to {})
+            val choices = getEventChoices(popupAlert, civ) ?: return emptyMap()
             return choices.associate { choice -> choice.text to { choice.triggerChoice(civ, unit) } }
         }
     },

@@ -40,9 +40,6 @@ class RenderEvent(
     val alertName: String? = null,
     val onChoice: (EventChoice) -> Unit
 ) : Table() {
-    /** The [EventChoice.text]s actually rendered as buttons - the rest of [choiceTexts] (e.g. a fallback Close) is up to the caller */
-    val renderedChoiceTexts: Set<String>
-
     //todo check generated translations
 
     init {
@@ -59,9 +56,7 @@ class RenderEvent(
             add(event.renderCivilopediaText(labelWidth, openCivilopedia)).row()
         }
 
-        val choices = event.choices.filter { it.text in choiceTexts }
-        renderedChoiceTexts = choices.map { it.text }.toSet()
-        for (choice in choices) addChoice(choice)
+        for (choice in event.choices.filter { it.text in choiceTexts }) addChoice(choice)
     }
 
     private fun addChoice(choice: EventChoice) {

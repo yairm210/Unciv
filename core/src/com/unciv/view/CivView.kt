@@ -123,11 +123,12 @@ class CivView(civ: Civilization,
         return true
     }
     /** Removes the first popup alert whose type name matches [alertName] without activating any action.
-     * Only allowed for alerts where [AlertType.noActionRequired] is `true`.
+     * Only allowed for alerts where [AlertType.noActionRequired] is `true`, or that offer no action at all (e.g. an [AlertType.Event]
+     * whose choices are no longer available) - there is nothing else to resolve them with.
      * @return `true` if the alert was found and removed, `false` otherwise. */
     fun dismissAlert(alertName: String): Boolean {
         val alert = civ.popupAlerts.firstOrNull { it.type.name == alertName } ?: return false
-        if (!alert.type.noActionRequired) return false
+        if (!alert.type.noActionRequired && alert.type.getActions(alert, civ).isNotEmpty()) return false
         civ.popupAlerts.remove(alert)
         return true
     }
