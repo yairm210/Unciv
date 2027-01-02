@@ -86,4 +86,21 @@ internal class ReligiousUnitAutomationTest {
         assertEquals(city.getCenterTile(), prophet.getTile())
         assertEquals(prophet.getMaxMovement().toFloat(), prophet.currentMovement, 0.001f)
     }
+
+    @Test
+    fun `tryEnterOwnClosestCity still heads toward closest city when all city centers are occupied`() {
+        val city = civ.cities.first() // at [-6, 0]
+        for (tile in testGame.tileMap.values) tile.setExplored(civ, true)
+        testGame.addUnit("Worker", civ, city.getCenterTile())
+        val prophet = testGame.addUnit("Great Prophet", civ, testGame.tileMap[-3, 0])
+        prophet.currentMovement = prophet.getMaxMovement().toFloat()
+
+        val result = UnitAutomation.tryEnterOwnClosestCity(GameView(civ.gameInfo, civ).getMapUnitView(prophet))
+
+        assertTrue(result)
+        assertTrue(
+            "Prophet should move closer to the occupied city center when no open city exists",
+            prophet.getTile().aerialDistanceTo(city.getCenterTile()) < 3
+        )
+    }
 }
