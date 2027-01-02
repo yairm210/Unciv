@@ -194,4 +194,51 @@ class CityTest {
     private fun createFarmPlacingBuilding() =
         testGame.createBuilding("Creates a [Farm] improvement on a specific tile")
 
+
+    @Test
+    fun `tile yielding without population helps the closest city in range when its owning city can't reach it`() {
+        testGame.makeHexagonalMap(8)
+        val civ = testGame.addCiv()
+        val farCity = testGame.addCity(civ, testGame.getTile(-4, 0))
+        val fountain = testGame.setTileTerrain(HexCoord(0, 0), "Fountain of Youth")
+        farCity.expansion.takeOwnership(fountain)
+        farCity.cityStats.update()
+        assertEquals("Out of range", 0f, farCity.cityStats.statsFromTiles.happiness, 0.01f)
+
+        val fartherCity = testGame.addCity(civ, testGame.getTile(0, 3))
+        val closestCity = testGame.addCity(civ, testGame.getTile(2, 0))
+        assertEquals("Claimed tile stays with the far city", farCity, fountain.owningCity)
+        for (city in civ.cities) city.cityStats.update()
+
+        assertEquals(0f, farCity.cityStats.statsFromTiles.happiness, 0.01f)
+        assertEquals(0f, fartherCity.cityStats.statsFromTiles.happiness, 0.01f)
+        assertEquals(10f, closestCity.cityStats.statsFromTiles.happiness, 0.01f)
+    }
+
+    @Test
+    fun `tile yielding without population only helps its owning city when in range of it`() {
+        testGame.makeHexagonalMap(8)
+        val civ = testGame.addCiv()
+        val owningCity = testGame.addCity(civ, testGame.getTile(-3, 0))
+        val fountain = testGame.setTileTerrain(HexCoord(0, 0), "Fountain of Youth")
+        owningCity.expansion.takeOwnership(fountain)
+        val closerCity = testGame.addCity(civ, testGame.getTile(2, 0))
+        for (city in civ.cities) city.cityStats.update()
+
+        assertEquals(10f, owningCity.cityStats.statsFromTiles.happiness, 0.01f)
+        assertEquals(0f, closerCity.cityStats.statsFromTiles.happiness, 0.01f)
+    }
+
+    @Test
+    fun `tile yielding without population does not help another civ's city`() {
+        testGame.makeHexagonalMap(8)
+        val civ = testGame.addCiv()
+        val farCity = testGame.addCity(civ, testGame.getTile(-4, 0))
+        val fountain = testGame.setTileTerrain(HexCoord(0, 0), "Fountain of Youth")
+        farCity.expansion.takeOwnership(fountain)
+        val otherCity = testGame.addCity(testGame.addCiv(), testGame.getTile(2, 0))
+        otherCity.cityStats.update()
+
+        assertEquals(0f, otherCity.cityStats.statsFromTiles.happiness, 0.01f)
+    }
 }
