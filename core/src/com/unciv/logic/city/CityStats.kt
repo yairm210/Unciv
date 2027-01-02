@@ -2,6 +2,7 @@ package com.unciv.logic.city
 
 import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.map.tile.RoadStatus
+import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.Building.BuildingType
@@ -354,15 +355,36 @@ class CityStats(val city: City) {
     //endregion
     //region State-Changing Methods
 
+    /** Whether [tile] - in range of this city - gives its yield to this city without being worked.
+     *  Normally that's the owning city. But a Citadel can claim tiles which their owning city can't reach,
+     *  then the closest of our cities in range benefits. */
+    @Readonly
+    private fun getsYieldWithoutPopulation(tile: Tile): Boolean {
+        val owningCity = tile.owningCity ?: return false
+        if (owningCity.civ != city.civ) return false
+        if (owningCity != city && isInWorkRange(owningCity, tile)) return false
+
+        val hasYieldWithoutPopulation = tile.getUnpillagedTileImprovement()
+                ?.hasUnique(UniqueType.TileProvidesYieldWithoutPopulation, tile.stateThisTile) == true
+            || tile.terrainHasUnique(UniqueType.TileProvidesYieldWithoutPopulation, tile.stateThisTile)
+        if (!hasYieldWithoutPopulation) return false
+
+        return owningCity == city
+            || city == city.civ.cities.filter { isInWorkRange(it, tile) }
+                .minByOrNull { it.getCenterTile().aerialDistanceTo(tile) }
+    }
+
+    @Readonly
+    private fun isInWorkRange(city: City, tile: Tile) =
+        city.getCenterTile().aerialDistanceTo(tile) <= city.getWorkRange()
+
     fun updateTileStats():Unit = timeThis("updateTileStats") {
         val stats = Stats()
         val workedTiles = city.tilesInRange.asSequence()
             .filter {
                 city.location.toHexCoord() == it.position
                         || city.isWorked(it)
-                        || it.owningCity == city && (it.getUnpillagedTileImprovement()
-                    ?.hasUnique(UniqueType.TileProvidesYieldWithoutPopulation, it.stateThisTile) == true
-                        || it.terrainHasUnique(UniqueType.TileProvidesYieldWithoutPopulation, it.stateThisTile))
+                        || getsYieldWithoutPopulation(it)
             }
         for (tile in workedTiles) {
             if (tile.isBlockaded() && city.isWorked(tile)) {
