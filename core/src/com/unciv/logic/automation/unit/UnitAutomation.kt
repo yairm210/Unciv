@@ -602,13 +602,17 @@ object UnitAutomation {
 
 
     fun tryEnterOwnClosestCity(unitView: MapUnitView): Boolean {
-        val closestCity = unitView.civ().cities()
-            .asSequence()
-            .sortedBy { it.getCenterTile().aerialDistanceTo(unitView.getTile()) }
-            .firstOrNull { unitView.canReach(it.getCenterTile()) }
+        val unitTile = unitView.getTile()
+        val sortedCities = unitView.civ().cities()
+            .sortedBy { it.getCenterTile().aerialDistanceTo(unitTile) }
+        val closestCity = sortedCities.firstOrNull {
+            val center = it.getCenterTile()
+            center == unitTile || (unitView.canMoveTo(center) && unitView.canReach(center))
+        } ?: sortedCities.firstOrNull { unitView.canReach(it.getCenterTile()) }
           ?: return false // Panic!
 
-        unitView.tryHeadTowards(closestCity.getCenterTile())
+        if (closestCity.getCenterTile() != unitTile)
+            unitView.tryHeadTowards(closestCity.getCenterTile())
         return true
     }
 
