@@ -96,20 +96,45 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
         UncivGame.Current.musicController.playVoice("${requestingCiv.civName}.tradeRequest")
         addGoodSizedLabel(nation.tradeRequest).pad(15f).row()
 
-        addButton("Sounds good!", 'y', action = ::accept).colspan(2).row()
-
-        if (isAskingForEmbassy) {
-            addButton("Not this time.", 'n', action = ::decline)
-            addButton("Decline all [Embassy] requests.", 'n', action = ::declineAll).row()
-        } else {
-            addButton("Not this time.", 'n', action = ::decline).colspan(2).row()
+        // To place buttons of differing widths side by side without wrapping them separately (Popup.addButton places them directly into bnottomTable)
+        // and without equalizing columns, we employ 5 columns, outer ones empty, and colspan(2) the wider button.
+        fun wrapRow(body: () -> Unit) {
+            bottomTable.add().expand(1000, 0) // This method takes expand _weights_: 1000 ensures most slack ends up outside
+            body()
+            bottomTable.add().expand(1000, 0).row()
         }
+        wrapRow { addButton("Sounds good!", 'y', action = ::accept).colspan(3) }
 
-        addButton("How about something else...", 'e', action = ::counterOffer).colspan(2).row()
-
-        addCloseButton("Decide later") {
+        fun addNo() = addButton("Not this time.", 'n', action = ::decline)
+        fun addNoAll() = addButton("Decline all [Embassy] requests.", 'n', action = ::declineAll)
+        fun addElse() = addButton("How about something else...", 'e', action = ::counterOffer)
+        fun addLater() = addCloseButton("Decide later") {
             worldScreen.deferTradeRequests = true
             worldScreen.shouldUpdate = true
+        }
+
+        if (isAskingForEmbassy && !worldScreen.isCrampedPortrait()) {
+            // Placeholder row to give the center column low-weight expandX
+            bottomTable.add().pad(0f)
+            bottomTable.add().pad(0f)
+            bottomTable.add().pad(0f).expandX()
+            bottomTable.add().pad(0f)
+            bottomTable.add().pad(0f).row()
+            wrapRow {
+                addNo().left()
+                addNoAll().colspan(2).right()
+            }
+            wrapRow {
+                addElse().colspan(2).left()
+                addLater().right()
+            }
+        } else {
+            wrapRow { addNo().colspan(3) }
+            if (isAskingForEmbassy) {
+                wrapRow { addNoAll().colspan(3) }
+            }
+            wrapRow { addElse().colspan(3) }
+            wrapRow { addLater().colspan(3) }
         }
     }
 
