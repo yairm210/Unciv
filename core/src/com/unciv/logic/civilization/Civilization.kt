@@ -472,6 +472,7 @@ class Civilization : IsPartOfGameInfoSerialization {
             return listOf(victoryTypes.first()) // That is the most relevant one
         val victoryType: List<String> = listOf(nation.preferredVictoryType, getPersonality().preferredVictoryType)
             .filter { it in victoryTypes }
+            .distinct()
         return victoryType.ifEmpty { listOf(Constants.neutralVictoryType) }
 
     }
