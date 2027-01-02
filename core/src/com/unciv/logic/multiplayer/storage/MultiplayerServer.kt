@@ -14,6 +14,7 @@ import com.unciv.logic.multiplayer.ServerFeatureSet
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
+import java.io.InputStream
 
 /**
  * Allows access to games stored on a server for multiplayer purposes.
@@ -185,8 +186,25 @@ class MultiplayerServer(
      * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
      * @throws FileNotFoundException if the file can't be found
      */
-    suspend fun tryDownloadGamePreview(gameId: String): GameInfoPreview {
-        val preview = FileConversions.readJson(fileStorage().loadFileData("${gameId}_Preview"), GameInfoPreview::class.java)
+    suspend fun tryDownloadGamePreview(gameId: String): GameInfoPreview =
+        readGamePreview(gameId, fileStorage().loadFileData("${gameId}_Preview"))
+
+    /** @property lastModified for use with [tryDownloadGamePreviewIfModified], 0 if unknown */
+    class DownloadedPreview(val preview: GameInfoPreview, val lastModified: Long)
+
+    /**
+     * @param lastModified the [DownloadedPreview.lastModified] of the last download, 0 if none
+     * @return null if the preview on the server did not change since [lastModified]
+     * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
+     * @throws FileNotFoundException if the file can't be found
+     */
+    suspend fun tryDownloadGamePreviewIfModified(gameId: String, lastModified: Long): DownloadedPreview? {
+        val file = fileStorage().loadFileDataIfModified("${gameId}_Preview", lastModified) ?: return null
+        return DownloadedPreview(readGamePreview(gameId, file.data), file.lastModified)
+    }
+
+    private fun readGamePreview(gameId: String, data: InputStream): GameInfoPreview {
+        val preview = FileConversions.readJson(data, GameInfoPreview::class.java)
             ?: throw SerializationException("Empty game preview for $gameId")
         preview.migrateCivID()
         return preview

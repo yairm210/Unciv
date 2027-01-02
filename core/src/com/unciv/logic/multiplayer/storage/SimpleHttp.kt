@@ -43,17 +43,21 @@ object SimpleHttp {
         action(true, text, response.code)
     }
 
-    /** A successful response: [body] must be closed by the caller, which also disconnects. */
-    class HttpResponse(val code: Int, val body: InputStream)
+    /**
+     * A successful response: [body] must be closed by the caller, which also disconnects.
+     * @property lastModified can be passed to [openStream] as `modifiedSince`, 0 if the server gave no usable value
+     */
+    class HttpResponse(val code: Int, val body: InputStream, val lastModified: Long)
 
     /** Thrown by [openStream] on a bad URL or error response. [code] is null if there was no HTTP status. */
     class HttpStatusException(val code: Int?, override val message: String) : Exception(message)
 
     /**
      * Sends the request and returns as soon as the response headers arrive, so the body can be processed as it arrives.
+     * @param modifiedSince if not 0, the server may answer with code 304 and no body when there was no change since then
      * @throws HttpStatusException on a bad URL or error response (with the error body, if any, as message)
      */
-    fun openStream(method: String, url: String, content: String, timeout: Int = 5000, header: Map<String, String>? = null): HttpResponse {
+    fun openStream(method: String, url: String, content: String, timeout: Int = 5000, header: Map<String, String>? = null, modifiedSince: Long = 0): HttpResponse {
         var uri = URI(url)
         if (uri.host == null) uri = URI("http://$url")
 
@@ -68,6 +72,7 @@ object SimpleHttp {
         with(urlObj.openConnection() as HttpURLConnection) {
             requestMethod = method  // default is GET
             connectTimeout = timeout
+            ifModifiedSince = modifiedSince
             instanceFollowRedirects = true
             setRequestProperty(HttpHeaders.UserAgent, UncivGame.getUserAgent("Turn-Checker"))
             setRequestProperty(HttpHeaders.ContentType, "text/plain")
@@ -90,7 +95,9 @@ object SimpleHttp {
                         try { super.close() } finally { disconnect() }
                     }
                 }
-                return HttpResponse(responseCode, body)
+                // Last-Modified only has a resolution of seconds: If the file changed just now, it could change again without us noticing
+                val usableLastModified = if (date - lastModified >= 1000) lastModified else 0
+                return HttpResponse(responseCode, body, usableLastModified)
             } catch (t: Throwable) {
                 debug("Error during HTTP request", t)
                 val errorMessage = errorStream?.use { BufferedReader(InputStreamReader(it, Charsets.UTF_8)).readText() }
