@@ -30,17 +30,17 @@ interface FileStorage {
     /**
      * Returns the file contents as a stream so they can be parsed as they arrive. The caller must close it.
      * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
-     * @throws FileNotFoundException if the file can't be found
+     * @throws MultiplayerFileNotFoundException if the file can't be found
      */
     fun loadFileData(fileName: String): InputStream
     /**
      * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
-     * @throws FileNotFoundException if the file can't be found
+     * @throws MultiplayerFileNotFoundException if the file can't be found
      */
     fun getFileMetaData(fileName: String): FileMetaData
     /**
      * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
-     * @throws FileNotFoundException if the file can't be found
+     * @throws MultiplayerFileNotFoundException if the file can't be found
      * @throws MultiplayerAuthException if the authentication failed
      */
     fun deleteFile(fileName: String)

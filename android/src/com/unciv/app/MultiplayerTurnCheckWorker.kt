@@ -30,9 +30,9 @@ import com.badlogic.gdx.backends.android.DefaultAndroidFiles
 import com.unciv.logic.GameInfo
 import com.unciv.logic.files.UncivFiles
 import com.unciv.logic.multiplayer.storage.FileStorageRateLimitReached
+import com.unciv.logic.multiplayer.storage.MultiplayerFileNotFoundException
 import com.unciv.logic.multiplayer.storage.MultiplayerServer
 import com.unciv.models.metadata.GameSettings.GameSettingsMultiplayer
-import java.io.FileNotFoundException
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.io.Writer
@@ -336,11 +336,11 @@ class MultiplayerTurnCheckWorker(appContext: Context, workerParams: WorkerParame
                     Log.i(LOG_TAG, "doWork FileStorageRateLimitReached ${ex.message}")
                     // We just break here as the configured delay is probably enough to wait for the rate limit anyway
                     break
-                } catch (ex: FileNotFoundException) {
-                    Log.i(LOG_TAG, "doWork FileNotFoundException ${ex.message}")
-                    // FileNotFoundException is thrown by OnlineMultiplayer().tryDownloadGamePreview(gameId)
+                } catch (ex: MultiplayerFileNotFoundException) {
+                    Log.i(LOG_TAG, "doWork MultiplayerFileNotFoundException ${ex.message}")
+                    // MultiplayerFileNotFoundException is thrown by MultiplayerServer.tryDownloadGamePreview(gameId)
                     // and indicates that there is no game preview present for this game
-                    // in the dropbox so we should not check for this game in the future anymore
+                    // on the server so we should not check for this game in the future anymore
                     notFoundRemotely[gameId] = true
                 }
             }
