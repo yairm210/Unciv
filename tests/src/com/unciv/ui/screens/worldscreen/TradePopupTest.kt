@@ -17,6 +17,7 @@ import com.unciv.ui.audio.MusicController
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.installShortcutDispatcher
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.UncivStage
 import com.unciv.ui.screens.worldscreen.status.NextTurnAction
 import com.unciv.ui.screens.worldscreen.unit.AutoPlay
@@ -54,6 +55,10 @@ class TradePopupTest {
         WorldScreen::class.java.getDeclaredField("viewingCiv").apply {
             isAccessible = true
             set(screen, player)
+        }
+        BaseScreen::class.java.getDeclaredField("stage").apply {
+            isAccessible = true
+            set(screen, stage)
         }
         doReturn(stage).`when`(screen).stage
         doReturn(game.gameInfo).`when`(screen).gameInfo
