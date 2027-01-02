@@ -508,7 +508,7 @@ class WorldScreen(
                             viewingCiv.tradeRequests.remove(tradeRequest)
 
                     if (hasPendingTradeRequests())
-                        TradePopup(this).open()
+                        TradePopup(this)
                 }
             }
         }
