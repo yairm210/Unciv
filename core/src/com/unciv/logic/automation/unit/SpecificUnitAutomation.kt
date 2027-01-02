@@ -307,6 +307,7 @@ object SpecificUnitAutomation {
      * `false` can be interpreted as: the unit doesn't know where to go or there are no city
      * states. */
     fun conductTradeMission(unitView: MapUnitView): Boolean {
+        if (!unitView.hasMovement()) return false
         if (unitView.tryInvokeUnitAction(UnitActionType.ConductTradeMission)) return true
 
         val civ = unitView.civ()
@@ -319,17 +320,16 @@ object SpecificUnitAutomation {
             .sortedBy { unitTile.aerialDistanceTo(it) }
             .toList()
 
-        val closestCityStateTile = relevantTiles.firstOrNull { tile ->
-            if (!unitView.canPassThrough(tile)) return@firstOrNull false
-            val path = unitView.getShortestPath(tile)
+        for (tile in relevantTiles) {
+            // A merchant can pass through a foreign city center or occupied tile,
+            // but cannot end its move there.
+            if (!unitView.canMoveTo(tile)) continue
             // 0 is unreachable, 10 is too far away
-            path.size in 1..10
+            if (unitView.getShortestPath(tile).size !in 1..10) continue
+            unitView.tryHeadTowards(tile)
+            if (unitTile != unitView.getTile()) return true
         }
-        if (closestCityStateTile == null) return false
-
-        unitView.tryHeadTowards(closestCityStateTile)
-
-        return unitTile != unitView.getTile()
+        return false
     }
 
     /**
