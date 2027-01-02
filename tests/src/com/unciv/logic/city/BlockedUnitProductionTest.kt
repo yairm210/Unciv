@@ -1,10 +1,12 @@
 package com.unciv.logic.city
 
+import com.unciv.json.json
 import com.unciv.logic.civilization.PlayerType
 import com.unciv.models.stats.Stats
 import com.unciv.testing.GdxTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,5 +97,30 @@ class BlockedUnitProductionTest {
         cc.inProgressConstructions[scout.name] = cost // funded mid-turn without failing placement
         cc.endTurn(Stats(production = 8f))
         assertEquals(cost + 8, cc.getWorkDone(scout.name))
+    }
+
+    @Test
+    fun blockedUnitPersistsAcrossSaveReloadBetweenTurnStartAndEndTurn() {
+        val city = crowdedCity(PlayerType.Human)
+        val originalWork = city.cityConstructions.getWorkDone("Scout")
+        assertFalse(
+            "blockedUnit should be omitted from JSON when null",
+            json().toJson(city.cityConstructions).contains("blockedUnit")
+        )
+        repeat(3) {
+            city.cityConstructions.constructIfEnough()
+            val serialized = json().toJson(city.cityConstructions)
+            val reloaded = json().fromJson(CityConstructions::class.java, serialized).apply {
+                this.city = city
+                setTransients()
+            }
+            city.cityConstructions = reloaded
+            city.cityConstructions.endTurn(Stats(production = 8f))
+            assertEquals(originalWork, city.cityConstructions.getWorkDone("Scout"))
+        }
+        city.getCenterTile().militaryUnit!!.destroy()
+        city.cityConstructions.constructIfEnough()
+        assertEquals(1, city.civ.civConstructions.builtItemsWithIncreasingCost["Scout"])
+        assertEquals(3, city.cityConstructions.productionOverflow)
     }
 }

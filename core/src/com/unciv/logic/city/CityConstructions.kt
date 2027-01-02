@@ -62,11 +62,6 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     @Transient
     lateinit var city: City
 
-    /** Unit that failed placement this turn; kept out of AI reselection and turn-end production until the next check. */
-    @Transient
-    internal var blockedUnit: String? = null
-        private set
-
     @Transient
     private var builtBuildingObjects = ArrayList<Building>()
 
@@ -106,6 +101,10 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     var constructionQueue: List<String> = ArrayList(queueMaxSize)
         private set
     var productionOverflow = 0
+
+    /** Unit that failed placement this turn; kept out of AI reselection and turn-end production until the next check. */
+    internal var blockedUnit: String? = null
+        private set
 
     /** Maps cities by id to a set of the buildings they received (by nation equivalent name)
      *  Source: [UniqueType.GainFreeBuildings]
