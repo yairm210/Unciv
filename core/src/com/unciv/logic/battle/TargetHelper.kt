@@ -138,16 +138,26 @@ object TargetHelper {
             if (combatant.hasUnique(UniqueType.CannotAttack, gameContext))
                 return false
 
-            if (combatant.unit.getMatchingUniques(UniqueType.CanOnlyAttackUnits, gameContext).run {
-                    any() && none { tileCombatant.matchesFilter(it.params[0]) }
+            var hasOnlyAttackUnitsUnique = false
+            var matchesAllowedUnit = false
+            combatant.unit.forEachMatchingUnique(UniqueType.CanOnlyAttackUnits, gameContext) { unique ->
+                hasOnlyAttackUnitsUnique = true
+                if (!matchesAllowedUnit && tileCombatant.matchesFilter(unique.params[0])) {
+                    matchesAllowedUnit = true
                 }
-            )
+            }
+            if (hasOnlyAttackUnitsUnique && !matchesAllowedUnit)
                 return false
 
-            if (combatant.unit.getMatchingUniques(UniqueType.CanOnlyAttackTiles, gameContext).run {
-                    any() && none { tile.matchesFilter(it.params[0], combatant.getCivInfo()) }
+            var hasOnlyAttackTilesUnique = false
+            var matchesAllowedTile = false
+            combatant.unit.forEachMatchingUnique(UniqueType.CanOnlyAttackTiles, gameContext) { unique ->
+                hasOnlyAttackTilesUnique = true
+                if (!matchesAllowedTile && tile.matchesFilter(unique.params[0], combatant.getCivInfo())) {
+                    matchesAllowedTile = true
                 }
-            )
+            }
+            if (hasOnlyAttackTilesUnique && !matchesAllowedTile)
                 return false
         }
 
