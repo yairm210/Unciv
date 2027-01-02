@@ -51,13 +51,7 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
 
     init {
         if (isAskingForEmbassy && viewingCiv.declineAllEmbassyRequests) {
-            tradeRequest.decline(viewingCiv)
-            viewingCiv.addNotification(
-                "We have automatically declined an [Embassy] request from [${requestingCiv.civName}].",
-                DiplomacyAction(requestingCiv),
-                NotificationCategory.Trade, requestingCiv.civName, NotificationIcon.Trade
-            )
-            finishTradeRequest()
+            autoDecline()
         } else {
             update()
             open()
@@ -174,6 +168,17 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
         decline()
         if (worldScreen.game.settings.tutorialTasksCompleted.add(tutorialTaskDeclineAll))
             DeclineAllTutorial()
+    }
+
+    private fun autoDecline() {
+        tradeRequest.decline(viewingCiv)
+        viewingCiv.addNotification(
+            "We have automatically declined an [Embassy] request from [${requestingCiv.civName}].",
+            DiplomacyAction(requestingCiv),
+            NotificationCategory.Trade, requestingCiv.civName, NotificationIcon.Trade
+        )
+        finishTradeRequest()
+        worldScreen.shouldUpdate = true
     }
 
     private fun counterOffer() {
