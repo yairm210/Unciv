@@ -296,11 +296,18 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
     @Readonly fun otherCivDiplomacy() = otherCiv.getDiplomacyManager(civInfo)!!
 
     @Readonly
-    fun turnsToPeaceTreaty(): Int {
+    private fun ownTurnsToPeaceTreaty(): Int {
         for (trade in trades)
             for (offer in trade.ourOffers)
                 if (offer.name == Constants.peaceTreaty && offer.duration > 0) return offer.duration
         return 0
+    }
+
+    /** Remaining turns on an active peace treaty, checking both sides because each copy ticks down on its own civ's turn. */
+    @Readonly
+    fun turnsToPeaceTreaty(): Int {
+        val otherTurns = otherCiv.getDiplomacyManager(civInfo)?.ownTurnsToPeaceTreaty() ?: 0
+        return maxOf(ownTurnsToPeaceTreaty(), otherTurns)
     }
 
     /**
@@ -537,7 +544,7 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
 
     @Readonly
     fun canDeclareWar() = !civInfo.isDefeated() && !otherCiv.isDefeated()
-            && turnsToPeaceTreaty() == 0 && diplomaticStatus != DiplomaticStatus.War
+            && canAttack() && diplomaticStatus != DiplomaticStatus.War
 
     fun declareWar(declareWarReason: DeclareWarReason = DeclareWarReason(WarType.DirectWar)) =
         DeclareWar.declareWar(this, declareWarReason)
@@ -549,7 +556,6 @@ class DiplomacyManager() : IsPartOfGameInfoSerialization {
         cityStateDiplomacy.addInfluence(20f) // You went to war for us!!
     }
 
-    //Used for nuke
     @Readonly fun canAttack() = turnsToPeaceTreaty() == 0
 
     @Readonly
