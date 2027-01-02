@@ -57,7 +57,7 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
                 DiplomacyAction(requestingCiv),
                 NotificationCategory.Trade, requestingCiv.civName, NotificationIcon.Trade
             )
-            close()
+            finishTradeRequest()
         } else {
             update()
             open()
@@ -132,14 +132,14 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
         val tradeLogic = TradeLogic(viewingCiv, requestingCiv)
         tradeLogic.currentTrade.set(trade)
         tradeLogic.acceptTrade()
-        close()
+        finishTradeRequest()
         TradeThanksPopup()
         reply("accepted")
     }
 
     private fun decline() {
         tradeRequest.decline(viewingCiv)
-        close()
+        finishTradeRequest()
         reply("denied")
         worldScreen.shouldUpdate = true
     }
@@ -152,7 +152,7 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
     }
 
     private fun counterOffer() {
-        close()
+        finishTradeRequest()
         worldScreen.game.pushScreen {
             DiplomacyScreen(
                 worldScreen.selectedGameView.civView,
