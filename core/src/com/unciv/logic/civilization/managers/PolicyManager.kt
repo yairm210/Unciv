@@ -47,10 +47,12 @@ class PolicyManager : IsPartOfGameInfoSerialization {
     val priorityMap: Map<PolicyBranch, Int>
         get() {
             val value = HashMap<PolicyBranch, Int>()
+            val preferredVictories = civInfo.getPreferredVictoryTypes()
             for (branch in branches) {
-                val victoryPriority = civInfo.getPreferredVictoryTypes().sumOf { branch.priorities[it] ?: 0}
+                val victoryPriority = if (preferredVictories.isEmpty()) 0f
+                else preferredVictories.sumOf { branch.priorities[it] ?: 0 }.toFloat() / preferredVictories.size
                 val personalityPriority = civInfo.getPersonality().priorities[branch.name] ?: 0
-                val branchPriority = (victoryPriority + personalityPriority) * 
+                val branchPriority = (victoryPriority + personalityPriority) *
                         branch.getWeightForAiDecision(civInfo.state)
                 value[branch] = branchPriority.roundToInt()
             }
