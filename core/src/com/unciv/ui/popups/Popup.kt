@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.logic.event.EventBus
+import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.darken
@@ -329,7 +330,10 @@ open class Popup(
     ): Cell<TextButton> {
         val button = text.toTextButton(style)
         button.onActivation { action() }
-        button.keyShortcuts.add(key)
+        if (key != null) {
+            button.keyShortcuts.add(key)
+            button.addTooltip(key)
+        }
         return bottomTable.add(button)
     }
     fun addButton(text: String, key: Char, style: TextButtonStyle? = null, action: () -> Unit)
