@@ -227,6 +227,7 @@ class TileImprovementFunctions(val tile: Tile) {
             tile.isWater && improvement.canBeBuiltOn("Water") -> true
             // DO NOT reverse this &&. isAdjacentToFreshwater() is a lazy which calls a function, and reversing it breaks the tests.
             improvement.hasUnique(UniqueType.ImprovementBuildableByFreshWater, gameContext)
+                    && !tile.isImpassible()
                     && tile.isAdjacentTo(Constants.freshWater) -> true
 
             // I don't particularly like this check, but it is required to build mines on non-hill resources
