@@ -5,14 +5,13 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
-import com.badlogic.gdx.scenes.scene2d.EventListener
-import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.InputEvent
+import com.badlogic.gdx.scenes.scene2d.InputListener
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.actions.Actions
 import com.badlogic.gdx.scenes.scene2d.ui.Container
 import com.badlogic.gdx.scenes.scene2d.ui.Label
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Slider
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener
@@ -32,7 +31,6 @@ import com.unciv.ui.components.input.clearActivationActions
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.semantics
-import com.unciv.ui.components.widgets.UncivSlider.Companion.formatPercent
 import com.unciv.ui.popups.AskNumberPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
 import kotlin.math.abs
@@ -231,21 +229,29 @@ class UncivSlider (
         )
 
         // Add the listener late so the setting of the initial value is silent
-        slider.addListener(object : ChangeListener() {
-            override fun changed(event: ChangeEvent?, actor: Actor?) {
-                if (blockListener) return
-                if (slider.isDragging != hasFocus) {
-                    hasFocus = slider.isDragging
-                    if (hasFocus)
-                        killScrollPanes()
-                    else
-                        resurrectScrollPanes()
-                }
-                valueChanged()
-                onChange?.invoke(slider.value)
-                SoundPlayer.play(sound)
+        slider.addListener(DragListener(sound))
+        // Needed to keep ascendant ScrollPanes from scrolling while dragging the Slider
+        slider.addListener(StopPropagationListener())
+    }
+
+    private inner class DragListener(val sound: UncivSound) : ChangeListener() {
+        override fun changed(event: ChangeEvent?, actor: Actor?) {
+            if (blockListener) return
+            if (slider.isDragging != hasFocus) {
+                hasFocus = slider.isDragging
             }
-        })
+            valueChanged()
+            onChange?.invoke(slider.value)
+            SoundPlayer.play(sound)
+        }
+    }
+
+    private class StopPropagationListener : InputListener() {
+        override fun touchDown(event: InputEvent, x: Float, y: Float, pointer: Int, button: Int): Boolean {
+            super.touchDown(event, x, y, pointer, button)
+            event.stop()
+            return false
+        }
     }
 
     // Helper for plus/minus button onClick, non-trivial only if setSnapToValues is used
@@ -331,39 +337,6 @@ class UncivSlider (
         tipFormat.maximumFractionDigits = fractionDigits
         if (tipType != TipType.None && getTipText == null)
             setTipText()
-    }
-
-    // Attempt to prevent ascendant ScrollPane(s) from stealing our focus
-    private val killedListeners: MutableMap<ScrollPane, List<EventListener>> = mutableMapOf()
-    private val killedCaptureListeners: MutableMap<ScrollPane, List<EventListener>> = mutableMapOf()
-
-    private fun killScrollPanes() {
-        var widget: Group = this
-        while (widget.parent != null) {
-            widget = widget.parent
-            if (widget !is ScrollPane) continue
-            if (widget.listeners.size != 0)
-                killedListeners[widget] = widget.listeners.toList()
-            if (widget.captureListeners.size != 0)
-                killedCaptureListeners[widget] = widget.captureListeners.toList()
-            widget.clearListeners()
-        }
-    }
-
-    private fun resurrectScrollPanes() {
-        var widget: Group = this
-        while (widget.parent != null) {
-            widget = widget.parent
-            if (widget !is ScrollPane) continue
-            killedListeners[widget]?.forEach {
-                widget.addListener(it)
-            }
-            killedListeners.remove(widget)
-            killedCaptureListeners[widget]?.forEach {
-                widget.addCaptureListener(it)
-            }
-            killedCaptureListeners.remove(widget)
-        }
     }
 
     // Helpers to manage the light-weight "tooltip" showing the value
