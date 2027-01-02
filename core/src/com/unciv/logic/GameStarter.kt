@@ -77,6 +77,7 @@ class GameStarter private constructor(
         var phaseOneChosenCivs: List<Player> = emptyList() // Never used, but the compiler needs it due to runAndMeasure capturing the var
         if (gameSetupInfo.mapParameters.name != "") runAndMeasure("loadMap") {
             tileMap = MapSaver.loadMap(gameSetupInfo.mapFile!!)
+            tileMap.removeMissingTerrainModReferences(ruleset)
             // Don't override the map parameters - this can include if we world wrap or not!
             phaseOneChosenCivs = chooseCivilizations(existingMap = true)
         } else runAndMeasure("generateMap") {
