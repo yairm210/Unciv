@@ -67,8 +67,8 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
     private fun update() {
         val nation = requestingCiv.nation
 
-        add(leaderIntroTable).colspan(2)
-        addSeparator(colSpan = 2)
+        add(leaderIntroTable)
+        addSeparator()
 
         val tradeOffersTable = Table().apply { defaults().pad(10f) }
         tradeOffersTable.add("[${nation.name}]'s trade offer".toLabel())
@@ -88,13 +88,13 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
         tradeOffersTable.pack()
 
         val scrollHeight = min(tradeOffersTable.height, worldScreen.stage.height / 2)
-        add(ScrollPane(tradeOffersTable)).height(scrollHeight).colspan(2).row()
+        add(ScrollPane(tradeOffersTable)).height(scrollHeight).row()
 
-        addSeparator(Color.DARK_GRAY, colSpan = 2, height = 1f)
+        addSeparator(Color.DARK_GRAY, height = 1f)
 
         // Starting playback here assumes the TradePopup is shown immediately
         UncivGame.Current.musicController.playVoice("${requestingCiv.civName}.tradeRequest")
-        addGoodSizedLabel(nation.tradeRequest).pad(15f).colspan(2).row()
+        addGoodSizedLabel(nation.tradeRequest).pad(15f).row()
 
         addButton("Sounds good!", 'y', action = ::accept).colspan(2).row()
 
