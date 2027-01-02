@@ -100,7 +100,7 @@ class TradePopup(private val worldScreen: WorldScreen) : Popup(worldScreen) {
         wrapRow { addButton("Sounds good!", 'y', action = ::accept).colspan(3) }
 
         fun addNo() = addButton("Not this time.", 'n', action = ::decline)
-        fun addNoAll() = addButton("Decline all [Embassy] requests.", 'n', action = ::declineAll)
+        fun addNoAll() = addButton("Decline all [Embassy] requests.", 'd', action = ::declineAll)
         fun addElse() = addButton("How about something else...", 'e', action = ::counterOffer)
         fun addLater() = addCloseButton("Decide later") {
             worldScreen.deferTradeRequests = true
