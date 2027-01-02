@@ -26,6 +26,10 @@ object DeclareWar {
     internal fun declareWar(diplomacyManager: DiplomacyManager, declareWarReason: DeclareWarReason) {
         val civInfo = diplomacyManager.civInfo
         val otherCiv = diplomacyManager.otherCiv
+        if (civInfo == otherCiv) return
+        if (diplomacyManager.diplomaticStatus == DiplomaticStatus.War) return
+        // Defensive pacts and city-state alliances bypass canDeclareWar(), but must still honor active peace treaties
+        if (!diplomacyManager.canAttack()) return
         val otherCivDiplomacy = diplomacyManager.otherCivDiplomacy()
 
         if (otherCiv.isCityState && declareWarReason.warType == WarType.DirectWar)

@@ -600,4 +600,54 @@ class DiplomacyManagerTests {
         assertEquals(198f, cityState.getDiplomacyManager(liberator)!!.getInfluence(), 0.01f)
     }
 
+    @Test
+    fun `peace treaty blocks indirect wars and holds until both copies expire`() {
+        // given
+        val cityState = addCiv(cityStateType = "Militaristic")
+        meet(a, b)
+        meet(a, c)
+        meet(b, c)
+        meet(a, cityState)
+        meet(c, cityState)
+
+        val abDiplo = a.getDiplomacyManager(b)!!
+        val baDiplo = b.getDiplomacyManager(a)!!
+        abDiplo.addPeaceTreaty()
+
+        val csDiplo = cityState.getDiplomacyManager(a)!!
+        csDiplo.addPeaceTreaty()
+
+        // Defensive pact with c and city-state alliance with c must not break active peace treaties with a
+        c.getDiplomacyManager(b)!!.signDefensivePact(30)
+        cityState.getDiplomacyManager(c)!!.setInfluence(70f)
+
+        // when
+        a.getDiplomacyManager(c)!!.declareWar()
+
+        // then
+        assertTrue(a.isAtWarWith(c))
+        assertFalse(a.isAtWarWith(b))
+        assertFalse(a.isAtWarWith(cityState))
+        assertTrue(abDiplo.turnsToPeaceTreaty() > 0)
+        assertTrue(csDiplo.turnsToPeaceTreaty() > 0)
+
+        // Peace treaty copies tick down on different players' turns: expiring only b's copy must still block war
+        val duration = baDiplo.turnsToPeaceTreaty()
+        repeat(duration) { baDiplo.nextTurn() }
+        repeat(duration - 1) { abDiplo.nextTurn() }
+
+        assertEquals(1, baDiplo.turnsToPeaceTreaty())
+        assertFalse(baDiplo.canAttack())
+        assertFalse(baDiplo.canDeclareWar())
+        baDiplo.declareWar()
+        assertFalse(b.isAtWarWith(a))
+
+        // Once both sides' copies expire, war can be declared
+        abDiplo.nextTurn()
+        assertEquals(0, baDiplo.turnsToPeaceTreaty())
+        assertTrue(baDiplo.canDeclareWar())
+        baDiplo.declareWar()
+        assertTrue(b.isAtWarWith(a))
+    }
+
 }
