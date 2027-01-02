@@ -41,6 +41,10 @@ class MultiplayerGamePreview(
             lastOnlineUpdateTime
         }
     }
+    /** When the server last changed the preview we got from [lastModifiedServer], 0 if unknown */
+    private var lastModified = 0L
+    private var lastModifiedServer = ""
+
     val name = fileHandle.name()
     var error: Throwable? = null
 
@@ -115,12 +119,20 @@ class MultiplayerGamePreview(
     private suspend fun update(): GameUpdateResult {
         val curPreview = if (preview != null) preview!! else loadPreviewFromFile()
         val serverIdentifier = curPreview.gameParameters.multiplayerServerUrl
-        val newPreview = MultiplayerServer(serverIdentifier).tryDownloadGamePreview(curPreview.gameId)
-        if (newPreview.turns == curPreview.turns && newPreview.currentPlayer == curPreview.currentPlayer) return GameUpdateResult(UNCHANGED, newPreview)
-        
-        setNewPreview(newPreview)
-        
-        return GameUpdateResult(CHANGED, newPreview)
+        val server = MultiplayerServer(serverIdentifier)
+        val serverUrl = server.getServerUrl()
+        val download = server.tryDownloadGamePreviewIfModified(curPreview.gameId, if (serverUrl == lastModifiedServer) lastModified else 0)
+            ?: return GameUpdateResult(UNCHANGED, curPreview)
+
+        val newPreview = download.preview
+        val isChanged = newPreview.turns != curPreview.turns || newPreview.currentPlayer != curPreview.currentPlayer
+        if (isChanged) setNewPreview(newPreview)
+
+        // Only after saving, so that a failure above means we download it again
+        lastModified = download.lastModified
+        lastModifiedServer = serverUrl
+
+        return GameUpdateResult(if (isChanged) CHANGED else UNCHANGED, newPreview)
     }
 
     suspend fun updatePreview(gameInfo: GameInfoPreview) {

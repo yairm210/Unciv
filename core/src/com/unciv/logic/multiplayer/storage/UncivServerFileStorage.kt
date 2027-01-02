@@ -4,6 +4,7 @@ import com.badlogic.gdx.Net
 import com.badlogic.gdx.utils.Base64Coder
 import com.unciv.utils.debug
 import java.io.InputStream
+import java.net.HttpURLConnection
 
 object UncivServerFileStorage : FileStorage {
     var authHeader: Map<String, String>? = null
@@ -23,9 +24,20 @@ object UncivServerFileStorage : FileStorage {
         }
     }
 
-    override fun loadFileData(fileName: String): InputStream {
+    override fun loadFileData(fileName: String): InputStream = openFile(fileName).body
+
+    override fun loadFileDataIfModified(fileName: String, lastModified: Long): LoadedFile? {
+        val response = openFile(fileName, lastModified)
+        if (response.code == HttpURLConnection.HTTP_NOT_MODIFIED) {
+            response.body.close()
+            return null
+        }
+        return LoadedFile(response.body, response.lastModified)
+    }
+
+    private fun openFile(fileName: String, modifiedSince: Long = 0): SimpleHttp.HttpResponse {
         try {
-            return SimpleHttp.openStream(Net.HttpMethods.GET, fileUrl(fileName), "", timeout, authHeader).body
+            return SimpleHttp.openStream(Net.HttpMethods.GET, fileUrl(fileName), "", timeout, authHeader, modifiedSince)
         } catch (ex: SimpleHttp.HttpStatusException) {
             debug("Error from UncivServer during load: %s", ex.message)
             when (ex.code) {

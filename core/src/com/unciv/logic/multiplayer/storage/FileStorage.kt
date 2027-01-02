@@ -21,6 +21,9 @@ enum class AuthStatus {
     UNKNOWN
 }
 
+/** @property lastModified for use with [FileStorage.loadFileDataIfModified], 0 if unknown */
+class LoadedFile(val data: InputStream, val lastModified: Long)
+
 interface FileStorage {
     /**
      * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
@@ -33,6 +36,14 @@ interface FileStorage {
      * @throws FileNotFoundException if the file can't be found
      */
     fun loadFileData(fileName: String): InputStream
+    /**
+     * Like [loadFileData], but returns null if the file did not change since [lastModified].
+     * Storages that don't support this always load the file.
+     * @param lastModified the [LoadedFile.lastModified] of the version we already have, 0 if none
+     * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
+     * @throws FileNotFoundException if the file can't be found
+     */
+    fun loadFileDataIfModified(fileName: String, lastModified: Long): LoadedFile? = LoadedFile(loadFileData(fileName), 0)
     /**
      * @throws FileStorageRateLimitReached if the file storage backend can't handle any additional actions for a time
      * @throws FileNotFoundException if the file can't be found
